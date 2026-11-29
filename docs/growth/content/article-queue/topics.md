@@ -172,7 +172,7 @@ dropped. 21 November has no row, so it takes any eligible topic left over (rule 
 | 41 | draft-aio-local-studies | published bg-132 2026-11-25 | Why two studies put AI Overviews on 68% and 40% of local searches |
 | 42 | draft-ai-mode-booking | published bg-133 2026-11-26 | What a local business needs for Google AI Mode to book it |
 | 43 | draft-tool-ownership | published bg-135 2026-11-28 | Who owns the main AI visibility tools after the past year's deals |
-| 44 | draft-roundup-oct-nov | ready from 2026-11-29 (draft, rule 5) | What changed in AI search from 1 October to 6 November 2026 |
+| 44 | draft-roundup-oct-nov | published bg-136 2026-11-29 | What changed in AI search from 1 October to 6 November 2026 |
 | 45 | draft-year-end-checks | ready from 2026-11-30 (draft, rule 5) | Five things a local firm should check in AI answers before the new year |
 | 46 | pi-case-types | published bg-118 2026-11-11 | Which case types AI engines attach to personal injury firms, and which engine names the fewest |
 | 47 | pm-services | ready (pre-checked 2026-11-10, buffer) | Which services AI engines say local property managers offer: screening, rent, maintenance, evictions |
