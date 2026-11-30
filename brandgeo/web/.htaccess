@@ -52,6 +52,8 @@
   RewriteEngine On
   RewriteCond %{HTTPS} off
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+  # 2026-11-30: comparison pages naming banned competitors retired (Founder, option C)
+  RewriteRule ^brandgeo-vs-(semrush|peec|profound|otterly|rankscale|scrunch|athenahq)\.html$ /blog.html#compare [R=301,L,NE]
 
   # ─── Affiliate referral links (2026-09-12) ───────────────────────────────
   # getbrandgeo.com/r/<program>/<code> forwards to the dashboard host, where a

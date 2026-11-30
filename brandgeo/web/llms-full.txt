@@ -250,16 +250,9 @@ A weighted 0 to 100 composite recalculated on every run: Recognition 25%, Knowle
 ## Comparisons
 
 - [BrandGEO vs Ahrefs Brand Radar](https://getbrandgeo.com/brandgeo-vs-ahrefs-brand-radar.html)
-- [BrandGEO vs AthenaHQ](https://getbrandgeo.com/brandgeo-vs-athenahq.html)
 - [BrandGEO vs Brand24](https://getbrandgeo.com/brandgeo-vs-brand24.html)
 - [BrandGEO vs Conductor](https://getbrandgeo.com/brandgeo-vs-conductor.html)
 - [BrandGEO vs Goodie AI](https://getbrandgeo.com/brandgeo-vs-goodie.html)
-- [BrandGEO vs Otterly.AI](https://getbrandgeo.com/brandgeo-vs-otterly.html)
-- [BrandGEO vs Peec AI](https://getbrandgeo.com/brandgeo-vs-peec.html)
-- [BrandGEO vs Profound](https://getbrandgeo.com/brandgeo-vs-profound.html)
-- [BrandGEO vs Rankscale](https://getbrandgeo.com/brandgeo-vs-rankscale.html)
-- [BrandGEO vs Scrunch AI](https://getbrandgeo.com/brandgeo-vs-scrunch.html)
-- [BrandGEO vs Semrush AI Toolkit](https://getbrandgeo.com/brandgeo-vs-semrush.html)
 
 ## News
 
