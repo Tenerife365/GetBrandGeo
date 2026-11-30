@@ -22,7 +22,17 @@
 
 ## CURRENT STATE (newest entry 2026-11-26)
 
-### 2026-11-26: internal_research plan source, migration APPLIED, branch not pushed
+### 2026-11-26: internal_research plan source LIVE (82bd965), migration applied and read back
+
+**LIVE.** Merged on main as `82bd965` and pushed on Constantin's "Merge
+and push" with `BATCH_PUSH=1`, one Netlify build. Before the push, on the
+merged tree: `tsc` exit 0, 76 of 76 node test files, build exit 0. Read
+from outside: `health` answers `commit` 82bd965, `built_at` 10:48:25Z,
+with supabase, jobs and watchdog ok; the live entry `index-DnY-Jfpj.js` and
+the lazy chunk `Account-DM5W6khH.js` carry "Internal research";
+`set-client-plan` answers 401 unauthenticated. The text below the next
+paragraph was written before the push and says "NOT pushed"; this
+paragraph wins.
 
 **Ruling, Constantin 2026-11-25: "Build new plan source".** BrandGEO's 37
 city research workspaces (ids 10 to 16, 28 to 47, 58 to 67) get
@@ -1378,9 +1388,12 @@ automatically. Record: `docs/growth/content/daily-article-routine-2026-10-28.md`
 `.claude/agents/gtm-content.md` says the same. Before this, the last article
 was BG-105 on 2026-09-03.
 
-**Pieces.** Scheduled task `brandgeo-daily-article` (10:10 local, runs only
-while the Claude app is open, prompt in
-`C:\Users\const\.claude\scheduled-tasks\brandgeo-daily-article\SKILL.md`);
+**Pieces.** Scheduled task `brandgeo-daily-article-2` (10:10 and 14:10
+local, runs only while the Claude app is open, prompt in
+`C:\Users\const\.claude\scheduled-tasks\brandgeo-daily-article-2\SKILL.md`;
+the original `brandgeo-daily-article` folder was unused and deleted
+2026-11-30; since that day the prompt requires an `seo_title` of 49
+characters or fewer, because the publisher refuses titles over 60);
 queue `docs/growth/content/article-queue/topics.md` (15 topics with SQL
 briefs, all on clients 28 to 47); data records in `article-queue/data/`;
 content in `scripts/articles_content_daily.py` (`ARTICLES_DAILY`, merged into
