@@ -124,102 +124,171 @@ function classifyGeminiError(httpStatus, err) {
   return 'api_error'
 }
 
-async function callGemini(prompt, ctx) {
+// Time limits for the audit path (2026-11-30). The free check used to give each
+// attempt 9 s and the whole chain 18 s. Gemini 2.5 Flash with web search now often
+// needs more than 9 s, so the grounded attempt was aborted, the ungrounded retry
+// got the ~9 s that were left, and 1 to 3 of every 4 prompts came back empty
+// (screening audits 121 to 125: 16.7 to 22 s each, against 8.9 s and 4 of 4 on
+// 28 Sep). Now the grounded attempt may use the whole budget, and an ungrounded
+// attempt starts beside it after GEMINI_HEDGE_AFTER_MS; the first answer wins and
+// the other request is aborted. audit-domain.js passes a smaller budget when the
+// 26 s function wall needs it (opts.budgetMs).
+const GEMINI_BUDGET_MS      = 20000
+const GEMINI_HEDGE_AFTER_MS = 7000
+
+// Never let an API key reach a stored detail string (the request URL carries it).
+function scrubDetail(s) {
+  return String(s || '').replace(/key=[^&\s"']+/gi, 'key=[redacted]').slice(0, 300)
+}
+
+// One Gemini request. Resolves (never rejects) to { text } on success or to
+// { text: null, errorCode, detail, fatal, retired } on failure.
+async function geminiAttempt({ apiKey, model, grounded, prompt, ctx, signal, fetchImpl }) {
+  const tag = `${model}${grounded ? '' : '/ungrounded'}`
+  try {
+    const r = await fetchImpl(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+      {
+        method: 'POST',
+        signal,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: ctx }] },
+          contents:          [{ parts: [{ text: prompt }] }],
+          ...(grounded ? { tools: [{ googleSearch: {} }] } : {}),
+        }),
+      }
+    )
+    const d = await r.json()
+
+    const text = geminiText(d)
+    if (text) return { text, errorCode: null, detail: tag }
+
+    if (d.error) {
+      const errorCode = classifyGeminiError(r.status, d.error)
+      const detail = scrubDetail(`${tag}: HTTP ${r.status} ${d.error.status || ''} ${d.error.message || ''}`.trim())
+      console.error(`[Audit/Gemini] ${detail}`)
+      return {
+        text: null, errorCode, detail,
+        // Account-level failure: no other model or retry will fix it.
+        fatal:   errorCode === 'quota_exceeded' || errorCode === 'auth_error',
+        // Model retired: the ungrounded call to the same model will 404 too.
+        retired: r.status === 404 || d.error.code === 404,
+      }
+    }
+
+    // HTTP 200 with no usable text: safety block, RECITATION, empty candidate.
+    const finishReason = d.candidates?.[0]?.finishReason ?? 'unknown'
+    const blockReason  = d.promptFeedback?.blockReason
+    const detail = `${tag}: empty response (finishReason=${finishReason}` +
+      `${blockReason ? `, blockReason=${blockReason}` : ''})`
+    console.warn(`[Audit/Gemini] ${detail}`)
+    return { text: null, errorCode: 'empty_response', detail }
+  } catch (e) {
+    const timedOut = e && e.name === 'AbortError'
+    const detail = scrubDetail(timedOut ? `${tag}: aborted` : `${tag}: threw ${e && e.message}`)
+    if (!timedOut) console.error(`[Audit/Gemini] ${detail}`)
+    return { text: null, errorCode: timedOut ? 'timeout' : 'api_error', detail, aborted: timedOut }
+  }
+}
+
+// One model, hedged: the grounded request starts now; the ungrounded request
+// starts after hedgeAfterMs, or at once if the grounded one fails first. The
+// first request with text wins and the other is aborted. When the deadline
+// passes, every request still open is aborted and the result is a timeout.
+function runModelHedged({ apiKey, model, prompt, ctx, deadline, hedgeAfterMs, fetchImpl }) {
+  return new Promise(resolve => {
+    const controllers = []
+    const failures = []
+    let started = 0
+    let settled = 0
+    let ungroundedStarted = false
+    let done = false
+    let hedgeTimer = null
+    let deadlineTimer = null
+
+    const finish = (result) => {
+      if (done) return
+      done = true
+      clearTimeout(hedgeTimer)
+      clearTimeout(deadlineTimer)
+      for (const c of controllers) { try { c.abort() } catch { /* already done */ } }
+      resolve(result)
+    }
+
+    const summary = () => failures.map(f => f.detail).join('; ')
+
+    const launch = (grounded) => {
+      if (done) return
+      if (!grounded) {
+        if (ungroundedStarted) return
+        ungroundedStarted = true
+        clearTimeout(hedgeTimer)
+        if (deadline - Date.now() <= 500) return
+      }
+      const ac = new AbortController()
+      controllers.push(ac)
+      started++
+      geminiAttempt({ apiKey, model, grounded, prompt, ctx, signal: ac.signal, fetchImpl }).then(r => {
+        settled++
+        if (done) return
+        if (r.text) return finish(r)
+        failures.push(r)
+        if (r.fatal || r.retired) return finish({ ...r, detail: summary() })
+        // Grounded failed before the hedge fired: start ungrounded now.
+        if (grounded && !ungroundedStarted) launch(false)
+        if (settled === started && ungroundedStarted) {
+          const last = failures[failures.length - 1]
+          finish({ ...last, detail: summary() })
+        }
+      })
+    }
+
+    launch(true)
+    hedgeTimer = setTimeout(() => launch(false), Math.max(0, hedgeAfterMs))
+    deadlineTimer = setTimeout(() => {
+      const waited = summary()
+      finish({
+        text: null,
+        errorCode: 'timeout',
+        detail: `${model}: no answer within the budget${waited ? ` (${waited})` : ''}`,
+      })
+    }, Math.max(0, deadline - Date.now()))
+  })
+}
+
+async function callGemini(prompt, ctx, opts = {}) {
   const apiKey = process.env.GEMINI_API_KEY
   if (!apiKey) return { text: null, errorCode: 'auth_error', detail: 'GEMINI_API_KEY not set' }
 
   // ⚠️ REVERTED 2026-07-13 — `gemini-3.5-flash` was primary here too (§12.3), and it
   // is a reasoning-first model that thinks by default. Grounded, it does not return
-  // inside the timeout. In collect-prompt.js this produced 10/10 `timeout` rows for a
-  // paying client. HERE IT IS WORSE: gemini is 1 of only 2 SCREENING_ENGINES, so a
-  // Gemini timeout blanks HALF of every public prospect scorecard — the outbound sales
-  // asset. Correctness beats the cost saving; re-attempt 3.x only with its thinking
-  // level explicitly turned down AND measured against a real audit.
+  // inside the timeout. Re-attempt 3.x only with its thinking level explicitly turned
+  // down AND measured against a real audit.
   //
   // `gemini-2.0-flash` removed: Google SHUT IT DOWN on 2026-06-01. Dead fallback.
   const models = ['gemini-2.5-flash', 'gemini-3.1-flash-lite']
-  let last = { errorCode: 'api_error', detail: 'no model returned a response' }
-
-  // ⚠️ THE REAL BUG: there was no per-attempt timeout, only the caller's single
-  // withTimeout() around the whole engine. One slow model ate the entire budget and
-  // the fallback chain — which the comment above promised — never ran even once.
-  const GEMINI_BUDGET_MS  = 18000
-  const GEMINI_ATTEMPT_MS = 9000
-  const deadline = Date.now() + GEMINI_BUDGET_MS
+  const budgetMs     = opts.budgetMs     ?? GEMINI_BUDGET_MS
+  const hedgeAfterMs = opts.hedgeAfterMs ?? GEMINI_HEDGE_AFTER_MS
+  const fetchImpl    = opts.fetchImpl    || fetch
+  const deadline = Date.now() + budgetMs
+  let last = { text: null, errorCode: 'api_error', detail: 'no model returned a response' }
 
   for (const model of models) {
-    // grounded first, then ungrounded for the same model before moving on
-    for (const grounded of [true, false]) {
-      const tag = `${model}${grounded ? '' : '/ungrounded'}`
-
-      const remaining = deadline - Date.now()
-      if (remaining <= 500) {
-        const detail = `${tag}: gemini budget exhausted (${GEMINI_BUDGET_MS}ms) before attempt`
-        console.error(`[Audit/Gemini] ${detail}`)
-        return { text: null, errorCode: 'timeout', detail }
-      }
-      const attemptMs = Math.min(GEMINI_ATTEMPT_MS, remaining)
-      const ac = new AbortController()
-      const attemptTimer = setTimeout(() => ac.abort(), attemptMs)
-
-      try {
-        const r = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
-          {
-            method: 'POST',
-            signal: ac.signal,
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              systemInstruction: { parts: [{ text: ctx }] },
-              contents:          [{ parts: [{ text: prompt }] }],
-              ...(grounded ? { tools: [{ googleSearch: {} }] } : {}),
-            }),
-          }
-        )
-        const d = await r.json()
-        clearTimeout(attemptTimer)
-
-        const text = geminiText(d)
-        if (text) return { text, errorCode: null, detail: null }
-
-        if (d.error) {
-          const errorCode = classifyGeminiError(r.status, d.error)
-          const detail = `${tag}: HTTP ${r.status} ${d.error.status || ''} ${d.error.message || ''}`.trim()
-          console.error(`[Audit/Gemini] ${detail}`)
-          last = { errorCode, detail }
-          // Account-level failure — no other model or retry will fix it.
-          if (errorCode === 'quota_exceeded' || errorCode === 'auth_error') {
-            return { text: null, ...last }
-          }
-          if (r.status === 404 || d.error.code === 404) break   // model retired → next model
-          continue                                              // else retry ungrounded
-        }
-
-        // HTTP 200 with no usable text: safety block, RECITATION, empty candidate.
-        // The old code `break`ed here, so the fallback chain never ran.
-        const finishReason = d.candidates?.[0]?.finishReason ?? 'unknown'
-        const blockReason  = d.promptFeedback?.blockReason
-        const detail = `${tag}: empty response (finishReason=${finishReason}` +
-          `${blockReason ? `, blockReason=${blockReason}` : ''})`
-        console.warn(`[Audit/Gemini] ${detail}`)
-        last = { errorCode: 'empty_response', detail }
-        continue
-      } catch (e) {
-        clearTimeout(attemptTimer)
-        // An aborted attempt means THIS MODEL is too slow — not that the engine failed.
-        // Record it and let the chain move on. That is the point of the per-attempt deadline.
-        const timedOut = e.name === 'AbortError'
-        const detail = timedOut
-          ? `${tag}: attempt timed out after ${attemptMs}ms`
-          : `${tag}: threw ${e.message}`
-        console.error(`[Audit/Gemini] ${detail}`)
-        last = { errorCode: timedOut ? 'timeout' : 'api_error', detail }
-        continue
-      }
+    if (deadline - Date.now() <= 500) {
+      const detail = `gemini budget exhausted (${budgetMs}ms) before ${model}; ${last.detail}`
+      console.error(`[Audit/Gemini] ${detail}`)
+      return { text: null, errorCode: last.errorCode === 'timeout' ? 'timeout' : last.errorCode, detail }
     }
+    const r = await runModelHedged({ apiKey, model, prompt, ctx, deadline, hedgeAfterMs, fetchImpl })
+    if (r.text) return { text: r.text, errorCode: null, detail: null }
+    last = { text: null, errorCode: r.errorCode, detail: r.detail }
+    if (r.fatal) return last
+    // Retired, timed out or failed: the next model gets whatever time is left.
   }
 
-  return { text: null, ...last }
+  console.error(`[Audit/Gemini] ${last.detail}`)
+  return last
 }
 
 async function callOpenRouter(model, prompt, ctx) {
@@ -387,7 +456,7 @@ async function callGoogleAiMode(prompt) {
 // planConfig.ts (Google AI Mode replaced Meta 2026-07-16) — kept in sync by hand.
 const ALL_CALLERS = {
   chatgpt:    (p, ctx) => callChatGPT(p, ctx),
-  gemini:     (p, ctx) => callGemini(p, ctx),
+  gemini:     (p, ctx, opts) => callGemini(p, ctx, opts),
   claude:     (p, ctx) => callClaude(p, ctx),
   perplexity: (p, ctx) => callOpenRouter('perplexity/sonar', p, ctx),
   meta:       (p, ctx) => callOpenRouter('meta-llama/llama-3.1-70b-instruct', p, ctx),
@@ -429,6 +498,7 @@ module.exports = {
   buildAuditContext,
   withTimeout,
   ALL_CALLERS,
+  callGemini,
   SCREENING_ENGINES,
   FULL_ENGINES,
   estimateAuditCost,

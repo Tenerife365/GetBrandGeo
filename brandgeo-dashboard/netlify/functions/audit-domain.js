@@ -32,9 +32,33 @@ const {
 } = require('./_prospect_guard')
 
 const SCREENING_PROMPT_COUNT = 4   // within SALES-ENGINE.md §5's "3-5 prompts" screening spec
-const FAST_TIMEOUT = 22000         // per-call budget inside the synchronous screening path
+const FAST_TIMEOUT = 22000         // per-call ceiling inside the synchronous screening path
+
+// The screening path must finish inside Netlify's 26 s function wall
+// (netlify.toml: audit-domain timeout = 26). Since 2026-11-30 the engine budget
+// is worked out from the time already spent, so a slow prompt step shortens the
+// engine calls instead of pushing the whole request past the wall.
+const FINISH_BY_MS        = 24000  // aim to have the row written by here
+const CLASSIFY_RESERVE_MS = 3000   // kept back for the competitor pass after the engines
+const ENGINE_BUDGET_MAX_MS = 20000 // Gemini's grounded attempt may use up to this
+const ENGINE_BUDGET_MIN_MS = 8000  // never ask an engine for less than this
+const CLASSIFY_MAX_MS     = 8000   // _competitor_filter.js default
+const CLASSIFY_MIN_MS     = 1000
+
+function clamp(n, lo, hi) { return Math.max(lo, Math.min(hi, n)) }
+
+// Per prompt, per engine outcome of a screening run, written into
+// generated_prompts so a failed prompt is visible in the data. get-audit-report
+// never returns generated_prompts, and the prompt-reuse path reads only .text.
+// detail is the engine's own error line, already scrubbed of any key.
+function screeningOutcome(errorCode, detail) {
+  return errorCode
+    ? { ok: false, reason: errorCode, detail: String(detail || '').slice(0, 300) }
+    : { ok: true }
+}
 
 exports.handler = async (event) => {
+  const startedAt = Date.now()
   const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY)
 
   let body
@@ -193,9 +217,19 @@ exports.handler = async (event) => {
     }
   }
 
-  const settled = await Promise.allSettled(
-    jobs.map(j => withTimeout(ALL_CALLERS[j.engine](j.promptText, ctx), FAST_TIMEOUT))
+  const engineBudgetMs = clamp(
+    FINISH_BY_MS - (Date.now() - startedAt) - CLASSIFY_RESERVE_MS,
+    ENGINE_BUDGET_MIN_MS, ENGINE_BUDGET_MAX_MS,
   )
+  const jobTimeoutMs = Math.min(FAST_TIMEOUT, engineBudgetMs + 1000)
+  const settled = await Promise.allSettled(
+    jobs.map(j => withTimeout(ALL_CALLERS[j.engine](j.promptText, ctx, { budgetMs: engineBudgetMs }), jobTimeoutMs))
+  )
+  const outcomes = new Map()   // promptId -> { engine: outcome }
+  const recordOutcome = (promptId, engine, outcome) => {
+    if (!outcomes.has(promptId)) outcomes.set(promptId, {})
+    outcomes.get(promptId)[engine] = outcome
+  }
 
   const engineResults = []
   const scoreRows = []
@@ -206,6 +240,7 @@ exports.handler = async (event) => {
     const result = settled[i]
     if (result.status === 'rejected') {
       console.warn(`[Audit/${invId}] ${engine} timed out for prompt ${promptId}`)
+      recordOutcome(promptId, engine, screeningOutcome('timeout', `job cut at ${jobTimeoutMs}ms`))
       continue
     }
     const { text, errorCode, detail } = result.value || {}
@@ -214,6 +249,7 @@ exports.handler = async (event) => {
       // than 'missing' (see _score.js), so we never tell a prospect an engine
       // doesn't know them when the truth is we failed to ask it.
       console.warn(`[Audit/${invId}] ${engine} failed on prompt ${promptId}: ${errorCode || 'no text'} ${detail || ''}`)
+      recordOutcome(promptId, engine, screeningOutcome(errorCode || 'empty_response', detail))
       continue
     }
 
@@ -226,8 +262,10 @@ exports.handler = async (event) => {
       analysis = analyseResponse(text, { brand_aliases: prospectAliases, brand_website: domain, known_competitors: [] })
     } catch (e) {
       console.error(`[Audit/${invId}] analyseResponse threw:`, e.message)
+      recordOutcome(promptId, engine, screeningOutcome('analysis_error', e.message))
       continue
     }
+    recordOutcome(promptId, engine, screeningOutcome(null))
 
     engineResults.push({
       prompt_id: promptId, prompt: promptText, engine,
@@ -243,6 +281,7 @@ exports.handler = async (event) => {
   // Semantic competitor gate (Master-Reasoning 2026-07-13). Runs as a PARALLEL post-pass
   // (not inline per engine) to keep this screening path inside Netlify's 26s window.
   // engineResults[i] and scoreRows[i] align by index. Fail-open (see _competitor_filter.js).
+  const classifyTimeoutMs = clamp(startedAt + FINISH_BY_MS - Date.now(), CLASSIFY_MIN_MS, CLASSIFY_MAX_MS)
   await Promise.all(engineResults.map(async (er, i) => {
     if (!er.competitors_mentioned) return
     let cands; try { cands = JSON.parse(er.competitors_mentioned) } catch { return }
@@ -251,6 +290,7 @@ exports.handler = async (event) => {
       snippet: er.snippet,
       promptText: er.prompt,          // which category the buyer is shopping for
       industry: generated.category,   // the audit path really does know this
+      timeoutMs: classifyTimeoutMs,   // fail-open: on timeout the list stays unfiltered
     })
     const val = kept.length ? JSON.stringify(kept) : null
     er.competitors_mentioned = val
@@ -258,6 +298,10 @@ exports.handler = async (event) => {
   }))
 
   const resultMap = buildResultMap(scoreRows)
+  const promptsWithOutcome = promptsAll.map(p =>
+    outcomes.has(p.id) ? { ...p, screening: outcomes.get(p.id) } : p)
+  const failedJobs = [...outcomes.values()]
+    .reduce((n, byEngine) => n + Object.values(byEngine).filter(o => !o.ok).length, 0)
   const promptIds = promptsToRun.map(p => p.id)
 
   // #109: if EVERY engine failed we have no evidence at all. Publishing a
@@ -270,6 +314,7 @@ exports.handler = async (event) => {
     await supabase.from('prospect_audits').update({
       status: 'error',
       error_message: 'Could not reach the AI engines for this audit. Please try again shortly.',
+      generated_prompts: promptsWithOutcome,
       updated_at: new Date().toISOString(),
     }).eq('id', inserted.id)
     return { statusCode: 503, headers, body: JSON.stringify({ error: 'Could not reach the AI engines right now. Please try again in a few minutes.' }) }
@@ -285,6 +330,7 @@ exports.handler = async (event) => {
     dimensions,
     engine_states: engineStates,
     engine_results: engineResults,
+    generated_prompts: promptsWithOutcome,
     top_gaps: topGaps,
     competitor_flags: competitorFlags,
     updated_at: new Date().toISOString(),
@@ -292,7 +338,7 @@ exports.handler = async (event) => {
 
   if (updErr) console.error(`[Audit/${invId}] update failed:`, updErr.message)
 
-  console.log(`[Audit/${invId}] ready | score:${aiScore} | engines:${engines.join(',')} | cost:€${estimatedCost}`)
+  console.log(`[Audit/${invId}] ready | score:${aiScore} | engines:${engines.join(',')} | failed jobs:${failedJobs}/${jobs.length} | engine budget:${engineBudgetMs}ms | ${Date.now() - startedAt}ms | cost:€${estimatedCost}`)
 
   return {
     statusCode: 200,
