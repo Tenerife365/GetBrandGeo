@@ -33,3 +33,4 @@ One line per published article, newest last.
 - 2026-11-27 BG-134 https://getbrandgeo.com/bg-134.html AI Visibility in Sacramento: Three Engines Agree on Property Managers, Not on Agents or Immigration Lawyers
 - 2026-11-28 BG-135 https://getbrandgeo.com/bg-135.html Who Owns Your AI Visibility Tool Now? The Deals Since Late 2025 in One Table
 - 2026-11-29 BG-136 https://getbrandgeo.com/bg-136.html What Changed in AI Search, October to Early November 2026
+- 2026-11-30 BG-137 https://getbrandgeo.com/bg-137.html Five Things a Local Firm Should Check in AI Answers Before the New Year
