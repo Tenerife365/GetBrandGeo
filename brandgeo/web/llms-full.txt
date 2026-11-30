@@ -59,7 +59,7 @@ A weighted 0 to 100 composite recalculated on every run: Recognition 25%, Knowle
 - AI Visibility Index, Issue 1, July 2026: 419 AI responses, 7 cities, 5 engines, caveats stated. https://getbrandgeo.com/ai-visibility-index-2026-07.html
 - Cross-Engine Consensus in AI-Generated Brand Recommendations (Constantin Daniel, BrandGEO, July 2026): 222 API responses, 56 buyer-intent prompts, 7 cities, 4 engines analysed (ChatGPT disclosed and excluded after an account quota failure). CC BY 4.0. https://doi.org/10.5281/zenodo.21395598
 - Brand Fact Error Rate, pre-registered protocol: https://getbrandgeo.com/bg-105.html (DOI 10.5281/zenodo.22279050)
-- The research library has 140 articles (BG-001 to BG-140) and 27 city studies. Third-party figures in these article titles and texts come from the sources each article cites; BrandGEO has not measured them unless the article says the data is its own.
+- The research library has 139 articles (BG-001 to BG-140) and 27 city studies. Third-party figures in these article titles and texts come from the sources each article cites; BrandGEO has not measured them unless the article says the data is its own.
 
 ### Research index (all articles)
 
@@ -112,7 +112,6 @@ A weighted 0 to 100 composite recalculated on every run: Recognition 25%, Knowle
 - [What Happens When an AI Overview Accuses Your Company of Something It Never Did](https://getbrandgeo.com/bg-047.html)
 - [Inside the GEO Tool Review-Site Economy](https://getbrandgeo.com/bg-048.html)
 - [AI Shopping Agents Are a Different Visibility Problem Than Chat Answers](https://getbrandgeo.com/bg-049.html)
-- [Bootstrapped vs. Venture-Backed. Does the Funding Show Up in the Product?](https://getbrandgeo.com/bg-050.html)
 - [Who's Actually Starting Their Search in AI Now? The Numbers, by Buyer Type](https://getbrandgeo.com/bg-051.html)
 - [A Practical Playbook for Getting Cited by ChatGPT, Gemini, Perplexity and Claude](https://getbrandgeo.com/bg-052.html)
 - [How to Read Your Own Brand's AI Answers Like an Auditor](https://getbrandgeo.com/bg-053.html)

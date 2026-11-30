@@ -25,7 +25,7 @@ Free EUR 0 (5 prompts, Gemini, monthly); Radar EUR 29/month launch price (EUR 39
 - [AI Visibility Index, Issue 1 (July 2026)](https://getbrandgeo.com/ai-visibility-index-2026-07.html): monthly report from 419 AI responses across 7 cities and 5 engines, with sample-size caveats stated.
 - [Cross-Engine Consensus in AI-Generated Brand Recommendations](https://doi.org/10.5281/zenodo.21395598): open-access data paper on Zenodo (DOI 10.5281/zenodo.21395598, CC BY 4.0), 222 API responses, 56 buyer-intent prompts, 7 cities, 4 engines.
 - [Brand Fact Error Rate, pre-registered protocol](https://getbrandgeo.com/bg-105.html): method published before data, DOI 10.5281/zenodo.22279050.
-- [Research index (140 articles, BG-001 to BG-140)](https://getbrandgeo.com/blog.html): the full list.
+- [Research index (139 articles, BG-001 to BG-140)](https://getbrandgeo.com/blog.html): the full list.
 - [BG-001: The AI Visibility Gap: Why Most Brands Are Invisible to the AI Engines Your Customers Use Every Day](https://getbrandgeo.com/bg-001.html)
 - [BG-003: How Does ChatGPT Decide Which Brands to Recommend?](https://getbrandgeo.com/bg-003.html)
 - [BG-005: GEO vs SEO: The Fundamental Difference](https://getbrandgeo.com/bg-005.html)
@@ -39,7 +39,7 @@ Free EUR 0 (5 prompts, Gemini, monthly); Radar EUR 29/month launch price (EUR 39
 
 ## City studies (27 cities)
 
-Real buyer prompts run across several engines per city, several in local language vs English: [London](https://getbrandgeo.com/ai-visibility-for-london.html), [Berlin](https://getbrandgeo.com/ai-visibility-for-berlin.html), [Madrid](https://getbrandgeo.com/ai-visibility-for-madrid.html), [New York](https://getbrandgeo.com/ai-visibility-for-newyork.html), [Paris](https://getbrandgeo.com/ai-visibility-for-paris.html), [Rome](https://getbrandgeo.com/ai-visibility-for-rome.html), [Dublin](https://getbrandgeo.com/ai-visibility-for-dublin.html), plus 20 US cities (all 27 listed in llms-full.txt, with all 140 articles).
+Real buyer prompts run across several engines per city, several in local language vs English: [London](https://getbrandgeo.com/ai-visibility-for-london.html), [Berlin](https://getbrandgeo.com/ai-visibility-for-berlin.html), [Madrid](https://getbrandgeo.com/ai-visibility-for-madrid.html), [New York](https://getbrandgeo.com/ai-visibility-for-newyork.html), [Paris](https://getbrandgeo.com/ai-visibility-for-paris.html), [Rome](https://getbrandgeo.com/ai-visibility-for-rome.html), [Dublin](https://getbrandgeo.com/ai-visibility-for-dublin.html), plus 20 US cities (all 27 listed in llms-full.txt, with all 139 articles).
 
 ## Industry guides
 
