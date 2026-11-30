@@ -4427,7 +4427,7 @@ ARTICLES.append(dict(
 
   <h2>A concrete, hedged example</h2>
 
-  <p>Otterly.AI's own pricing page headlines its Standard plan at $189/month, and that figure is real. It ships with 4 core engines by default; Gemini, Google AI Mode, and Claude are each separate paid add-ons ranging from $9 to $439/month depending on tier. Add the three most commonly requested and a $189 plan can land closer to $300 or more before a single prompt or team seat has been changed. This is one documented example, not proof every vendor follows the identical pattern, covered in the roundup at <a href="/bg-088.html">BG-088</a> alongside two other vendors' pricing structures.</p>
+  <p>Otterly.AI's own pricing page headlines its Standard plan at $189/month, and that figure is real. It ships with 4 core engines by default; Gemini, Google AI Mode, and Claude are each separate paid add-ons ranging from $9 to $439/month depending on tier. Add the three most commonly requested and a $189 plan can land closer to $300 or more before a single prompt or team seat has been changed. This is one documented example, not proof that each vendor follows the same pattern. For what three vendors' pricing pages say each budget band buys, see <a href="/bg-088.html">BG-088</a>.</p>
 
   <h2>Four questions to ask before you buy</h2>
 
