@@ -1,13 +1,21 @@
 /**
- * BrandLogo — a client's brand logo tile, reused across the app (sidebar +
- * My Profile) so brand identity is consistent everywhere, not just on one page.
+ * BrandLogo: a client's brand logo tile, reused across the app (sidebar,
+ * brand switcher, Account) so brand identity is the same everywhere.
  *
- * Source ladder (same as the original Account.tsx logic, now shared):
- *   1. Clearbit crisp brand logo for the site's domain
- *   2. Google favicon fallback if Clearbit has none
- *   3. Initials avatar if there's no usable domain / both image sources fail
+ * Source ladder:
+ *   1. clients.logo_url: found on the client's own site by client-logo.js,
+ *      or pasted / uploaded in Account settings
+ *   2. Google's favicon service for the site's domain
+ *   3. DuckDuckGo's icon service
+ *   4. initials
+ *
+ * logo.clearbit.com used to be step 1 for every client. It stopped resolving
+ * (0 of 36 client domains, measured 2026-11-30), so it is gone. Google answers
+ * an unknown site with a 16 px grey globe and a 404; a browser may still paint
+ * that body, so any service image under 24 px is treated as a miss.
  */
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { logoSources } from '../lib/brandLogo'
 
 function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean)
@@ -16,46 +24,44 @@ function initials(name: string): string {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
 }
 
-function domainOf(url?: string | null): string | null {
-  if (!url) return null
-  try {
-    const u = url.includes('://') ? url : `https://${url}`
-    return new URL(u).hostname.replace(/^www\./, '')
-  } catch { return null }
-}
-
 export default function BrandLogo({
   name,
   website,
+  logoUrl,
   sizeClass = 'w-9 h-9',
   roundedClass = 'rounded-lg',
   textClass = 'text-xs',
 }: {
   name: string
   website?: string | null
+  logoUrl?: string | null
   sizeClass?: string
   roundedClass?: string
   textClass?: string
 }) {
-  const domain = domainOf(website)
-  const [src, setSrc] = useState<string | null>(domain ? `https://logo.clearbit.com/${domain}` : null)
+  const sources = useMemo(() => logoSources(logoUrl, website), [logoUrl, website])
+  const [idx, setIdx] = useState(0)
+  useEffect(() => { setIdx(0) }, [sources])
 
-  useEffect(() => {
-    setSrc(domain ? `https://logo.clearbit.com/${domain}` : null)
-  }, [domain])
-
-  const onError = () => {
-    if (domain && src && src.includes('clearbit')) {
-      setSrc(`https://www.google.com/s2/favicons?sz=128&domain_url=https://${domain}`)
-    } else {
-      setSrc(null)
-    }
-  }
+  const src = idx < sources.length ? sources[idx] : null
+  const isStored = !!logoUrl && src === logoUrl
+  const next = () => setIdx(i => i + 1)
 
   return (
     <span className={`${sizeClass} ${roundedClass} bg-accent-tint text-accent-ink ring-1 ring-accent-ink/25 flex items-center justify-center ${textClass} font-semibold shrink-0 overflow-hidden`}>
       {src
-        ? <img src={src} alt={name} onError={onError} className="w-full h-full object-contain bg-on-accent" />
+        ? <img
+            key={src}
+            src={src}
+            alt={name}
+            referrerPolicy="no-referrer"
+            onError={next}
+            onLoad={e => {
+              // A stored logo is trusted at any size; a service placeholder is not.
+              if (!isStored && e.currentTarget.naturalWidth > 0 && e.currentTarget.naturalWidth < 24) next()
+            }}
+            className="w-full h-full object-contain bg-on-accent"
+          />
         : initials(name)}
     </span>
   )

@@ -63,7 +63,7 @@ exports.handler = async (event) => {
     // non-existent column makes PostgREST reject the whole query -> null client ->
     // the "Your brand" bug. Select only real columns.
     const { data: client } = await supabase
-      .from('clients').select('name, brand_website').eq('id', client_id).single();
+      .from('clients').select('name, brand_website, logo_url').eq('id', client_id).single();
     // Brand Kit (colours / logo / CTA the user configured for AI Social).
     const sp = await ensureSocialProfile(supabase, client_id);
     const kit = (sp && typeof sp.brand_voice === 'object' && sp.brand_voice) || {};
@@ -73,12 +73,17 @@ exports.handler = async (event) => {
     const brand = client?.name || titleFromDomain(website) || 'Your brand';
     const cta = typeof kit.cta === 'string' ? kit.cta.trim() : '';
 
-    // Logo: the kit's explicit logo_url first, then the client's Clearbit logo.
+    // Logo: the kit's explicit logo_url first, then the client's stored logo
+    // (client-logo.js), then Google's favicon service. logo.clearbit.com was
+    // the old fallback; it stopped resolving (measured 2026-11-30).
     let logo = null;
     if (typeof kit.logo_url === 'string' && /^https?:\/\//i.test(kit.logo_url)) {
       logo = await fetchImage(kit.logo_url);
     }
-    if (!logo && website) logo = await fetchImage(`https://logo.clearbit.com/${website}?size=256`);
+    if (!logo && typeof client?.logo_url === 'string' && /^https:\/\//i.test(client.logo_url)) {
+      logo = await fetchImage(client.logo_url);
+    }
+    if (!logo && website) logo = await fetchImage(`https://www.google.com/s2/favicons?sz=256&domain_url=https://${website}`);
 
     // Palette: the kit's saved colours first; else auto-derive the accent from
     // the logo's dominant colour (so the card matches the brand even with no

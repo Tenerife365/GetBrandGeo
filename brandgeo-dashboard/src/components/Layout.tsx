@@ -1099,6 +1099,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             ref={pillRef}
             name={activeClient?.name ?? t.sidebar_selectClient}
             website={activeClient?.brand_website}
+            logoUrl={activeClient?.logo_url}
             groupLabel={isAdmin && activeClient ? CLIENT_GROUPS.find(g => g.key === clientBucket(activeClient))?.label : null}
             interactive={workspacePillInteractive}
             shortcut={isMac ? '\u2318K' : 'Ctrl K'}

@@ -10,6 +10,7 @@ import BrandLogo from './BrandLogo'
 export interface WorkspacePillProps {
   name:        string
   website?:    string | null
+  logoUrl?:    string | null
   /** Group label shown to admins only (Active, Research, ...). */
   groupLabel?: string | null
   /** Subtitle for a static identity. */
@@ -22,7 +23,7 @@ export interface WorkspacePillProps {
 }
 
 const WorkspacePill = forwardRef<HTMLButtonElement, WorkspacePillProps>(function WorkspacePill(p, ref) {
-  const logo = <BrandLogo name={p.name} website={p.website} sizeClass="w-9 h-9" roundedClass="rounded-lg" textClass="text-xs" />
+  const logo = <BrandLogo name={p.name} website={p.website} logoUrl={p.logoUrl} sizeClass="w-9 h-9" roundedClass="rounded-lg" textClass="text-xs" />
 
   if (!p.interactive) {
     return (

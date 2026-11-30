@@ -12,7 +12,7 @@ import {
   Archive, AlertTriangle,
 } from 'lucide-react'
 import { supabase, isDemoMode } from '../lib/supabase'
-import { useClient } from '../lib/clientContext'
+import { useClient, type Client } from '../lib/clientContext'
 import { PLAN_LABELS, PLAN_ORDER, featureUnlockPlan, type Plan, isInternalResearch, INTERNAL_RESEARCH_LABEL, INTERNAL_RESEARCH_PLAN_SOURCE, RESEARCH_CATEGORY } from '../lib/planConfig'
 import { PageTitle } from '../components/Typography'
 import {
@@ -23,6 +23,7 @@ import { locationLabel, promptCountLabel } from '../lib/locations'
 import { MARKETS } from '../lib/markets'
 import { buildMarketOptions, buildRegionOptions } from '../lib/marketOptions'
 import BrandLogo from '../components/BrandLogo'
+import BrandLogoSettings from '../components/BrandLogoSettings'
 import PromotionsPanel from '../components/PromotionsPanel'
 import McpAccessSection from '../components/McpAccessSection'
 
@@ -363,13 +364,20 @@ function LocationsSection({ plan, isAdmin, onUpgrade }: { plan: string; isAdmin:
 }
 
 export default function Account() {
-  const { activeClient, activeClientId, isAdmin, patchClient, activeBrandAccountKind } = useClient()
+  const { activeClient, activeClientId, isAdmin, patchClient, refreshClients, activeBrandAccountKind } = useClient()
   // Agency spec section 8, guard 1: self-serve billing only on a direct account.
   // 'agency', 'unknown' (loading or read error) and null (admin) all hide it.
   const selfServeBilling = activeBrandAccountKind === 'direct'
   const brandName = activeClient?.name ?? 'Your brand'
   const website = activeClient?.brand_website ?? null
   const domain = domainOf(website)
+  // Demo mode has no client row to patch, so the Brand logo card previews here.
+  const [demoLogo, setDemoLogo] = useState<Pick<Client, 'logo_url' | 'logo_source' | 'logo_checked_at'>>({ logo_url: null, logo_source: null, logo_checked_at: null })
+  const logo = isDemoMode ? demoLogo : {
+    logo_url: activeClient?.logo_url ?? null,
+    logo_source: activeClient?.logo_source ?? null,
+    logo_checked_at: activeClient?.logo_checked_at ?? null,
+  }
   const [email, setEmail] = useState('')
   const [sub, setSub] = useState<SubInfo | null>(null)
 
@@ -706,7 +714,7 @@ export default function Account() {
     <div className="p-4 sm:p-6 md:p-10 max-w-3xl mx-auto">
       {/* Header — brand identity: logo + name + site + plan */}
       <div className="flex items-center gap-4 mb-8">
-        <BrandLogo name={brandName} website={website} sizeClass="w-14 h-14" roundedClass="rounded-2xl" textClass="text-lg" />
+        <BrandLogo name={brandName} website={website} logoUrl={logo.logo_url} sizeClass="w-14 h-14" roundedClass="rounded-2xl" textClass="text-lg" />
         <div className="min-w-0">
           <PageTitle className="truncate">{brandName}</PageTitle>
           <p className="text-sm text-slate-400 mt-0.5 truncate flex items-center gap-2 flex-wrap">
@@ -732,6 +740,21 @@ export default function Account() {
           <Field icon={<CreditCard size={15} />}  label="Current plan" value={planLabel}   emptyLabel="Not set" />
         </div>
       </div>
+
+      {/* Brand logo: re-detect, paste a link, or upload (client-logo.js) */}
+      {(activeClient || isDemoMode) && (
+        <BrandLogoSettings
+          clientId={activeClient?.id ?? activeClientId}
+          name={brandName}
+          website={website}
+          logoUrl={logo.logo_url ?? null}
+          logoSource={logo.logo_source ?? null}
+          logoCheckedAt={logo.logo_checked_at ?? null}
+          isAdmin={isAdmin}
+          onChange={(cid, patch) => { if (isDemoMode) setDemoLogo(patch); else patchClient(cid, patch) }}
+          onBatchDone={() => { void refreshClients(activeClient?.id) }}
+        />
+      )}
 
       {/* Plan & billing */}
       <div className="bg-dark-800 rounded-xl p-6 mb-6">

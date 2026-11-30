@@ -472,3 +472,9 @@
 # under a 4s deadline plus one rate-limit RPC, so the 10s default is the ceiling.
 [functions."health"]
   timeout = 10
+
+# Client logo (docs/qa/client-logo-detection-2026-11-30.md). detect fetches the
+# client's home page and up to a dozen icon candidates; detect_missing runs it
+# for several clients inside a 19s budget. The 10s default would cut both off.
+[functions."client-logo"]
+  timeout = 26

@@ -86,7 +86,7 @@ export default function BrandSwitcher() {
             aria-expanded={open}
             aria-controls="brand-switcher-list"
           >
-            <BrandLogo name={activeClient?.name ?? '?'} website={activeClient?.brand_website} sizeClass="w-5 h-5" roundedClass="rounded-md" textClass="text-meta" />
+            <BrandLogo name={activeClient?.name ?? '?'} website={activeClient?.brand_website} logoUrl={activeClient?.logo_url} sizeClass="w-5 h-5" roundedClass="rounded-md" textClass="text-meta" />
             <span className="flex-1 text-left truncate">{activeClient?.name ?? t.sidebar_selectClient}</span>
             <ChevronDown size={13} className="text-ink-3 flex-shrink-0" />
           </button>
