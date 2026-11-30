@@ -57,46 +57,6 @@
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "What is llms.txt supposed to do?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "It is a proposed plain-text file, served at a site's root, that gives a condensed, curated summary of a site's most important pages in a format meant to be easier for a language model to parse than a full HTML crawl. It was proposed in 2024 as a suggested standard, similar in spirit to robots.txt or sitemap.xml, but it has no equivalent formal adoption by any search or AI company."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Does having an llms.txt file get you cited more by ChatGPT, Gemini, Claude or Perplexity?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "No disclosed study found in this research pass shows that it does. Adoption trackers report the file sitting on a minority of sites, commonly cited in the 9 to 16% range, and no matched-control test comparable to the schema-markup study covered in BG-038 has isolated a citation effect from adding one."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Why doesn't llms.txt work the way robots.txt does?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Robots.txt is honored by crawlers because search engines built compliance into their own crawling infrastructure decades ago and it became an enforced norm. Llms.txt has no equivalent commitment from OpenAI, Google, Anthropic or Perplexity; none of the major AI companies has published a statement that its crawlers fetch or parse the file, which is the structural reason adoption has not translated into a measured effect."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Should I remove my llms.txt file if I already have one?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "No. There is no shown harm in keeping it, and if crawler support improves later, sites that already have a maintained file are positioned to benefit immediately. The correction here is about priority, not about undoing the file: it should not be the first thing a resource-constrained team spends time on ahead of items with disclosed evidence behind them, like the earned-media finding in BG-035 or the freshness cadence in BG-069."
-      }
-    }
-  ]
-}
-  </script>
-  <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   "itemListElement": [
     {

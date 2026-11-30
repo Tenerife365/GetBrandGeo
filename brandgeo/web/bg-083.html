@@ -57,46 +57,6 @@
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "Is this the same problem as BG-049's coverage of Daydream and AI shopping agents?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "It's the tactical follow-on to it. BG-049 explains why being cited well in a conversational engine like ChatGPT and being surfaced by a shopping-specific agent are two different problems with two different mechanisms. This piece assumes that framing and answers a narrower question: once a brand has a partnership or feed relationship with a discovery or checkout layer, what specifically has to be true on the product page itself for an agent to parse and recommend it."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Does adding schema markup guarantee an AI shopping agent will recommend my product?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "No, and this piece doesn't claim that. Ahrefs' matched-control study, covered in BG-038 and BG-052, found adding JSON-LD schema produced no statistically significant citation increase in conversational AI answers. That finding is about chat citation, a different mechanism. For a shopping agent specifically, structured data is closer to a parsing requirement than a ranking signal: the agent needs a machine-readable price and availability status to act on at all, independent of whether structured markup increases the odds of being chosen."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "What is the Universal Commerce Protocol and why does it matter here?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "An open standard co-developed by Google and Shopify, announced January 2026, letting an AI agent complete checkout on a merchant's behalf without a person navigating the site. It matters to product-page readiness because a checkout-layer standard like this assumes the agent already has clean, structured data about what it's buying; a page that only communicates price or availability through prose or an image gives the agent nothing reliable to act on at the checkout step, even once discovery has already happened."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "What's the single most common failure on a product page for this?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Price, availability, or a key spec that only exists inside an image, a PDF, or a piece of client-side JavaScript that renders after the initial page load. An agent that doesn't execute that script or read that image sees a page with no usable answer to the exact question it needs answered."
-      }
-    }
-  ]
-}
-  </script>
-  <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   "itemListElement": [
     {

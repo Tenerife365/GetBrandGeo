@@ -56,46 +56,6 @@
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "What exactly counts as \"AI referral traffic\"?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "A visit where the referrer header, what shows up in an analytics tool as session source or medium, indicates the click originated from a standalone AI platform domain: chatgpt.com or chat.openai.com, gemini.google.com, claude.ai, or perplexity.ai. It requires an actual click-through. That makes it a fundamentally different, smaller thing than a mention with no click at all, the zero-click case covered in <a href=\"/bg-039.html\">BG-039</a>, and it explicitly excludes Google AI Overviews, which doesn't generate a separately trackable referral the way a standalone chat app does."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Will ChatGPT's 92.4% share of AI referral traffic last?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Probably not at that level indefinitely. Claude grew 64 times over the same 19-month window measured in this same report, admittedly from a very small base, and generative AI competition from Gemini and other assistants continues to intensify generally. A separate Similarweb measurement, using a different methodology and scope, found ChatGPT's worldwide web-traffic referral share falling from roughly 76% to about 53% over a comparable window, a real reminder that these percentages depend heavily on what exactly is being measured and shouldn't be treated as one settled number."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "How do I check how much AI referral traffic my own site actually gets?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "In GA4, open the Traffic Acquisition report and look at Session source or Session source/medium, or filter by hostname referrer, for the five domain patterns: chatgpt.com, chat.openai.com, gemini.google.com, claude.ai, and perplexity.ai. Segment that traffic out and look at its trend and its conversion behavior separately from the rest of your organic traffic."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Does this number include Google AI Overviews traffic?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "No. Previsible's stated methodology explicitly excludes AI Overviews, because it doesn't generate a standalone, separately trackable referral the way a dedicated chat platform does. That means the true scope of AI-influenced traffic, including whatever click volume Overviews itself sends, is understated by this framing, not overstated. It's a real gap in the measurement, worth knowing before treating this number as the complete picture."
-      }
-    }
-  ]
-}
-  </script>
-  <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   "itemListElement": [
     {

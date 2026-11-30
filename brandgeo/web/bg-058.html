@@ -57,46 +57,6 @@
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "Did Google explain why it removed FAQ rich results?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "No. Per Search Engine Journal's coverage, Google didn't publish a blog post or state a reason. It added a deprecation notice to the top of its FAQ structured data developer documentation on 7 May 2026, and the removal proceeded in three phases from there: the visible rich result stopped appearing that day, Search Console's FAQ reporting and the Rich Results Test lost support in June 2026, and Search Console API support for it ends in August 2026."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Should I remove FAQPage schema from my site now?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "There's no need to. FAQPage remains valid Schema.org markup and doesn't cause errors or warnings by staying on a page. What it no longer does is produce the visible dropdown in Google's results."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Does FAQ schema still help me get cited by AI engines?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "No good disclosed evidence says it does. Ahrefs' matched-control test of 1,885 pages that added JSON-LD schema, covered in full in <a href=\"/bg-038.html\">BG-038</a>, found no statistically significant citation increase on Google AI Overviews, Google AI Mode, or ChatGPT, with AI Overviews citations actually falling. That study covered JSON-LD schema broadly, not FAQPage specifically, and no disclosed study since has isolated FAQPage alone and found a citation lift."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "If it doesn't help SERP display or AI citation, why does this site still use FAQPage JSON-LD?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Because the two findings above rule out one specific benefit each, not the format itself. FAQPage markup structures content into clean, discrete question and answer pairs, which is a legible shape for any reader parsing the page directly, human or machine, and per the schema study above it carries no measured downside. This site keeps using it as a zero-cost content-structure habit, not as a claimed citation lever, and says so plainly rather than implying otherwise."
-      }
-    }
-  ]
-}
-  </script>
-  <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   "itemListElement": [
     {

@@ -57,46 +57,6 @@
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "Do ChatGPT, Gemini, Perplexity and Claude all retrieve web sources the same way?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "No. Each uses a genuinely different architecture: ChatGPT's citation model is binary with no ranked position, Gemini grounds through Google Search under a usage-based pricing model, Perplexity runs its own multi-API retrieval and three-layer reranking pipeline against a large claimed index, and Claude runs web search as a cloud-side Server Tool backed by Brave Search rather than a direct Google or Bing connection."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "How does Gemini's web search grounding get billed, and why does that matter?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Since January 5, 2026, Google bills Grounding with Google Search on a usage basis, $14 per 1,000 search queries, replacing a flat $35 per 1,000 prompts. The distinction matters because a single prompt can trigger more than one billable search if the model decides to issue several, so prompt volume and search volume are no longer the same number."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Does Claude search the web directly through Google?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "No. Claude's web search runs as a Server Tool that Anthropic operates in the cloud, and results are reported to come from Brave Search rather than a direct connection to Google or Bing. The newer web_search_20260209 tool version, available on Claude 4.6 and later, adds dynamic filtering, letting Claude write code to filter search results before they enter its context rather than reading everything retrieved."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Can I use the same GEO strategy for every AI engine?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Not without adjustment. Four genuinely different retrieval architectures mean content structured for one engine's mechanics does not automatically transfer to another's. What makes a page easy for Perplexity's reranking pipeline to surface is not necessarily what makes it easy for Gemini's grounding call to retrieve, or for Claude's dynamic filtering to keep in context."
-      }
-    }
-  ]
-}
-  </script>
-  <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   "itemListElement": [
     {

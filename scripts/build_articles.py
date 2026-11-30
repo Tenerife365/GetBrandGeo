@@ -213,15 +213,11 @@ def render(a):
         "about": a["about"],
     }
     blocks = [json.dumps(ld, indent=2, ensure_ascii=False)]
-    if a.get("faq"):
-        blocks.append(json.dumps({
-            "@context": "https://schema.org", "@type": "FAQPage",
-            "mainEntity": [
-                {"@type": "Question", "name": q,
-                 "acceptedAnswer": {"@type": "Answer", "text": ans}}
-                for q, ans in a["faq"]
-            ],
-        }, indent=2, ensure_ascii=False))
+    # No FAQPage block (audit fix 5, 2026-12-02). The template never renders
+    # a["faq"] on the page, and Google's structured data policy forbids
+    # marking up content readers cannot see. Keep the "faq" data in the
+    # content files; emit FAQPage again only together with a visible FAQ
+    # section that prints the same questions and answers.
     blocks.append(json.dumps({
         "@context": "https://schema.org", "@type": "BreadcrumbList",
         "itemListElement": [
