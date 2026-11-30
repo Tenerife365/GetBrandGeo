@@ -87,8 +87,9 @@
 const { createClient } = require('@supabase/supabase-js')
 const { corsHeaders, preflight, err, isInternalCaller } = require('./_prospect_guard')
 
-// Screening depth runs at most 4 prompts x 2 engines, so at most 8 flags and
-// therefore at most 8 distinct names - the cap never bites on a public audit.
+// Screening depth runs at most 4 prompts x 1 engine since 2026-11-30 (it was
+// 2 engines), so at most 4 flags and 4 distinct names on a new public audit;
+// older rows carry up to 8. The cap never bites on a public audit.
 // It exists so a FULL-depth row (6 prompts x 5 engines = up to 30 flags) cannot
 // make an ungated payload grow without bound. `competitor_count` always reports
 // the true distinct total, so the cap hides names but never misstates a number.

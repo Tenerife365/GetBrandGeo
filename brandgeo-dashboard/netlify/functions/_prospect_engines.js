@@ -394,7 +394,12 @@ const ALL_CALLERS = {
   google_ai:  (p) => callGoogleAiMode(p),
 }
 
-const SCREENING_ENGINES = ['gemini', 'perplexity']
+// The public free check asks Gemini only (Constantin, 2026-11-30: "Change the
+// free check to Gemini only"), so the homepage line "Free check: Gemini" is
+// true. Perplexity stays in FULL_ENGINES and in the paid plans. With one
+// engine, a Gemini timeout or quota error now blanks the whole scorecard, not
+// half of it: see the callGemini fallback chain above.
+const SCREENING_ENGINES = ['gemini']
 const FULL_ENGINES       = ['chatgpt', 'gemini', 'claude', 'perplexity', 'google_ai']
 
 // ─── Cost estimation ──────────────────────────────────────────────────────────
