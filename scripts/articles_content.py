@@ -4359,75 +4359,92 @@ ARTICLES.append(dict(
 
 # ---------------------------------------------------------------- BG-088
 ARTICLES.append(dict(
-    slug="bg-088", bid="BG-088", date="2026-08-14", modified="2026-12-03", date_label="August 14, 2026", read=8,
-    tags=["Competitive Landscape", "Buyer Guide", "Comparison"],
-    title="Three AI Visibility Tools Compared: Which Fits Your Budget",
-    h1="Three AI Visibility Tools Compared. <em>Which Fits Your Budget</em>",
-    h1_plain="Three AI Visibility Tools Compared: Which Fits Your Budget",
-    subtitle="Three vendors, three different budgets and buyer types: an enterprise vendor valued at $1 billion, a Berlin-based tool founded in 2025 and a bootstrapped Austrian tool. A side-by-side roundup of pricing, engine coverage and buyer fit.",
-    meta_desc="Three AI visibility tools compared: pricing, engine coverage, funding and which buyer each one fits, from public vendor pages as of August 2026.",
-    og_desc="One is an enterprise vendor valued at $1 billion. One is a Berlin-based tool with 6 models on every tier. One starts at $29 a month. Here's the roundup.",
-    ld_desc="A roundup comparison of three AI visibility tools, an enterprise vendor, a Berlin-based tool and a bootstrapped Austrian tool, covering pricing, engine coverage, funding, and buyer fit, sourced from public vendor pricing pages and funding announcements.",
-    keywords="ai visibility tool comparison, best ai visibility tool 2026 comparison, geo tool comparison 2026, ai visibility monitoring vendors compared, ai visibility tool pricing, geo tool budget",
-    about=["Competitive Analysis", "AI Visibility Monitoring", "SaaS Buying Guide", "Generative Engine Optimization"],
-    findings=[("$99", "The enterprise vendor's Starter monthly price as published in August 2026; the vendor retired the plan in September 2026"),
-              ("$95", "The Berlin-based tool's published Starter monthly price, vendor-disclosed"),
-              ("$29", "The Austrian tool's published Lite monthly price, vendor-disclosed, before any engine add-ons"),
-              ("$1B", "The enterprise vendor's valuation at its reported February 2026 Series C, per funding announcements")],
-    faq=[("What does each of the three cost to start with?",
-          "The Austrian tool's Lite plan is published at $29/month for 15 prompts, against a $95/month Starter tier for the Berlin-based tool. It only ships with 4 core engines by default, ChatGPT, Google AI Overviews, Perplexity, and Copilot, with Gemini, Google AI Mode, and Claude priced as separate add-ons, which can push the real monthly cost well past the headline figure once those are added."),
-         ("How many AI engines does each one cover out of the box?",
-          "The enterprise vendor claims 10 engines per its own vendor page, though that figure is a vendor claim rather than an independently audited count. The Berlin-based tool publishes 6 models included on every tier with no add-on gating. The Austrian tool includes 4 core engines by default and sells 3 more as paid add-ons."),
-         ("How fast is the Berlin-based tool growing?",
-          "The growth figures are reported, not company-disclosed. Sifted reported the company was raising a round targeting a $200 million valuation on the back of reported $10 million ARR roughly 16 months after founding, citing unnamed sources. It does publicly claim 3,000-plus teams as customers, including Zalando, Attio, and Wix. Treat the valuation and ARR figures as reported, not confirmed."),
-         ("Should I just pick the one with the biggest funding round?",
-          "Not necessarily. Funding size says more about a vendor's staying power and pace of feature development than about whether its specific engine coverage and pricing tier fit your budget today. The enterprise vendor's scale fits an enterprise buyer with a wide brief; a smaller team is often better served checking whether the $95 or $29 entry tiers of the other two already cover what it actually needs.")],
-    related=[("/bg-036.html", "BG-036", "The Real GEO Tool Buyer's Guide: 13 Vendors, Actual Pricing, and the Costs Nobody Puts in the Headline",
-              "The full 13-vendor comparison this three-way roundup is drawn from, for anyone shopping beyond these three."),
-             ("/bg-042.html", "BG-042", "The GEO Funding Boom, Mapped",
-              "Where the enterprise vendor's and the Berlin-based tool's funding rounds sit against the rest of the category's venture money."),
-             ("/bg-089.html", "BG-089", "The Real Cost of Starting at Dollar X: What GEO Tools Charge Once You Add Credits",
-              "Why the headline prices in the table below rarely match what a real account ends up paying.")],
-    cta_h="See what a free check costs before comparing paid tiers",
-    cta_p="Run your own brand through several AI engines at once, free, no signup, before you commit a budget line to any vendor on this page.",
-    body="""  <p>Which of these three AI visibility tools fits depends on the budget line. An enterprise vendor valued at $1 billion claims 10 engines. A Berlin-based tool founded in 2025 includes 6 models on every tier, so the bill stays flat. A bootstrapped Austrian tool founded in 2024 starts at $29/month, with some engines sold as add-ons. All three come up in "best GEO tool" searches, and this page puts them side by side.</p>
+    slug="bg-088", bid="BG-088", date="2026-08-14", modified="2026-12-03", date_label="August 14, 2026", read=6,
+    tags=["Market Map", "Buyer Guide", "Pricing"],
+    title="Which AI Visibility Tool Fits Your Budget?",
+    h1="Which AI Visibility Tool Fits Your Budget? <em>What Each Price Band Buys</em>",
+    h1_plain="Which AI Visibility Tool Fits Your Budget? What Each Price Band Buys",
+    seo_title="Which AI Visibility Tool Fits Your Budget?",
+    subtitle="Published prices for AI visibility tools start at $50 a month and run up to a custom quote for one vendor's top plan. Here is what three vendors' own pricing pages say each price band buys, and the questions that tell you which band you need.",
+    meta_desc="What AI visibility tools cost, read from three vendors' pricing pages on 30 November 2026: what each price band buys, and how to pick the band you need.",
+    og_desc="From a $50 prompt package to one vendor's custom quote: what three AI visibility vendors' own pricing pages say each budget buys, checked 30 November 2026.",
+    ld_desc="A budget guide to AI visibility tools: three price bands read from three vendors' own pricing pages on 30 November 2026, with the questions that decide which band a buyer needs.",
+    keywords="ai visibility tool pricing, ai visibility tool budget, how much does an ai visibility tool cost, geo tool pricing 2026, ai search monitoring cost",
+    about=["AI Visibility Monitoring", "SaaS Buying Guide", "Pricing", "Generative Engine Optimization"],
+    findings=[("$50", "a month for the smallest custom prompt package on Vendor C's pricing page, sold without its SEO suite"),
+              ("$295", "a month for Vendor A's entry plan when billed annually, after a 7 day free trial"),
+              ("$699", "a month for all of Vendor C's AI platform indexes, on top of a paid plan of its SEO suite"),
+              ("Custom", "Vendor A's Enterprise price: no figure on the page, and the plan starts with a demo")],
+    faq=[("How much does an AI visibility tool cost per month?",
+          "On the three pricing pages we read on 30 November 2026, entry prices ran from $50 a month for a custom prompt package and EUR 64 a month for an entry plan (EUR 80 also shown, by billing period) to $295 a month billed annually. Mid plans were $999 a month, or $699 a month for a full set of AI platform indexes on top of an SEO suite plan. Vendor A's Enterprise plan was a custom quote after a demo."),
+         ("What decides which price band I need?",
+          "Three things: which AI engines your buyers use, how many prompts you need to track, and whether you need extras such as exports, an API or attribution. On Vendor A's page, engine count grows with the plan: 5 engines on its entry plan, 8 on its mid plan and up to 14 on Enterprise."),
+         ("Can I try an AI visibility tool before paying?",
+          "On the three pages we read, yes, in different ways. Vendor A offers a 7 day free trial on its entry plan and asks for a card at sign up; its higher plans start with a demo. Vendor B lists a 14 day free trial. Vendor C offers a free AI visibility preview. BrandGEO's free check shows how Gemini answers about your brand, with no credit card required."),
+         ("Is the headline price what I will pay?",
+          "Check the billing period and the usage rules. Vendor A's entry price is its annual billing rate. Vendor B shows EUR 64 and EUR 80 a month for the same entry plan, with a monthly or annual toggle, so check which one applies to you. Vendor C counts checks: one prompt on one platform in one location uses 1 check, a Claude check uses 8, and overage applies once the included checks are used.")],
+    related=[("/bg-089.html", "BG-089", "The Real Cost of Starting at Dollar X: What GEO Tools Charge Once You Add Credits",
+              "Why a headline price and a real monthly bill can differ once credits and engines are added."),
+             ("/bg-041.html", "BG-041", "How Many AI Engines Does a GEO Tool Actually Need to Cover?",
+              "How many engines your tracking needs, before you pay for more of them."),
+             ("/bg-036.html", "BG-036", "The Real GEO Tool Buyer's Guide",
+              "A wider buyer's guide to GEO tool pricing.")],
+    cta_h="Check where you stand before you set a budget",
+    cta_p="Before you pay for tracking, see how Gemini answers about your brand today. The free check needs no credit card.",
+    body="""  <p>An AI visibility tool fits your budget when its plan already covers the AI engines your buyers use, at the prompt volume you need, without add-ons you did not plan for. On three vendors' own pricing pages, read on 30 November 2026, prices started at $50 a month for a prompt package, and one vendor's top plan was a custom quote. What each band includes matters more than the headline figure.</p>
+
+  <p>Below are the three price bands those pages show, what each one buys, and the questions that tell you which band you are shopping in. The vendors are not named here; each is described by what its own page says.</p>
 
   <div class="callout">
-    <div class="callout-label">How this was researched</div>
-    <p>Pricing and positioning below are drawn from each vendor's own public pricing page and funding announcements, checked in a research pass dated <strong>13 August 2026</strong>, the same pass behind this site's full <a href="/bg-036.html">13-vendor buyer's guide</a>. Where a figure is a third-party estimate or a reported claim rather than a vendor-disclosed number, that is stated directly in the table notes and the FAQ above. Pricing in this category changes often; check each vendor's own page before budgeting against any number here.</p>
+    <div class="callout-label">How this was researched, and what it cannot tell you</div>
+    <p>We read the public pricing pages of three AI visibility vendors on <strong>30 November 2026</strong>: Vendor A, an AI visibility platform; Vendor B, the AI visibility product of an SEO software company; and Vendor C, an SEO suite that sells AI visibility both as an add-on and as standalone prompt packages. We did not buy or test any plan. Prices are as each page showed them that day, and they change often. Vendor C's figures are the USD prices on its AI visibility product page and its help center. BrandGEO sells a competing product; read this with that in mind.</p>
   </div>
 
-  <h2>Side by side</h2>
+  <h2>The three price bands, side by side</h2>
 
   <div class="compare-table-wrap">
   <table class="compare-table">
-    <thead><tr><th></th><th>Enterprise vendor</th><th>Berlin-based tool</th><th>Austrian tool</th></tr></thead>
+    <thead><tr><th></th><th>Under $100 a month</th><th>$100 to $1,000 a month</th><th>Custom quote</th></tr></thead>
     <tbody>
-      <tr><td>Positioning</td><td>Enterprise focus, 10 engines claimed</td><td>Mid-market, 6 models on every tier</td><td>Self-serve, $29/mo entry tier</td></tr>
-      <tr><td>Engines</td><td>10 claimed by vendor</td><td>6 models, included on every tier</td><td>4 core included, 3 sold as add-ons</td></tr>
-      <tr><td>Entry price</td><td>$99/mo Starter, retired Sep 2026</td><td>$95/mo Starter</td><td>$29/mo Lite (15 prompts)</td></tr>
-      <tr><td>Mid tier</td><td>$399/mo Growth, capped at 3 engines and 100 prompts, retired Sep 2026</td><td>$245/mo Pro</td><td>$189/mo Standard (100 prompts)</td></tr>
-      <tr><td>Funding / founded</td><td>$155M total, $1B valuation Feb 2026</td><td>$29.1M total, founded 2025</td><td>Bootstrapped, founded 2024</td></tr>
-      <tr><td>Best for</td><td>Large teams wanting 10 claimed engines from a vendor valued at $1B</td><td>Mid-market marketing or SEO teams weighing coverage against price</td><td>Budget-conscious solo operators and agencies, unlimited seats on every plan</td></tr>
+      <tr><td>What the pages showed</td><td>Vendor C: prompt packages from $50 a month, no SEO suite subscription required. Vendor B: entry plan from EUR 64 a month, EUR 80 also shown</td><td>Vendor A: $295 a month billed annually, then $999 a month. Vendor C: $199 a month for one AI platform index, $699 for all of them</td><td>Vendor A: Enterprise, no listed price, starts with a demo</td></tr>
+      <tr><td>Engines</td><td>The set each plan lists; check it before you pay</td><td>Vendor A: 5 on its entry plan, 8 on its mid plan</td><td>Vendor A: up to 14</td></tr>
+      <tr><td>Prompts</td><td>Vendor C: 2,500 checks on the $50 package</td><td>Vendor A: 110, then 250</td><td>Vendor A: tailored volume</td></tr>
+      <tr><td>How you start</td><td>Vendor B: 14 day free trial</td><td>Vendor A: 7 day free trial on the entry plan, card at sign up; demo for the mid plan</td><td>Demo</td></tr>
     </tbody>
   </table>
   </div>
 
-  <h2>The enterprise vendor: a $1 billion valuation</h2>
+  <h2>Under $100 a month: the questions you choose</h2>
 
-  <p>This vendor raised a reported $96 million Series C at a $1 billion valuation in February 2026. In August 2026 its own pricing page listed a $99/month Starter tier and a $399/month Growth tier capped at 3 engines and 100 prompts. Update, November 17, 2026: it retired both plans in September 2026. Its pricing page now shows a free 7-day Trial and an Enterprise plan marked Custom, with Enterprise pricing reported by third-party reviews, not published by the vendor, in the $2,000 to $5,000-plus a month range. Its differentiator is showing the literal AI answer text with a brand highlighted inside it, across the 10 engines it claims.</p>
+  <p>At the low end, two of the three vendors sell a small, defined package. Vendor C sells custom prompt packages from $50 a month, then $100 and $250, with 2,500, 7,000 and 25,000 checks, and says no subscription to its SEO suite is required. Vendor B lists its entry plan from EUR 64 a month, with EUR 80 shown beside it, a monthly or annual toggle (annual saves 20%) and a 14 day free trial.</p>
 
-  <h2>The Berlin-based tool: 6 models on every tier</h2>
+  <p>What this band buys is tracking of the questions you write, on the engines the plan covers. Check which engines those are before you pay. Vendor B's own page gives two answers on this: it lists Claude and Copilot in places, while its FAQ says both will be added soon.</p>
 
-  <p>Founded in Berlin in 2025, the tool publishes 6 models included on every tier with no engine paywalling, starting at $95/month for its Starter tier and running to $495/month for Advanced, with a separate agency-tier ladder up to $795/month. It publicly claims more than 3,000 teams as customers, including Zalando, Attio, Squarespace, and Wix. Sifted reported the company was raising toward a $200 million valuation on reported $10 million ARR roughly 16 months after founding, citing unnamed sources, a figure this piece treats as reported rather than confirmed.</p>
+  <h2>$100 to $1,000 a month: more engines, prompts and markets</h2>
 
-  <h2>The Austrian tool: a $29 entry price</h2>
+  <p>Vendor A's entry plan costs $295 a month when billed annually and tracks 5 engines and 110 prompts in 2 countries, after a 7 day free trial that asks for a card at sign up. Its mid plan costs $999 a month, tracks 8 engines and 250 prompts in 5 countries, adds exports, and starts with a demo. Vendor C sells AI platform indexes at $199 a month for one platform or $699 a month for all of them, including 2,500 custom prompt checks, on top of a paid plan of its SEO suite. Those indexes measure answers across its own database of 601 million+ prompts.</p>
 
-  <p>Bootstrapped and founded in Austria in 2024, it publishes a $29/month headline entry price for its Lite tier, with unlimited team seats on every plan, unusual in a category that typically meters by seat. The catch is engine coverage: 4 core engines ship by default, and Gemini, Google AI Mode, and Claude are each separate paid add-ons that can push a real monthly bill well past the $189/month Standard tier's headline number once added.</p>
+  <p>In this band the question moves from which prompts to track to which engines and markets you need. Gemini sits on Vendor A's mid plan, and Claude appears on its Enterprise list.</p>
+
+  <h2>Custom quotes: coverage, data access and support</h2>
+
+  <p>Vendor A's Enterprise plan has no listed price and starts with a demo. Its page lists up to 14 engines, an API, revenue attribution, Slack support, bi-weekly meetings and an AEO success strategist on that plan. Vendor A also sells separate agency plans, with a Growth plan shown at $275 a month, billed quarterly or annually.</p>
+
+  <p>A custom quote makes sense when you need what the lower bands leave out, such as an API for your own reporting or more than 8 engines. If you do not need those, start by comparing what the lower bands include.</p>
+
+  <h2>Five questions that pick the band</h2>
+
+  <ul>
+    <li><strong>Which engines do your buyers use?</strong> Count them, then read each plan's engine list. A plan that leaves out the engine your buyers use saves you nothing.</li>
+    <li><strong>How many questions do you need to track?</strong> Write the questions your buyers ask and count them before you compare allowances: 110 and 250 prompts on Vendor A's two listed plans.</li>
+    <li><strong>Monthly or annual?</strong> Vendor A's entry price is its annual rate. Vendor B shows two prices for the same entry plan, with a monthly or annual toggle.</li>
+    <li><strong>What uses up the allowance?</strong> On Vendor C, one prompt on one platform in one location uses 1 check, a Claude check uses 8, and overage applies once the included checks are used.</li>
+    <li><strong>Trial, demo or free preview?</strong> They are three different ways to start. Vendor A's trial covers its entry plan, Vendor B lists a 14 day trial, and Vendor C offers a free AI visibility preview.</li>
+  </ul>
 
   <div class="callout teal">
-    <div class="callout-label">Which one actually fits</div>
-    <p>If budget isn't the constraint and you want 10 claimed engines from a vendor valued at $1 billion, the enterprise vendor fits. If you're a mid-market team weighing price against coverage, the Berlin-based tool includes 6 models on every tier with no engine paywall, so the bill is easy to predict. If you're testing whether AI visibility monitoring is worth budgeting for at all, the Austrian tool's $29/month Lite tier is a low-cost way to find out, as long as you price in the add-ons before you commit.</p>
+    <div class="callout-label">What to do before you set a budget</div>
+    <p>Write down the engines and the questions that matter to your buyers, then price the lowest band that covers both. If you are not sure AI engines mention you at all, run a free check of your own domain before you commit a budget line.</p>
   </div>""",
 ))
 
@@ -4458,8 +4475,8 @@ ARTICLES.append(dict(
           "Check this explicitly. A monthly headline price sometimes only applies with annual billing, with the true month-to-month price meaningfully higher. Some vendors also require an annual contract to unlock the lowest published tier at all. This is one of the easiest details to miss on a pricing page skimmed quickly, and one of the easiest to ask a sales rep directly.")],
     related=[("/bg-036.html", "BG-036", "The Real GEO Tool Buyer's Guide: 13 Vendors, Actual Pricing, and the Costs Nobody Puts in the Headline",
               "The full vendor-by-vendor pricing pass this piece's figures are drawn from."),
-             ("/bg-088.html", "BG-088", "Three AI Visibility Tools Compared: Which Fits Your Budget",
-              "A concrete three-way example of headline prices that mean different things once engine coverage is factored in."),
+             ("/bg-088.html", "BG-088", "Which AI Visibility Tool Fits Your Budget?",
+              "What three vendors' pricing pages say each budget band buys, from a $50 prompt package to one vendor's custom quote."),
              ("/bg-041.html", "BG-041", "How Many AI Engines Does a GEO Tool Actually Need to Cover?",
               "The question worth answering before you find out which engines cost extra.")],
     cta_h="Start with a real number: zero",

@@ -463,15 +463,15 @@ make("og-bg-087.png", "BG-087 · Pre-Publish",
      ("0", "guarantee any single item carries on its own", "No promise of citation")],
     "Six Items, Checked Once")
 
-make("og-bg-088.png", "BG-088 · Vendor Comparison",
-    [[("Three AI Visibility", 'w')], [("Tools ", 'w'), ("Compared", 'g')]],
-    ["Three vendors, three very different",
-     "budgets. One side-by-side roundup."],
-    [("$99", "Enterprise vendor's Aug 2026 Starter price", "Plan retired Sep 2026"),
-     ("$95", "Berlin tool's published Starter monthly price", "Vendor-disclosed"),
-     ("$29", "Austrian tool's Lite price before add-ons", "Vendor-disclosed"),
-     ("$1B", "Enterprise vendor's valuation, Feb 2026 Series C", "Funding announcements")],
-    "Three Vendors Compared")
+make("og-bg-088.png", "BG-088 · Buyer Guide",
+    [[("Which Tool Fits", 'w')], [("Your ", 'w'), ("Budget", 'g')]],
+    ["What three vendors' pricing pages",
+     "say each budget band buys."],
+    [("$50", "Smallest custom prompt package, monthly", "Vendor C, 30 Nov 2026"),
+     ("$199", "One AI platform index, on a paid plan", "Vendor C, 30 Nov 2026"),
+     ("$295", "Entry plan, billed annually", "Vendor A, 30 Nov 2026"),
+     ("Custom", "Enterprise price, after a demo", "Vendor A, 30 Nov 2026")],
+    "Price Bands, Read From Vendor Pages")
 
 make("og-bg-089.png", "BG-089 · Pricing",
     [[("The Real Cost of", 'w')], [("Starting ", 'w'), ("At Dollar X", 'g')]],
