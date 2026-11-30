@@ -20,7 +20,78 @@
 
 ---
 
-## CURRENT STATE (newest entry 2026-11-26)
+## CURRENT STATE (newest entry 2026-11-30)
+
+### 2026-11-30: free check is Gemini only and gets the time it needs; engines that fail everywhere show as Paused (ed3cb07)
+
+**Three pushes this day touch the product, each on Constantin's own go typed in
+the BG-Master session.**
+- `430d7e6` with `42772be` ("Yes, push both now"): `SCREENING_ENGINES =
+  ['gemini']` in `_prospect_engines.js`, so the homepage line "Free check:
+  Gemini" is true. Perplexity stays in `FULL_ENGINES` and the paid plans.
+- `0f6bc6a` and `ed3cb07` ("Yes, push both"), one Netlify build. LIVE: `health`
+  answers `commit` ed3cb07, `built_at` 16:22:06Z, supabase, jobs and watchdog
+  ok.
+
+**Why the free check lost Gemini answers, measured.** Screening audits 121 to 125
+ran 16.7 to 22 s and answered 1 to 3 of 4 prompts; on 28 Sep one ran 8.9 s and
+answered 4 of 4. The screening `callGemini` gave each attempt 9 s and the chain
+18 s (the worker gives 20 s and 40 s). Grounded `gemini-2.5-flash` now often
+needs more than 9 s, so it was aborted and the ungrounded retry got the rest.
+The main collector's Gemini rows over 35 days were all ok, so it was never a
+key, quota or billing problem.
+
+**The fix, `0f6bc6a`.**
+- `callGemini(prompt, ctx, opts)`: the grounded request may use the whole budget
+  (20 s default); an ungrounded request starts beside it after 7 s, or at once
+  if the grounded one fails; the first answer wins and the other is aborted.
+  Quota or auth stops at once; a 404 moves to the next model. Details are
+  scrubbed of any `key=` before they are stored.
+- `audit-domain.js` works out the engine budget from the time already spent
+  (aim: row written by 24 s, 3 s kept for the competitor pass, budget 8 to
+  20 s), so it stays inside the 26 s wall. The competitor pass gets what is
+  left (fail-open).
+- Each screening run writes a per prompt, per engine outcome into
+  `generated_prompts` (`screening.gemini = { ok }` or `{ ok: false, reason,
+  detail }`). No migration. `get-audit-report` never returns that column, and
+  prompt reuse reads only `.text`.
+- `tests/screening_gemini_hedge.test.js`, 10 checks with a fake fetch.
+
+**Live check, audit 126, OUR TEST** (exclude it, and 125, from funnel counts):
+getbrandgeo.com, 4 of 4 prompts answered (125 got 2 of 4), 19.5 s request,
+16.5 s in the function, all four outcomes ok. ai_score 0: Gemini answered but
+never named the brand, a real result.
+
+**Paused engines, `ed3cb07`.** Ruling, Constantin via the hub: engines that do
+not work show slightly greyed as paused, "dar sa nu zicem ca nu avem credite".
+- Rule: `metrics.pausedEngines(rows, promptIds, engines)`: the newest attempt
+  failed on every active prompt that has one. It clears by itself on the next
+  ok row. Nothing is tied to a date or an engine name.
+- AI Visibility: card greyed, its pill reads "Paused" with "Temporarily paused.
+  Earlier results stay visible."; the matrix column and its cells are greyed.
+  Overview: the engine row greyed and "Paused"; the drawer adds the badge and
+  note. The old "Temporarily unavailable" / "No result yet" label reads
+  "Paused" too. Audit report: an unavailable engine reads "paused".
+- **No viewer copy may name credits, quota, billing or errors** for this state.
+  `tests/paused_engines.test.js` (7 checks) scans the copy.
+- Builds on `432b36c` (2026-11-24, last good result plus "Pending update"),
+  which is what "the ChatGPT fix" means.
+- Not checked by anyone: the screens signed in. By data, Paused shows now for
+  ChatGPT, Perplexity and Grok on clients 1, 2 and 54, and for ChatGPT on 5,
+  19, 52, 55, 56, 57, 81, 91 and 134.
+
+**OpenRouter, LIVE DEFECT, Constantin is checking the account.** Perplexity rows
+read `quota_exceeded` on every call from 14 Sep to 25 Oct, ok from 30 Oct
+17:10Z to 21 Nov 06:13Z, and failed on every call since (last 28 Nov). Grok, the
+same route: 191 quota errors and 58 ok since 16 Nov. Paid collection on both is
+failing for clients. Most likely the credit balance or a rate limit again; only
+the OpenRouter dashboard can confirm. ChatGPT has its own outage since 19 Nov
+(entry below). Paused clears on the first ok row after a top-up.
+
+**Worktree note.** A worktree has no `node_modules`; link it with a junction to
+the main checkout's (`New-Item -ItemType Junction`) before `tsc`, the build or
+tests that need `stripe` or `react`. `enqueue_history`, `explee_import`,
+`mcp_admin` and `phase2_collector_gate` fail the same way on the unchanged code.
 
 ### 2026-11-26: internal_research plan source LIVE (82bd965), migration applied and read back
 
