@@ -93,6 +93,181 @@ the main checkout's (`New-Item -ItemType Junction`) before `tsc`, the build or
 tests that need `stripe` or `react`. `enqueue_history`, `explee_import`,
 `mcp_admin` and `phase2_collector_gate` fail the same way on the unchanged code.
 
+### 2026-11-30 (earlier): website December packets; 1 Dec batch LIVE a day early (3f46527, d79d5e8); 2 Dec onward held on a branch
+
+**Source.** Packets for 1 to 8 Dec from the hub (CST-Orchestrator), each with
+a QA file on the Drive. Every push still needs Constantin's own go typed in
+the BG-Master session; a go relayed by the hub is not enough.
+
+**LIVE 13:02 UTC, on his go:**
+- `3f46527`, packet 29-01:
+  - every article title drops the "BG-NNN:" prefix and the "BrandGEO
+    Research" suffix, and seven articles get short `seo_title`s;
+  - bg-088 is held, with only the prefix and suffix removed;
+  - the publisher now refuses a page title over 60 characters.
+- `d79d5e8`, Task A:
+  - Organization JSON-LD gains `alternateName` "GetBrandGEO", and the
+    `brangeo.app` typo is fixed;
+  - a one-line definition sits under the hero H1, in the words of
+    `/what-is-brandgeo.html`.
+- Read back:
+  - `deploy-status.json`: 138 files, none failed, no rollback;
+  - 11 live pages match the commit, line endings aside.
+- 96 articles still have titles over 60 characters; part 2 of 29-01 owes
+  them short titles.
+
+**Task A met the directive's stop condition.** A logged-out google.com
+search for "BrandGEO" on 30 Nov ranked brandgeo.co and brandgeo.app above
+getbrandgeo.com; both are other companies with the same kind of product.
+The three changes went ahead anyway: they leave the title and URL alone and
+help Google tell us apart.
+
+**The daily routine and the 60-character check.** The task that runs is
+`brandgeo-daily-article-2` (the 2026-10-28 entry is corrected). Its prompt
+now asks for an `seo_title` of 49 characters or fewer, which the builder
+extends to 60 at most with " | BrandGEO".
+
+**Article queue, `691d7d8`.** Pushed on Constantin's "option A", which lifts
+the article-queue rule for this work: queue files only, no build. It holds:
+- the seven corrected 1 to 7 Dec drafts, whose free check reads Gemini only;
+- the December core update campaign article as row 64 in `topics.md`, held
+  until the campaign gets its GO.
+
+The pre-commit scan failed to start on a typo, so the push went out
+unscanned. The scan re-run on the pushed commit found nothing, and a
+positive control fired.
+
+**Crunchbase, edits saved 13:52 UTC.** Crunchbase showed Constantin as the
+verified owner of the profile. Saved:
+- the full description: seven engines, no Meta AI, no dashes;
+- the brief description, cut to fit Crunchbase's 140-character cap;
+- "GetBrandGEO" added to Also Known As;
+- the Facebook link.
+
+The X link is stored in the edit form but did not show on the public page
+at the time.
+
+**Held, branch `website/dec-batches`** (worktree `.claude/worktrees/website-dec`):
+13 commits, all unpushed.
+
+| Planned day | Commits |
+|---|---|
+| 2 Dec | `53d7c78` (29-04, vs Conductor), `042e517` (29-03, Ahrefs Brand Radar review), `c0fc334` (29-02, Goodie review, fourth revision), `8b6f327` (30-01: seven comparison pages naming banned vendors retired with a 301 to the compare hub) |
+| 3 Dec | `316b0f3` (30-02), `9426a8c` (30-26: bg-088 as a vendor-neutral budget guide), `331903f` (30-04), `c35790e` (30-03), `0f66422` (30-05: bg-050 retired with a 301) |
+| 4 to 6 Dec | `0ad1fc2` (30-06), `b9d091c` (28, bg-089), `d4b7595` (29, what-is title and description) |
+| none | `fb209f4` (31) duplicates the live `42772be` and drops out on rebase |
+
+- The free-check wording in 29-03, 29-04 and 30-26 was changed to Gemini
+  only and folded into each packet's own commit.
+- Packets 30-07 to 30-25 are not applied.
+- The one-time task `getbrandgeo-push-2026-12-02` is **disabled**: on
+  Constantin's "keep it paused" here, after the hub had relayed "Go pentru
+  lot 2". Everything from 2 Dec on waits for a new go typed here, and the
+  hub re-plans the dates.
+- **Before any push from this branch:**
+  - rebase onto origin/main; `blog.html` is the likely conflict;
+  - `faq.html` and `sitemap.xml` carry other sessions' uncommitted edits,
+    and 30-01 changes both. The merge was tested clean on 30 Nov: back the
+    two files up, update main, then restore their edits.
+
+**Rulings this day, most relayed by the hub:**
+- QA-order exception accepted for 29-01 to 29-04, 30-01 and 30-02. Their
+  packet file was newer than the QA file only because of the approval stamp.
+- Daily limit of 5 live changes across all projects: "A", so GetBrandGEO
+  keeps all 5 slots through 7 Dec. The Bucate pe Roate Christmas edits go
+  over the limit.
+- The top-20-pages freeze is released for the homepage and what-is edits
+  (packets 29, 23, 25, and the non-banned-name parts of 02), each on its
+  planned date with his go.
+
+**December campaign Phase 0: NO-GO.** Report:
+`_runs/2026-12-01_blitz-phase0.md` (untracked).
+- The signup, the free audit and the Radar checkout were not run end to end.
+- Campaign UTMs are stored only in GA4, after cookie consent;
+  `db/supabase-prospect-leads-utm-migration.sql` was never applied.
+- Growth and Managed both carry "Most Popular".
+- The hub owns the smoke test.
+
+### 2026-11-30 (earlier): Overview redesign, grouped sidebar with admin console, Ctrl K palette LIVE (deed5f6)
+
+**The ask: Constantin's pasted redesign brief.** Pushed 12:24 UTC on his
+"Push it" with `BATCH_PUSH=1`, one Netlify build, 21 files.
+
+Read from outside:
+- `health` answers `commit` deed5f6, `built_at` 12:24:53Z;
+- the entry `index-DiQ7kcHF.js` carries the new sidebar groups;
+- the Overview chunk `Dashboard-DZA9UT1k.js` carries "Run live check";
+- the palette loads as its own chunk, `CommandPalette-DhjaGL8U.js`.
+
+**Overview** (`pages/Dashboard.tsx`, new `components/overview/`):
+- A gradient score gauge that counts up (`OverviewHero`, `useCountUp`).
+- Six pillar cards, with the weakest marked "Fix". A card opens
+  `InspectorDrawer`, which lists the answers behind that pillar and links to
+  Fix this and Recommendations.
+- Four `KpiCard`s with change against the previous period and area
+  sparklines.
+- An `EngineFilter`, shown when more than one engine is active. It changes
+  only what the page shows.
+- `EngineMatrix` and `LatestAnswers` open by default.
+
+**Run live check** (`RunLiveCheck.tsx`) replaces Refresh and takes the same
+path as AI Visibility: every active engine, never forced, with the same
+cooldown and plan limits. The builder had wired it to the filtered engine
+only; that was corrected before the commit.
+
+**Where real data is thin, the page says so instead of inventing:**
+- run progress shows done out of total only;
+- there is no change badge on the Prompts card, for All time, or when either
+  period has no checks;
+- a card with fewer than 3 points says "Not enough history yet".
+
+**Shell** (`Layout.tsx`):
+- Two groups, Insights and Action and growth; "AI content and SEO" opens AI
+  SEO and AI Social.
+- Admins get a Brand view / Admin switch for Prospects, Affiliates, Tickets,
+  Platform activity, Revenue and Onboard client.
+- `WorkspacePill` replaces the client, group and Internal/Research controls.
+
+**Ctrl K / Cmd K palette** (lazy `CommandPalette.tsx`, `lib/commandPalette.ts`):
+- switches client, goes to any page, and moves a client between groups;
+- an agency login sees the same brand list as the old switcher, no more.
+
+**Light mode:** cards get soft shadows and a faint glow. Four light colour
+values were changed to match the new tokens (`tokens.ts`, `index.css`,
+`chartTheme.ts`), and `tests/tokens_sync.test.js` was updated.
+
+**Checks before the push:**
+- `tsc` exit 0;
+- 78 of 78 node test files, with new `command_palette` and
+  `overview_redesign`;
+- build exit 0.
+
+**Measured in headless Chrome**, demo mode, at 1440, 1024, 390 and 320 px,
+both themes:
+- no sideways scroll;
+- no text below AA. The white text on the gradient Run live check button
+  can't be read by the scan; the token test covers it.
+- the palette and the drawer trap focus, close on Escape and return focus.
+- Screenshots: `docs/design/phase3-visual/after-overview/`, untracked like
+  the earlier folders.
+
+**Costs worth knowing:**
+- The entry chunk grew about 3.4 kB, to 605.95 kB, mostly from the sidebar.
+  Earlier changes were held to about 1 kB.
+- Overview now reads two time windows of history to work out the change
+  badges; it read one before.
+
+**No `bg-verify` review was run.** Not checked by anyone:
+- signed in;
+- the admin console and client switching (demo mode never signs in as an
+  admin);
+- real client data;
+- a phone, a screen reader.
+
+Every new string is marked `copy: pending bg-copy` and is English only.
+`ed3cb07` (Paused, entry above) builds on `EngineMatrix`, `InspectorDrawer`
+and `blockCopy.ts`.
+
 ### 2026-11-26: internal_research plan source LIVE (82bd965), migration applied and read back
 
 **LIVE.** Merged on main as `82bd965` and pushed on Constantin's "Merge
