@@ -30,6 +30,7 @@ EXIT CODES
 """
 
 import argparse
+import html as htmllib
 import io
 import json
 import os
@@ -48,6 +49,7 @@ BLOG = "brandgeo/web/blog.html"
 SITEMAP = "brandgeo/web/sitemap.xml"
 LOG = "docs/growth/content/article-queue/publish-log.md"
 DASHES = re.compile("[\u2013\u2014]")
+TITLE_MAX = 60  # same limit as build_articles.TITLE_MAX
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
           "August", "September", "October", "November", "December"]
 ATTRIBUTION = "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
@@ -191,6 +193,14 @@ def validate_page(html, a):
             problems.append(f"internal link to a missing page: /{rel}")
     if f'og-{a["slug"]}.png' not in html:
         problems.append("OG image path missing")
+    titles = re.findall(r"<title>(.*?)</title>", html, re.S)
+    if len(titles) != 1:
+        problems.append(f"expected exactly 1 <title>, found {len(titles)}")
+    else:
+        visible = htmllib.unescape(titles[0])
+        if len(visible) > TITLE_MAX:
+            problems.append(f"<title> is {len(visible)} characters, over {TITLE_MAX}: "
+                            "give the article a shorter seo_title")
     return problems
 
 

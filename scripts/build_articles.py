@@ -20,6 +20,7 @@ USAGE
 """
 
 import argparse
+import html
 import io
 import json
 import os
@@ -175,6 +176,25 @@ FOOTER = """<footer>
 </footer>"""
 
 
+TITLE_MAX = 60
+TITLE_SUFFIX = " | BrandGEO"
+
+
+def page_title(a):
+    """The <title> text: topic first, no "BG-NNN:" prefix.
+
+    Uses the article's optional `seo_title`, else its headline. Appends
+    " | BrandGEO" only when the result still fits in TITLE_MAX characters
+    (counted on the visible text, entities decoded). A long headline with no
+    `seo_title` stays over the limit; give it a `seo_title` to fix that.
+    The H1, og:title, badge and breadcrumb keep the BG-NNN id.
+    """
+    base = a.get("seo_title") or a["title"]
+    if len(html.unescape(base + TITLE_SUFFIX)) <= TITLE_MAX:
+        return base + TITLE_SUFFIX
+    return base
+
+
 def render(a):
     slug = a["slug"]
     url = f"https://getbrandgeo.com/{slug}.html"
@@ -236,7 +256,7 @@ def render(a):
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{a['bid']}: {a['title']} | BrandGEO Research&trade;</title>
+  <title>{page_title(a)}</title>
   <meta name="description" content="{a['meta_desc']}">
   <meta name="keywords" content="{a['keywords']}">
   <meta property="og:title" content="{a['h1_plain']}: BrandGEO Research&trade;">
