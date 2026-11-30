@@ -180,6 +180,7 @@ dropped. 21 November has no row, so it takes any eligible topic left over (rule 
 | 49 | agent-specialties | ready (pre-checked 2026-11-11, buffer) | What AI engines say local real estate agents specialize in: luxury, first-time buyers, relocation, investors, condos |
 | 50 | draft-yearend-review | ready from 2026-12-01 (draft, rule 5) | Five things to gather from 2026 before an AI visibility line goes into the 2027 plan |
 | 51 | draft-measure-2027 | ready from 2026-12-02 (draft, rule 5) | Which AI visibility measures are worth funding in 2027, which are context, and which to leave out of the plan |
+| 64 | draft-core-update-checklist | hold (draft, rule 5, blitz GO pending) | What Google has said about the December 2026 core update, and a GEO readiness checklist for it |
 | 52 | draft-after-bfcm | ready from 2026-12-03 (draft, rule 5) | What AI engines say about a store's offers and policies after Black Friday and Cyber Monday, and how to test it |
 | 53 | draft-holiday-referrals | ready from 2026-12-04 (draft, rule 5) | What an AI referral line in holiday analytics can and cannot support in a year-end report |
 | 54 | draft-answers-log | ready from 2026-12-05 (draft, rule 5) | How to keep a before-and-after log of AI answers that still means something in January |
