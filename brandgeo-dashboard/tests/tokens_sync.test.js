@@ -121,9 +121,9 @@ const GLASS_TOKENS = [
   'grad-start', 'grad-mid', 'grad-end', 'glow', 'glow-strength',
   'glass-fill-top', 'glass-fill-bottom', 'glass-solid', 'glass-border', 'glass-border-strong',
   'glass-highlight', 'glass-shadow', 'glass-tile', 'glass-well', 'glass-well-shadow',
-  'glass-nav-top', 'glass-nav-bottom', 'aura-a', 'aura-b', 'row-hover',
+  'glass-nav-top', 'glass-nav-bottom', 'aura-a', 'aura-b', 'row-hover', 'grad-cyan',
 ]
-const TRIPLETS = ['grad-start', 'grad-mid', 'grad-end', 'glow', 'glass-solid', 'row-hover']
+const TRIPLETS = ['grad-start', 'grad-mid', 'grad-end', 'glow', 'glass-solid', 'row-hover', 'grad-cyan']
 for (const theme of ['dark', 'light']) {
   for (const name of GLASS_TOKENS) {
     check('glass token --' + name + ' declared in ' + theme, () => {
@@ -241,6 +241,22 @@ for (const theme of ['dark', 'light']) {
     const r = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
     if (r < 3) throw new Error(r.toFixed(2) + ':1')
   })
+}
+
+// Light mode contrast after the 2026-11 workspace shell change: meaningful text
+// 4.5:1, the cyan gauge stroke 3:1 on the surface.
+{
+  const L = cssTheme.light
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) }
+  for (const bg of ['canvas', 'surface', 'surface-2']) {
+    for (const fg of ['ink', 'ink-2', 'ink-3']) {
+      check('light --' + fg + ' on --' + bg + ' >= 4.5:1', () => {
+        const r = ratio(L[fg], L[bg]); if (r < 4.5) throw new Error(r.toFixed(2))
+      })
+    }
+  }
+  check('light --grad-cyan on --surface >= 3:1', () => { const r = ratio(L['grad-cyan'], L.surface); if (r < 3) throw new Error(r.toFixed(2)) })
+  check('light --line on --canvas is a visible hairline (>= 1.1:1)', () => { const r = ratio(L.line, L.canvas); if (r < 1.1) throw new Error(r.toFixed(2)) })
 }
 
 console.log(passed + ' passed, ' + failed + ' failed')

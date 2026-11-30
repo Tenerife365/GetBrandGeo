@@ -2,8 +2,8 @@ import { useState, useRef, useEffect, useMemo, lazy, Suspense, Component, type R
 import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import {
   LayoutDashboard, MessageSquare, Users, LogOut, BookText, Bot, Lightbulb,
-  ChevronDown, Moon, Sun, Globe2, Menu, X, UserPlus, Loader2,
-  StopCircle, DollarSign, Smile, CreditCard, User, Share2, FlaskConical, Lock, FileSearch,
+  ChevronDown, Moon, Sun, Menu, X, UserPlus, Loader2,
+  StopCircle, DollarSign, Smile, CreditCard, User, Share2, Lock, FileSearch,
   Eye, EyeOff, Layers, Star, Check, LifeBuoy, Target, Handshake, ArrowLeft, Receipt, Wallet, MousePointerClick, Ellipsis, Activity,
 } from 'lucide-react'
 import { supabase, isDemoMode } from '../lib/supabase'
@@ -12,17 +12,20 @@ import { useLocations, LocationFlag, SIDEBAR_VISIBLE_LOCATIONS, LOCATION_CHIP_MA
 import { locationLabel, promptCountLabel } from '../lib/locations'
 import { useClient } from '../lib/clientContext'
 import { hasFeature, PLAN_LABELS, type Plan, isInternalResearch, INTERNAL_RESEARCH_LABEL } from '../lib/planConfig'
-import { Building2 } from 'lucide-react'
 import SupportWidget from './SupportWidget'
-import BrandLogo from './BrandLogo'
+import WorkspacePill from './WorkspacePill'
+import { isTypingTarget, type PaletteWorkspace, type PaletteRoute, type PaletteAction } from '../lib/commandPalette'
 import BrandGeoMark from './BrandGeoLogo'
 import ClientBanner from './ClientBanner'
 import Badge from './ui/Badge'
 import SegmentedControl from './ui/SegmentedControl'
 import Combobox from './ui/Combobox'
 import MultiCombobox from './ui/MultiCombobox'
-// Non-admin brand switcher, lazy so its code stays out of the entry chunk.
-const BrandSwitcher = lazy(() => import('./BrandSwitcher'))
+// Command palette (workspace switcher + page jump), lazy so its code stays out
+// of the entry chunk. Mounted only after the first open. It replaces the old
+// admin client select and the agency BrandSwitcher in the sidebar; it lists
+// exactly the clients this login could already switch to (same `clients` source).
+const CommandPalette = lazy(() => import('./CommandPalette'))
 import Button from './ui/Button'
 import { SkeletonBlock } from './ui/skeletons'
 import { buildMarketOptions, buildRegionOptions } from '../lib/marketOptions'
@@ -106,12 +109,10 @@ const CLIENT_GROUPS: { key: ClientGroupKey; label: string }[] = [
   { key: 'research', label: INTERNAL_RESEARCH_LABEL },
   { key: 'archived', label: 'Archived' },
 ]
-// Customer-facing subscribers vs internal-use workspaces. Research (and archived)
-// are internal tooling (content generation / other purposes), NOT subscribers, so
-// they're pulled OUT of the customer switcher into a separate admin-only
-// "Internal / Research" control below it (2026-07-21, Constantin's call).
-const CUSTOMER_GROUP_KEYS: ClientGroupKey[] = ['active', 'free', 'test']
-const INTERNAL_GROUP_KEYS: ClientGroupKey[] = ['research', 'archived']
+// Routes that belong to the admin console. Landing on one selects the Admin
+// view of the sidebar; landing on a brand route selects Brand view.
+const ADMIN_ROUTE_PREFIXES = ['/prospects', '/affiliates', '/tickets', '/platform-activity', '/usage', '/onboard']
+const SIDEBAR_VIEW_KEY = 'brandgeo_sidebar_view_v1'
 
 // The end-of-run line. `done` from collectionContext counts jobs that ended
 // done OR failed; `failed` is the split, counted once for a completed run and
@@ -484,26 +485,8 @@ function LocationsBlock({ onNavigate }: { onNavigate: () => void }) {
   )
 }
 
-// Static brand identity (logo + name). Rendered for a single-brand member, and as
-// the Suspense fallback while the lazy BrandSwitcher chunk loads, so the sidebar
-// does not jump.
-function staticIdentity(client: NonNullable<ReturnType<typeof useClient>['activeClient']>) {
-  return (
-    <div className="mx-2 my-1.5 px-2 py-2 flex-shrink-0 sidebar-well">
-      <div className="flex items-center gap-2.5 px-1 py-1">
-        <BrandLogo name={client.name} website={client.brand_website} sizeClass="w-9 h-9" roundedClass="rounded-lg" textClass="text-xs" />
-        <span className="min-w-0 text-left">
-          <span className="block text-sm font-medium text-ink truncate">{client.name}</span>
-          <span className="block text-meta text-ink-3">Your dashboard</span>
-        </span>
-      </div>
-    </div>
-  )
-}
-
-// If the lazy BrandSwitcher chunk fails to load, keep the shell and show the
-// static identity instead of letting the app-level RouteBoundary replace the
-// whole page.
+// If the lazy command palette chunk fails to load, keep the shell instead of
+// letting the app-level RouteBoundary replace the whole page.
 class SwitcherBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
   state = { failed: false }
   static getDerivedStateFromError() { return { failed: true } }
@@ -518,11 +501,19 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const { collecting, progress, stopCollection, lastRunOutcome } = useCollection()
   const { timeRange, setTimeRange } = useTimeFilter()
   const [sidebarOpen, setSidebarOpen]   = useState(false)
-  const [showClients, setShowClients]   = useState(false)
   const [showLangs, setShowLangs]       = useState(false)
-  const [clientGroup, setClientGroup]   = useState<ClientGroupKey>('active')
   const [catSaving, setCatSaving]       = useState(false)
-  const [showInternal, setShowInternal] = useState(false)   // separate "Internal / Research" control
+  // Command palette: mounted (lazy chunk requested) only after the first open.
+  const [paletteOpen, setPaletteOpen]       = useState(false)
+  const [paletteMounted, setPaletteMounted] = useState(false)
+  // Admin only: which sidebar the admin sees. 'brand' = the client pages,
+  // 'admin' = the admin console. Persisted per browser; a stored value is read
+  // inside try/catch because storage can throw (private window, blocked data).
+  const [storedView, setStoredView] = useState<'brand' | 'admin'>(() => {
+    try { return window.localStorage.getItem(SIDEBAR_VIEW_KEY) === 'admin' ? 'admin' : 'brand' } catch { return 'brand' }
+  })
+  // The "AI content and SEO" parent: opened by the user, or by a child route.
+  const [contentOpen, setContentOpen] = useState(false)
   // Inline sidebar notice, replacing alert() (billing portal / category update
   // failures) -- a blocking native dialog stops the whole app dead for an
   // error a customer can just read and dismiss.
@@ -535,19 +526,16 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // Refs for the three dropdown menus below — used only to detect outside clicks
   // (Master-Dashboard-Polish Phase 5, keyboard/focus pass). None of these change the
   // existing toggle-on-click behavior, they just add the missing keyboard/click-away paths.
-  const clientMenuRef = useRef<HTMLDivElement>(null)
   const langMenuRef   = useRef<HTMLDivElement>(null)
-  const internalMenuRef = useRef<HTMLDivElement>(null)
 
   // The TRIGGER of each of those menus, plus the hamburger. Escape used to close
   // the menu and leave document.activeElement on BODY (measured), losing the
   // user's place entirely; closing the drawer with its X left focus on the X,
   // which is then at left: -57, off-screen inside the closed drawer. Both are
   // the same missing step: return focus to whatever opened the thing.
-  const clientBtnRef   = useRef<HTMLButtonElement>(null)
   const langBtnRef     = useRef<HTMLButtonElement>(null)
-  const internalBtnRef = useRef<HTMLButtonElement>(null)
   const hamburgerRef   = useRef<HTMLButtonElement>(null)
+  const pillRef        = useRef<HTMLButtonElement>(null)
 
   // Focus must move AFTER React commits, not during the event. While the drawer
   // is open the whole main column is inert, so the hamburger cannot take focus
@@ -600,9 +588,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     function handlePointerDown(e: MouseEvent) {
       const target = e.target as Node
-      if (showClients && clientMenuRef.current && !clientMenuRef.current.contains(target)) setShowClients(false)
       if (showLangs && langMenuRef.current && !langMenuRef.current.contains(target)) setShowLangs(false)
-      if (showInternal && internalMenuRef.current && !internalMenuRef.current.contains(target)) setShowInternal(false)
     }
     // Escape unwinds ONE layer at a time, innermost first: an open dropdown, else
     // the mobile drawer. Each hands focus back to its own trigger. A pointer
@@ -610,9 +596,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     // somewhere else and stealing focus back would be the worse behaviour.
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key !== 'Escape') return
-      if (showClients)   { setShowClients(false);   focusAfterCommit(clientBtnRef.current);   return }
       if (showLangs)     { setShowLangs(false);     focusAfterCommit(langBtnRef.current);     return }
-      if (showInternal)  { setShowInternal(false);  focusAfterCommit(internalBtnRef.current); return }
       if (sidebarOpen)   { setSidebarOpen(false);   focusAfterCommit(hamburgerRef.current);   return }
     }
     document.addEventListener('mousedown', handlePointerDown)
@@ -621,7 +605,26 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       document.removeEventListener('mousedown', handlePointerDown)
       document.removeEventListener('keydown', handleKeyDown)
     }
-  }, [showClients, showLangs, showInternal, sidebarOpen])
+  }, [showLangs, sidebarOpen])
+
+  // Cmd+K (Mac) or Ctrl+K (elsewhere) opens the palette. Ignored while focus is
+  // in a text field or contenteditable, unless the palette is already open (then
+  // it toggles it shut). Not offered in affiliate mode, where the sidebar is not
+  // about a client. The palette itself is only requested after the first open.
+  const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent || '')
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key.toLowerCase() !== 'k') return
+      if (!(isMac ? e.metaKey : e.ctrlKey)) return
+      if (e.altKey || e.shiftKey) return
+      if (!paletteOpen && isTypingTarget(document.activeElement as HTMLElement | null)) return
+      e.preventDefault()
+      setPaletteMounted(true)
+      setPaletteOpen(v => !v)
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [isMac, paletteOpen])
 
   // End-of-run notice. collectionContext writes lastRunOutcome exactly once
   // per run, in its finally block, from the poll's own final count. That is
@@ -671,71 +674,44 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const MOBILE_SLOTS = nav.slice(0, 4)
   const MORE_PATHS = ['/competitors', '/recommendations', '/prompts']
 
-  // Bucket clients once for both the customer switcher and the separate Internal control.
-  const groupedClients: Record<ClientGroupKey, typeof clients> = { active: [], free: [], test: [], research: [], archived: [] }
-  clients.forEach(c => { groupedClients[clientBucket(c)].push(c) })
-  const internalCount = INTERNAL_GROUP_KEYS.reduce((n, k) => n + groupedClients[k].length, 0)
-
-  // Desktop sidebar: same pages, grouped into sections for a stronger information hierarchy
-  // (Master-Redesign Phase 2, 2026-07-09 — see CLAUDE.md §7.4). Overview leads Insights since
-  // it's the "/" landing route; Onboard Client and Usage & Costs (both admin-only) are folded
-  // into Manage instead of their own standalone bordered blocks further down the sidebar.
-  // AI Social is a Growth+ feature; below that it's shown in the nav with a lock
-  // and routes to the upgrade screen. Admins always have access.
+  // Primary sidebar (calm shell): at most eight rows, two groups. Overview leads
+  // Insights. AI Social and AI SEO sit under one expandable parent so the list
+  // stays short; they keep their lock icons below Growth. Admins always have
+  // access. Support and My Profile live in the sidebar footer, not here.
   const socialLocked = !isAdmin && !hasFeature(activeClient?.plan ?? 'free', 'ai_social')
   const seoLocked    = !isAdmin && !hasFeature(activeClient?.plan ?? 'free', 'ai_seo')
 
-  const navGroups: { label: string; items: typeof nav }[] = [
-    {
-      label: 'Insights',
-      items: [
-        { to: '/',              icon: LayoutDashboard, label: t.nav_overview     },
-        { to: '/ai-visibility', icon: Bot,             label: t.nav_aiVisibility },
-        { to: '/sentiment',     icon: Smile,           label: t.nav_sentiment    },
-        { to: '/mentions',      icon: MessageSquare,   label: t.nav_mentions     },
-      ],
-    },
-    {
-      label: 'Strategy',
-      items: [
-        { to: '/competitors',     icon: Users,     label: t.nav_competitors     },
-        { to: '/recommendations', icon: Lightbulb, label: t.nav_recommendations },
-      ],
-    },
-    {
-      label: 'Manage',
-      items: [
-        { to: '/prompts', icon: BookText, label: t.nav_prompts },
-        // AI Social is customer-facing for every plan for now (AI-SOCIAL.md).
-        // Planned next: show it locked for plans that don't include it, with an
-        // add-feature / upgrade prompt, rather than hiding it.
-        { to: '/social', icon: Share2, label: 'AI Social' },
-        // AI SEO — the content-action layer (Growth+; below that shown locked,
-        // routing to the upgrade screen). Admins always have access.
-        { to: '/seo', icon: FileSearch, label: 'AI SEO' },
-        // One route for everyone, two views (Tickets.tsx). An admin sees the
-        // triage queue, which also holds BrandGEO's own internal work, so the
-        // label differs; a customer sees only its own requests. Deliberately
-        // NOT added to the mobile bottom bar, which is a fixed 7-icon strip:
-        // this is reachable on mobile through the same sidebar, via the
-        // hamburger menu.
-        { to: '/tickets', icon: LifeBuoy, label: isAdmin ? 'Tickets' : 'Support' },
-        // Admin-only sales CRM (replaces HubSpot). Same reasoning as Revenue
-        // and Onboard Client just below: not added to the mobile bottom bar
-        // (nav array above), which is a fixed 7-icon strip reserved for every
-        // client's core pages — every other admin-only route already follows
-        // this split, and it stays reachable on mobile through the sidebar
-        // drawer via the hamburger menu.
-        ...(isAdmin ? [{ to: '/prospects', icon: Target, label: t.nav_prospects }] : []),
-        // Admin-only affiliate programs (docs/affiliates/ADMIN-GUIDE.md). Same
-        // sidebar-only placement as Prospects, for the same reason.
-        ...(isAdmin ? [{ to: '/affiliates', icon: Handshake, label: 'Affiliates' }] : []),
-        // Sidebar only, not on the mobile bottom bar.
-        ...(isAdmin ? [{ to: '/platform-activity', icon: Activity, label: 'Platform activity' }] : []),
-        ...(isAdmin ? [{ to: '/usage', icon: DollarSign, label: 'Revenue' }] : []),
-        ...(isAdmin ? [{ to: '/onboard', icon: UserPlus, label: 'Onboard Client' }] : []),
-      ],
-    },
+  const insightItems: typeof nav = [
+    { to: '/',              icon: LayoutDashboard, label: t.nav_overview     },
+    { to: '/ai-visibility', icon: Bot,             label: t.nav_aiVisibility },
+    { to: '/mentions',      icon: MessageSquare,   label: t.nav_mentions     },
+    { to: '/sentiment',     icon: Smile,           label: t.nav_sentiment    },
+  ]
+  const actionItems: typeof nav = [
+    { to: '/competitors',     icon: Users,     label: t.nav_competitors     },
+    { to: '/recommendations', icon: Lightbulb, label: t.nav_recommendations },
+    { to: '/prompts',         icon: BookText,  label: t.nav_prompts         },
+  ]
+  // Children of the expandable parent. copy: pending bg-copy for the parent label.
+  const CONTENT_PARENT_LABEL = 'AI content and SEO'
+  const contentChildren: (typeof nav[number] & { locked: boolean })[] = [
+    { to: '/seo',    icon: FileSearch, label: 'AI SEO',    locked: seoLocked    },
+    { to: '/social', icon: Share2,     label: 'AI Social', locked: socialLocked },
+  ]
+  // Footer rows (not primary groups). One route for everyone, two views
+  // (Tickets.tsx): an admin sees the triage queue, a customer its own requests.
+  const supportItem = { to: '/tickets', icon: LifeBuoy, label: isAdmin ? 'Tickets' : 'Support' }
+  const profileItem = { to: '/account', icon: User, label: 'My Profile' }
+  // Admin console, shown instead of the brand pages in the Admin view. All
+  // sidebar only (not on the phone bar), as before. Real admin only: `isAdmin`
+  // is already false while an admin is viewing as a user.
+  const adminItems: typeof nav = [
+    { to: '/prospects',         icon: Target,     label: t.nav_prospects },
+    { to: '/affiliates',        icon: Handshake,  label: 'Affiliates' },
+    { to: '/tickets',           icon: LifeBuoy,   label: 'Tickets' },
+    { to: '/platform-activity', icon: Activity,   label: 'Platform activity' },
+    { to: '/usage',             icon: DollarSign, label: 'Revenue' },
+    { to: '/onboard',           icon: UserPlus,   label: 'Onboard client' },
   ]
 
   // Active nav state (dashboard-visual-system.md §4.2, replacing the old
@@ -754,6 +730,44 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // state moved instead (judgement call J6).
   const navItemClass = ({ isActive }: { isActive: boolean }) =>
     `nav-item${isActive ? ' is-active' : ''}`
+
+  // Command palette inputs. Everything here is derived from the same lists the
+  // sidebar and the old switchers used, so the palette cannot show a workspace
+  // or a route this login could not already reach.
+  const workspacePillInteractive = (isAdmin && clients.length > 0) || canSwitchClient
+  const openPalette = () => { setPaletteMounted(true); setPaletteOpen(true) }
+  const paletteWorkspaces: PaletteWorkspace[] = workspacePillInteractive
+    ? clients.map(c => {
+        const key = clientBucket(c)
+        return { id: c.id, name: c.name, group: key, groupLabel: CLIENT_GROUPS.find(g => g.key === key)?.label ?? key, website: c.brand_website }
+      })
+    : []
+  const paletteRoutes: PaletteRoute[] = [
+    ...insightItems.map(i => ({ to: i.to, label: i.label, section: 'Insights' })),
+    ...actionItems.map(i => ({ to: i.to, label: i.label, section: 'Action and growth' })),
+    ...contentChildren.map(i => ({ to: i.to, label: i.label, section: CONTENT_PARENT_LABEL, locked: i.locked })),
+    { to: supportItem.to, label: supportItem.label, section: 'Account' },
+    { to: profileItem.to, label: profileItem.label, section: 'Account' },
+    ...(isAdmin ? adminItems.map(i => ({ to: i.to, label: i.label, section: 'Admin console' })) : []),
+  ]
+  // Group change for the active workspace: the same updateClientCategory call
+  // the old Group select made, admin only.
+  const paletteActions: PaletteAction[] = isAdmin && activeClient && !catSaving
+    ? CLIENT_GROUPS.filter(g => g.key !== clientBucket(activeClient)).map(g => ({
+        id: `group:${g.key}`, label: `Move ${activeClient.name} to ${g.label}`, keywords: ['group', 'category', 'move'],
+      }))
+    : []
+  const runPaletteAction = async (actionId: string) => {
+    if (!isAdmin || !activeClient || !actionId.startsWith('group:')) return
+    const next = actionId.slice('group:'.length)
+    setCatSaving(true)
+    try { await updateClientCategory(activeClient.id, next) }
+    catch (err) {
+      console.error('[Layout] updateClientCategory failed:', err)
+      setSidebarNotice('Could not update the client group. Try again, and if it keeps failing contact support.')
+    }
+    finally { setCatSaving(false) }
+  }
 
   const handleLogout = async () => {
     if (!isDemoMode) await supabase.auth.signOut()
@@ -808,6 +822,18 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // about the client context changes; this is presentation only.
   const affiliateMode = pathname === '/affiliates' || pathname.startsWith('/affiliates/')
   const affiliateTab = affiliateTabOf(hash)
+  // Admin sidebar view. An admin route always selects Admin; otherwise the
+  // stored choice applies. Only a real admin who is not viewing as a user can
+  // see it, so `isAdmin` alone gates it (it is already false while viewing as).
+  const onAdminRoute = ADMIN_ROUTE_PREFIXES.some(pre => pathname === pre || pathname.startsWith(pre + '/'))
+  const sidebarView: 'brand' | 'admin' = !isAdmin ? 'brand' : onAdminRoute ? 'admin' : storedView
+  const chooseSidebarView = (v: 'brand' | 'admin') => {
+    setStoredView(v)
+    try { window.localStorage.setItem(SIDEBAR_VIEW_KEY, v) } catch { /* storage blocked: the choice just is not remembered */ }
+  }
+  // The content parent opens by itself while one of its children is the page.
+  const contentChildActive = pathname === '/seo' || pathname.startsWith('/seo/') || pathname === '/social' || pathname.startsWith('/social/')
+  const contentExpanded = contentOpen || contentChildActive
   const affiliateOverview = useAffiliateOverview()
   // Allowlist, not a blocklist. A route is listed only when its page really
   // changes with the window: Dashboard ('/', the Checks tile, sparklines and
@@ -867,7 +893,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // with no nav-group entry; its label is the one the sidebar's bottom actions
   // already use. The separator is a middle dot, never a dash.
   const navLabelByPath: Record<string, string> = { '/account': 'My Profile' }
-  navGroups.forEach(g => g.items.forEach(i => { navLabelByPath[i.to] = i.label }))
+  ;[...nav, ...insightItems, ...actionItems, ...contentChildren, ...adminItems, supportItem, profileItem]
+    .forEach(i => { navLabelByPath[i.to] = i.label })
   const pageLabel = navLabelByPath[pathname]
   useEffect(() => {
     document.title = pageLabel ? `${pageLabel} · BrandGEO` : 'BrandGEO Dashboard'
@@ -1064,191 +1091,121 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </nav>
         )}
 
-        {/* Nav links — grouped into sections (Master-Redesign Phase 2) */}
+        {/* Workspace identity. A login that can switch workspace gets a button
+            that opens the command palette; a single-brand viewer gets static
+            brand text. Not in affiliate mode, where the sidebar is not about a client. */}
+        {!affiliateMode && (workspacePillInteractive || (!isAdmin && activeClient)) && (
+          <WorkspacePill
+            ref={pillRef}
+            name={activeClient?.name ?? t.sidebar_selectClient}
+            website={activeClient?.brand_website}
+            groupLabel={isAdmin && activeClient ? CLIENT_GROUPS.find(g => g.key === clientBucket(activeClient))?.label : null}
+            interactive={workspacePillInteractive}
+            shortcut={isMac ? '\u2318K' : 'Ctrl K'}
+            expanded={paletteOpen}
+            onOpen={openPalette}
+          />
+        )}
+
+        {/* Admin only: Brand view / Admin console. Hidden while viewing as a user. */}
+        {!affiliateMode && isAdmin && (
+          <div className="px-3 pt-1 flex-shrink-0">
+            <SegmentedControl
+              className="w-full [&>button]:flex-1"
+              ariaLabel="Sidebar view" /* copy: pending bg-copy */
+              value={sidebarView}
+              onChange={(v: 'brand' | 'admin') => chooseSidebarView(v)}
+              options={[
+                { value: 'brand', label: 'Brand view' }, /* copy: pending bg-copy */
+                { value: 'admin', label: 'Admin' },      /* copy: pending bg-copy */
+              ]}
+            />
+          </div>
+        )}
+
+        {/* Nav links: two groups, or the admin console in the Admin view */}
         {!affiliateMode && (
         <nav className="flex-1 px-3 py-4 space-y-5 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Primary">
-          {navGroups.map(group => (
-            <div key={group.label}>
-              <div className="label-caps px-3 mb-1.5">
-                {group.label}
-              </div>
+          {sidebarView === 'admin' ? (
+            <div>
+              <div className="label-caps px-3 mb-1.5">Admin console</div>{/* copy: pending bg-copy */}
               <div className="space-y-0.5">
-                {group.items.map(({ to, icon: Icon, label }) => (
-                  <NavLink key={to} to={to} end={to === '/'}
-                    onClick={closeSidebar}
-                    className={navItemClass}
-                  >
+                {adminItems.map(({ to, icon: Icon, label }) => (
+                  <NavLink key={to} to={to} onClick={closeSidebar} className={navItemClass}>
                     <Icon size={16} />
                     {label}
-                    {to === '/social' && socialLocked && <Lock size={12} className="ml-auto !text-ink-3" />}
-                    {to === '/seo' && seoLocked && <Lock size={12} className="ml-auto !text-ink-3" />}
                   </NavLink>
                 ))}
               </div>
             </div>
-          ))}
+          ) : (
+            <>
+              <div>
+                <div className="label-caps px-3 mb-1.5">Insights</div>
+                <div className="space-y-0.5">
+                  {insightItems.map(({ to, icon: Icon, label }) => (
+                    <NavLink key={to} to={to} end={to === '/'} onClick={closeSidebar} className={navItemClass}>
+                      <Icon size={16} />
+                      {label}
+                    </NavLink>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <div className="label-caps px-3 mb-1.5">Action and growth</div>{/* copy: pending bg-copy */}
+                <div className="space-y-0.5">
+                  {actionItems.map(({ to, icon: Icon, label }) => (
+                    <NavLink key={to} to={to} onClick={closeSidebar} className={navItemClass}>
+                      <Icon size={16} />
+                      {label}
+                    </NavLink>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => setContentOpen(v => !v)}
+                    aria-expanded={contentExpanded}
+                    aria-controls="sidebar-content-children"
+                    className={`nav-item w-full${contentChildActive ? ' is-active' : ''}`}
+                  >
+                    <Layers size={16} />
+                    <span className="flex-1 text-left truncate">{CONTENT_PARENT_LABEL}</span>
+                    <ChevronDown size={13} className={`flex-shrink-0 transition-transform motion-reduce:transition-none ${contentExpanded ? 'rotate-180' : ''}`} aria-hidden="true" />
+                  </button>
+                  {contentExpanded && (
+                    <div id="sidebar-content-children" className="space-y-0.5 pl-4">
+                      {contentChildren.map(({ to, icon: Icon, label, locked }) => (
+                        <NavLink key={to} to={to} onClick={closeSidebar} className={navItemClass}>
+                          <Icon size={16} />
+                          {label}
+                          {locked && <Lock size={12} className="ml-auto !text-ink-3" aria-label="Locked on your plan" />}
+                        </NavLink>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </>
+          )}
         </nav>
         )}
-
-        {/* Client switcher: admin only, not in affiliate mode */}
-        {!affiliateMode && isAdmin && clients.length > 0 && (
-          <div className="mx-2 my-1.5 px-2 py-2.5 flex-shrink-0 sidebar-well">
-            <div className="label-caps px-1 mb-1.5">{t.sidebar_client}</div>
-            <div className="relative" ref={clientMenuRef}>
-              <button
-                ref={clientBtnRef}
-                onClick={() => {
-                  setShowClients(v => {
-                    const opening = !v
-                    // Open on the tab that holds the current client, so the switcher
-                    // shows where you already are.
-                    if (opening && activeClient) setClientGroup(clientBucket(activeClient))
-                    return opening
-                  })
-                  setShowLangs(false)
-                }}
-                className="side-row font-medium text-ink aria-expanded:bg-surface-3"
-                aria-haspopup="listbox"
-                aria-expanded={showClients}
-              >
-                <BrandLogo name={activeClient?.name ?? '?'} website={activeClient?.brand_website} sizeClass="w-5 h-5" roundedClass="rounded-md" textClass="text-meta" />
-                <span className="flex-1 text-left truncate">
-                  {clients.find(c => c.id === activeClientId)?.name ?? t.sidebar_selectClient}
-                </span>
-                <ChevronDown size={13} className="text-ink-3 flex-shrink-0" />
-              </button>
-              {showClients && (() => {
-                // Customer switcher shows ONLY subscriber buckets (active/free/test).
-                // Research + archived live in the separate Internal control below.
-                const tabs = CLIENT_GROUPS.filter(g => CUSTOMER_GROUP_KEYS.includes(g.key) && groupedClients[g.key].length > 0)
-                const current: ClientGroupKey = tabs.find(tb => tb.key === clientGroup)?.key ?? (tabs[0]?.key ?? 'active')
-                return (
-                  <div className="absolute bottom-full left-0 right-0 mb-1 bg-surface border border-line-2 rounded-control shadow-raised overflow-hidden z-50">
-                    <div className="flex flex-wrap gap-1 p-2 border-b border-line bg-surface-2" role="tablist">
-                      {tabs.map(g => (
-                        <button key={g.key}
-                          role="tab"
-                          aria-selected={current === g.key}
-                          onClick={() => setClientGroup(g.key)}
-                          className={`px-2 py-1 rounded text-meta font-medium transition-colors ${current === g.key ? 'bg-accent-tint text-accent-ink border border-accent-ink/40' : 'text-ink-2 hover:text-ink hover:bg-surface-3 border border-transparent'}`}
-                        >
-                          {g.label} <span className="opacity-60">{groupedClients[g.key].length}</span>
-                        </button>
-                      ))}
-                    </div>
-                    <div className="max-h-72 overflow-y-auto">
-                      {groupedClients[current].map(c => (
-                        <button key={c.id}
-                          onClick={() => { setActiveClientId(c.id); setShowClients(false) }}
-                          className={`flex items-center gap-2 w-full px-3 py-2 text-sm transition-colors ${c.id === activeClientId ? 'text-accent-ink bg-accent-tint' : 'text-ink-2 hover:bg-surface-2 hover:text-ink'}`}
-                        >
-                          <Building2 size={12} className="flex-shrink-0" />
-                          <span className="truncate">{c.name}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )
-              })()}
-            </div>
-
-            {/* Reclassify the current client's group (admin) */}
-            {activeClient && (
-              <div className="flex items-center gap-2 mt-2 px-1">
-                <span className="text-meta text-ink-3 flex-shrink-0">Group</span>
-                <select
-                  value={activeClient.category ?? 'active'}
-                  disabled={catSaving}
-                  onChange={async (e) => {
-                    const next = e.target.value
-                    setCatSaving(true)
-                    try { await updateClientCategory(activeClient.id, next) }
-                    catch (err) {
-                      // Driver message is logged for diagnosis, not shown -- it
-                      // can name internal tables and policies.
-                      console.error('[Layout] updateClientCategory failed:', err)
-                      setSidebarNotice('Could not update the client group. Try again, and if it keeps failing contact support.')
-                    }
-                    finally { setCatSaving(false) }
-                  }}
-                  className="tactile-btn-secondary flex-1 h-8 rounded-control px-2 text-meta text-ink-2 focus:border-accent-ink disabled:opacity-50"
-                  aria-label="Client group category"
-                >
-                  <option value="active">Active</option>
-                  <option value="free">Free</option>
-                  <option value="test">Test</option>
-                  <option value="research">Research</option>
-                  <option value="archived">Archived</option>
-                </select>
-              </div>
-            )}
-
-            {/* Internal / Research — a separate admin-only control, deliberately
-                kept OUT of the customer switcher above. These are internal-use
-                workspaces (content generation / research), not subscribers. */}
-            {internalCount > 0 && (
-              <div className="relative mt-2" ref={internalMenuRef}>
-                <button
-                  ref={internalBtnRef}
-                  onClick={() => { setShowInternal(v => !v); setShowClients(false) }}
-                  className="side-row text-meta"
-                  aria-haspopup="listbox"
-                  aria-expanded={showInternal}
-                  title="Internal research workspaces for content and other uses, not customer accounts"
-                >
-                  <FlaskConical size={12} className="flex-shrink-0" />
-                  <span className="flex-1 text-left">Internal / Research</span>
-                  <span className="opacity-60">{internalCount}</span>
-                  <ChevronDown size={12} className="text-ink-3 flex-shrink-0" />
-                </button>
-                {showInternal && (
-                  <div className="absolute bottom-full left-0 right-0 mb-1 bg-surface border border-line-2 rounded-control shadow-raised z-50 max-h-72 overflow-y-auto">
-                    {INTERNAL_GROUP_KEYS.map(key => groupedClients[key].length > 0 && (
-                      <div key={key}>
-                        <div className="label-caps px-3 pt-2 pb-1">
-                          {CLIENT_GROUPS.find(g => g.key === key)?.label}
-                        </div>
-                        {groupedClients[key].map(c => (
-                          <button key={c.id}
-                            onClick={() => { setActiveClientId(c.id); setShowInternal(false) }}
-                            className={`flex items-center gap-2 w-full px-3 py-2 text-sm transition-colors ${c.id === activeClientId ? 'text-accent-ink bg-accent-tint' : 'text-ink-2 hover:bg-surface-2 hover:text-ink'}`}
-                          >
-                            <Building2 size={12} className="flex-shrink-0" />
-                            <span className="truncate">{c.name}</span>
-                          </button>
-                        ))}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Brand identity for non-admins. A member with several brands gets the
-            lazy BrandSwitcher (agency spec 6.2); a single-brand member gets the
-            static identity (logo + name). The profile link stays the single
-            "My Profile" entry in the bottom actions. */}
-        {!affiliateMode && canSwitchClient && (
-          <SwitcherBoundary fallback={activeClient ? staticIdentity(activeClient) : null}>
-            <Suspense fallback={activeClient ? staticIdentity(activeClient) : null}>
-              <BrandSwitcher />
-            </Suspense>
-          </SwitcherBoundary>
-        )}
-
-        {!affiliateMode && !isAdmin && !canSwitchClient && activeClient && staticIdentity(activeClient)}
 
         {/* Locations: lists the client's locations and filters what the dashboard shows; client data, so not in affiliate mode */}
         {!affiliateMode && <LocationsBlock onNavigate={closeSidebar} />}
 
         {/* Bottom actions */}
         <div className="px-3 py-3 border-t border-line space-y-0.5 flex-shrink-0">
-          <NavLink to="/account" onClick={closeSidebar}
+          {/* Support and profile live here, not in the primary groups. In the
+              Admin view the console already lists Tickets. */}
+          {!affiliateMode && !(isAdmin && sidebarView === 'admin') && (
+            <NavLink to={supportItem.to} onClick={closeSidebar} className="side-row">
+              <supportItem.icon size={16} />
+              {supportItem.label}
+            </NavLink>
+          )}
+          <NavLink to={profileItem.to} onClick={closeSidebar}
             className="side-row">
-            <User size={16} />
-            My Profile
+            <profileItem.icon size={16} />
+            {profileItem.label}
           </NavLink>
           {/* Billing (only when the client has a Stripe subscription) stays its own row */}
           {!affiliateMode && activeClient?.stripe_customer_id && activeBrandAccountKind === 'direct' && (
@@ -1271,7 +1228,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             <div className="relative flex-1 min-w-0" ref={langMenuRef}>
               <button
                 ref={langBtnRef}
-                onClick={() => { setShowLangs(v => !v); setShowClients(false) }}
+                onClick={() => setShowLangs(v => !v)}
                 className="side-row tactile-btn-secondary"
                 aria-haspopup="listbox"
                 aria-expanded={showLangs}
@@ -1464,6 +1421,25 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           to fix, it is a decision to make, and the decision is that there is
           one assistant. */}
       {/* <SupportWidget /> */}
+
+      {paletteMounted && (
+        <SwitcherBoundary fallback={null}>
+          <Suspense fallback={null}>
+            <CommandPalette
+              open={paletteOpen}
+              onClose={() => setPaletteOpen(false)}
+              workspaces={paletteWorkspaces}
+              showGroupChips={isAdmin}
+              routes={paletteRoutes}
+              actions={paletteActions}
+              activeId={activeClientId}
+              onSelectWorkspace={setActiveClientId}
+              onNavigate={(to: string) => { setSidebarOpen(false); navigate(to) }}
+              onAction={runPaletteAction}
+            />
+          </Suspense>
+        </SwitcherBoundary>
+      )}
     </div>
   )
 }

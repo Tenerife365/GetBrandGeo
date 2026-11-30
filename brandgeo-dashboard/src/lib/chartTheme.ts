@@ -65,7 +65,7 @@ const DARK: ChartTheme = {
 }
 
 const LIGHT: ChartTheme = {
-  gridLine: '#e2e2ea',
+  gridLine: '#e4e7f0',
   axisInk: '#62626c',
   tooltipSurface: '#ffffff',
   tooltipBorder: '#cfcfda',

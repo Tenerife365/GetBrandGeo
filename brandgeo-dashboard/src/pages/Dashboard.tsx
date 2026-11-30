@@ -15,23 +15,23 @@ import { nextSeq, isStale } from '../lib/resultsGuards'
 import { readResultHistory } from '../lib/historyRead'
 import { formatAvgPosition } from '../lib/metrics'
 import {
-  buildDashboardView, DASHBOARD_HISTORY_COLUMNS,
-  type DashboardHistoryRow, type RecentEntry, type SparkPoint,
+  buildDashboardView, DASHBOARD_HISTORY_COLUMNS, deltaDirection, lowestPillar,
+  type DashboardHistoryRow, type PeriodDeltas, type PillarKey, type SparkPoint,
 } from '../lib/views/dashboardView'
 import LoadErrorCard from '../components/LoadErrorCard'
-import EngineChip from '../components/EngineChip'
 import {
-  Page, PageHeader, HeroAnswer, ScoreDial, Card, ReadoutRow, Stat, Meter, BarList, DataList,
-  Button, Badge, Disclosure, SkeletonHero, SkeletonReadout, SkeletonBlock, StatusGlyph, buttonClasses,
+  Page, PageHeader, HeroAnswer, Card, Badge, Button,
+  SkeletonHero, SkeletonReadout, SkeletonBlock, buttonClasses,
 } from '../components/ui'
-import { formatDate } from '../lib/format'
+import OverviewHero from '../components/overview/OverviewHero'
+import KpiCard, { type KpiDelta } from '../components/overview/KpiCard'
+import EngineFilter from '../components/overview/EngineFilter'
+import RunLiveCheck, { RunBlockNotice } from '../components/overview/RunLiveCheck'
+import EngineMatrix from '../components/overview/EngineMatrix'
+import LatestAnswers from '../components/overview/LatestAnswers'
+import InspectorDrawer, { type DrawerTarget } from '../components/overview/InspectorDrawer'
 import { useLocations } from '../lib/locationsContext'
 import { locationScopeLine } from '../lib/locations'
-
-const DIMENSION_LABELS: [keyof AiVisibilityDimensions, string][] = [
-  ['recognition', 'Recognition'], ['knowledge', 'Knowledge'], ['sentiment', 'Sentiment'],
-  ['accuracy', 'Accuracy'], ['reach', 'Reach'], ['consistency', 'Consistency'],
-]
 
 // Plain "X, Y and Z" join of the plan's real engine names, sourced from
 // ENGINE_META so it can never name an engine the plan does not run.
@@ -41,13 +41,6 @@ function joinEngineNames(ids: EngineId[]): string {
   if (names.length === 1) return names[0]
   if (names.length === 2) return `${names[0]} and ${names[1]}`
   return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
-}
-
-// Same bands the AI Visibility page uses for its score label.
-function scoreBand(score: number): { label: string; tone: 'pos' | 'warn' | 'neg' } {
-  if (score >= 60) return { label: 'Strong', tone: 'pos' }
-  if (score >= 35) return { label: 'Developing', tone: 'warn' }
-  return { label: 'Needs work', tone: 'neg' }
 }
 
 // Staggered reveal index for the first four top-level blocks (CSS keyframe, no motion import).
@@ -76,7 +69,7 @@ export default function Dashboard() {
   const activeEnginesKey = activeEngines.join(',')
   const { t } = useI18n()
   const { getStartDate, timeRange, setTimeRange } = useTimeFilter()
-  const { lastCompletedAt } = useCollection()
+  const { lastCompletedAt, clearBlockReason, runCollection } = useCollection()
   const brandName = activeClient?.name ?? 'your brand'
   const greeting = (() => {
     const h = new Date().getHours()
@@ -89,6 +82,16 @@ export default function Dashboard() {
   const [historyFailed, setHistoryFailed] = useState(false)
   const [topRecs, setTopRecs]     = useState<TopRec[]>([])
   const [recsLoaded, setRecsLoaded] = useState(false)
+  const [engineFilter, setEngineFilter] = useState<string | null>(null)
+  const [drawer, setDrawer] = useState<DrawerTarget | null>(null)
+  const triggerRef = useRef<HTMLElement | null>(null)
+
+  // Window length in days (null is all time). The history read covers twice the
+  // window so the previous equal-length period can be compared.
+  const windowDays = timeRange === '7d' ? 7 : timeRange === '30d' ? 30 : timeRange === '90d' ? 90 : null
+
+  // A client switch drops the engine filter, any open drawer and a stale notice.
+  useEffect(() => { setEngineFilter(null); setDrawer(null); clearBlockReason() }, [activeClientId, clearBlockReason])
 
   // Window history: only the Checks tile, the sparklines and the two recent
   // lists read it. Paged (readResultHistory) so a long window is never cut at
@@ -108,7 +111,7 @@ export default function Dashboard() {
     }
     const res = await readResultHistory<DashboardHistoryRow>(supabase, {
       clientId: activeClientId,
-      sinceIso: getStartDate()?.toISOString() ?? null,
+      sinceIso: windowDays ? new Date(Date.now() - 2 * windowDays * 86_400_000).toISOString() : (getStartDate()?.toISOString() ?? null),
       columns: DASHBOARD_HISTORY_COLUMNS,
     })
     if (isStale(historySeq, seq)) return
@@ -126,21 +129,34 @@ export default function Dashboard() {
 
   // The window history is client-wide: the location filter applies by prompt id.
   const locationPromptIds = snapshot?.locationPromptIds ?? null
-  const historyInScope = useMemo(
-    () => (history && locationPromptIds ? history.filter(r => locationPromptIds.has(r.prompt_id)) : history),
-    [history, locationPromptIds],
+  const historyInScope = useMemo(() => {
+    let h = history
+    if (h && locationPromptIds) h = h.filter(r => locationPromptIds.has(r.prompt_id))
+    if (h && engineFilter) h = h.filter(r => r.llm === engineFilter)
+    return h
+  }, [history, locationPromptIds, engineFilter])
+
+  // The engine pill narrows the same snapshot client side. No new query.
+  const shownEngines = useMemo<EngineId[]>(
+    () => (engineFilter ? activeEngines.filter(e => e === engineFilter) : activeEngines),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [engineFilter, activeEnginesKey],
+  )
+  const shownRows = useMemo(
+    () => (snapshot ? (engineFilter ? snapshot.rows.filter(r => r.llm === engineFilter) : snapshot.rows) : []),
+    [snapshot, engineFilter],
   )
 
   const view = useMemo(() => snapshot
     ? buildDashboardView({
-        rows: snapshot.rows,
+        rows: shownRows,
         activePrompts: snapshot.activePrompts,
         prompts: snapshot.prompts,
-        activeEngines,
+        activeEngines: shownEngines,
         history: historyInScope,
+        periodDays: windowDays,
       })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    : null, [snapshot, activeEnginesKey, historyInScope])
+    : null, [snapshot, shownRows, shownEngines, historyInScope, windowDays])
 
   // "What to do next": reads the SAME persisted advice Recommendations.tsx
   // shows. One embedded read (the run and its recommendations together), so
@@ -168,22 +184,32 @@ export default function Dashboard() {
 
   const scoreData: { dimensions: AiVisibilityDimensions; aiScore: number } | null = view?.score ?? null
   const win = view?.window ?? null
-  const llmData = view?.engineBars ?? []
-  const recentMentioned = win?.recentMentioned ?? []
-  const recentNotMentioned = win?.recentNotMentioned ?? []
-
-  // KPI trend sparklines. Avg-position only gets a sparkline when it has at
-  // least 2 real (non-null) buckets.
   const spark = win?.sparks ?? null
   const avgPosSpark = spark && spark.avgPosition.filter(p => p.v != null).length >= 2
     ? sparkNumbers(spark.avgPosition)
     : undefined
-
-  // Human-readable window length for the "no checks in this window" line below,
-  // mirroring timeFilterContext.tsx's own 7d/30d/90d/all day counts.
-  const windowDays = timeRange === '7d' ? 7 : timeRange === '30d' ? 30 : timeRange === '90d' ? 90 : null
-
   const checkedCount = view?.mention.checked ?? 0
+
+  const promptText = useCallback(
+    (id: number) => snapshot?.prompts.find(p => p.id === id)?.text ?? null,
+    [snapshot],
+  )
+
+  const openDrawer = (target: DrawerTarget, trigger: HTMLElement) => {
+    triggerRef.current = trigger
+    setDrawer(target)
+  }
+
+  const runLiveCheck = () => {
+    if (!activeClientId) return
+    void (async () => {
+      // Same call AI Visibility makes: every active engine, never forced. The
+      // engine filter changes what this page shows, not what a run collects.
+      await runCollection(activeClientId, false, undefined, activeEngines)
+      void reload({ quiet: true })
+      void loadHistory(true)
+    })()
+  }
 
   const refreshButton = (
     <Button variant="secondary" icon={RefreshCw} className="tactile-btn-secondary"
@@ -192,8 +218,7 @@ export default function Dashboard() {
     </Button>
   )
 
-  // Content-shaped skeleton: mirrors the real page (header / hero / what to do
-  // next / metrics / disclosure) so nothing reflows when data arrives.
+  // Content-shaped skeleton: mirrors the real page so nothing reflows when data arrives.
   if (!snapshot || !view) {
     if (status === 'error') return (
       <Page>
@@ -214,23 +239,46 @@ export default function Dashboard() {
     )
   }
 
-  const band = scoreData ? scoreBand(scoreData.aiScore) : null
   const topRec = topRecs[0]
+  const lowest: PillarKey | null = scoreData ? lowestPillar(scoreData.dimensions, view.cells) : null
+
+  // Period over period. No pill for all time, an empty side, or prompts.
+  const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`)
+  const deltaFor = (kind: keyof PeriodDeltas, text: (n: number) => string): KpiDelta | null => {
+    const d = win?.deltas[kind] ?? null
+    const dir = deltaDirection(kind, d)
+    return d === null || dir === null ? null : { direction: dir, text: text(d) }
+  }
+  const mentionDelta = deltaFor('mentionRate', n => `${signed(Math.round(n))} pts`)
+  const posDelta = deltaFor('avgPosition', n => signed(n))
+  const checksDelta = deltaFor('checks', n => `${signed(n)}%`)
+
+  const engineLabel = engineFilter ? (ENGINE_META[engineFilter as EngineId]?.label ?? engineFilter) : null
 
   return (
     <Page>
       <PageHeader
         title={`${greeting}, ${brandName}`}
         subtitle={isMulti ? locationScopeLine(locations.length, selected.size) : undefined}
-        actions={refreshButton}
+        actions={
+          <div className="flex flex-col sm:flex-row sm:items-start gap-2">
+            {refreshButton}
+            <RunLiveCheck onRun={runLiveCheck} disabled={activeEngines.length === 0} />
+          </div>
+        }
       />
 
       {loadError && <LoadErrorCard message="Couldn't refresh these results. What you see may be out of date." onRetry={() => reload({ quiet: true })} />}
 
       <div className="space-y-4 md:space-y-6">
+        <RunBlockNotice />
+
+        {activeEngines.length > 1 && (
+          <EngineFilter engines={activeEngines} value={engineFilter} onChange={id => { setEngineFilter(id); clearBlockReason() }} />
+        )}
+
         {/* Zero-data first run: never render a zero as though it were a
-            measurement. No score, no label, no 0%. Routes to /prompts when
-            there are no prompts yet, otherwise to /ai-visibility. */}
+            measurement. No score, no label, no 0%. */}
         {!view.hasAnyMeasurement && (
           <div className="reveal" style={rv(0)}>
           <HeroAnswer
@@ -239,8 +287,8 @@ export default function Dashboard() {
               title: 'Not measured yet',
               body:
                 view.promptCount === 0
-                  ? `BrandGEO measures how ${joinEngineNames(activeEngines)} ${activeEngines.length === 1 ? 'answers' : 'answer'} real buyer questions about ${brandName}. Add a prompt to start.`
-                  : `BrandGEO is about to check how ${joinEngineNames(activeEngines)} ${activeEngines.length === 1 ? 'answers' : 'answer'} ${view.promptCount} tracked prompt${view.promptCount === 1 ? '' : 's'} about ${brandName}. Run the first collection to see your score.`,
+                  ? `BrandGEO measures how ${joinEngineNames(shownEngines)} ${shownEngines.length === 1 ? 'answers' : 'answer'} real buyer questions about ${brandName}. Add a prompt to start.`
+                  : `BrandGEO is about to check how ${joinEngineNames(shownEngines)} ${shownEngines.length === 1 ? 'answers' : 'answer'} ${view.promptCount} tracked prompt${view.promptCount === 1 ? '' : 's'} about ${brandName}. Run the first collection to see your score.`,
               actionLabel: view.promptCount === 0 ? 'Add a prompt' : 'Run first collection',
               actionTo: view.promptCount === 0 ? '/prompts' : '/ai-visibility',
             }}
@@ -249,35 +297,24 @@ export default function Dashboard() {
           </div>
         )}
 
-        {view.hasAnyMeasurement && scoreData && band && (
+        {view.hasAnyMeasurement && scoreData && (
           <div className="reveal" style={rv(0)}>
-          <HeroAnswer
-            visual={<ScoreDial score={scoreData.aiScore} size="lg" />}
-            badge={{ label: band.label, tone: band.tone, glyph: <StatusGlyph kind={band.tone} size={12} /> }}
-            answer={view.mention.pct === null
-              ? 'Your brand has not been checked yet.'
-              : `Your brand is named in ${view.mention.pct}% of the AI answers checked.`}
-            context={`Based on the latest answer to each prompt on each engine: ${checkedCount} checked, all time.`}
-            action={<Link to="/ai-visibility" className={buttonClasses('tertiary')}>View full breakdown</Link>}
-          >
-            {/* The Meter header carries the name and the value once; no second dt/dd copy. */}
-            <ul className="m-0 p-0 list-none grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-4">
-              {DIMENSION_LABELS.map(([key, label]) => {
-                const v = scoreData.dimensions[key]
-                const num = typeof v === 'number' ? v : null
-                return (
-                  <li key={key} className="min-w-0">
-                    <Meter value={num} thick label={label} valueLabel={num === null ? undefined : `${Math.round(num)}%`} />
-                  </li>
-                )
-              })}
-            </ul>
-          </HeroAnswer>
+            <OverviewHero
+              score={scoreData.aiScore}
+              dimensions={scoreData.dimensions}
+              cells={view.cells}
+              lowest={lowest}
+              answer={view.mention.pct === null
+                ? 'Your brand has not been checked yet.'
+                : `Your brand is named in ${view.mention.pct}% of the AI answers checked${engineLabel ? ` on ${engineLabel}` : ''}.`}
+              context={`Based on the latest answer to each prompt on each engine: ${checkedCount} checked, all time.`}
+              action={<Link to="/ai-visibility" className={buttonClasses('tertiary')}>View full breakdown</Link>}
+              onPillar={(key, trigger) => openDrawer({ kind: 'pillar', key, value: scoreData.dimensions[key] }, trigger)}
+            />
           </div>
         )}
 
-        {/* "What to do next": the SAME persisted advice /recommendations shows,
-            not a duplicate generator. Only renders once there is something to say. */}
+        {/* "What to do next": the SAME persisted advice /recommendations shows. */}
         {recsLoaded && topRec && (
           <Card interactive pad="standard" className="reveal" style={rv(1)}>
             <h2 className="m-0 text-heading text-ink">What to do next</h2>
@@ -294,9 +331,6 @@ export default function Dashboard() {
         {view.hasAnyMeasurement && (
           <section aria-labelledby="key-metrics-h" className="reveal" style={rv(2)}>
             <h2 id="key-metrics-h" className="sr-only">Key metrics</h2>
-            {/* The score hero is gated on all-time data, so it keeps a real score
-                even when the SELECTED window has no rows. This line explains the
-                gap, with a control that removes it. */}
             {win && win.checks === 0 && timeRange !== 'all' && windowDays != null && (
               <div className="flex flex-wrap items-center gap-2 mb-3 text-meta text-ink-3">
                 <span>No checks in the last {windowDays} days.</span>
@@ -309,122 +343,68 @@ export default function Dashboard() {
                 onRetry={() => { void loadHistory(false) }}
               />
             )}
-            <ReadoutRow>
-              <Stat
-                icon={TrendingUp}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <KpiCard
+                icon={<TrendingUp size={16} />}
                 label={t.dash_statMentionRate}
-                // A zero-check tenant has no rate, only an absence of measurement.
-                value={view.mention.pct === null ? null : view.mention.pct}
+                value={view.mention.pct}
                 unit={view.mention.pct === null ? undefined : '%'}
-                emptyLabel={view.mention.pct === null ? 'Not measured yet' : undefined}
                 sub={t.dash_statMentionRateSub}
-                tone={view.mention.pct !== null && view.mention.pct < 50 ? 'warn' : 'neutral'}
-                spark={sparkNumbers(spark?.mentionRate)}
+                delta={mentionDelta}
+                spark={sparkNumbers(spark?.mentionRate) ?? []}
               />
-              <Stat
-                icon={Target}
+              <KpiCard
+                icon={<Target size={16} />}
                 label={t.dash_statAvgPos}
                 value={formatAvgPosition(view.avgPosition)}
-                emptyLabel={formatAvgPosition(view.avgPosition) === null ? 'Not measured yet' : undefined}
                 sub={t.dash_statAvgPosSub}
-                tone={view.avgPosition != null && view.avgPosition > 6 ? 'warn' : 'neutral'}
-                spark={avgPosSpark}
+                delta={posDelta}
+                spark={avgPosSpark ?? []}
               />
-              <Stat icon={Hash} label={t.dash_statPrompts} value={view.promptCount} sub={t.dash_statPromptsSub} />
-              <Stat
-                icon={Eye}
+              <KpiCard
+                icon={<Hash size={16} />}
+                label={t.dash_statPrompts}
+                value={view.promptCount}
+                sub={t.dash_statPromptsSub}
+              />
+              <KpiCard
+                icon={<Eye size={16} />}
                 label={t.dash_statChecks}
                 value={win ? win.checks : null}
-                pending={!win && !historyFailed}
-                emptyLabel={win ? undefined : 'Unavailable'}
+                emptyLabel={historyFailed ? 'Unavailable' : 'Loading'}
                 sub="In the selected window"
-                spark={sparkNumbers(spark?.volume)}
+                delta={checksDelta}
+                spark={sparkNumbers(spark?.volume) ?? []}
               />
-            </ReadoutRow>
+            </div>
           </section>
         )}
 
         {view.hasAnyMeasurement && (
-          <div className="reveal" style={rv(3)}>
-          <Disclosure title="Show engine breakdown and recent activity">
-            <div className="space-y-6 pt-3">
-              <div>
-                <h3 className="m-0 mb-3 text-heading text-ink">{t.dash_mentionRate}</h3>
-                {llmData.length === 0 ? (
-                  <EmptyLine text={t.dash_noResults} ctaText={t.dash_noDataCta} to="/ai-visibility" />
-                ) : (
-                  <BarList
-                    rows={llmData.map(d => ({ label: d.label, value: d.rate, swatch: d.color }))}
-                    format={v => `${v}%`}
-                  />
-                )}
-              </div>
-
-              <div>
-                <h3 className="m-0 mb-3 text-heading text-ink">{t.dash_recentMentions}</h3>
-                {!win ? (
-                  historyFailed
-                    ? <LoadErrorCard message="Couldn't load recent activity." onRetry={() => { void loadHistory(false) }} />
-                    : <SkeletonBlock className="h-24 w-full" />
-                ) : recentMentioned.length === 0 ? (
-                  checkedCount === 0
-                    ? <EmptyLine text={t.dash_noDataYet} ctaText={t.dash_noDataCta} to="/ai-visibility" />
-                    : <EmptyLine text={t.dash_noMentions} ctaText={t.dash_noMentionsCta} to="/recommendations" />
-                ) : (
-                  <DataList rows={recentMentioned} getKey={r => r.id} renderRow={r => <ResultRow row={r} mentioned />} />
-                )}
-              </div>
-
-              <div>
-                <h3 className="m-0 mb-3 text-heading text-ink">{t.dash_recentGaps}</h3>
-                {!win ? (
-                  historyFailed
-                    ? <LoadErrorCard message="Couldn't load recent activity." onRetry={() => { void loadHistory(false) }} />
-                    : <SkeletonBlock className="h-24 w-full" />
-                ) : recentNotMentioned.length === 0 ? (
-                  checkedCount === 0
-                    ? <EmptyLine text={t.dash_noDataYet} ctaText={t.dash_noDataCta} to="/ai-visibility" />
-                    : <p className="m-0 py-4 text-body text-ink-3">{t.dash_noGaps}</p>
-                ) : (
-                  <DataList rows={recentNotMentioned} getKey={r => r.id} renderRow={r => <ResultRow row={r} mentioned={false} />} />
-                )}
-              </div>
+          <div className="reveal grid grid-cols-1 lg:grid-cols-12 gap-4" style={rv(3)}>
+            <div className="lg:col-span-7 min-w-0">
+              <EngineMatrix engines={view.engineDetail} onOpen={(id, trigger) => openDrawer({ kind: 'engine', id }, trigger)} />
             </div>
-          </Disclosure>
+            <div className="lg:col-span-5 min-w-0">
+              <LatestAnswers
+                entries={win ? win.latest : null}
+                loading={!win && !historyFailed}
+                failed={historyFailed}
+                onOpen={(entry, trigger) => openDrawer({ kind: 'answer', entry }, trigger)}
+              />
+            </div>
           </div>
         )}
       </div>
+
+      <InspectorDrawer
+        target={drawer}
+        onClose={() => setDrawer(null)}
+        cells={view.cells}
+        engineDetail={view.engineDetail}
+        promptText={promptText}
+        triggerRef={triggerRef}
+      />
     </Page>
-  )
-}
-
-function ResultRow({ row, mentioned }: { row: RecentEntry; mentioned: boolean }) {
-  const { t } = useI18n()
-  const known = row.llm in ENGINE_META
-  return (
-    <>
-      {known
-        ? <EngineChip id={row.llm as EngineId} interactive={false} />
-        : <Badge tone="neutral">{row.llm}</Badge>}
-      <div className="flex-1 min-w-0">
-        <p className="m-0 text-body text-ink truncate">{row.text ?? `Prompt #${row.prompt_id}`}</p>
-        <p className="m-0 mt-0.5 text-meta text-ink-3">
-          {formatDate(row.checked_at)}
-          {mentioned && row.brand_position != null && ` · #${row.brand_position}`}
-        </p>
-      </div>
-      <Badge tone={mentioned ? 'pos' : 'neutral'} glyph={mentioned ? <StatusGlyph kind="pos" size={12} /> : undefined}>{mentioned ? t.aiv_yes : t.aiv_no}</Badge>
-    </>
-  )
-}
-
-// CTA-driven empty line: naming the concrete next action that would populate
-// the widget reads better than a blank block.
-function EmptyLine({ text, ctaText, to }: { text: string; ctaText: string; to: string }) {
-  return (
-    <div className="py-4">
-      <p className="m-0 mb-2 text-body text-ink-3">{text}</p>
-      <Link to={to} className={buttonClasses('tertiary', 'sm')}>{ctaText}</Link>
-    </div>
   )
 }
