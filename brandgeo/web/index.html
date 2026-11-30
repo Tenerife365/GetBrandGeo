@@ -42,11 +42,12 @@
         "@type": "Organization",
         "@id": "https://getbrandgeo.com/#organization",
         "name": "BrandGEO",
+        "alternateName": "GetBrandGEO",
         "legalName": "Constantin Daniel",
         "url": "https://getbrandgeo.com/",
         "logo": "https://getbrandgeo.com/logo.png",
         "description": "BrandGEO is an AI Visibility Intelligence platform that monitors and scores how brands are mentioned, recommended, and cited across up to seven AI engines: ChatGPT, Gemini, Claude, Perplexity, Grok, Google AI Mode, and Google AI Overviews.",
-        "disambiguatingDescription": "BrandGEO (getbrandgeo.com) is an independent, Spain-based company. It is unrelated to and shares no ownership, product, or affiliation with any similarly-named domain, including brandgeo.co or brangeo.app, which are separate, unaffiliated products.",
+        "disambiguatingDescription": "BrandGEO (getbrandgeo.com) is an independent, Spain-based company. It is unrelated to and shares no ownership, product, or affiliation with any similarly-named domain, including brandgeo.co or brandgeo.app, which are separate, unaffiliated products.",
         "foundingDate": "2026",
         "founder": {
           "@type": "Person",
@@ -529,6 +530,7 @@
       color: var(--t);
     }
     .hero-sub { font-size: var(--l); color: var(--t2); line-height: 1.6; max-width: 44ch; margin-bottom: 24px; }
+    .hero-def { font-size: var(--b); color: var(--t); line-height: 1.55; max-width: 56ch; margin: -6px 0 14px; }
     .hero-cap { margin-top: 10px; font-family: var(--mono); font-size: var(--m); color: var(--t2); line-height: 1.5; }
     .hero-trust { margin-top: 14px; display: flex; gap: 6px 10px; flex-wrap: wrap; font-size: var(--da); color: var(--t2); align-items: center; }
     .hero-trust .ht-item { display: inline-flex; align-items: center; gap: 10px; }
@@ -1541,6 +1543,10 @@
            Eyebrow hard cap: one line at 375px, mono 12px, .14em tracking. -->
       <div class="eyebrow">01 &middot; For niche B2B brands</div>
       <h1>Are AI models recommending <em>your brand</em>, or your competitors?</h1>
+      <!-- GSC directive getbrandgeo-2026-11-29 Task A, approved by the founder
+           2026-11-30: one plain line naming what BrandGEO is, in the words
+           /what-is-brandgeo.html already uses (its first paragraph). -->
+      <p class="hero-def">BrandGEO is an AI visibility monitoring platform. It sends the questions your buyers ask to up to seven AI engines and shows whether your brand is named.</p>
       <!-- "under a minute" re-verified at build: one real screening audit
            measured 17.6s end to end over the public endpoint, 2026-08-07.
            "most often invisible" is measured: 31 of 63 audited domains scored
