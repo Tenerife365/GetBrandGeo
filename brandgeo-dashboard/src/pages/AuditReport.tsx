@@ -88,7 +88,8 @@ const STATE_PHRASE: Record<string, string> = {
   know: 'names you',
   partial: 'names you sometimes',
   missing: 'did not name you',
-  unavailable: 'could not be reached',
+  // Never names a cause (Constantin, 2026-11-30): the engine is shown as paused.
+  unavailable: 'paused',
 }
 
 // SCREENING_PROMPT_COUNT (audit-domain.js:34). Safe to hardcode here: this is
@@ -360,7 +361,7 @@ export default function AuditReport() {
                       key={engine}
                       className={`text-xs px-2.5 py-1 rounded-full border font-medium ${STATE_STYLE[state] ?? STATE_STYLE.unavailable}`}
                       title={state === 'unavailable'
-                        ? 'We could not reach this engine during your audit. This is not a result about your brand.'
+                        ? 'Temporarily paused during your audit. This is not a result about your brand.'
                         : undefined}
                     >
                       {engineLabel(engine)}: {STATE_PHRASE[state] ?? state}
@@ -505,7 +506,7 @@ function FullReportView({ report }: { report: FullReport }) {
               key={engine}
               className={`text-xs px-2.5 py-1 rounded-full border font-medium ${STATE_STYLE[state] ?? STATE_STYLE.unavailable}`}
               title={state === 'unavailable'
-                ? 'We could not reach this engine during your audit. This is not a result about your brand.'
+                ? 'Temporarily paused during your audit. This is not a result about your brand.'
                 : undefined}
             >
               {engineLabel(engine)}: {STATE_PHRASE[state] ?? state}
@@ -514,8 +515,8 @@ function FullReportView({ report }: { report: FullReport }) {
         </div>
         {Object.values(report.engine_states).includes('unavailable') && (
           <p className="text-xs text-slate-500 mt-3">
-            One or more engines could not be reached during your audit. They are shown as
-            UNAVAILABLE and are excluded from your score, so they are not counted against you.
+            One or more engines were temporarily paused during your audit. They are shown as
+            paused and are excluded from your score, so they are not counted against you.
           </p>
         )}
       </div>

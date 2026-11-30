@@ -64,9 +64,13 @@ export const BAND_LABEL: Record<string, string> = {
   KNOW: 'Often named',
   PARTIAL: 'Sometimes named',
   MISSING: 'Rarely named',
-  UNAVAILABLE: 'Temporarily unavailable',
+  UNAVAILABLE: 'Paused',
   NOT_MEASURED: 'Not measured yet',
 }
+
+/** An engine whose newest check failed on every prompt. Never names a cause. */
+export const PAUSED_LABEL = 'Paused'
+export const PAUSED_NOTE = 'Temporarily paused. Earlier results stay visible.'
 
 export const BAND_TONE: Record<string, 'pos' | 'warn' | 'neg' | 'neutral'> = {
   KNOW: 'pos',

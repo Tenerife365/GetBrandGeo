@@ -449,6 +449,32 @@ export function engineHealth(
 }
 
 /**
+ * Engines paused right now for this client: the newest attempt failed on every
+ * active prompt that has an attempt on that engine. Automatic in both
+ * directions: the next ok row on any prompt clears it. Viewer copy calls this
+ * "Paused" and never names a cause (Constantin, 2026-11-30).
+ */
+export function pausedEngines(
+  rows: ReadonlyArray<ResultRow>,
+  activePromptIds: readonly number[],
+  activeEngines: readonly string[],
+): Set<string> {
+  const prompts = new Set(activePromptIds)
+  const engines = new Set(activeEngines)
+  const tally = new Map<string, { latest: number; failed: number }>()
+  for (const r of rows) {
+    if (!r.is_latest || !engines.has(r.llm) || !prompts.has(r.prompt_id)) continue
+    const t = tally.get(r.llm) ?? { latest: 0, failed: 0 }
+    t.latest++
+    if (r.status === 'error') t.failed++
+    tally.set(r.llm, t)
+  }
+  const out = new Set<string>()
+  tally.forEach((t, llm) => { if (t.latest > 0 && t.failed === t.latest) out.add(llm) })
+  return out
+}
+
+/**
  * engine -> engine_error_since. Replaces promptPerformance.engineErrorSince for
  * snapshot rows (that function returns a later date than the truth on a subset).
  */

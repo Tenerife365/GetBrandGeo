@@ -326,6 +326,7 @@ const EMPTY_RESULTS: ResultMap = new Map()
 const EMPTY_ENGINE_SET = new Set<LLMName>()
 const EMPTY_HEALTH = new Map<LLMName, { lastAttemptAt: string | null; lastAttemptFailed: boolean; lastErrorCode: string | null; lastOkAt: string | null }>()
 const EMPTY_BY_ENGINE: Record<string, string> = {}
+const EMPTY_PAUSED: ReadonlySet<string> = new Set<string>()
 const ZERO_SCORE = computeAiVisibilityScore([], new Map(), [])
 
 export default function AIVisibility() {
@@ -400,6 +401,9 @@ export default function AIVisibility() {
   // Per-engine health: the most recent attempt whatever its outcome, and the
   // most recent success (see metrics.engineHealth).
   const engineHealth = data?.engineHealth ?? EMPTY_HEALTH
+  // Engines whose newest check failed on every prompt: card, matrix column and
+  // cells are shown slightly greyed with a "Paused" label. Clears on the next ok row.
+  const pausedSet = data?.pausedEngines ?? EMPTY_PAUSED
   // Raw rows for the active engines and prompts. The per-cell view model in
   // promptPerformance.ts is built from these.
   const rawRows: PerfRow[] = data?.cellRows ?? NO_ROWS
@@ -802,10 +806,11 @@ export default function AIVisibility() {
     // error is NOT_MEASURED, not a verdict (dashboard-visual-system.md section 11).
     const status: EngineBand = s.band
     const isUnavailable = status === 'UNAVAILABLE'
+    const isPaused = isUnavailable || pausedSet.has(s.id)
     const bestPos: number | null = s.bestPosition
     const health = engineHealth.get(s.id as LLMName)
     return {
-      ...s, status, bestPos, isUnavailable,
+      ...s, status, bestPos, isUnavailable, isPaused,
       lastOkAt:          health?.lastOkAt ?? null,
       lastAttemptFailed: health?.lastAttemptFailed ?? false,
       lastErrorCode:     health?.lastErrorCode ?? null,
@@ -1341,6 +1346,7 @@ export default function AIVisibility() {
 
   const cellOf = (promptId: number, engineId: EngineId, variant: 'grid' | 'tile') => {
     const cv = cellViews.get(promptId)?.get(engineId)
+    const paused = pausedSet.has(engineId)
     const cell = (
       <PromptResultCell
         state={cv?.state ?? 'pending'}
@@ -1356,9 +1362,9 @@ export default function AIVisibility() {
     // cell sits inside the row's own button, so the dot is decorative and the
     // date goes to screen readers as text (the row button stays the one
     // control). The engine card holds the interactive explainer.
-    if (!cv?.stale || !cv.current) return cell
+    if (!cv?.stale || !cv.current) return paused ? <span className="block opacity-60">{cell}</span> : cell
     return (
-      <span className="relative block" data-aiv-stale>
+      <span className={`relative block${paused ? ' opacity-60' : ''}`} data-aiv-stale>
         {cell}
         <span aria-hidden="true" className="pointer-events-none absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-warn" />
         <span className="sr-only">{staleCellLabel(formatDate(cv.current.checked_at))}</span>
@@ -2147,7 +2153,7 @@ export default function AIVisibility() {
             <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-2.5" data-engine-rail>
                 {engineStatusCards.map((e, cardIndex) => {
                   const statusBadge: { label: string; tone: 'pos' | 'warn' | 'neg' | 'neutral' } = e.isUnavailable
-                    ? { label: AIV_COPY.engineNoResult, tone: 'neutral' }
+                    ? { label: AIV_COPY.pausedLabel, tone: 'neutral' }
                     : e.status === 'KNOW' ? { label: 'Often named', tone: 'pos' }
                     : e.status === 'PARTIAL' ? { label: 'Sometimes named', tone: 'warn' }
                     : e.status === 'MISSING' ? { label: 'Rarely named', tone: 'neg' }
@@ -2160,7 +2166,12 @@ export default function AIVisibility() {
                   // control whose explainer says what is shown and that we
                   // retry. An admin also sees the raw code, never in demo.
                   const isPartialStale = isMeasured && !e.lastAttemptFailed && (staleCountByEngine.get(e.id) ?? 0) > 0
-                  const staleText = e.isUnavailable
+                  // Paused (newest check failed on every prompt): the card is
+                  // slightly greyed and the pill reads "Paused". No cause is named.
+                  const dim = e.isPaused ? ' opacity-60' : ''
+                  const staleText = e.isPaused
+                    ? (e.lastOkAt && !e.isUnavailable ? AIV_COPY.pausedNote : AIV_COPY.pausedNoResultNote)
+                    : e.isUnavailable
                     ? staleNoResultExplainer()
                     : isMeasured && e.lastAttemptFailed
                       ? (e.lastOkAt ? staleExplainer(formatDate(e.lastOkAt)) : staleNoResultExplainer())
@@ -2192,7 +2203,7 @@ export default function AIVisibility() {
                       className="min-w-0 flex"
                     >
                       <div className="group w-full min-w-0 min-h-[148px] p-3.5 xl:px-3 rounded-xl bg-surface border border-line hover:border-edge transition-colors flex flex-col justify-between">
-                      <div className="flex items-center gap-1.5 min-w-0">
+                      <div className={`flex items-center gap-1.5 min-w-0${dim}`}>
                         <img src={e.logoUrl} alt="" aria-hidden="true" className="w-4 h-4 shrink-0 object-contain" />
                         <span className="text-meta font-semibold text-ink truncate" title={e.label}>
                           <span aria-hidden="true">{shortLabel}</span>
@@ -2216,7 +2227,7 @@ export default function AIVisibility() {
                       {/* The reading, then its status badge underneath. The badge
                           may wrap to two lines inside a narrow seven-column card
                           ("Sometimes named" is wider than the card at 1280). */}
-                      <div className="mt-2 flex flex-col items-start gap-1.5">
+                      <div className={`mt-2 flex flex-col items-start gap-1.5${dim}`}>
                         {isMeasured && (
                           <span className="text-title font-mono text-ink tabular-nums leading-none">{e.pct}%</span>
                         )}
@@ -2229,11 +2240,11 @@ export default function AIVisibility() {
                         </Badge>
                       </div>
 
-                      <div className="mt-2 h-1 w-full rounded-full bg-surface-3 overflow-hidden" aria-hidden="true">
+                      <div className={`mt-2 h-1 w-full rounded-full bg-surface-3 overflow-hidden${dim}`} aria-hidden="true">
                         {ratePct !== null && ratePct > 0 && <div className="h-full rounded-full bg-accent" style={{ width: `${ratePct}%` }} />}
                       </div>
 
-                      <div className="mt-2 text-meta text-ink-3 truncate" title={`${metaText}${lastOkTitle}`}>{metaText}</div>
+                      <div className={`mt-2 text-meta text-ink-3 truncate${dim}`} title={`${metaText}${lastOkTitle}`}>{metaText}</div>
 
                       {staleText !== null && (
                         <div className="relative mt-1 min-w-0" data-stale-pop={e.id}>
@@ -2249,16 +2260,16 @@ export default function AIVisibility() {
                             }}
                             aria-expanded={staleOpen}
                             aria-controls={stalePopId}
-                            aria-label={`${AIV_COPY.stalePill}: ${e.label}`}
+                            aria-label={`${e.isPaused ? AIV_COPY.pausedLabel : AIV_COPY.stalePill}: ${e.label}`}
                             className="inline-flex items-center gap-1.5 max-w-full min-h-[24px] -ml-1 px-1 rounded-md text-meta text-ink-2 hover:text-ink hover:bg-surface-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent transition-colors"
                           >
-                            <span className="w-1.5 h-1.5 rounded-full bg-warn shrink-0" aria-hidden="true" />
-                            <span className="truncate">{AIV_COPY.stalePill}</span>
+                            <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${e.isPaused ? 'bg-ink-3' : 'bg-warn'}`} aria-hidden="true" />
+                            <span className="truncate">{e.isPaused ? AIV_COPY.pausedLabel : AIV_COPY.stalePill}</span>
                           </button>
                           <div
                             id={stalePopId}
                             role="region"
-                            aria-label={`${AIV_COPY.stalePill}: ${e.label}`}
+                            aria-label={`${e.isPaused ? AIV_COPY.pausedLabel : AIV_COPY.stalePill}: ${e.label}`}
                             hidden={!staleOpen}
                             className={`absolute ${staleAlign === 'right' ? 'right-0' : 'left-0'} top-full z-20 mt-1 w-56 max-w-[calc(100vw-2rem)] p-3 rounded-lg bg-surface-2 border border-edge shadow-raised text-meta text-ink-2 leading-snug`}
                           >
@@ -2846,14 +2857,22 @@ export default function AIVisibility() {
                           >
                             <div className="px-2 py-2.5 label-caps self-center sticky left-0 z-[1] bg-surface-2">#</div>
                             <div className="px-3 py-2.5 label-caps self-center sticky left-10 z-[1] bg-surface-2 shadow-[1px_0_0_rgb(var(--line))]">{t.aiv_prompt}</div>
-                            {activeLLMs.map(llm => (
-                              <div key={llm.id} className="px-1 py-2 flex flex-col items-center justify-center gap-1">
-                                <span className="w-6 h-6 rounded-badge bg-surface ring-1 ring-inset ring-line flex items-center justify-center">
-                                  <img src={llm.logoUrl} alt="" aria-hidden="true" className="w-4 h-4 object-contain" />
-                                </span>
-                                <span className="text-meta font-medium text-ink-2 text-center leading-tight">{llm.label}</span>
-                              </div>
-                            ))}
+                            {activeLLMs.map(llm => {
+                              const paused = pausedSet.has(llm.id)
+                              return (
+                                <div
+                                  key={llm.id}
+                                  className={`px-1 py-2 flex flex-col items-center justify-center gap-1${paused ? ' opacity-60' : ''}`}
+                                  title={paused ? AIV_COPY.pausedNote : undefined}
+                                >
+                                  <span className="w-6 h-6 rounded-badge bg-surface ring-1 ring-inset ring-line flex items-center justify-center">
+                                    <img src={llm.logoUrl} alt="" aria-hidden="true" className="w-4 h-4 object-contain" />
+                                  </span>
+                                  <span className="text-meta font-medium text-ink-2 text-center leading-tight">{llm.label}</span>
+                                  {paused && <span className="text-meta leading-tight text-ink-3">{AIV_COPY.pausedLabel}</span>}
+                                </div>
+                              )
+                            })}
                             {lockedColumns.map(id => (
                               <Link
                                 key={id}

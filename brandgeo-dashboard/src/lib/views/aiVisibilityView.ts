@@ -11,7 +11,7 @@ import type { AiVisibilityDimensions } from '../aiVisibilityScore'
 import type { FixResultMap } from '../fixItems'
 import {
   buildSnapshotView, visibilityScore, competitorStats, mentionRate, engineRates, categoryRates,
-  cellViewRows, engineHealth, engineErrorSinceByEngine, newestErrorAtByEngine,
+  cellViewRows, engineHealth, engineErrorSinceByEngine, newestErrorAtByEngine, pausedEngines,
   type ResultRow, type EngineHealth, type EngineRate, type CategoryRate,
 } from '../metrics'
 import {
@@ -41,6 +41,8 @@ export interface AiVisibilityData {
   /** Active-prompt, active-engine cells that have a usable answer. */
   cells: ReturnType<typeof buildSnapshotView>['population']['cells']
   rates: EngineRate[]
+  /** Engines whose newest check failed on every prompt: shown greyed as "Paused". */
+  pausedEngines: Set<string>
   categoryStats: CategoryRate[]
   score: { dimensions: AiVisibilityDimensions; aiScore: number }
   competitorFreq: CompetitorFreqRow[]
@@ -83,6 +85,7 @@ export function buildAiVisibilityData(input: {
     cellRows,
     cells: sv.population.cells,
     rates: engineRates(sv.population, sv.errorEngines),
+    pausedEngines: pausedEngines(rows, ids, activeEngines),
     categoryStats: categoryRates(sv.population, activePrompts),
     score: visibilityScore(sv.population, sv.results),
     competitorFreq,

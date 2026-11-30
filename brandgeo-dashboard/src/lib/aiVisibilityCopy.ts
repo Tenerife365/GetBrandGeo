@@ -62,6 +62,11 @@ export const AIV_COPY = {
   // Never name credits, quota, billing or costs here.
   engineNoResult: 'No result yet',
   stalePill: 'Pending update',
+  // An engine whose newest check failed on every prompt (metrics.pausedEngines).
+  // Never names a cause: no credits, quota, billing or errors (Constantin, 2026-11-30).
+  pausedLabel: 'Paused',
+  pausedNote: 'Temporarily paused. Earlier results stay visible.',
+  pausedNoResultNote: 'Temporarily paused.',
   staleRetry: 'We will retry automatically.',
 
   // Fix This

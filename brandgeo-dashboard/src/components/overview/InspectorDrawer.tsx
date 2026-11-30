@@ -9,7 +9,7 @@ import { formatDate } from '../../lib/format'
 import { formatAvgPosition } from '../../lib/metrics'
 import { pillarDrivers, pillarMeasured, type EngineDetail, type PillarKey, type RecentEntry } from '../../lib/views/dashboardView'
 import type { AIResult } from '../../types'
-import { BAND_LABEL, BAND_TONE } from './blockCopy'
+import { BAND_LABEL, BAND_TONE, PAUSED_LABEL, PAUSED_NOTE } from './blockCopy'
 
 export type DrawerTarget =
   | { kind: 'pillar'; key: PillarKey; value: number | null }
@@ -148,8 +148,10 @@ export default function InspectorDrawer({
         <>
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone={BAND_TONE[e.band] ?? 'neutral'}>{BAND_LABEL[e.band] ?? e.band}</Badge>
+            {e.paused && e.band !== 'UNAVAILABLE' && <Badge tone="neutral">{PAUSED_LABEL}</Badge>}
             <span className="text-meta text-ink-3 tabular-nums">{e.checked} {e.checked === 1 ? 'answer' : 'answers'} checked</span>
           </div>
+          {e.paused && <p className="m-0 mt-2 text-meta text-ink-3">{PAUSED_NOTE}</p>}
           <dl className="m-0 mt-4 grid grid-cols-2 gap-3">
             <div className="rounded-control bg-surface-2 p-3">
               <dt className="text-meta text-ink-3">Named in</dt>

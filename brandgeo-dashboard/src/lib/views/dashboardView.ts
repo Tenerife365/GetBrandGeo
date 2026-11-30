@@ -11,7 +11,7 @@ import { ENGINE_META, type EngineId } from '../planConfig'
 import { isNoAnswerRow, type AiVisibilityDimensions } from '../aiVisibilityScore'
 import {
   buildSnapshotView, mentionRate, averagePosition, engineRates, visibilityScore, hasAnyMeasurement,
-  sentimentByEngine,
+  sentimentByEngine, pausedEngines,
   type ResultRow, type RateStat, type EngineBand,
 } from '../metrics'
 import type { AIResult, Prompt } from '../../types'
@@ -106,6 +106,8 @@ export interface EngineDetail {
   pct: number | null
   avgPosition: number | null
   band: EngineBand
+  /** The newest check failed on every prompt: shown greyed as "Paused". */
+  paused: boolean
   /** Dominant tone among answers that name the brand. Null when none do. */
   sentiment: SentimentTone | null
 }
@@ -369,6 +371,7 @@ export function buildDashboardView(input: {
   }
 
   const sent = sentimentByEngine(sv.population)
+  const paused = pausedEngines(rows, ids, activeEngines)
   const engineDetail: EngineDetail[] = engineRates(sv.population, sv.errorEngines).map(e => {
     const s = sent[e.engine]
     let tone: SentimentTone | null = null
@@ -386,6 +389,7 @@ export function buildDashboardView(input: {
       pct: e.pct,
       avgPosition: e.avgPosition,
       band: e.band,
+      paused: paused.has(e.engine),
       sentiment: tone,
     }
   })
