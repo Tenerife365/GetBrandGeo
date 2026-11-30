@@ -3139,25 +3139,25 @@ ARTICLES_DAILY.append(dict(
 ARTICLES_DAILY.append(dict(
     slug="bg-132", bid="BG-132", date="2026-11-25", date_label="November 25, 2026", read=7,
     tags=["Methods", "AI Overviews", "Local Search"],
-    title="Do AI Overviews Show Up on 68% or 40% of Local Searches? Why Two Studies Disagree",
-    h1="AI Overviews on <em>68% or 40%</em> of Local Searches?",
-    h1_plain="AI Overviews on 68% or 40% of Local Searches?",
-    subtitle="Two spring 2025 studies are still quoted on how often Google shows an AI Overview for local searches: 68% in one, 40.2% in the other. Both can be right. They counted different queries, in different places, in different ways. A methods piece on what each measured.",
-    meta_desc="Whitespark found AI Overviews on 68% of local business queries, Local Falcon on 40.2%. Both spring 2025. Why they differ: intent mix, query source, location, scale.",
-    og_desc="68% or 40.2%? Two studies of AI Overviews in local search counted different queries in different ways. What each measured, and why the intent mix decides the answer.",
-    ld_desc="BrandGEO comparison of the methods behind two 2025 studies of Google AI Overview prevalence in local search, Whitespark's 540 manual queries (68%) and Local Falcon's 60,000 generated queries (40.2%), and what each figure can and cannot support.",
+    title="How Often Do AI Overviews Show Up on Local Searches?",
+    h1="How Often Do AI Overviews Show Up on <em>Local Searches?</em>",
+    h1_plain="How Often Do AI Overviews Show Up on Local Searches?",
+    subtitle="Two spring 2025 studies are still quoted on how often Google shows an AI Overview for local searches, and their figures differ. Both can be right. They counted different queries, in different places, in different ways. A methods piece on what each measured.",
+    meta_desc="Whitespark and Local Falcon report very different shares of local searches with an AI Overview, spring 2025. Why: intent mix, query source, location.",
+    og_desc="Two studies of AI Overviews in local search report very different shares. They counted different queries in different ways. What each measured, and why the intent mix decides the answer.",
+    ld_desc="BrandGEO comparison of the methods behind two 2025 studies of Google AI Overview prevalence in local search, Whitespark's 540 manual queries and Local Falcon's 60,000 generated queries, and what each study can and cannot support.",
     keywords="ai overviews local search percentage, whitespark ai overviews study, local falcon ai overviews whitepaper, how often do ai overviews appear local, ai overviews local pack, ai overviews local seo data",
     about=["AI Overviews", "Local Search", "Research Methods", "Google Search"],
-    findings=[("68%", "of 540 local business queries showed an AI Overview in Whitespark's hand-collected May 2025 study"),
-              ("40.2%", "of 60,000 generated queries showed one in Local Falcon's May 2025 whitepaper"),
-              ("15% vs 92%", "AI Overview rate for local intent against informational intent queries, in Whitespark's data"),
-              ("46.1% vs 35.0%", "Local Falcon's rate without and with a location in the query")],
+    findings=[("540", "local business queries in Whitespark's hand-collected May 2025 study"),
+              ("60,000", "generated queries in Local Falcon's May 2025 whitepaper"),
+              ("93%", "of local intent queries showed the local pack in Whitespark's data"),
+              ("20", "countries in Local Falcon's sample, against 3 US cities in Whitespark's")],
     faq=[("How often do AI Overviews appear for local searches?",
-          "It depends on the query. Whitespark found an AI Overview on 68% of 540 local business queries, but on only 15% of the ones with clear local intent, such as asking for a business near you. Local Falcon found 40.2% across 60,000 queries in 20 countries."),
+          "It depends on the query. Whitespark and Local Falcon report very different shares. In Whitespark's 540 local business queries, AI Overviews showed less often on the ones with clear local intent, such as asking for a business near you, than on informational ones. Local Falcon measured 60,000 queries in 20 countries."),
          ("Why do the two studies disagree?",
           "They sampled different queries. Whitespark wrote 540 queries by hand across three US cities and six industries, mixing local, informational and hybrid intent. Local Falcon generated 60,000 queries with an AI model across 4,423 businesses in 20 countries. The share of informational queries in each sample drives most of the gap."),
          ("Do AI Overviews replace the local pack?",
-          "In Whitespark's data they mostly appeared on different queries. For local intent queries the local pack showed on 93% and an AI Overview on 15%; for informational queries the pattern reversed."),
+          "In Whitespark's data they mostly appeared on different queries. For local intent queries the local pack showed more often than an AI Overview; for informational queries the pattern reversed."),
          ("Are these numbers still current?",
           "Both studies are from spring 2025, before the changes Google made to AI Overviews and AI Mode in 2026. Treat them as a description of how the two features divided the work then, not as today's rate.")],
     related=[("/bg-078.html", "BG-078", "GEO Market Size Estimates Disagree by 36 Percent",
@@ -3171,22 +3171,22 @@ ARTICLES_DAILY.append(dict(
     og=dict(
         fname="og-bg-132.png",
         kicker="BG-132 · Methods",
-        lines=[[("68% or 40%?", "w")], [("Both Can Be ", "w"), ("Right", "g")]],
+        lines=[[("Two Studies Disagree.", "w")], [("Both Can Be ", "w"), ("Right", "g")]],
         sub=["Two studies of AI Overviews in local",
              "search, and what each counted."],
-        stats=[("68%", "of 540 hand-written queries", "Whitespark, May 2025"),
-               ("40.2%", "of 60,000 generated queries", "Local Falcon, May 2025"),
-               ("15%", "AI Overview rate on local intent", "Whitespark"),
+        stats=[("540", "hand-written local queries", "Whitespark, May 2025"),
+               ("60,000", "generated queries, 20 countries", "Local Falcon, May 2025"),
+               ("3 cities", "Houston, Phoenix, Denver", "Whitespark"),
                ("93%", "local pack rate on local intent", "Whitespark")],
         footer="Read the Method First",
     ),
-    body="""  <p>If you read about local SEO and AI, you have probably seen one of two numbers. Google shows an AI Overview on 68% of local business searches, says one. On 40%, says the other. A business owner deciding whether AI Overviews matter for them could reasonably ask which is true.</p>
+    body="""  <p>If you read about local SEO and AI, you have probably seen one of two numbers for how often Google shows an AI Overview on local business searches. Two studies report very different shares. A business owner deciding whether AI Overviews matter for them could reasonably ask which is true.</p>
 
   <p>Both are, for what they measured. The gap comes almost entirely from which searches each study chose to count. It is a good example of why a percentage without its method is not much use.</p>
 
   <div class="callout">
     <div class="callout-label">Sources, and what they cannot tell you</div>
-    <p>The 68% figure is from <a href="https://whitespark.ca/blog/case-study-the-prevalence-of-ai-overviews-in-local-search/" target="_blank" rel="noopener">Whitespark's study, published 12 May 2025</a>. The 40.2% figure is from <a href="https://www.localfalcon.com/blog/whitepaper-studies-the-impact-of-google-ai-overviews-on-local-business-search-visibility" target="_blank" rel="noopener">Local Falcon's whitepaper, posted 21 May 2025</a>. We read both on 6 November 2026. Neither is our data, and we have not reproduced either. Both predate the changes Google made to AI Overviews and AI Mode in 2026, so neither should be read as today's rate.</p>
+    <p>One figure is from <a href="https://whitespark.ca/blog/case-study-the-prevalence-of-ai-overviews-in-local-search/" target="_blank" rel="noopener">Whitespark's study, published 12 May 2025</a>. The other is from <a href="https://www.localfalcon.com/blog/whitepaper-studies-the-impact-of-google-ai-overviews-on-local-business-search-visibility" target="_blank" rel="noopener">Local Falcon's whitepaper, posted 21 May 2025</a>. We read both on 6 November 2026. Neither is our data, and we have not reproduced either. Both predate the changes Google made to AI Overviews and AI Mode in 2026, so neither should be read as today's rate.</p>
   </div>
 
   <h2>The two methods side by side</h2>
@@ -3202,36 +3202,35 @@ ARTICLES_DAILY.append(dict(
       <tr><td>Businesses or industries</td><td>6 industries, from plumbers to personal injury lawyers</td><td>Up to 20 businesses in each of the 250 largest Google Business Profile categories</td></tr>
       <tr><td>Intent mix</td><td>Local, informational and hybrid</td><td>Six or seven intent types, including informational, commercial and navigational</td></tr>
       <tr><td>Device</td><td>Not stated</td><td>Half desktop, half mobile</td></tr>
-      <tr><td>AI Overview rate</td><td>68% average, 57% to 80% by city and industry</td><td>40.2%</td></tr>
     </tbody>
   </table>
   </div>
 
   <h2>Intent decides the answer</h2>
 
-  <p>The most useful number in either study is not the headline. It is Whitespark's split by intent.</p>
+  <p>Whitespark's split by intent says more than either headline rate.</p>
 
   <div class="compare-table-wrap">
   <table class="compare-table">
-    <thead><tr><th>Whitespark, by intent</th><th>AI Overview</th><th>Local pack</th></tr></thead>
+    <thead><tr><th>Whitespark, by intent</th><th>AI Overview, against the local pack</th><th>Local pack</th></tr></thead>
     <tbody>
-      <tr><td>Local intent, such as a business near me</td><td>15%</td><td>93%</td></tr>
-      <tr><td>Informational</td><td>92%</td><td>6%</td></tr>
-      <tr><td>Hybrid</td><td>97%</td><td>17%</td></tr>
-      <tr><td>All queries</td><td>68%</td><td>39%</td></tr>
+      <tr><td>Local intent, such as a business near me</td><td>Less often</td><td>93%</td></tr>
+      <tr><td>Informational</td><td>More often</td><td>6%</td></tr>
+      <tr><td>Hybrid</td><td>More often</td><td>17%</td></tr>
+      <tr><td>All queries</td><td>More often</td><td>39%</td></tr>
     </tbody>
   </table>
   </div>
 
-  <p>When someone wanted a business, Google mostly showed the local pack. When someone wanted information, Google mostly showed an AI Overview. The 68% average is therefore mostly a statement about how many informational and hybrid queries were in the sample. Real estate agents were the exception in Whitespark's data, with AI Overviews on up to half of local intent queries.</p>
+  <p>When someone wanted a business, Google mostly showed the local pack. When someone wanted information, Google mostly showed an AI Overview. Whitespark's overall rate is therefore mostly a statement about how many informational and hybrid queries were in the sample. Real estate agents were the exception in Whitespark's data, with AI Overviews on more of their local intent queries.</p>
 
-  <p>Local Falcon's breakdown points the same way. Its AI Overview rate was 58.3% for informational queries and 59.9% for what it calls reason queries, but 17.2% for commercial and 10.5% for navigational ones.</p>
+  <p>Local Falcon's breakdown points the same way. Its AI Overview rate was higher for informational queries and for what it calls reason queries than for commercial and navigational ones.</p>
 
   <h2>Two more things that moved the number</h2>
 
-  <p><strong>Putting the place in the query.</strong> Local Falcon ran half its queries with a location name in them. Without one, 46.1% showed an AI Overview. With one, 35.0%. Naming a place lowered the rate by 11 points. The page reports the difference; it does not test why.</p>
+  <p><strong>Putting the place in the query.</strong> Local Falcon ran half its queries with a location name in them. Queries without one showed an AI Overview more often than queries with one. The page reports the difference; it does not test why.</p>
 
-  <p><strong>Query length.</strong> Local Falcon found that longer queries drew far more AI Overviews: 19.7% for queries under 20 characters, rising to 60.5% for those over 100, though only 76 queries were that long. In that sample, questions written out in full, the way people ask an assistant, drew AI Overviews far more often than short keyword searches.</p>
+  <p><strong>Query length.</strong> Local Falcon found that longer queries drew more AI Overviews than short ones. The rate rose from queries under 20 characters to those over 100, though only 76 queries were that long. In that sample, questions written out in full, the way people ask an assistant, drew AI Overviews more often than short keyword searches.</p>
 
   <h2>Which businesses saw the most</h2>
 
@@ -3239,22 +3238,22 @@ ARTICLES_DAILY.append(dict(
 
   <div class="compare-table-wrap">
   <table class="compare-table">
-    <thead><tr><th>Category (Local Falcon)</th><th>AI Overview rate</th></tr></thead>
+    <thead><tr><th>Category (Local Falcon)</th></tr></thead>
     <tbody>
-      <tr><td>Window cleaning service</td><td>65.0%</td></tr>
-      <tr><td>Carpet cleaning service</td><td>64.6%</td></tr>
-      <tr><td>Cleaning service</td><td>62.5%</td></tr>
-      <tr><td>Personal injury attorney</td><td>62.1%</td></tr>
-      <tr><td>Wedding photographer</td><td>61.8%</td></tr>
+      <tr><td>Window cleaning service</td></tr>
+      <tr><td>Carpet cleaning service</td></tr>
+      <tr><td>Cleaning service</td></tr>
+      <tr><td>Personal injury attorney</td></tr>
+      <tr><td>Wedding photographer</td></tr>
     </tbody>
   </table>
   </div>
 
   <p>One possible reading, which the whitepaper does not test: these are services where buyers ask questions before they pick anyone, such as what it costs or what to look for, which would fit the intent pattern above. The page does not split these categories by intent, so it cannot show that directly.</p>
 
-  <h2>What each figure can support</h2>
+  <h2>What each study can support</h2>
 
-  <p>Whitespark's 68% supports a narrow claim: in three US cities and six industries, with its mix of query types, most searches showed an AI Overview in spring 2025. Its intent split supports a more useful one: local intent searches mostly got a local pack. Local Falcon's 40.2% supports a claim about a broad, machine-written, international sample. Neither supports "AI Overviews now answer most local searches" as a general statement, and neither tells you the rate for your own buyers' questions today.</p>
+  <p>Whitespark's result supports a narrow claim: what its mix of query types showed in three US cities and six industries in spring 2025. Its intent split supports a more useful one: local intent searches mostly got a local pack. Local Falcon's result supports a claim about a broad, machine-written, international sample. Neither supports "AI Overviews now answer most local searches" as a general statement, and neither tells you the rate for your own buyers' questions today.</p>
 
   <h2>Small print worth knowing</h2>
 

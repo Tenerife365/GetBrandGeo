@@ -193,7 +193,7 @@ A weighted 0 to 100 composite recalculated on every run: Recognition 25%, Knowle
 - [From Tracking to Acting: Agents in AI Visibility Tools](https://getbrandgeo.com/bg-129.html)
 - [What 45 GEO Studies Agree On, and Where the Evidence Is Thin](https://getbrandgeo.com/bg-130.html)
 - [AI Visibility in Nashville: Engines Agree on Music Lawyers, Not on Real Estate Agents](https://getbrandgeo.com/bg-131.html)
-- [AI Overviews on 68% or 40% of Local Searches?](https://getbrandgeo.com/bg-132.html)
+- [How Often Do AI Overviews Show Up on Local Searches?](https://getbrandgeo.com/bg-132.html)
 - [AI Mode Can Book a Table. Is Your Business Bookable?](https://getbrandgeo.com/bg-133.html)
 - [AI Visibility in Sacramento: Engines Agree on Property Managers, Not on Agents](https://getbrandgeo.com/bg-134.html)
 - [Who Owns Your AI Visibility Tool Now?](https://getbrandgeo.com/bg-135.html)
