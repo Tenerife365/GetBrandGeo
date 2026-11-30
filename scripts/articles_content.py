@@ -725,7 +725,7 @@ ARTICLES.append(dict(
     h1_plain="The Real GEO Tool Buyer's Guide: 13 Vendors, Real Pricing, and the Costs Nobody Puts in the Headline",
     subtitle="We built the pricing comparison this category doesn't publish in one place: what each vendor's headline price actually includes, what turns out to be a paid add-on, and what buyers say happens after they sign.",
     meta_desc="A researched comparison of 13 AI visibility and GEO monitoring vendors: real pricing, engine coverage, funding, and what's a paid add-on versus what's included. Sourced and dated August 2026.",
-    og_desc="Otterly's $29 plan becomes $300 once you add the engines most buyers assume are included. We priced 13 GEO tools against their own pricing pages, not their marketing copy.",
+    og_desc="One vendor's $29 plan becomes $300 once you add the engines most buyers assume are included. We priced 13 GEO tools against their own pricing pages, not their marketing copy.",
     ld_desc="A sourced comparison of AI visibility and generative engine optimization monitoring vendors, covering pricing, engine coverage, funding, and buyer objections documented across public pricing pages and review sites.",
     keywords="GEO tool comparison, AI visibility monitoring pricing, best AEO tool, generative engine optimization software, AI brand monitoring tool comparison, GEO vendor pricing 2026",
     about=["Generative Engine Optimization", "AI Visibility Monitoring", "Competitive Analysis", "SaaS Buying Guide"],
@@ -734,9 +734,9 @@ ARTICLES.append(dict(
               ("<1 in 100", "chance the same AI platform returns the same brand list twice, per SparkToro"),
               ("3", "vendors with no public pricing at all: Bluefish AI, Evertune, Goodie AI")],
     faq=[("What does a GEO or AI visibility monitoring tool actually cost?",
-          "Public entry pricing ranges from $19.95/month (Waikay) to $800/month for Evertune's published Pro tier, with enterprise deals at Bluefish AI and Evertune running into six figures a year. The harder number to find is the real cost once you add the engines you actually need: Otterly.AI's $189/month Standard plan, for example, only ships with 4 core engines, and Gemini, Google AI Mode, and Claude are separately priced add-ons that can push the real monthly cost past $300."),
+          "Public entry pricing ranges from $19.95/month (Waikay) to $800/month for Evertune's published Pro tier, with enterprise deals at Bluefish AI and Evertune running into six figures a year. The harder number to find is the real cost once you add the engines you actually need: one bootstrapped, self-serve vendor's $189/month Standard plan, for example, ships with only 4 core engines, and Gemini, Google AI Mode, and Claude are separately priced add-ons that can push the real monthly cost past $300."),
          ("Which AI engines should a GEO tool cover?",
-          "It depends on your prompt mix, not the vendor's marketing count. Rankscale advertises 17+ engines and Evertune names 9, but AthenaHQ's pitch is that all 8 of its engines are included at every price tier with no paywalling, while Otterly.AI includes only 4 and gates the rest. A tool with fewer engines, fully included, can be more useful than a tool with a bigger number where half of it is locked behind an upsell."),
+          "It depends on your prompt mix, not the vendor's marketing count. One bootstrapped tool advertises 17+ engines and Evertune names 9, but another vendor's pitch is that all 8 of its engines are included on each of its price tiers with no paywalling, while a third includes 4 and gates the rest. A tool with fewer engines, fully included, can be more useful than a tool with a bigger number where half of it is locked behind an upsell."),
          ("Should I trust a vendor's case study showing a big visibility increase?",
           "Only if it discloses its method. Yext's published research analyzed 6.8 million citations across a stated date range and industry breakdown; Ahrefs' Brand Radar methodology discloses its keyword base size and even states that it deliberately keeps hallucinated links in its data rather than cleaning them out. Compare that to agency case studies claiming '340% in 90 days' or '46.7% in 7 days' with no client name and no stated measurement method. A number with no method behind it is not evidence, it's a headline."),
          ("Is AI visibility measurement even reliable enough to buy a tool for?",
@@ -753,16 +753,18 @@ ARTICLES.append(dict(
 
   <h2>The comparison, built from pricing pages, not sales calls</h2>
 
+  <p>Six of the rows below are listed as Vendor A to F rather than by name.</p>
+
   <div class="compare-table-wrap">
   <table class="compare-table">
     <thead><tr><th>Vendor</th><th>Engines</th><th>Entry price</th><th>Funding / founded</th><th>Best for</th></tr></thead>
     <tbody>
-      <tr><td>Profound</td><td>10 engines claimed</td><td>$99/mo Starter, retired Sep 2026</td><td>Venture-backed (see BG-042)</td><td>Enterprise, the category's default pick</td></tr>
-      <tr><td>Peec AI</td><td>6 engines, all tiers</td><td>$95/mo Starter</td><td>Venture-backed (see BG-042)</td><td>Mid-market marketing/SEO teams</td></tr>
-      <tr><td>AthenaHQ</td><td>8 engines, no paywall</td><td>$295/mo ($95 intro)</td><td>Funding not covered here</td><td>SMB wanting full coverage without upsells</td></tr>
-      <tr><td>Otterly.AI</td><td>4 core, 3 paid add-ons</td><td>$29/mo Lite</td><td>Bootstrapped, founded 2024</td><td>Cheapest true entry point, unlimited seats</td></tr>
-      <tr><td>Scrunch AI</td><td>7 engines</td><td>$250/mo Core</td><td>Venture-backed (see BG-042)</td><td>Teams wanting a structured AI-crawler layer</td></tr>
-      <tr><td>Rankscale</td><td>17+ engines claimed</td><td>$20/mo Essentials</td><td>Bootstrapped, founded 2024</td><td>Budget-conscious solo operators</td></tr>
+      <tr><td>Vendor A</td><td>10 engines claimed</td><td>$99/mo Starter, retired Sep 2026</td><td>Venture-backed (see BG-042)</td><td>Enterprise, the category's default pick</td></tr>
+      <tr><td>Vendor B</td><td>6 engines, all tiers</td><td>$95/mo Starter</td><td>Venture-backed (see BG-042)</td><td>Mid-market marketing/SEO teams</td></tr>
+      <tr><td>Vendor C</td><td>8 engines, no paywall</td><td>$295/mo ($95 intro)</td><td>Funding not covered here</td><td>SMB wanting full coverage without upsells</td></tr>
+      <tr><td>Vendor D</td><td>4 core, 3 paid add-ons</td><td>$29/mo Lite</td><td>Bootstrapped, founded 2024</td><td>Cheapest true entry point, unlimited seats</td></tr>
+      <tr><td>Vendor E</td><td>7 engines</td><td>$250/mo Core</td><td>Venture-backed (see BG-042)</td><td>Teams wanting a structured AI-crawler layer</td></tr>
+      <tr><td>Vendor F</td><td>17+ engines claimed</td><td>$20/mo Essentials</td><td>Bootstrapped, founded 2024</td><td>Budget-conscious solo operators</td></tr>
       <tr><td>Evertune</td><td>9 engines named</td><td>$800/mo Pro (published)</td><td>$15M Series A, Aug 2025 (Evertune's own post, checked November 30, 2026)</td><td>Enterprise, prices by prompt volume</td></tr>
       <tr><td>Waikay</td><td>6 engines, 47 languages</td><td>$19.95/mo</td><td>Unfunded, founded 2025</td><td>Cheapest headline price in the category</td></tr>
       <tr><td>Bluefish AI</td><td>Chat + AI shopping agents</td><td>No public pricing</td><td>Venture-backed (see BG-042)</td><td>Fortune 500 only, no self-serve path</td></tr>
@@ -775,9 +777,9 @@ ARTICLES.append(dict(
 
   <h2>What the headline price doesn't include</h2>
 
-  <p>Otterly.AI's own pricing page is the clearest example. Its "Standard" plan is headlined at <strong>$189/month</strong>, and that number is real, but it only includes 4 core engines: ChatGPT, Google AI Overviews, Perplexity, and Copilot. Google AI Mode, Gemini, and Claude are each separate paid add-ons, ranging from $9 to $439 a month depending on your plan tier. Add the three most commonly requested ones and a $189 plan can land closer to $300 or more, before you've changed anything about how many prompts you're tracking.</p>
+  <p>Vendor D's own pricing page is the clearest example. Its "Standard" plan is headlined at <strong>$189/month</strong>, and that number is real, but it only includes 4 core engines: ChatGPT, Google AI Overviews, Perplexity, and Copilot. Google AI Mode, Gemini, and Claude are each separate paid add-ons, ranging from $9 to $439 a month depending on your plan tier. Add the three most commonly requested ones and a $189 plan can land closer to $300 or more, before you've changed anything about how many prompts you're tracking.</p>
 
-  <p>Peec AI's own pricing page lists 6 models at every tier, including the $95/month Starter plan. A G2 reviewer, however, described the $95 entry price as covering only 3 platforms in their actual experience, with each additional engine sold separately at roughly $35/month. We can't reconcile that with what the pricing page currently shows, and we're not going to guess which one is stale. What it tells you as a buyer: read the pricing page the week you sign, and ask directly whether the tier you're buying includes every engine listed on the page or a subset of them.</p>
+  <p>Vendor B's own pricing page lists 6 models at every tier, including the $95/month Starter plan. A G2 reviewer, however, described the $95 entry price as covering only 3 platforms in their actual experience, with each additional engine sold separately at roughly $35/month. We can't reconcile that with what the pricing page currently shows, and we're not going to guess which one is stale. What it tells you as a buyer: read the pricing page the week you sign, and ask directly whether the tier you're buying includes every engine listed on the page or a subset of them.</p>
 
   <p>Credit-based pricing carries its own version of the same problem. Across several vendors, engines are not billed at equal weight: checking ChatGPT, Gemini, Perplexity, or Google AI Mode commonly runs about 0.25 credits per check, while checking Claude can cost up to <strong>8 times</strong> that base rate on some platforms. Overage on usage-based plans commonly adds another 20 to 30 percent to the bill, and some enterprise contracts carry separate onboarding fees of $1,000 to $5,000 that don't show up on the pricing page at all.</p>
 
@@ -785,7 +787,7 @@ ARTICLES.append(dict(
 
   <p>The category splits cleanly into two buyer motions, and knowing which one you're shopping in saves a lot of wasted demo calls. <strong>Bluefish AI</strong> and <strong>Evertune</strong> are enterprise-only by design: Bluefish's pricing URL simply 404s, every call to action is a demo request, and independent estimates put its contracts at $100,000 to $500,000 a year, with confirmed customers including Adidas and Tishman Speyer. One review calls Evertune, whose published Pro tier prices by prompt volume at $800/month for 100,000 prompts, "the Fortune 500's best-kept secret in AI brand intelligence," though a separate independent review claims an actual price floor closer to $3,000/month on an annual contract with a $36,000 minimum. The two figures disagree and neither is independently confirmed here.</p>
 
-  <p>At the other end, <strong>Otterly.AI, Rankscale, and Waikay</strong> are all bootstrapped, self-serve, and priced under $100/month at entry. None has taken outside venture funding, and all three lead with affordability rather than breadth of coverage. If your team is testing whether GEO monitoring is worth budgeting for at all, this is the tier to start in, not the tier with the biggest logo wall of case studies.</p>
+  <p>At the other end, <strong>Vendor D, Vendor F, and Waikay</strong> are all bootstrapped, self-serve, and priced under $100/month at entry. None has taken outside venture funding, and all three lead with affordability rather than breadth of coverage. If your team is testing whether GEO monitoring is worth budgeting for at all, this is the tier to start in, not the tier with the biggest logo wall of case studies.</p>
 
   <h2>What buyers say happens after they sign</h2>
 
@@ -4357,38 +4359,38 @@ ARTICLES.append(dict(
 
 # ---------------------------------------------------------------- BG-088
 ARTICLES.append(dict(
-    slug="bg-088", bid="BG-088", date="2026-08-14", modified="2026-11-17", date_label="August 14, 2026", read=8,
+    slug="bg-088", bid="BG-088", date="2026-08-14", modified="2026-12-03", date_label="August 14, 2026", read=8,
     tags=["Competitive Landscape", "Buyer Guide", "Comparison"],
-    title="Profound vs Peec vs Otterly: Which AI Visibility Tool Fits Your Budget",
-    h1="Profound vs Peec vs Otterly. <em>Which AI Visibility Tool Fits Your Budget</em>",
-    h1_plain="Profound vs Peec vs Otterly: Which AI Visibility Tool Fits Your Budget",
-    subtitle="Three vendors, three different budgets and buyer types. A side-by-side roundup, plus links to the full one-on-one comparison for whichever one you're actually deciding between.",
-    meta_desc="Profound vs Peec vs Otterly compared side by side: pricing, engine coverage, funding, and which buyer each one actually fits, sourced from public vendor pages as of August 2026.",
-    og_desc="Profound is the funded enterprise pick. Peec is the fastest-growing mid-market challenger. Otterly is the cheapest true entry point. Here's the roundup, and links to the deep dive on each one.",
-    ld_desc="A three-way roundup comparison of Profound, Peec AI, and Otterly.AI covering pricing, engine coverage, funding, and buyer fit, sourced from public vendor pricing pages and funding announcements.",
-    keywords="profound vs peec vs otterly, best ai visibility tool 2026 comparison, geo tool comparison 2026, ai visibility monitoring vendors compared, profound alternative, peec ai alternative, otterly ai alternative",
+    title="Three AI Visibility Tools Compared: Which Fits Your Budget",
+    h1="Three AI Visibility Tools Compared. <em>Which Fits Your Budget</em>",
+    h1_plain="Three AI Visibility Tools Compared: Which Fits Your Budget",
+    subtitle="Three vendors, three different budgets and buyer types: an enterprise vendor valued at $1 billion, a Berlin-based tool founded in 2025 and a bootstrapped Austrian tool. A side-by-side roundup of pricing, engine coverage and buyer fit.",
+    meta_desc="Three AI visibility tools compared: pricing, engine coverage, funding and which buyer each one fits, from public vendor pages as of August 2026.",
+    og_desc="One is an enterprise vendor valued at $1 billion. One is a Berlin-based tool with 6 models on every tier. One starts at $29 a month. Here's the roundup.",
+    ld_desc="A roundup comparison of three AI visibility tools, an enterprise vendor, a Berlin-based tool and a bootstrapped Austrian tool, covering pricing, engine coverage, funding, and buyer fit, sourced from public vendor pricing pages and funding announcements.",
+    keywords="ai visibility tool comparison, best ai visibility tool 2026 comparison, geo tool comparison 2026, ai visibility monitoring vendors compared, ai visibility tool pricing, geo tool budget",
     about=["Competitive Analysis", "AI Visibility Monitoring", "SaaS Buying Guide", "Generative Engine Optimization"],
-    findings=[("$99", "Profound's Starter monthly price as published in August 2026; Profound retired the plan in September 2026"),
-              ("$95", "Peec AI's published Starter monthly price, vendor-disclosed"),
-              ("$29", "Otterly.AI's published Lite monthly price, vendor-disclosed, before any engine add-ons"),
-              ("$1B", "Profound's valuation at its reported February 2026 Series C, per funding announcements")],
-    faq=[("Which of the three is cheapest to actually start with?",
-          "Otterly.AI's Lite plan, published at $29/month for 15 prompts, is the lowest headline entry price of the three. It only ships with 4 core engines by default, ChatGPT, Google AI Overviews, Perplexity, and Copilot, with Gemini, Google AI Mode, and Claude priced as separate add-ons, which can push the real monthly cost well past the headline figure once those are added."),
-         ("Which one covers the most AI engines out of the box?",
-          "Profound claims 10 engines per its own vendor page, the broadest named count of the three, though that figure is a vendor claim rather than an independently audited count. Peec AI publishes 6 models included on every tier with no add-on gating. Otterly.AI includes 4 core engines by default and sells 3 more as paid add-ons."),
-         ("Is Peec AI really the fastest-growing of the three?",
-          "That's a reported claim, not a company-disclosed figure. Sifted reported Peec AI was raising a round targeting a $200 million valuation on the back of reported $10 million ARR roughly 16 months after founding, citing unnamed sources. Peec does publicly claim 3,000-plus teams as customers, including Zalando, Attio, and Wix. Treat the valuation and ARR figures as reported, not confirmed."),
+    findings=[("$99", "The enterprise vendor's Starter monthly price as published in August 2026; the vendor retired the plan in September 2026"),
+              ("$95", "The Berlin-based tool's published Starter monthly price, vendor-disclosed"),
+              ("$29", "The Austrian tool's published Lite monthly price, vendor-disclosed, before any engine add-ons"),
+              ("$1B", "The enterprise vendor's valuation at its reported February 2026 Series C, per funding announcements")],
+    faq=[("What does each of the three cost to start with?",
+          "The Austrian tool's Lite plan is published at $29/month for 15 prompts, against a $95/month Starter tier for the Berlin-based tool. It only ships with 4 core engines by default, ChatGPT, Google AI Overviews, Perplexity, and Copilot, with Gemini, Google AI Mode, and Claude priced as separate add-ons, which can push the real monthly cost well past the headline figure once those are added."),
+         ("How many AI engines does each one cover out of the box?",
+          "The enterprise vendor claims 10 engines per its own vendor page, though that figure is a vendor claim rather than an independently audited count. The Berlin-based tool publishes 6 models included on every tier with no add-on gating. The Austrian tool includes 4 core engines by default and sells 3 more as paid add-ons."),
+         ("How fast is the Berlin-based tool growing?",
+          "The growth figures are reported, not company-disclosed. Sifted reported the company was raising a round targeting a $200 million valuation on the back of reported $10 million ARR roughly 16 months after founding, citing unnamed sources. It does publicly claim 3,000-plus teams as customers, including Zalando, Attio, and Wix. Treat the valuation and ARR figures as reported, not confirmed."),
          ("Should I just pick the one with the biggest funding round?",
-          "Not necessarily. Funding size says more about a vendor's staying power and pace of feature development than about whether its specific engine coverage and pricing tier fit your budget today. Profound's scale fits an enterprise buyer with a wide brief; a smaller team is often better served checking whether Peec's or Otterly's narrower, cheaper tiers already cover what it actually needs.")],
+          "Not necessarily. Funding size says more about a vendor's staying power and pace of feature development than about whether its specific engine coverage and pricing tier fit your budget today. The enterprise vendor's scale fits an enterprise buyer with a wide brief; a smaller team is often better served checking whether the $95 or $29 entry tiers of the other two already cover what it actually needs.")],
     related=[("/bg-036.html", "BG-036", "The Real GEO Tool Buyer's Guide: 13 Vendors, Actual Pricing, and the Costs Nobody Puts in the Headline",
               "The full 13-vendor comparison this three-way roundup is drawn from, for anyone shopping beyond these three."),
              ("/bg-042.html", "BG-042", "The GEO Funding Boom, Mapped",
-              "Where Profound's and Peec's funding rounds sit against the rest of the category's venture money."),
+              "Where the enterprise vendor's and the Berlin-based tool's funding rounds sit against the rest of the category's venture money."),
              ("/bg-089.html", "BG-089", "The Real Cost of Starting at Dollar X: What GEO Tools Charge Once You Add Credits",
               "Why the headline prices in the table below rarely match what a real account ends up paying.")],
     cta_h="See what a free check costs before comparing paid tiers",
     cta_p="Run your own brand through several AI engines at once, free, no signup, before you commit a budget line to any vendor on this page.",
-    body="""  <p>Profound, Peec AI, and Otterly.AI come up in nearly every "best GEO tool" search, and they sit at genuinely different points in the market: a heavily funded enterprise leader, a fast-growing mid-market challenger, and the cheapest true self-serve entry point. This is the three of them side by side, in one place, distinct from the deeper one-on-one comparison this site already publishes for each.</p>
+    body="""  <p>Which of these three AI visibility tools fits depends on the budget line. An enterprise vendor valued at $1 billion claims 10 engines. A Berlin-based tool founded in 2025 includes 6 models on every tier, so the bill stays flat. A bootstrapped Austrian tool founded in 2024 starts at $29/month, with some engines sold as add-ons. All three come up in "best GEO tool" searches, and this page puts them side by side.</p>
 
   <div class="callout">
     <div class="callout-label">How this was researched</div>
@@ -4399,33 +4401,33 @@ ARTICLES.append(dict(
 
   <div class="compare-table-wrap">
   <table class="compare-table">
-    <thead><tr><th></th><th>Profound</th><th>Peec AI</th><th>Otterly.AI</th></tr></thead>
+    <thead><tr><th></th><th>Enterprise vendor</th><th>Berlin-based tool</th><th>Austrian tool</th></tr></thead>
     <tbody>
-      <tr><td>Positioning</td><td>Enterprise default, widest claimed coverage</td><td>Mid-market challenger, fastest reported growth</td><td>Cheapest true self-serve entry point</td></tr>
+      <tr><td>Positioning</td><td>Enterprise focus, 10 engines claimed</td><td>Mid-market, 6 models on every tier</td><td>Self-serve, $29/mo entry tier</td></tr>
       <tr><td>Engines</td><td>10 claimed by vendor</td><td>6 models, included on every tier</td><td>4 core included, 3 sold as add-ons</td></tr>
       <tr><td>Entry price</td><td>$99/mo Starter, retired Sep 2026</td><td>$95/mo Starter</td><td>$29/mo Lite (15 prompts)</td></tr>
       <tr><td>Mid tier</td><td>$399/mo Growth, capped at 3 engines and 100 prompts, retired Sep 2026</td><td>$245/mo Pro</td><td>$189/mo Standard (100 prompts)</td></tr>
       <tr><td>Funding / founded</td><td>$155M total, $1B valuation Feb 2026</td><td>$29.1M total, founded 2025</td><td>Bootstrapped, founded 2024</td></tr>
-      <tr><td>Best for</td><td>Large teams wanting the broadest named coverage backed by a well-funded vendor</td><td>Mid-market marketing or SEO teams weighing coverage against price</td><td>Budget-conscious solo operators and agencies, unlimited seats on every plan</td></tr>
+      <tr><td>Best for</td><td>Large teams wanting 10 claimed engines from a vendor valued at $1B</td><td>Mid-market marketing or SEO teams weighing coverage against price</td><td>Budget-conscious solo operators and agencies, unlimited seats on every plan</td></tr>
     </tbody>
   </table>
   </div>
 
-  <h2>Profound: the funded enterprise default</h2>
+  <h2>The enterprise vendor: a $1 billion valuation</h2>
 
-  <p>Profound is the only unicorn in the GEO category as of this pass, raising a reported $96 million Series C at a $1 billion valuation in February 2026. In August 2026 its own pricing page listed a $99/month Starter tier and a $399/month Growth tier capped at 3 engines and 100 prompts. Update, November 17, 2026: Profound retired both plans in September 2026, and its pricing page now shows a free 7-day Trial and an Enterprise plan marked Custom, with Enterprise pricing reported by third-party reviews, not published by Profound, in the $2,000 to $5,000-plus a month range. Its differentiator is showing the literal AI answer text with a brand highlighted inside it, across the widest engine count any vendor in this comparison claims.</p>
+  <p>This vendor raised a reported $96 million Series C at a $1 billion valuation in February 2026. In August 2026 its own pricing page listed a $99/month Starter tier and a $399/month Growth tier capped at 3 engines and 100 prompts. Update, November 17, 2026: it retired both plans in September 2026. Its pricing page now shows a free 7-day Trial and an Enterprise plan marked Custom, with Enterprise pricing reported by third-party reviews, not published by the vendor, in the $2,000 to $5,000-plus a month range. Its differentiator is showing the literal AI answer text with a brand highlighted inside it, across the 10 engines it claims.</p>
 
-  <h2>Peec AI: the fastest-reported growth</h2>
+  <h2>The Berlin-based tool: 6 models on every tier</h2>
 
-  <p>Peec AI, founded in Berlin in 2025, publishes 6 models included on every tier with no engine paywalling, starting at $95/month for its Starter tier and running to $495/month for Advanced, with a separate agency-tier ladder up to $795/month. It publicly claims more than 3,000 teams as customers, including Zalando, Attio, Squarespace, and Wix. Sifted reported the company was raising toward a $200 million valuation on reported $10 million ARR roughly 16 months after founding, citing unnamed sources, a figure this piece treats as reported rather than confirmed.</p>
+  <p>Founded in Berlin in 2025, the tool publishes 6 models included on every tier with no engine paywalling, starting at $95/month for its Starter tier and running to $495/month for Advanced, with a separate agency-tier ladder up to $795/month. It publicly claims more than 3,000 teams as customers, including Zalando, Attio, Squarespace, and Wix. Sifted reported the company was raising toward a $200 million valuation on reported $10 million ARR roughly 16 months after founding, citing unnamed sources, a figure this piece treats as reported rather than confirmed.</p>
 
-  <h2>Otterly.AI: the cheapest real entry point</h2>
+  <h2>The Austrian tool: a $29 entry price</h2>
 
-  <p>Otterly.AI is bootstrapped, founded in Austria in 2024, and publishes the lowest headline entry price of the three at $29/month for its Lite tier, with unlimited team seats on every plan, unusual in a category that typically meters by seat. The catch is engine coverage: only 4 core engines ship by default, and Gemini, Google AI Mode, and Claude are each separate paid add-ons that can push a real monthly bill well past the $189/month Standard tier's headline number once added.</p>
+  <p>Bootstrapped and founded in Austria in 2024, it publishes a $29/month headline entry price for its Lite tier, with unlimited team seats on every plan, unusual in a category that typically meters by seat. The catch is engine coverage: 4 core engines ship by default, and Gemini, Google AI Mode, and Claude are each separate paid add-ons that can push a real monthly bill well past the $189/month Standard tier's headline number once added.</p>
 
   <div class="callout teal">
     <div class="callout-label">Which one actually fits</div>
-    <p>If budget isn't the constraint and you want the broadest named coverage from the best-funded vendor, Profound is the default pick. If you're a mid-market team weighing price against coverage, Peec's flat, no-paywall model is the more predictable bill. If you're testing whether AI visibility monitoring is worth budgeting for at all, Otterly's entry tier is the cheapest real way to find out, as long as you price in the add-ons before you commit.</p>
+    <p>If budget isn't the constraint and you want 10 claimed engines from a vendor valued at $1 billion, the enterprise vendor fits. If you're a mid-market team weighing price against coverage, the Berlin-based tool includes 6 models on every tier with no engine paywall, so the bill is easy to predict. If you're testing whether AI visibility monitoring is worth budgeting for at all, the Austrian tool's $29/month Lite tier is a low-cost way to find out, as long as you price in the add-ons before you commit.</p>
   </div>""",
 ))
 
@@ -4456,7 +4458,7 @@ ARTICLES.append(dict(
           "Check this explicitly. A monthly headline price sometimes only applies with annual billing, with the true month-to-month price meaningfully higher. Some vendors also require an annual contract to unlock the lowest published tier at all. This is one of the easiest details to miss on a pricing page skimmed quickly, and one of the easiest to ask a sales rep directly.")],
     related=[("/bg-036.html", "BG-036", "The Real GEO Tool Buyer's Guide: 13 Vendors, Actual Pricing, and the Costs Nobody Puts in the Headline",
               "The full vendor-by-vendor pricing pass this piece's figures are drawn from."),
-             ("/bg-088.html", "BG-088", "Profound vs Peec vs Otterly: Which AI Visibility Tool Fits Your Budget",
+             ("/bg-088.html", "BG-088", "Three AI Visibility Tools Compared: Which Fits Your Budget",
               "A concrete three-way example of headline prices that mean different things once engine coverage is factored in."),
              ("/bg-041.html", "BG-041", "How Many AI Engines Does a GEO Tool Actually Need to Cover?",
               "The question worth answering before you find out which engines cost extra.")],
@@ -4502,18 +4504,18 @@ ARTICLES.append(dict(
     seo_title="Six GEO Startups You Have Not Heard of Yet",
     h1="Six GEO Startups You Have <em>Not Heard Of</em> Yet",
     h1_plain="Six GEO Startups You Have Not Heard of Yet",
-    subtitle="Profound, Peec AI, Otterly and the rest of the category's most-covered names get most of the comparison-page attention. These six do real, differently shaped work and rarely make anyone's shortlist.",
+    subtitle="A handful of well-covered names get most of the comparison-page attention in this category. These six do real, differently shaped work and rarely make anyone's shortlist.",
     meta_desc="Six lesser-known GEO and AI-visibility vendors, Waikay, Nightwatch, Evertune, Bluefish AI, BrightEdge and Search Atlas, sourced from a competitive-landscape research pass, August 2026.",
-    og_desc="Not every AI-visibility vendor is Profound or Peec AI. Six smaller or differently positioned names, what each claims to do differently, and what is still undisclosed about them.",
+    og_desc="Beyond the AI-visibility vendors that comparison pages keep covering: six smaller or differently positioned names, what each claims to do differently, and what is still undisclosed about them.",
     ld_desc="A survey of six lesser-known GEO and AI-visibility vendors distinct from the category's most-covered names, drawn from a competitive-landscape research pass, including what each discloses and what remains unverified.",
     keywords="geo startups 2026 emerging tools, lesser known ai visibility tools, small geo vendors, ai visibility startups 2026, emerging geo tools",
     about=["Competitive Landscape", "GEO Tools", "Buyer Guide", "Emerging Vendors"],
-    findings=[("6", "vendors profiled here, none of them among the ten names that already have a dedicated comparison page on this site"),
+    findings=[("6", "vendors profiled here, none of them among the ten well-covered names this piece sets aside"),
               ("$19.95", "Waikay's monthly entry price, the cheapest named headline figure found anywhere in this research pass"),
               ("$68M", "raised by Bluefish AI in under two years, for a product whose own pricing page returns a 404"),
               ("3", "of the six that publish no standalone price for the AI-visibility feature covered here, either bundling it into an existing platform quote or gating it entirely behind a demo")],
-    faq=[("Why isn't Rankscale or Goodie AI on this list?",
-          "Because this site already runs a dedicated comparison page for each of them, alongside Profound, Peec AI, Otterly, Ahrefs Brand Radar, AthenaHQ, Conductor, Scrunch and Semrush. This piece is specifically about names that do not get that treatment."),
+    faq=[("Why isn't Goodie AI on this list?",
+          "Because it is one of the ten well-covered names this piece sets aside, and this site already runs a dedicated comparison page for it, as it does for Ahrefs Brand Radar and Conductor. This piece is specifically about names outside that well-covered group."),
          ("Are any of these six actually built for AI visibility, or are some bolted onto something older?",
           "It splits down the middle. Waikay, Bluefish AI and Evertune were built for this category from the start. Nightwatch's core product predates it as a traditional SERP rank tracker with an AI module added later. BrightEdge and Search Atlas are legacy SEO platforms that extended existing infrastructure to also capture AI answers, rather than building fresh prompt infrastructure."),
          ("Which of these six is cheapest to try?",
@@ -4528,11 +4530,11 @@ ARTICLES.append(dict(
               "Whether the funding gap between names like Waikay and Bluefish AI shows up in pricing transparency. It mostly does not.")],
     cta_h="Check where you actually stand, on whichever engines matter",
     cta_p="Run your domain through a real audit before comparing vendor pitches. You get the answer on screen in about a minute, no signup and no card.",
-    body="""  <p>Most "best GEO tool" content, including a fair amount of this site's own comparison-page catalogue, circles the same ten or so names: Profound, Peec AI, Otterly, Ahrefs Brand Radar, AthenaHQ, Conductor, Goodie AI, Rankscale, Scrunch and Semrush. That is a defensible list. They are the most funded, most reviewed, or most likely to surface in a plain search for the category. It also means a buyer scanning only the well-covered names misses a second tier doing genuinely different things, some smaller and newer, some legacy SEO platforms retrofitting an AI-answer layer onto infrastructure built for something else entirely.</p>
+    body="""  <p>Much "best GEO tool" content, including a fair amount of this site's own comparison-page catalog, circles the same ten or so names, Ahrefs Brand Radar, Conductor and Goodie AI among them, along with seven other vendors. That is a defensible list. They are well funded, widely reviewed, or likely to surface in a plain search for the category. It also means a buyer scanning only the well-covered names misses a second tier doing genuinely different things, some smaller and newer, some legacy SEO platforms retrofitting an AI-answer layer onto infrastructure built for something else entirely.</p>
 
   <div class="callout">
     <div class="callout-label">How this was researched</div>
-    <p>Drawn from a competitive-landscape research pass dated 13 August 2026 across the GEO and AI-visibility tool category. Every company, funding figure and product claim below traces to a vendor page, funding announcement or independent review cited in that pass; nothing here is estimated or invented. Rankscale and Goodie AI, both turned up by the same pass, are excluded because this site already runs a dedicated comparison page for each.</p>
+    <p>Drawn from a competitive-landscape research pass dated 13 August 2026 across the GEO and AI-visibility tool category. Every company, funding figure and product claim below traces to a vendor page, funding announcement or independent review cited in that pass; nothing here is estimated or invented. Two vendors the same pass turned up, Goodie AI and one other, are left out because they belong to the ten well-covered names above.</p>
   </div>
 
   <h2>Waikay: the cheapest entry price, and a hallucination-detection pitch</h2>

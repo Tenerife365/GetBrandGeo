@@ -464,13 +464,13 @@ make("og-bg-087.png", "BG-087 · Pre-Publish",
     "Six Items, Checked Once")
 
 make("og-bg-088.png", "BG-088 · Vendor Comparison",
-    [[("Profound vs Peec", 'w')], [("vs ", 'w'), ("Otterly", 'g')]],
+    [[("Three AI Visibility", 'w')], [("Tools ", 'w'), ("Compared", 'g')]],
     ["Three vendors, three very different",
      "budgets. One side-by-side roundup."],
-    [("$99", "Profound's published Starter monthly price", "Vendor-disclosed"),
-     ("$95", "Peec AI's published Starter monthly price", "Vendor-disclosed"),
-     ("$29", "Otterly's Lite price before engine add-ons", "Vendor-disclosed"),
-     ("$1B", "Profound's valuation at its Feb 2026 Series C", "Funding announcements")],
+    [("$99", "Enterprise vendor's Aug 2026 Starter price", "Plan retired Sep 2026"),
+     ("$95", "Berlin tool's published Starter monthly price", "Vendor-disclosed"),
+     ("$29", "Austrian tool's Lite price before add-ons", "Vendor-disclosed"),
+     ("$1B", "Enterprise vendor's valuation, Feb 2026 Series C", "Funding announcements")],
     "Three Vendors Compared")
 
 make("og-bg-089.png", "BG-089 · Pricing",
