@@ -20,7 +20,73 @@
 
 ---
 
-## CURRENT STATE (newest entry 2026-11-30)
+## CURRENT STATE (newest entry 2026-12-01)
+
+### 2026-12-01: external audit fixes 1 to 9 LIVE on getbrandgeo.com (e8a4d53); client logos LIVE (242b4e6)
+
+**Audit fixes 1 to 9, one push.** Source: the external audit's
+`05_fix_plan.md` and the content packets `getbrandgeo-2026-11-30-32` to
+`-39`. The fixes were approved by the Founder via the hub ("Aprob 1 - 9").
+Pushed 2026-12-01 08:20 UTC, on his "Ship today instead" typed in BG-Master.
+The hub's Wed to Sat slots were dropped.
+
+Commits (no dashboard files, so no Netlify build):
+- `23d576c` fix 5: FAQPage JSON-LD removed from 130 URLs.
+  `build_articles.py` no longer emits it, because the template never shows
+  the `faq` field. 34 pages whose visible FAQ matches keep theirs. Emit
+  FAQPage again only together with a visible FAQ.
+- `35a894e` fixes 2 and 3:
+  - free check CTAs name Gemini only;
+  - 38 city, industry and other pages tell apart the free 48 hour audit
+    (five engines, `/#contact`) and the instant check (Gemini).
+- `695be8c` fix 9 (homepage):
+  - "Research library" chip;
+  - one "Most Popular" badge, on Growth;
+  - cadence weekly, Google AI Mode and AI Overviews every 30 days;
+  - the Copilot and DeepSeek line removed.
+  Also the Index tile and a dated note on the July engine news post.
+- `c127464` fixes 1 and 4:
+  - terms.html matches planConfig.ts, with effective date 1 December 2026
+    (Radar added, Free on Gemini, prompts 18, 56 and 200, Stripe checkout
+    for self-serve);
+  - get-found-online says Managed is 1,500 EUR.
+  - Ruled: no clause 10 notice email ("No, not needed").
+- `e8a4d53` fixes 6, 7 and 8:
+  - the brand24 comparison page re-checked on 30 Nov;
+  - funding facts corrected on bg-036, 042, 064, 067 and 100, marked
+    "updated December 1, 2026", with four og images redrawn;
+  - unsourced statistics removed or sourced on faq, get-found-online, the
+    real estate and healthcare pages, bg-126 and llms-full.txt.
+
+Read back:
+- `deploy-status.json`: 171 of 171 deployed, none failed, no rollback.
+- 19 live pages checked: old strings 0, new strings present, JSON-LD parses.
+
+**Held on `website/dec-batches` (packets -01 to -05):**
+- -34 B1 to B4 (the llms-full.txt comparison items);
+- -37 G1 (vs-goodie);
+- the 9 vs pages' "free, one-time AI Visibility audit" line (ruled: leave
+  them until that batch);
+- the blog.html bg-050 card ("$300M+");
+- llms-full.txt line 301 naming three vendors.
+
+The dec-batches rebase will conflict on rebuilt bg HTML and faq.html.
+Rebuild the articles, and drop any FAQPage edits.
+
+**Traps worth knowing:**
+- The og image generators hard-code the main checkout's `brandgeo\web`.
+  Run them from a worktree only through a wrapper that resets `WEB`.
+- Worktree files are CRLF on disk, so multi-line exact matches must convert
+  line endings.
+
+**Client logos, `242b4e6`, pushed 2026-11-30 21:23Z.**
+- Migration `db/supabase-client-logo-2026-11-30.sql`, applied and read back:
+  - `clients.logo_url`, `logo_source`, `logo_checked_at`;
+  - public bucket `client-logos`.
+- The `client-logo` function finds logos on the client's own site, and
+  Account has a manual override.
+- Owed by Constantin: run "Find missing logos for all clients" on Account,
+  then upload logos for ids 1 and 91.
 
 ### 2026-11-30: free check is Gemini only and gets the time it needs; engines that fail everywhere show as Paused (ed3cb07)
 
