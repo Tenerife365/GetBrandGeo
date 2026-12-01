@@ -138,7 +138,7 @@ make("og-bg-036.png", "BG-036 \u00b7 Buyer's Guide",
     ["What each vendor's headline price actually",
      "includes, and what's a paid add-on."],
     [("13", "vendors compared against their own pricing pages", "Direct research, Aug 2026"),
-     ("$300M+", "disclosed funding across 6 GEO-native vendors", "Crunchbase, Tracxn"),
+     ("$15M", "Evertune's Series A, announced Aug 2025", "Evertune's own post"),
      ("<1%", "chance the same AI platform repeats a brand list", "SparkToro study"),
      ("3", "vendors with no public pricing at all", "Bluefish, Evertune, Goodie AI")],
     "13 Vendors Compared")
@@ -205,13 +205,13 @@ make("og-bg-041.png", "BG-041 \u00b7 Engine Coverage",
 
 make("og-bg-042.png", "BG-042 \u00b7 Funding",
     [[("The GEO Funding", 'w')], [("Boom, ", 'w'), ("Mapped", 'g')]],
-    ["$300M+ raised, one $1B valuation,",
-     "inside two years."],
+    ["From a $3.5M seed to a $1.8B",
+     "valuation in about two years."],
     [("$1B", "Profound's valuation at its Feb 2026 Series C", "18 months after a $3.5M seed"),
-     ("$300M+", "disclosed funding across 6 GEO-native vendors", "Under 2 years, none pre-2023"),
-     ("$2.7M", "AthenaHQ's total funding, the smallest by far", "Still launched with 8 engines, no paywall"),
+     ("$1.8B", "Profound's valuation at its Sep 2026 Series D", "$180M round, per the company"),
+     ("$68M", "Bluefish AI's total funding", "After a $43M Series B, Apr 2026"),
      ("$189B", "largest month of global startup funding ever", "Feb 2026, driven by OpenAI/Anthropic/Waymo")],
-    "6 Startups, $300M+ Raised")
+    "Seed To Series D, Dated")
 
 make("og-bg-043.png", "BG-043 \u00b7 Platform Change",
     [[("What Google's May 2026", 'w')], [("Overhaul ", 'w'), ("Changed", 'g')]],

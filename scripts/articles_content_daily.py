@@ -2386,15 +2386,15 @@ ARTICLES_DAILY.append(dict(
     keywords="consumers use ai for local business recommendations, brightlocal 2026 survey ai, do people trust ai recommendations, ai recommendations double check reviews, chatgpt local business survey, local consumer review survey 2026",
     about=["Consumer Behaviour", "Online Reviews", "Local Search", "AI Search"],
     findings=[("45%", "of 1,002 US adults used an AI tool for a local business recommendation in the past year, up from 6% in 2025"),
-              ("97%", "of those AI users sometimes double check the recommendation against real reviews"),
-              ("42%", "always check reviews on the review platforms themselves"),
+              ("97%", "of those AI users sometimes double check the recommendation against real reviews (BrightLocal, March 10, 2026, 455 AI users)"),
+              ("42%", "always check reviews on the review platforms themselves (same BrightLocal release)"),
               ("86%", "of the star ratings AI engines quoted in our local answers were 4.5 or higher")],
     faq=[("How many people use AI to find local businesses?",
-          "In BrightLocal's Local Consumer Review Survey 2026, published in March, 45% of 1,002 US adults said they had used an AI tool for a local business recommendation in the past 12 months, up from 6% a year earlier. ChatGPT was used by 31% and Google's AI Mode by 23%."),
+          "In BrightLocal's Local Consumer Review Survey 2026 (published February 11, 2026, with its AI findings published March 10, 2026), 45% of 1,002 US adults said they had used an AI tool for a local business recommendation in the past 12 months, up from 6% a year earlier. ChatGPT was used by 31% and Google's AI Mode by 23%."),
          ("Do people trust AI recommendations for local businesses?",
           "Among people who used them, 63% said they trust AI tools' recommendations and 10% said they do not. Among people who had not used them, 53% said they do not trust them."),
          ("Do consumers check what AI recommends?",
-          "Almost all of them, at least sometimes. 97% of AI users said they sometimes double check AI recommendations against real reviews, 42% always check reviews on the review platforms, and 88% said they fact check AI sources in some way."),
+          "Almost all of them, at least sometimes. In BrightLocal's AI findings of March 10, 2026, based on the 455 people who had used AI for a local recommendation, 97% of AI users said they sometimes double check AI recommendations against real reviews, 42% always check reviews on the review platforms, and 88% said they fact check AI sources in some way."),
          ("What does that mean for a local business?",
           "The AI answer is often the start of the decision, not the end. The buyer then goes to the reviews and profiles, which are also what the engines quote, so those need to be complete, current and consistent.")],
     related=[("/bg-108.html", "BG-108", "How Often AI Engines Quote Star Ratings When They Recommend Local Firms",
@@ -2417,7 +2417,7 @@ ARTICLES_DAILY.append(dict(
                ("86%", "of ratings AI engines quoted were 4.5+", "BrandGEO, 20 US cities")],
         footer="The Answer Starts the Search",
     ),
-    body="""  <p>In one year, asking an AI tool for a local business went from something few people did to something close to half of US adults had tried. That is the headline of <a href="https://www.brightlocal.com/research/lcrs-ai-trust/" target="_blank" rel="noopener">BrightLocal's Local Consumer Review Survey 2026</a>, published in March. The part that gets less attention is what those people did next: almost all of them went and checked.</p>
+    body="""  <p>In one year, asking an AI tool for a local business went from something few people did to something close to half of US adults had tried. That is the headline of BrightLocal's <a href="https://www.brightlocal.com/research/local-consumer-review-survey/" target="_blank" rel="noopener">Local Consumer Review Survey 2026</a>, published on February 11, 2026, and of its <a href="https://www.brightlocal.com/research/lcrs-ai-trust/" target="_blank" rel="noopener">AI findings</a>, published on March 10, 2026. The part that gets less attention is what those people did next: almost all of them went and checked.</p>
 
   <p>The survey is not new, but it frames what we have been measuring this month from the other side. Our studies count what AI engines say to a buyer. This survey asks the buyers what they do with it.</p>
 

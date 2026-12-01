@@ -717,7 +717,7 @@ _R_034 = ("/bg-034.html", "BG-034", "The Multilingual AI Visibility Checklist",
 
 # ---------------------------------------------------------------- BG-036
 ARTICLES.append(dict(
-    slug="bg-036", bid="BG-036", date="2026-08-13", modified="2026-11-17", date_label="August 13, 2026", read=11,
+    slug="bg-036", bid="BG-036", date="2026-08-13", modified="2026-12-01", date_label="August 13, 2026, updated December 1, 2026", read=11,
     tags=["Competitive Landscape", "Buyer Guide", "Original Research"],
     title="The Real GEO Tool Buyer's Guide: 13 Vendors, Actual Pricing, and the Costs Nobody Puts in the Headline",
     seo_title="GEO Tool Buyer's Guide: 13 Vendors and Their Real Pricing",
@@ -725,12 +725,12 @@ ARTICLES.append(dict(
     h1_plain="The Real GEO Tool Buyer's Guide: 13 Vendors, Real Pricing, and the Costs Nobody Puts in the Headline",
     subtitle="We built the pricing comparison this category doesn't publish in one place: what each vendor's headline price actually includes, what turns out to be a paid add-on, and what buyers say happens after they sign.",
     meta_desc="A researched comparison of 13 AI visibility and GEO monitoring vendors: real pricing, engine coverage, funding, and what's a paid add-on versus what's included. Sourced and dated August 2026.",
-    og_desc="Profound is a $1B unicorn. Otterly's $29 plan becomes $300 once you add the engines most buyers assume are included. We priced 13 GEO tools against their own pricing pages, not their marketing copy.",
+    og_desc="Otterly's $29 plan becomes $300 once you add the engines most buyers assume are included. We priced 13 GEO tools against their own pricing pages, not their marketing copy.",
     ld_desc="A sourced comparison of AI visibility and generative engine optimization monitoring vendors, covering pricing, engine coverage, funding, and buyer objections documented across public pricing pages and review sites.",
     keywords="GEO tool comparison, AI visibility monitoring pricing, best AEO tool, generative engine optimization software, AI brand monitoring tool comparison, GEO vendor pricing 2026",
     about=["Generative Engine Optimization", "AI Visibility Monitoring", "Competitive Analysis", "SaaS Buying Guide"],
     findings=[("13", "GEO monitoring vendors compared against their own pricing pages"),
-              ("$300M+", "disclosed venture funding across 6 GEO-native vendors in under 2 years"),
+              ("$15M", "Evertune's Series A, announced 12 August 2025 on its own site, checked November 30, 2026"),
               ("<1 in 100", "chance the same AI platform returns the same brand list twice, per SparkToro"),
               ("3", "vendors with no public pricing at all: Bluefish AI, Evertune, Goodie AI")],
     faq=[("What does a GEO or AI visibility monitoring tool actually cost?",
@@ -757,15 +757,15 @@ ARTICLES.append(dict(
   <table class="compare-table">
     <thead><tr><th>Vendor</th><th>Engines</th><th>Entry price</th><th>Funding / founded</th><th>Best for</th></tr></thead>
     <tbody>
-      <tr><td>Profound</td><td>10 engines claimed</td><td>$99/mo Starter, retired Sep 2026</td><td>$155M total, $1B valuation Feb 2026</td><td>Enterprise, the category's default pick</td></tr>
-      <tr><td>Peec AI</td><td>6 engines, all tiers</td><td>$95/mo Starter</td><td>$29.1M total, founded 2025</td><td>Mid-market marketing/SEO teams</td></tr>
-      <tr><td>AthenaHQ</td><td>8 engines, no paywall</td><td>$295/mo ($95 intro)</td><td>$2.7M total, founded 2025</td><td>SMB wanting full coverage without upsells</td></tr>
+      <tr><td>Profound</td><td>10 engines claimed</td><td>$99/mo Starter, retired Sep 2026</td><td>Venture-backed (see BG-042)</td><td>Enterprise, the category's default pick</td></tr>
+      <tr><td>Peec AI</td><td>6 engines, all tiers</td><td>$95/mo Starter</td><td>Venture-backed (see BG-042)</td><td>Mid-market marketing/SEO teams</td></tr>
+      <tr><td>AthenaHQ</td><td>8 engines, no paywall</td><td>$295/mo ($95 intro)</td><td>Funding not covered here</td><td>SMB wanting full coverage without upsells</td></tr>
       <tr><td>Otterly.AI</td><td>4 core, 3 paid add-ons</td><td>$29/mo Lite</td><td>Bootstrapped, founded 2024</td><td>Cheapest true entry point, unlimited seats</td></tr>
-      <tr><td>Scrunch AI</td><td>7 engines</td><td>$250/mo Core</td><td>$26M total</td><td>Teams wanting a structured AI-crawler layer</td></tr>
+      <tr><td>Scrunch AI</td><td>7 engines</td><td>$250/mo Core</td><td>Venture-backed (see BG-042)</td><td>Teams wanting a structured AI-crawler layer</td></tr>
       <tr><td>Rankscale</td><td>17+ engines claimed</td><td>$20/mo Essentials</td><td>Bootstrapped, founded 2024</td><td>Budget-conscious solo operators</td></tr>
-      <tr><td>Evertune</td><td>9 engines named</td><td>$800/mo Pro (published)</td><td>$20M total</td><td>Enterprise, prices by prompt volume</td></tr>
+      <tr><td>Evertune</td><td>9 engines named</td><td>$800/mo Pro (published)</td><td>$15M Series A, Aug 2025 (Evertune's own post, checked November 30, 2026)</td><td>Enterprise, prices by prompt volume</td></tr>
       <tr><td>Waikay</td><td>6 engines, 47 languages</td><td>$19.95/mo</td><td>Unfunded, founded 2025</td><td>Cheapest headline price in the category</td></tr>
-      <tr><td>Bluefish AI</td><td>Chat + AI shopping agents</td><td>No public pricing</td><td>~$68M total</td><td>Fortune 500 only, no self-serve path</td></tr>
+      <tr><td>Bluefish AI</td><td>Chat + AI shopping agents</td><td>No public pricing</td><td>Venture-backed (see BG-042)</td><td>Fortune 500 only, no self-serve path</td></tr>
       <tr><td>Goodie AI</td><td>5 engines claimed</td><td>No public pricing</td><td>Agency-backed, undisclosed</td><td>Not independently confirmed in this pass</td></tr>
     </tbody>
   </table>
@@ -1202,7 +1202,7 @@ _R_040 = ("/bg-040.html", "BG-040", "Is GEO Just SEO With a New Name?",
 _R_041 = ("/bg-041.html", "BG-041", "How Many AI Engines Does a GEO Tool Actually Need to Cover?",
           "Why a bigger named engine count is not automatically more useful once you check which engines are actually gated.")
 _R_042 = ("/bg-042.html", "BG-042", "The GEO Funding Boom, Mapped",
-          "Six GEO-native startups, over $300 million raised, and one $1 billion valuation inside two years.")
+          "Dated funding rounds from seed to Series D, with each source named.")
 _R_043 = ("/bg-043.html", "BG-043", "What Google's May 2026 AI Overviews Overhaul Actually Changed for Brands",
           "The five structural changes and what they mean for where a brand should be investing attention now.")
 _R_044 = ("/bg-044.html", "BG-044", "How ChatGPT, Gemini, Perplexity and Claude Actually Pick Their Sources",
@@ -1364,37 +1364,38 @@ ARTICLES.append(dict(
 
 # ---------------------------------------------------------------- BG-042
 ARTICLES.append(dict(
-    slug="bg-042", bid="BG-042", date="2026-08-13", date_label="August 13, 2026", read=6,
+    slug="bg-042", bid="BG-042", date="2026-08-13", modified="2026-12-01", date_label="August 13, 2026, updated December 1, 2026", read=6,
     tags=["Funding", "Competitive Landscape", "Market Analysis"],
-    title="The GEO Funding Boom, Mapped: $300 Million and a Billion-Dollar Valuation in Two Years",
-    seo_title="GEO Funding Boom: $300M and a Billion-Dollar Valuation",
-    h1="The GEO Funding Boom, Mapped. <em>$300 Million</em> and a Billion-Dollar Valuation in Two Years",
-    h1_plain="The GEO Funding Boom, Mapped: $300 Million and a Billion-Dollar Valuation in Two Years",
-    subtitle="Profound went from a $3.5 million seed to a $1 billion valuation in eighteen months. Five more GEO-native startups raised alongside it. None of it settles what the category is actually worth.",
-    meta_desc="A timeline of GEO and AI-visibility startup funding: Profound's path to a $1 billion valuation, Peec AI, Scrunch AI, Bluefish AI and AthenaHQ's rounds, and what over $300 million in venture funding signals about the category.",
-    og_desc="Profound: seed to unicorn in 18 months. Bluefish AI: $63 million, Fortune 500 only. AthenaHQ: $2.7 million and a no-paywall pitch. Mapped against three GEO market-size estimates that do not agree with each other.",
+    title="The GEO Funding Boom, Mapped: From Seed to a $1.8 Billion Valuation",
+    seo_title="GEO Funding Boom: Seed to a $1.8B Valuation",
+    h1="The GEO Funding Boom, Mapped. <em>From Seed</em> to a $1.8 Billion Valuation",
+    h1_plain="The GEO Funding Boom, Mapped: From Seed to a $1.8 Billion Valuation",
+    subtitle="Profound went from a $3.5 million seed in August 2024 to a $1.8 billion valuation in September 2026. Four more GEO-native startups announced rounds in the same period. None of it settles what the category is actually worth.",
+    meta_desc="A dated timeline of GEO startup funding: Profound's $1.8 billion valuation in September 2026, plus rounds at Peec AI, Scrunch AI, Bluefish AI and Evertune.",
+    og_desc="Profound: from a $3.5 million seed to a $1.8 billion valuation by September 2026. Bluefish AI: $68 million raised by April 2026. Mapped against three GEO market-size estimates that do not agree with each other.",
     ld_desc="A funding timeline for GEO-native AI-visibility startups, covering individual round sizes, dates and investors, set against disagreeing market-size estimates for the category.",
     keywords="GEO startup funding 2026, Profound Series C, AI visibility startup investment, generative engine optimization funding, Peec AI funding, Bluefish AI Series B",
     about=["Generative Engine Optimization", "Startup Funding", "Competitive Analysis", "Market Sizing"],
-    findings=[("$1B", "Profound's valuation at its $96 million Series C, February 2026, the category's first reported unicorn"),
-              ("$300M+", "disclosed venture funding across six GEO-native vendors in under two years"),
-              ("$2.7M", "AthenaHQ's total funding, the smallest of the venture-backed names, still enough to launch with 8 engines and no paywall"),
+    findings=[("$1.8B", "Profound's valuation at its $180 million Series D, announced 15 September 2026, per the company"),
+              ("$68M", "Bluefish AI's total funding after its $43 million Series B, announced 14 April 2026"),
+              ("$21M", "Peec AI's Series A, announced November 2025, bringing its total funding to $29 million"),
               ("$189B", "the largest single month of global startup funding ever recorded, February 2026, though driven by OpenAI, Anthropic and Waymo, not GEO")],
     faq=[("How much venture funding has gone into GEO and AI-visibility startups?",
-          "At least $300 million disclosed across six GEO-native vendors in under two years: Profound ($155M), Peec AI ($29.1M), Bluefish AI ($63M), Scrunch AI ($19M), Evertune ($20M) and AthenaHQ ($2.7M). None of these companies existed as GEO-focused businesses before 2023 or 2024."),
-         ("Which GEO startup was the first to reach a $1 billion valuation?",
-          "Profound, at its $96 million Series C in February 2026, led by Lightspeed with participation from Sequoia, Kleiner Perkins and South Park Commons. It reached that valuation about eighteen months after an August 2024 seed round of $3.5 million."),
+          "This page no longer adds the rounds into one total, because some of the companies do not state a total. The confirmed rounds, with the source of each: Profound, $96M Series C (February 2026) and $180M Series D (September 2026), both per the company; Peec AI, $21M Series A (November 2025), $29M in total, per the company; Bluefish AI, $43M Series B (April 2026), $68M in total, per Built In and Gunderson Dettmer; Scrunch AI, $15M Series A (July 2025), per the company; Evertune, $15M Series A (August 2025), per the company."),
+         ("What is Profound's latest reported valuation?",
+          "$1.8 billion, at the $180 million Series D it announced on 15 September 2026, co-led by Sequoia Capital and Kleiner Perkins, per the company's release. Its $96 million Series C, announced in February 2026 and led by Lightspeed, valued it at $1 billion, about eighteen months after an August 2024 seed round of $3.5 million."),
          ("Is the GEO funding boom justified by the size of the market?",
           "That is genuinely unresolved. Published 2026 market-size estimates for the GEO category disagree with each other by up to 36% for the same year, ranging from roughly $848 million to $1.48 billion. Investors are placing large bets on a category whose own total addressable market has not been consistently sized yet."),
          ("Who is investing in GEO startups?",
-          "A mix of the same growth-stage and early-stage funds active across AI generally: Lightspeed, Sequoia, Kleiner Perkins and South Park Commons in Profound; Singular, Antler and 20VC in Peec AI; Mayfield, Decibel and Homebrew in Scrunch AI, alongside angels including TJ Parker of PillPack and Clara Shih; Threshold Ventures and NEA in Bluefish AI; and Y Combinator in AthenaHQ.")],
+          "A mix of the same growth-stage and early-stage funds active across AI generally: Lightspeed, Sequoia, Kleiner Perkins and South Park Commons in Profound; Singular, Antler and 20VC in Peec AI; Mayfield, Decibel and Homebrew in Scrunch AI, alongside angels including TJ Parker of PillPack and Clara Shih; and Threshold Ventures and NEA in Bluefish AI.")],
     related=[_R_036, _R_040, _R_041],
     cta_h=CTA_H_DEFAULT, cta_p=CTA_P_DEFAULT,
-    body="""  <p>A category that did not exist as a funded business type before 2023 has, in the two years since, produced one unicorn, more than $300 million in disclosed venture funding across just six named companies, and a spread in outcomes wide enough that the smallest venture-backed name in the group raised less than two percent of what the largest one did. Here is the timeline, and what it does and does not tell you about the category's actual prospects.</p>
+    body="""  <p>GEO-native startups have announced rounds from seed to Series D since August 2024, including a $180 million Series D at a $1.8 billion valuation in September 2026. Here is the timeline, and what it does and does not tell you about the category's actual prospects.</p>
 
   <div class="callout">
     <div class="callout-label">How this was researched</div>
     <p>Live research pass, <strong>13 August 2026</strong>. Round sizes, dates and investor names are drawn from funding announcements, Crunchbase and Tracxn profiles, and direct company sources. Two figures in the underlying research carry a second-hand qualifier worth repeating here: Peec AI's reported target valuation on its next round comes from Sifted's "sources say" reporting, not a confirmed close, and the February 2026 record funding month is real but driven almost entirely by three companies outside this category.</p>
+    <p>Updated December 1, 2026: the rounds and totals below were checked against company announcements or two independent reports; several unconfirmed figures and one company were removed.</p>
   </div>
 
   <h2>The timeline</h2>
@@ -1403,37 +1404,34 @@ ARTICLES.append(dict(
   <table class="compare-table">
     <thead><tr><th>Company</th><th>Total raised</th><th>Latest / largest round</th><th>Lead investors</th></tr></thead>
     <tbody>
-      <tr><td>Profound</td><td>$155M</td><td>$96M Series C, Feb 2026, $1B valuation</td><td>Lightspeed, with Sequoia, Kleiner Perkins, South Park Commons</td></tr>
-      <tr><td>Peec AI</td><td>$29.1M</td><td>$21M Series A, July 2025</td><td>Singular, with Antler, Combination VC, identity.vc, S20</td></tr>
-      <tr><td>Bluefish AI</td><td>$63M across two rounds</td><td>$43M Series B, around April 2026</td><td>Threshold Ventures and NEA, co-led, with American Express Ventures</td></tr>
-      <tr><td>Scrunch AI</td><td>$19M across seed and Series A</td><td>$15M Series A, 2024</td><td>Decibel, with Mayfield and Homebrew</td></tr>
-      <tr><td>Evertune</td><td>$20M</td><td>Series A</td><td>Felicis Ventures and Eniac Ventures, with angels from OpenAI, Meta and Uber</td></tr>
-      <tr><td>AthenaHQ</td><td>$2.7M across two seed rounds</td><td>$2.2M, June 2025</td><td>Y Combinator, FCVC, Red Bike Capital</td></tr>
+      <tr><td>Profound</td><td>More than $335M (more than $155M by Feb 2026, then $180M)</td><td>$180M Series D, 15 Sep 2026, $1.8B valuation</td><td>Sequoia Capital and Kleiner Perkins, co-led</td></tr>
+      <tr><td>Peec AI</td><td>$29M</td><td>$21M Series A, Nov 2025</td><td>Singular, with Antler, Combination VC, identity.vc, S20</td></tr>
+      <tr><td>Bluefish AI</td><td>$68M</td><td>$43M Series B, 14 Apr 2026</td><td>Threshold Ventures and NEA, co-led, with American Express Ventures</td></tr>
+      <tr><td>Scrunch AI</td><td>Not stated by the company</td><td>$15M Series A, 22 Jul 2025</td><td>Decibel, with Mayfield and Homebrew</td></tr>
+      <tr><td>Evertune</td><td>Not stated by the company</td><td>$15M Series A, 12 Aug 2025</td><td>Felicis Ventures and Eniac Ventures, with angels from OpenAI, Meta and Uber</td></tr>
     </tbody>
   </table>
   </div>
 
-  <h2>Profound: seed to unicorn in eighteen months</h2>
+  <h2>Profound: from a $3.5 million seed to a $1.8 billion valuation</h2>
 
-  <p>Profound's path is the clearest single data point in the category. It raised a $3.5 million seed in August 2024, and by February 2026 had closed a $96 million Series C led by Lightspeed, with Sequoia, Kleiner Perkins and South Park Commons participating, at a $1 billion valuation. That makes it the first, and as of this research pass the only, reported unicorn built specifically around GEO. The round also lines up with a striking piece of context: February 2026 was independently reported as the largest single month of global startup funding ever recorded, at $189 billion, though that figure was driven overwhelmingly by OpenAI ($110B), Anthropic ($30B) and Waymo ($16B), not by the GEO category. Profound's raise happened inside an unusually favorable funding month for AI broadly, which is worth naming rather than treating the timing as purely a verdict on Profound itself.</p>
+  <p>Profound's path is the clearest single data point in the category. It announced a $3.5 million seed in August 2024. In February 2026 it announced a $96 million Series C led by Lightspeed, with Sequoia Capital, Kleiner Perkins and South Park Commons participating, at a $1 billion valuation, which took its total funding above $155 million. On 15 September 2026 it announced a $180 million Series D at a $1.8 billion valuation, co-led by Sequoia Capital and Kleiner Perkins, per the company's release. The round also lines up with a striking piece of context: February 2026 was independently reported as the largest single month of global startup funding ever recorded, at $189 billion, though that figure was driven overwhelmingly by OpenAI ($110B), Anthropic ($30B) and Waymo ($16B), not by the GEO category. Profound's raise happened inside an unusually favorable funding month for AI broadly, which is worth naming rather than treating the timing as purely a verdict on Profound itself.</p>
 
   <h2>The rest of the field: real money, uneven scale</h2>
 
-  <p>Peec AI, a Berlin company founded in 2025 by three people who met in Antler's Winter 2024 cohort, closed a $21 million Series A in July 2025 led by Singular, bringing its disclosed total to $29.1 million. Sifted has reported, citing unnamed sources, that a further fundraise is in progress targeting a $200 million valuation on roughly $10 million in ARR, a figure this research pass could not independently confirm and is presenting exactly as reported rather than as a closed fact.</p>
+  <p>Peec AI, a Berlin company founded in 2025 by three people who met in Antler's Winter 2024 cohort, announced a $21 million Series A in November 2025 led by Singular, bringing its total funding to $29 million, per the company. Sifted has reported, citing unnamed sources, that a further fundraise is in progress targeting a $200 million valuation on roughly $10 million in ARR, a figure this research pass could not independently confirm and is presenting exactly as reported rather than as a closed fact.</p>
 
-  <p>Scrunch AI raised a $4 million seed from Mayfield followed by a $15 million Series A led by Decibel, with Mayfield and Homebrew participating, summing to $19 million across its two disclosed rounds. Its angel roster is notable on its own: TJ Parker, a co-founder of PillPack, Bryant Chou, a co-founder of Webflow, and Clara Shih, formerly of Salesforce and Meta AI, are all named investors.</p>
+  <p>Scrunch AI announced a $15 million Series A on 22 July 2025, led by Decibel with Mayfield and Homebrew participating, per its own announcement. Its angel roster is notable on its own: TJ Parker, a co-founder of PillPack, Bryant Chou, a co-founder of Webflow, and Clara Shih, formerly of Salesforce and Meta AI, are all named investors.</p>
 
-  <p>Bluefish AI raised $63 million across two rounds, a $20 million Series A followed by a roughly $43 million Series B around April 2026 co-led by Threshold Ventures and NEA, with American Express Ventures also participating. It is explicitly Fortune 500 only, with confirmed customers including Adidas and Tishman Speyer and no self-serve pricing page at all, which is a meaningfully different bet than the rest of this list: less capital-efficient customer acquisition per logo, offset by contract sizes independent estimates put at $100,000 to $500,000 a year.</p>
-
-  <p>At the other end sits AthenaHQ, which raised just $2.7 million across two seed rounds, $500,000 in February 2025 and $2.2 million in June 2025, backed by Y Combinator, FCVC and Red Bike Capital. It is the smallest venture-backed name in this list by a wide margin, and it has used that capital to launch with all 8 of its named engines included at every tier rather than raising to fund a broader engine count later.</p>
+  <p>Bluefish AI announced a $43 million Series B on 14 April 2026, co-led by Threshold Ventures and NEA, which brought its total funding to $68 million, per Built In and the law firm Gunderson Dettmer. It is explicitly Fortune 500 only, with confirmed customers including Adidas and Tishman Speyer and no self-serve pricing page at all, which is a meaningfully different bet than the rest of this list: less capital-efficient customer acquisition per logo, offset by contract sizes independent estimates put at $100,000 to $500,000 a year.</p>
 
   <h2>What the money says, and what it does not</h2>
 
-  <p>Six GEO-native companies raising over $300 million combined, one of them to a $1 billion valuation, inside roughly two years is a real signal of investor conviction in the category's direction. It is not a signal that anyone has agreed on how big the category actually is. Published 2026 market-size estimates for GEO disagree with each other by up to 36% for the same year, ranging from roughly $848 million to $1.48 billion depending on which research firm's report you read, and none of the underlying methodology behind those estimates is independently verifiable from the outside. The funding is real. The market it is funding remains, by the industry's own published numbers, unsized.</p>
+  <p>Five GEO-native companies announcing venture rounds since August 2024, one of them at a $1.8 billion valuation in September 2026, is a real signal of investor conviction in the category's direction. It is not a signal that anyone has agreed on how big the category actually is. Published 2026 market-size estimates for GEO disagree with each other by up to 36% for the same year, ranging from roughly $848 million to $1.48 billion depending on which research firm's report you read, and none of the underlying methodology behind those estimates is independently verifiable from the outside. The funding is real. The market it is funding remains, by the industry's own published numbers, unsized.</p>
 
   <div class="callout teal">
     <div class="callout-label">The takeaway</div>
-    <p>Follow the money and you learn that sophisticated investors are confident enough in AI-visibility monitoring as a category to fund six separate bets on it, one all the way to a $1 billion valuation, inside two years. Follow the market-size research and you learn nobody has agreed on how large the prize actually is. Both things are true at once, and a buyer evaluating any of these vendors should weigh the first without assuming it resolves the second.</p>
+    <p>Follow the money and you learn that sophisticated investors are confident enough in AI-visibility monitoring as a category to fund at least five separate bets on it since 2024, one to a $1.8 billion valuation by September 2026. Follow the market-size research and you learn nobody has agreed on how large the prize actually is. Both things are true at once, and a buyer evaluating any of these vendors should weigh the first without assuming it resolves the second.</p>
   </div>""",
 ))
 
@@ -1952,7 +1950,7 @@ _R_039 = ("/bg-039.html", "BG-039", "The Zero-Click Shift: Inside the Data Showi
           "Where the G2 buyer-behavior figure this piece expands on first appeared, as one data point among several.")
 _R_040 = ("/bg-040.html", "BG-040", "Is GEO Just SEO With a New Name? We Checked What 8 Legacy SEO Tools Actually Built",
           "What legacy SEO platforms' AI features are actually built on, relevant to trusting any tool's checked box.")
-_R_042 = ("/bg-042.html", "BG-042", "The GEO Funding Boom, Mapped: $300 Million and a Billion-Dollar Valuation in Two Years",
+_R_042 = ("/bg-042.html", "BG-042", "The GEO Funding Boom, Mapped",
           "The full round-by-round funding timeline this piece draws its vendor totals from.")
 _R_043 = ("/bg-043.html", "BG-043", "What Google's May 2026 AI Overviews Overhaul Actually Changed for Brands",
           "The inline-citation placement change behind one specific checklist item.")
@@ -2866,7 +2864,7 @@ ARTICLES.append(dict(
 
 # ---------------------------------------------------------------- BG-064
 ARTICLES.append(dict(
-    slug="bg-064", bid="BG-064", date="2026-08-14", date_label="August 14, 2026", read=7,
+    slug="bg-064", bid="BG-064", date="2026-08-14", modified="2026-12-01", date_label="August 14, 2026, updated December 1, 2026", read=7,
     tags=["GEO Industry", "Startup Postmortem", "GEO Tooling"],
     title="A GEO Startup Shut Down After Seven Months. What Its Postmortem Actually Argued.",
     seo_title="A GEO Startup Shut Down After 7 Months: The Postmortem",
@@ -2881,17 +2879,17 @@ ARTICLES.append(dict(
     findings=[("~7", "months Lorelight reportedly operated before shutting down, per its founder's own public account"),
               ("<1%", "SparkToro's disclosed finding for how often the same AI platform repeats the same brand list on an identical repeated query"),
               ("0", "statistically significant citation lift Ahrefs' matched-control study found from adding schema markup alone"),
-              ("$300M+", "disclosed venture funding raised across six GEO-native startups in under two years, the boom this one shutdown happened inside")],
+              ("$180M", "Series D that Profound announced on 15 September 2026, per the company")],
     faq=[("What did Lorelight build, and why did it reportedly shut down?",
           "Lorelight was reported as a GEO tooling startup that operated for roughly seven months before closing. Its founder's own postmortem reportedly argued that the specific problem the company was built around did not need solving in the way the company had originally assumed. This account traces to the founder's own public statement, not an independently audited business record, and is presented here as one company's self-reported explanation, not a verified fact about the category."),
          ("Does one startup shutting down mean GEO tooling doesn't work?",
-          "No, and treating it that way overreaches the evidence in the other direction. Six GEO-native startups have disclosed more than $300 million in combined venture funding in under two years, one reached a reported $1 billion valuation, and disclosed research from Ahrefs, Muck Rack and Search Engine Journal/Victorious independently finds real, measurable correlations between specific signals and AI citation. One company's shutdown is a data point about that company's specific bet, not a referendum on every tool in the category."),
+          "No, and treating it that way overreaches the evidence in the other direction. GEO-native startups kept raising in 2026, including a $180 million Series D at a $1.8 billion valuation that Profound announced on 15 September 2026 (company release), and disclosed research from Ahrefs, Muck Rack and Search Engine Journal/Victorious independently finds real, measurable correlations between specific signals and AI citation. One company's shutdown is a data point about that company's specific bet, not a referendum on every tool in the category."),
          ("What does the disclosed research actually say GEO tooling can promise?",
           "Correlational evidence, mostly, and one important negative finding. Ahrefs' 75,000-brand study found real correlations between signals like YouTube mentions and branded web mentions and AI citation, but is explicit that this is correlation, not causation. A separate matched-control Ahrefs study found no statistically significant citation lift from adding schema markup alone, despite schema correlating with citation in raw data, because sites that add schema also tend to invest more broadly in their content. Neither finding is a guarantee, and no disclosed study in this category has produced a controlled, causal case study of a specific brand's citation rate moving by a specific, verified amount."),
          ("Should this postmortem make a buyer more skeptical of GEO tools generally?",
           "It is a reasonable prompt to be skeptical of any specific vendor's unverified case study, the kind with a large round percentage and no disclosed baseline or client name, which is a real and recurring pattern in this category's marketing. It is a less reasonable prompt to conclude the underlying measurement problem is fake, since SparkToro's own disclosed research shows the problem it points at, that AI answers are highly inconsistent run to run, is real and independently documented, which is itself an argument for disclosed, repeated measurement over any single vendor's claimed score.")],
     related=[("/bg-042.html", "BG-042", "The GEO Funding Boom, Mapped",
-              "Six GEO-native startups, over $300 million raised, and one $1 billion valuation, the boom this shutdown happened inside."),
+              "Dated funding rounds from seed to Series D, with each source named."),
              ("/bg-037.html", "BG-037", "Why No Two AI Visibility Scores Ever Agree, and How to Read One Anyway",
               "The measurement noise underneath this whole category, and what to ask any vendor about their own run-to-run consistency."),
              ("/bg-054.html", "BG-054", "The GEO Content Checklist: What the Disclosed Research Actually Supports",
@@ -2907,7 +2905,7 @@ ARTICLES.append(dict(
 
   <h2>The failure and the funding boom happened at the same time</h2>
 
-  <p>Lorelight's reported shutdown is not the category's only recent data point. Six GEO-native startups have disclosed more than <strong>$300 million</strong> in combined venture funding in under two years, and Profound reached a reported $1 billion valuation off a $96 million Series C in February 2026, making it the category's first reported unicorn. <a href="/bg-042.html">The full funding picture is mapped separately</a>, and it is worth holding both facts at once: a well-funded category can still contain individual failures, and an individual failure inside a well-funded category is not automatically proof the category itself is a mirage. Startups fail for company-specific reasons, timing, execution, a wrong bet on which exact problem mattered, constantly, in categories that go on to be real markets anyway.</p>
+  <p>Lorelight's reported shutdown is not the category's only recent data point. Funding news in the category continued: Profound announced a $96 million Series C at a $1 billion valuation in February 2026 and a <strong>$180 million Series D</strong> at a $1.8 billion valuation on 15 September 2026, per the company's releases. <a href="/bg-042.html">The full funding picture is mapped separately</a>, and it is worth holding both facts at once: a well-funded category can still contain individual failures, and an individual failure inside a well-funded category is not automatically proof the category itself is a mirage. Startups fail for company-specific reasons, timing, execution, a wrong bet on which exact problem mattered, constantly, in categories that go on to be real markets anyway.</p>
 
   <h2>What the disclosed research actually supports</h2>
 
@@ -3053,7 +3051,7 @@ ARTICLES.append(dict(
 
 # ---------------------------------------------------------------- BG-067
 ARTICLES.append(dict(
-    slug="bg-067", bid="BG-067", date="2026-08-14", date_label="August 14, 2026", read=6,
+    slug="bg-067", bid="BG-067", date="2026-08-14", modified="2026-12-01", date_label="August 14, 2026, updated December 1, 2026", read=6,
     tags=["Industry Commentary", "GEO vs SEO", "Content Strategy"],
     title="The GEO vs SEO Debate Is Not as Settled as the Clarity Pieces Claim",
     h1="The GEO vs SEO Debate Keeps Getting Declared Over. <em>It Keeps Coming Back</em>",
@@ -3073,7 +3071,7 @@ ARTICLES.append(dict(
          ("Why does this debate keep coming back if it's supposedly resolved?",
           "Because the pieces that declare it resolved usually resolve the easier, definitional layer (is GEO real, is it worth doing) and leave the harder, operational layer (how do you budget for it, measure it, and tool for it separately from SEO) untouched. A definitional consensus doesn't settle a budgeting or org-chart disagreement, so the argument resurfaces whenever someone hits the unresolved layer."),
          ("Is GEO just SEO with new vocabulary?",
-          "There's a real case for both positions and this site has not adjudicated it, deliberately. What this piece checked and can say with evidence: of eight legacy SEO platforms audited in BG-040, none built dedicated, from-scratch prompt-and-response infrastructure the way GEO-native startups did, which supports the skeptical view. But GEO-native vendors raising over $300M in venture funding in under two years, per the same research pass, is real market evidence that a meaningful number of buyers and investors treat it as a distinct discipline worth paying for separately."),
+          "There's a real case for both positions and this site has not adjudicated it, deliberately. What this piece checked and can say with evidence: of eight legacy SEO platforms audited in BG-040, none built dedicated, from-scratch prompt-and-response infrastructure the way GEO-native startups did, which supports the skeptical view. But continued venture funding for GEO-native vendors, such as Profound's $180 million Series D at a $1.8 billion valuation announced on 15 September 2026 (per the company), is real market evidence that a meaningful number of buyers and investors treat it as a distinct discipline worth paying for separately."),
          ("What should a marketing team actually do given the debate isn't settled?",
           "Don't wait for the industry to agree before acting. The practical question that matters for a given team is narrower than the industry-wide debate: does tracking and improving AI-engine visibility require different measurement than your existing SEO stack provides. For most teams the honest answer is yes, at least on measurement, regardless of which side of the terminology argument they land on.")],
     related=[_R_040, _R_038, _R_044],
@@ -3095,7 +3093,7 @@ ARTICLES.append(dict(
 
   <p>Some of what's needed to answer the operational questions does exist, and it points in different directions depending on which lens you use. On the tooling question, <a href="/bg-040.html">this site's own audit of eight legacy SEO platforms</a>, Semrush, Ahrefs, Conductor, seoClarity, Search Atlas, Nightwatch, SE Ranking, and Advanced Web Ranking, found that not one of them built a dedicated, from-scratch prompt-and-response infrastructure the way GEO-native startups like Profound or Peec AI did. Every one of them extended an existing keyword database or SERP-scraping pipeline to also capture AI answers. That's real evidence for the "it's SEO with a new module" reading of the debate.</p>
 
-  <p>But the same research pass found the opposite signal on the market side: GEO-native vendors that built separate products from scratch raised over $300 million in venture funding in under two years, with Profound reaching a $1 billion valuation, funding levels that suggest a meaningful number of sophisticated investors and buyers treat this as a genuinely distinct category worth a separate line item, not a feature of an existing one. Both facts are true simultaneously, and they point in different directions, which is itself the honest state of the evidence rather than a contradiction to be explained away.</p>
+  <p>But the same research pass found the opposite signal on the market side: GEO-native vendors that built separate products from scratch kept raising venture rounds, with Profound announcing a $180 million Series D at a $1.8 billion valuation on 15 September 2026 (company release), funding levels that suggest a meaningful number of sophisticated investors and buyers treat this as a genuinely distinct category worth a separate line item, not a feature of an existing one. Both facts are true simultaneously, and they point in different directions, which is itself the honest state of the evidence rather than a contradiction to be explained away.</p>
 
   <h2>Why the debate keeps recurring instead of staying settled</h2>
 
@@ -4654,7 +4652,7 @@ ARTICLES.append(dict(
               "Where the self-serve tiers this piece contrasts against enterprise pricing are laid out in full."),
              ("/bg-090.html", "BG-090", "Six GEO Startups You Have Not Heard of Yet",
               "Includes Evertune and Bluefish AI's fuller profiles, the two enterprise-only names this piece draws its figures from."),
-             ("/bg-042.html", "BG-042", "The GEO Funding Boom, Mapped: $300 Million and a Billion-Dollar Valuation in Two Years",
+             ("/bg-042.html", "BG-042", "The GEO Funding Boom, Mapped",
               "The funding behind the vendors now selling at the enterprise tier, and what investors are betting the category becomes.")],
     cta_h="Find out what tier you actually need, not the one being pitched",
     cta_p="Run a real audit first. You will see your own AI-answer coverage before deciding whether a self-serve plan or a bigger conversation is the right next step.",
@@ -5122,7 +5120,7 @@ ARTICLES.append(dict(
 
 # ---------------------------------------------------------------- BG-100
 ARTICLES.append(dict(
-    slug="bg-100", bid="BG-100", date="2026-08-14", date_label="August 14, 2026", read=7,
+    slug="bg-100", bid="BG-100", date="2026-08-14", modified="2026-12-01", date_label="August 14, 2026, updated December 1, 2026", read=7,
     tags=["Predictions", "AI Search Trends", "Industry Analysis"],
     title="Five Predictions for How AI Search Visibility Changes by the End of 2026",
     h1="Five Predictions for How AI Search Visibility Changes <em>by the End of 2026</em>",
@@ -5135,7 +5133,7 @@ ARTICLES.append(dict(
     about=["AI Search Trends", "Generative Engine Optimization", "Industry Analysis", "Predictions"],
     findings=[("53%", "ChatGPT's worldwide referral-traffic share in May 2026, down from about 76% a year earlier, per Similarweb-tracked data"),
               ("36%", "the spread between the two largest disclosed 2026 global GEO market-size estimates, for the same year"),
-              ("$300M+", "disclosed venture funding across six GEO-native vendors in under two years, one already a reported unicorn"),
+              ("$1.8B", "Profound's valuation at the $180M Series D it announced on 15 September 2026, per the company"),
               ("<1 in 100", "chance an AI platform returns the same brand list twice for an identical prompt, per SparkToro, the reason a single composite score is fragile")],
     faq=[("Are these predictions guaranteed to happen?",
           "No, and none of them are presented that way. Each one carries the reasoning it is built on and, separately, the specific condition that would prove it wrong. Treat this as BrandGEO's own hedged read of where the disclosed data points, not a forecast with a confidence interval attached."),
@@ -5149,7 +5147,7 @@ ARTICLES.append(dict(
               "The named-expert roundup this piece's own house predictions are built alongside, not restating."),
              ("/bg-037.html", "BG-037", "Why No Two AI Visibility Scores Ever Agree, and How to Read One Anyway",
               "Why a single composite AI visibility score is fragile, the same instability behind prediction one below."),
-             ("/bg-042.html", "BG-042", "The GEO Funding Boom, Mapped: $300 Million and a Billion-Dollar Valuation in Two Years",
+             ("/bg-042.html", "BG-042", "The GEO Funding Boom, Mapped",
               "The funding concentration behind why another GEO vendor shutdown or merger is the more likely bet.")],
     cta_h="See your own number, not someone else's case study",
     cta_p="Run a free one-engine check (Gemini) on your domain. Paid plans add more engines. Results in under a minute.",
@@ -5173,7 +5171,7 @@ ARTICLES.append(dict(
   <p>Three named market-research firms currently put the 2026 global GEO market at $1.09 billion, $1.48 billion, and an implied $900 million to $1 billion, a spread of up to 36% for the same year, from sources that do not disclose comparable methodology. A Brainlabs analysis published 20 April 2026 argues the concept of "ranking" does not translate to AI search at all, and recommends tracking direction over a precise score. Our prediction: no single number settles this by year end, and Conductor's own self-reported "94% of CMOs increasing AEO spend" figure keeps running ahead of any shared agreement on what is actually being measured. What would prove this wrong: an independent analyst firm publishing primary research the category actually converges around.</p>
 
   <h2>5. At least one more GEO tool consolidates or shuts down</h2>
-  <p>More than $300 million in disclosed venture funding has gone into six GEO-native vendors in under two years, alongside Profound's reported $1 billion valuation, in a category whose own market-size estimates disagree by more than a third. <a href="/bg-064.html">BG-064 already covers one shutdown</a> in this space. Our prediction: it is not the last one this year, whether through acquisition, a quiet wind-down, or a bootstrapped vendor losing ground to venture-funded competitors selling below cost. What would prove this wrong: the roughly ten GEO-native vendors named in our own competitive research all still operating independently when 2026 closes.</p>
+  <p>Venture rounds kept landing in this category in 2026, including a $180 million Series D at a $1.8 billion valuation that Profound announced on 15 September 2026 (company release), in a category whose own market-size estimates disagree by more than a third. <a href="/bg-064.html">BG-064 already covers one shutdown</a> in this space. Our prediction: it is not the last one this year, whether through acquisition, a quiet wind-down, or a bootstrapped vendor losing ground to venture-funded competitors selling below cost. What would prove this wrong: the roughly ten GEO-native vendors named in our own competitive research all still operating independently when 2026 closes.</p>
 
   <div class="callout teal">
     <div class="callout-label">The takeaway</div>

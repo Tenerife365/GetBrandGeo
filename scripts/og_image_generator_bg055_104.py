@@ -230,7 +230,7 @@ make("og-bg-064.png", "BG-064 · Startup Postmortem",
     [("~7", "months Lorelight reportedly operated before shutting down", "Founder's own public postmortem"),
      ("<1%", "chance the same AI platform repeats the same brand list", "SparkToro, 2,961 queries"),
      ("0", "citation lift Ahrefs' matched-control study found from schema alone", "Ahrefs matched-control study"),
-     ("$300M+", "raised across six GEO-native startups in under two years", "Under two years, per BG-042")],
+     ("$180M", "Series D announced by a GEO-native startup, Sep 2026", "At a $1.8B valuation, per BG-042")],
     "Some Signal, No Guarantee")
 
 make("og-bg-065.png", "BG-065 · AI Crawlers",
@@ -589,7 +589,7 @@ make("og-bg-100.png", "BG-100 · Predictions",
      "Five calls, and what would prove each wrong."],
     [("53%", "ChatGPT's referral share, down from ~76%", "Similarweb, May 2026"),
      ("36%", "spread between the two largest GEO market estimates", "Disclosed market sizing, 2026"),
-     ("$300M+", "disclosed funding across six GEO-native vendors", "Under 2 years, one a unicorn"),
+     ("$1.8B", "valuation at a GEO-native vendor's Series D", "$180M round, Sep 2026"),
      ("<1 in 100", "chance an AI repeats the same brand list twice", "SparkToro study")],
     "Five Calls, Each Falsifiable")
 

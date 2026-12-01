@@ -232,16 +232,10 @@ sides, not one-sided marketing copy.
 - **vs Conductor** (brandgeo-vs-conductor.html): Enterprise-only, quote-based pricing with no public price list.
 - **vs Goodie AI** (brandgeo-vs-goodie.html): Positions as a single-platform tool combining monitoring, optimization, attribution, and content intelligence; sales-led, pricing not public.
 
-Across every one of these, most competing AI visibility tools - Peec,
-Profound, Otterly, Scrunch, Semrush AI Toolkit, and others - are self-serve
-SaaS dashboards only: sign up, configure your own prompts, interpret the
-data yourself. BrandGEO offers that same self-serve path on Free,
-Essentials, Growth, and Growth PRO, but also adds a genuinely done-for-you
-service on Managed and Custom Enterprise, where the team handles strategy,
-research, and reporting directly. Several of the competitors above have no
-managed-service equivalent at any price point, which is the structural
-difference rather than a price claim. Full list and comparison hub:
-https://getbrandgeo.com/blog.html#compare
+BrandGEO offers a self-serve path on Free, Radar, Essentials, Growth and
+Growth PRO, and a done-for-you service on Managed and Custom Enterprise,
+where the team handles strategy, research and reporting. Full list and
+comparison hub: https://getbrandgeo.com/blog.html#compare
 
 ## Glossary summaries
 
@@ -290,7 +284,7 @@ AI Visibility & Generative Engine Optimization:
 - **What is Generative Engine Optimization (GEO)?** The practice of optimizing a brand's presence so AI engines are more likely to mention, recommend, or cite it. Three pillars: entity recognition, concept association, and trust signals - not keyword rankings or click-through rates.
 - **How is AI Visibility different from SEO?** SEO gets a brand traffic via a clicked search result; AI Visibility gets a brand a citation, often with no link ever clicked. The two require different content strategies and different measurement.
 - **Do I still need SEO if I'm doing GEO?** Yes - they're parallel disciplines. Technical SEO and Entity SEO are foundational to both; keyword density, backlink volume, and anchor text (the tactical core of classic SEO) don't carry over the same way.
-- **Why does AI Visibility matter right now?** AI-powered search is growing about 4x year over year; less than 10% of brands currently monitor their AI Visibility, and the early-mover gap is widening.
+- **Why does AI Visibility matter right now?** Citation patterns in AI engines are still being established.
 
 The AI Visibility Score:
 - **How is the AI Visibility Score (0-100) calculated?** A weighted composite across six dimensions - see the dedicated AI Visibility Score section above for the exact weighting.
