@@ -47,7 +47,7 @@ LIMITS = """  <div class="callout">
   </div>"""
 
 CTA_H = "See which language your customers find you in"
-CTA_P = "Run your own domain through the same engines this study used. You get the answer on screen, in the language you choose, with no signup and no card."
+CTA_P = "Run a free one-engine check (Gemini) on your domain. Paid plans add more engines. Results in under a minute."
 
 _R_FLAG = ("/bg-027.html", "BG-027", "The Two Language Study",
            "The full cross-city result: 486 companies, and 82% of them showed up in only one of the two languages.")
@@ -706,7 +706,7 @@ ARTICLES.append(dict(
 # ============================================================
 
 CTA_H_DEFAULT = "See your own number, not someone else's case study"
-CTA_P_DEFAULT = "Run your domain through the same engines this research covers. You get the answer on screen, with the method disclosed, in about a minute. No signup and no card."
+CTA_P_DEFAULT = "Run a free one-engine check (Gemini) on your domain. Paid plans add more engines. Results in under a minute."
 
 _R_026 = ("/bg-026.html", "BG-026", "How the 6-Dimension AI Visibility Score Is Actually Weighted",
           "The methodology disclosure this article argues every vendor in the category owes you.")
@@ -1181,7 +1181,7 @@ ARTICLES.append(dict(
 # ============================================================
 
 CTA_H_DEFAULT = "See your own number, not someone else's case study"
-CTA_P_DEFAULT = "Run your domain through the same engines this research covers. You get the answer on screen, with the method disclosed, in about a minute. No signup and no card."
+CTA_P_DEFAULT = "Run a free one-engine check (Gemini) on your domain. Paid plans add more engines. Results in under a minute."
 
 # Cross-references into the BG-035 to BG-039 batch, copied verbatim from
 # articles_content.py so this file has no import dependency on it.
@@ -1575,7 +1575,7 @@ ARTICLES.append(dict(
 # ============================================================
 
 CTA_H_DEFAULT = "See your own number, not someone else's case study"
-CTA_P_DEFAULT = "Run your domain through the same engines this research covers. You get the answer on screen, with the method disclosed, in about a minute. No signup and no card."
+CTA_P_DEFAULT = "Run a free one-engine check (Gemini) on your domain. Paid plans add more engines. Results in under a minute."
 
 # ---------------------------------------------------------------------------
 # Cross-references into earlier batches, copied verbatim so this file has no
@@ -1759,7 +1759,7 @@ ARTICLES.append(dict(
           "Check what AI engines are actually saying about the brand on an ongoing basis, rather than finding out from a lost customer or a canceled booking. In the Wolf River Electric case, the false claim appears to have reached a customer with a six-figure contract before the company had reason to check what Google's AI Overview said about it at all.")],
     related=[_R_046, _R_043, _R_035],
     cta_h="See what AI engines say about your brand, before a customer does",
-    cta_p="Run your brand through the same engines this research covers and read the actual answer. Catching a false claim early costs a few minutes. Finding out from a canceled contract costs a great deal more.",
+    cta_p="Run a free one-engine check (Gemini) on your domain. Paid plans add more engines. Catching a false claim early costs a few minutes. Finding out from a canceled contract costs a great deal more.",
     body="""  <p>An AI Overview does not need to invent a company's name to damage it. It only needs to attach the wrong true story to the right real name. Two lawsuits filed in 2026, on two continents, are now testing in court exactly what happens when it does.</p>
 
   <div class="callout">
@@ -1934,7 +1934,7 @@ ARTICLES.append(dict(
 # ============================================================
 
 CTA_H_DEFAULT = "See your own number, not someone else's case study"
-CTA_P_DEFAULT = "Run your domain through the same engines this research covers. You get the answer on screen, with the method disclosed, in about a minute. No signup and no card."
+CTA_P_DEFAULT = "Run a free one-engine check (Gemini) on your domain. Paid plans add more engines. Results in under a minute."
 
 # ---------------------------------------------------------------------------
 # Cross-references into earlier batches, copied verbatim so this file has no
@@ -3584,7 +3584,7 @@ ARTICLES.append(dict(
           "No, and treating it that way overstates a single study. Search Engine Journal and Victorious measured a related but different signal, referring domains, and found a moderate 0.49 correlation with AI mention rate in a smaller, 175-brand study, a genuinely different result from Ahrefs' weak backlink finding. The two disclosed studies do not fully agree, which BG-038 covers as one of six unresolved GEO claims, and backlinks may still matter indirectly by helping a page get indexed and read in the first place.")],
     related=[_R_035, _R_038, _R_044],
     cta_h="See how often your brand gets mentioned, not just linked",
-    cta_p="Run your domain through the same engines this research covers. You get the answer on screen, with the method disclosed, in about a minute. No signup and no card.",
+    cta_p="Run a free one-engine check (Gemini) on your domain. Paid plans add more engines. Results in under a minute.",
     body="""  <p>For years, "get more backlinks" was close to a universal answer to almost any visibility question. The one disclosed study that tested backlinks against a plainer signal, whether a brand's name simply shows up across the web, found the plainer signal winning by a wide margin. That is not the same as proving mentions cause citation. It is worth being precise about what the number does and does not say.</p>
 
   <div class="callout">
@@ -3641,7 +3641,7 @@ ARTICLES.append(dict(
           "Treat earning a citation-worthy structure, a specific claim next to real supporting evidence, as a separate goal from simply getting named. Most content earns a mention or a citation, rarely both together, so a page built only to be mentioned in passing is leaving the stronger signal on the table.")],
     related=[_R_035, _R_038, _R_044],
     cta_h="Check whether you're mentioned, cited, or both",
-    cta_p="Run your domain through the same engines this research covers and see whether your answers carry a name only or a source too. The method is disclosed on screen every time.",
+    cta_p="Run a free one-engine check (Gemini) on your domain. Paid plans add more engines.",
     body="""  <p>Being named in an AI answer and being cited for a specific claim inside one are treated as the same win in most GEO advice. They are not the same event, and the disclosed research on how often they actually land together tells a more useful, and more honest, story than a single clean percentage.</p>
 
   <div class="callout">
@@ -3807,7 +3807,7 @@ ARTICLES.append(dict(
           "Both disclose a real sample size, date range and method, which is the bar this site applies before treating a statistic as credible, so neither should be dismissed outright. Where they conflict this sharply, the more useful move is to understand why they might be measuring different things, covered above, rather than picking whichever number better supports a strategy you already wanted to run.")],
     related=[_R_035, _R_043, _R_044],
     cta_h="Check which sources are actually citing you",
-    cta_p="Run your domain through the same engines this research covers and see whether your citations trace back to your own site, a listing, or coverage elsewhere. The method is disclosed on screen every time.",
+    cta_p="Run a free one-engine check (Gemini) on your domain. Paid plans add more engines.",
     body="""  <p>Two disclosed studies, both with real sample sizes in the millions, looked at the same basic question, where do AI citations actually come from, and reached close to opposite headline numbers. This site already covers one of them. It would be easy to quietly let the newer study override the older one, or to ignore the conflict entirely. Neither is honest, so this piece states both numbers plainly and works through the most likely reason they diverge.</p>
 
   <div class="callout">
@@ -5152,7 +5152,7 @@ ARTICLES.append(dict(
              ("/bg-042.html", "BG-042", "The GEO Funding Boom, Mapped: $300 Million and a Billion-Dollar Valuation in Two Years",
               "The funding concentration behind why another GEO vendor shutdown or merger is the more likely bet.")],
     cta_h="See your own number, not someone else's case study",
-    cta_p="Run your domain through the same engines this research covers. You get the answer on screen, with the method disclosed, in about a minute. No signup and no card.",
+    cta_p="Run a free one-engine check (Gemini) on your domain. Paid plans add more engines. Results in under a minute.",
     body="""  <p>Predicting where AI search visibility goes by year end is a different exercise than reporting what has already happened, and it should read differently too. <a href="/bg-045.html">BG-045</a> rounded up what named outside researchers and one industry survey currently believe. This is not that. These five are BrandGEO's own house view, built on the same disclosed studies and platform changes this site has been tracking, hedged the way any honest prediction about a two-year-old category has to be. Each one carries the reasoning behind it and, just as important, what would have to happen for it to turn out wrong.</p>
 
   <div class="callout">
@@ -5213,7 +5213,7 @@ ARTICLES.append(dict(
              ("/bg-045.html", "BG-045", "What the People Who Actually Study This Think Is Coming Next",
               "Where the self-reported AEO investment survey figures come from, a different kind of number than usage share.")],
     cta_h="See your own number, not someone else's case study",
-    cta_p="Run your domain through the same engines this research covers. You get the answer on screen, with the method disclosed, in about a minute. No signup and no card.",
+    cta_p="Run a free one-engine check (Gemini) on your domain. Paid plans add more engines. Results in under a minute.",
     body="""  <p>Ask most marketers which AI engine to optimize for and the answer arrives immediately: ChatGPT, because it is the biggest. That is still true by most measures. It is also becoming a less complete answer every quarter, and treating it as settled is a bet against the direction the data is actually moving, not a neutral default.</p>
 
   <div class="callout">
