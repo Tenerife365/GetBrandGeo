@@ -35,3 +35,4 @@ One line per published article, newest last.
 - 2026-11-29 BG-136 https://getbrandgeo.com/bg-136.html What Changed in AI Search, October to Early November 2026
 - 2026-11-30 BG-137 https://getbrandgeo.com/bg-137.html Five Things a Local Firm Should Check in AI Answers Before the New Year
 - 2026-12-01 BG-138 https://getbrandgeo.com/bg-138.html A Year-End AI Visibility Review: What to Gather Before You Plan 2027
+- 2026-12-02 BG-139 https://getbrandgeo.com/bg-139.html What to Put in a 2027 AI Visibility Budget Line, and What to Leave Out
