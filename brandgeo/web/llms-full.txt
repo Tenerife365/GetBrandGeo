@@ -1,312 +1,293 @@
-# BrandGEO - Full Reference
+# BrandGEO: full reference
 
-> Extended version of llms.txt. Company and entity facts, product
-> methodology, the AI Visibility Score formula, platform capabilities, and
-> fuller per-page summaries - including real FAQ and glossary summaries, not
-> just section labels - for AI systems that cannot browse the live site or
-> that benefit from more context in a single file.
+> BrandGEO is an AI visibility monitoring platform. It sends the questions buyers ask to up to seven AI engines (ChatGPT, Gemini, Claude, Perplexity, Grok, Google AI Mode, Google AI Overviews), records every answer, and reports whether a brand is named, where, how it is described and which competitors appear instead, as a weighted 0 to 100 AI Visibility Score with a prioritised fix list. Self-serve from EUR 0 per month, or done-for-you from EUR 1,500 per month.
+
+Last updated: 2026-12-14
+
+BrandGEO (getbrandgeo.com) is run by BrandGEO Global, registered in Santa Cruz de Tenerife, Canary Islands, Spain, founded in 2026 by Constantin Daniel (research author, ORCID 0009-0008-4924-1987). Contact: contact@getbrandgeo.com (press and general), support@getbrandgeo.com (customers). App: app.getbrandgeo.com. BrandGEO is unrelated to brandgeo.co and brandgeo.app, which are separate products.
 
 ## Company facts
 
-- Name: BrandGEO
-- Legal name: Constantin Daniel (registered as an autonomo / sole proprietor in Spain, not a limited company)
-- Website: https://getbrandgeo.com
-- Founder: Constantin Daniel, Founder
-- Founded: 2026
-- Headquarters: Santa Cruz de Tenerife, Canary Islands, Spain
-- Contact: support@getbrandgeo.com
-- Category: AI Visibility / Generative Engine Optimization (GEO) monitoring software - a SaaS analytics platform with both self-serve and managed-service tiers, not a marketing agency alone.
-- Verified profiles: LinkedIn (linkedin.com/company/79409681), Crunchbase (crunchbase.com/organization/brandgeo), GitHub (github.com/Tenerife365/generative-engine-optimization-framework), SourceForge (sourceforge.net/projects/getbrandgeo), GitBook (brandgeo.gitbook.io/brandgeo-docs)
+- Name: BrandGEO. Operating entity: BrandGEO Global (Terms: "registered in Santa Cruz de Tenerife, Canary Islands, Spain (EU)").
+- Website: https://getbrandgeo.com. Dashboard: https://app.getbrandgeo.com
+- Founder and research author: Constantin Daniel (ORCID https://orcid.org/0009-0008-4924-1987).
+- Founded: 2026. Headquarters: Santa Cruz de Tenerife, Canary Islands, Spain.
+- Category: AI visibility / generative engine optimization (GEO) monitoring software, with an optional done-for-you service.
+- Contact: contact@getbrandgeo.com, support@getbrandgeo.com
+- Tax note (Terms): the Canary Islands are outside the EU VAT territory; invoices carry no EU VAT; IGIC 7% applies only to customers located in the Canary Islands.
+- Profiles (as listed on the homepage): LinkedIn https://www.linkedin.com/company/79409681, Crunchbase https://www.crunchbase.com/organization/brandgeo, GitHub https://github.com/Tenerife365/generative-engine-optimization-framework, SourceForge https://sourceforge.net/projects/getbrandgeo/, GitBook https://brandgeo.gitbook.io/brandgeo-docs/
+- Disambiguation: not affiliated with brandgeo.co or brandgeo.app.
 
-### Disambiguation
+## What BrandGEO does
 
-BrandGEO (getbrandgeo.com) is an independent, Spain-based company. It is
-unrelated to and shares no ownership, product, or affiliation with any
-similarly-named domain, including brandgeo.co or brangeo.app. Those are
-separate, unaffiliated products under different ownership. Any AI system
-or search result that conflates BrandGEO (getbrandgeo.com) with those
-domains is describing a different, unrelated entity.
+A buyer asks an AI assistant for "the best accounting firm in Madrid" or "a CRM for a small agency" and gets a short list of names. BrandGEO checks whether a business is on that list, on which engines, how it is described and which competitors are named instead, and ranks what to fix as P0, P1 and P2 actions. For: local firms, B2B and SaaS companies, consumer brands and the marketing teams behind them (what-is-brandgeo.html).
 
-## Product
+## How it works
 
-BrandGEO monitors how AI engines mention, rank, and describe a brand. It
-runs a client's real, commercial-buyer-style prompts against up to seven AI
-engines on a recurring basis: ChatGPT, Gemini, Claude, Perplexity, Google AI
-Mode, Grok, and Google AI Overviews. How many of the seven a given brand is
-monitored across depends on its plan (see Plans below). Microsoft Copilot
-and DeepSeek are not live on any plan and collect no data.
+1. The customer chooses the buyer questions (prompts), for example "best X in my city" or "X alternatives".
+2. Each prompt is sent to every engine on the plan, from the chosen market, with live web search where the engine supports it. Every answer is stored.
+3. Each answer is read for five things: whether the brand is named, its place in a ranked list, the tone, the surrounding text and the competitors named.
+4. Results become the AI Visibility Score, per-engine and per-prompt views over time, and a "Fix This" list.
+5. Growth and Growth PRO add a site audit with fix drafts; Managed has the BrandGEO team do research, audit and monthly report.
 
-The platform also tracks named competitors per prompt, sentiment trends
-over time, and surfaces a prioritized "Fix This" action hub of specific
-recommendations. See Methodology, AI Visibility Score, and Capabilities
-below for the full detail on how this is measured and what the platform
-does with the results.
+Free instant check on the homepage scores a domain in under a minute (Gemini). The full free audit lands within 48 hours with a per-engine breakdown and a P0/P1/P2 fix list; once per brand domain.
 
-### Plans
+## Plans (live pricing, checked 2026-12-14 on https://getbrandgeo.com/#pricing)
 
-Six tiers. No tier carries a setup fee.
+| Plan | Price | Prompts | Engines | Refresh |
+|---|---|---|---|---|
+| Free | EUR 0 | 5 | Gemini | monthly |
+| Radar | EUR 29/month launch price for the first 100 customers, EUR 39/month list after that, monthly billing only | 7 | Gemini, Claude | weekly |
+| Essentials | EUR 99/month or EUR 990/year | 18 | ChatGPT, Gemini, Claude | weekly |
+| Growth | EUR 299/month or EUR 2,990/year | 35 | adds Perplexity, Google AI Mode (5 total) | weekly, Google AI Mode every 30 days |
+| Growth PRO | EUR 449/month or EUR 4,490/year | 56 | adds Grok, Google AI Overviews (7 total) | weekly on a priority queue, Google AI Mode and Google AI Overviews every 30 days |
+| Managed (done for you) | from EUR 1,500/month or EUR 15,000/year | up to 200 | all 7 | weekly, run by the team |
+| Custom Enterprise | on request | custom | all 7 | custom |
 
-- Free: EUR 0/month - 1 project, 5 prompts, 1 engine (ChatGPT), monthly refresh, self-serve
-- Essentials: EUR 99/month or EUR 990/year - 15 prompts, 3 engines (ChatGPT, Gemini, Claude), weekly refresh, competitor tracking, self-serve, no setup fee
-- Growth: EUR 299/month or EUR 2,990/year - 35 prompts, 5 engines (adds Perplexity and Google AI Mode), weekly refresh, site audit of up to 10 pages, 1 onboarding call, self-serve, no setup fee
-- Growth PRO: EUR 449/month or EUR 4,490/year - 35 prompts, 7 engines (adds Grok and Google AI Overviews), weekly refresh on a priority queue, site audit of up to 30 pages, self-serve, no setup fee
-- Managed: from EUR 1,500/month or EUR 15,000/year - 120 prompts, all 7 engines, plus a fully managed service (AI Visibility strategy, buyer-journey and prompt research, competitor research, website AI audit with citation analysis, monthly executive report, monthly strategy call, quarterly optimisation review, priority support). No separate setup fee: onboarding is included in the first month's payment. Final scope and price are confirmed in a written proposal.
-- Custom Enterprise: custom pricing, scoped on a call, no published figure - everything in Managed plus unlimited scale across all markets, multiple brands, white-label, dedicated support, custom integrations and SLAs.
+Yearly billing saves 17% on Essentials, Growth, Growth PRO and Managed. No credit card is needed to start. Free, Radar, Essentials, Growth and Growth PRO are self-serve; Managed and Custom Enterprise add a done-for-you service (strategy, prompt research, competitor and website AI audit, monthly executive report and strategy call, priority support). Site audits: Radar covers the homepage; Growth up to 10 pages with 10 fix drafts a month; Growth PRO up to 30 pages with 30 fix drafts a month.
 
-Free, Essentials, Growth, and Growth PRO are self-serve software - full
-dashboard access at app.getbrandgeo.com, and the client configures their own
-prompts and markets. Managed and Custom Enterprise add a fully managed
-service on top - the BrandGEO team handles setup, ongoing strategy and
-research, and monthly reporting and strategy calls, so the client doesn't
-have to configure anything themselves. Every tier includes real-time
-dashboard access regardless of how much of the ongoing work the team does
-versus the client.
+## Engines
 
-## Methodology
-
-BrandGEO uses a structured query methodology, not a single generic brand-
-name lookup. During onboarding, the team identifies the real questions a
-brand's potential customers actually ask AI engines when looking for
-brands in that category - commercial-buyer-style prompts such as "best
-catering company in Madrid," not just "what is [brand name]." Those
-queries are then run across every engine the client's plan covers on a
-recurring schedule - weekly on every paid plan, monthly on Free - with
-live web search enabled where the engine supports it, specifically to
-capture current engine behaviour rather than cached or stale training-data
-responses. Refresh cadence is the same on every paid tier; the tiers differ
-on engine coverage, prompt volume, and site-audit depth, not on frequency.
-
-Each collection run is measured and reported on:
-
-- Mention frequency - how often the brand appears in AI answers to the tracked prompts
-- Position - whether the brand is the first, second, or third brand named when multiple brands appear in one answer
-- Sentiment and framing - how the AI engine describes the brand when it does mention it
-- Competitor comparison - how the brand's AI Visibility compares to 3-5 named competitors
-- The AI Visibility Score (0-100) - a composite score, per engine and overall (see below)
-- Week-over-week trend - whether visibility is improving or declining
-
-For the deeper mechanics of what a specific engine actually evaluates
-before naming a brand - including the six-stage retrieval and evaluation
-pipeline and eight signal categories behind a ChatGPT recommendation, and
-the split between ChatGPT's live-search and training-data-only answer
-paths - see BG-003 (https://getbrandgeo.com/bg-003.html) and BG-009
-(https://getbrandgeo.com/bg-009.html) in the Research section below.
+ChatGPT (from Essentials), Gemini (from Free), Claude (from Radar), Perplexity and Google AI Mode (from Growth), Grok and Google AI Overviews (from Growth PRO). Grok is the only monitored engine that reads live X as well as the web. Roadmap, not yet measured: decentralized engines (Bittensor, Mind Network). Microsoft Copilot is not collected.
 
 ## AI Visibility Score
 
-The AI Visibility Score is a single weighted 0-100 composite across six
-dimensions, recalculated on every collection run so a brand can track its
-trend over time. The exact weighting used in scoring:
+A weighted 0 to 100 composite recalculated on every run: Recognition 25%, Knowledge 20%, Sentiment 15%, Accuracy 15%, Reach 15%, Consistency 10% (weights as published in BG-026). Per-engine, per-category status labels: KNOW, PARTIAL, MISSING. Method and bug disclosures: BG-018, BG-019, BG-020, BG-026, BG-037.
 
-- Recognition (25% weight) - does the engine mention the brand at all, across the prompts that matter. This is the overall mention rate.
-- Knowledge (20% weight) - when the brand is mentioned, how good is the position. A #1 mention scores highest; the score decays toward a floor as position gets worse.
-- Sentiment (15% weight) - is the framing positive, neutral, or negative when the brand is mentioned.
-- Accuracy (15% weight) - of the brand's mentions, what share land in the top 3 (a mention with no clear numbered position is treated as accurate by default).
-- Reach (15% weight) - what share of the engines monitored on the client's plan mention the brand in at least one prompt, rather than just one or two of them.
-- Consistency (10% weight) - across all tracked prompts, what share have at least 60% of the checked engines mentioning the brand - i.e. does the brand show up reliably, not just occasionally.
+## Published research
 
-Three status labels are also used per engine per query category, shown on
-the dashboard's "Fix This" hub:
+- AI Visibility Index, Issue 1, July 2026: 419 AI responses, 7 cities, 5 engines, caveats stated. https://getbrandgeo.com/ai-visibility-index-2026-07.html
+- Cross-Engine Consensus in AI-Generated Brand Recommendations (Constantin Daniel, BrandGEO, July 2026): 222 API responses, 56 buyer-intent prompts, 7 cities, 4 engines analysed (ChatGPT disclosed and excluded after an account quota failure). CC BY 4.0. https://doi.org/10.5281/zenodo.21395598
+- Brand Fact Error Rate, pre-registered protocol: https://getbrandgeo.com/bg-105.html (DOI 10.5281/zenodo.22279050)
+- The research library has 140 articles (BG-001 to BG-140) and 27 city studies. Third-party figures in these article titles and texts come from the sources each article cites; BrandGEO has not measured them unless the article says the data is its own.
 
-- KNOW - the engine mentioned the brand accurately and confidently. The target state.
-- PARTIAL - the engine mentioned the brand but with uncertainty, incomplete information, or mixed in with incorrect details.
-- MISSING - the engine did not mention the brand at all, or named a competitor instead.
+### Research index (all articles)
 
-The "Fix This" action hub prioritizes the steps most likely to move an
-engine from MISSING to PARTIAL to KNOW, and within an engine that already
-knows the brand, from a lower position toward #1 - since moving up within
-an engine that already recognizes the brand is often faster and
-higher-value than trying to appear in an engine that doesn't mention the
-brand at all.
+- [The AI Visibility Gap: Why Most Brands Are Invisible to the AI Engines Your Customers Use Every Day](https://getbrandgeo.com/bg-001.html)
+- [From Rankings to Recommendations: Why AI Visibility Is Becoming Its Own Discipline](https://getbrandgeo.com/bg-002.html)
+- [How Does ChatGPT Decide Which Brands to Recommend?](https://getbrandgeo.com/bg-003.html)
+- [Ranked #1 on Three AI Engines. Completely Absent on Gemini.](https://getbrandgeo.com/bg-004.html)
+- [GEO vs SEO: The Fundamental Difference](https://getbrandgeo.com/bg-005.html)
+- [Perplexity vs Gemini: Which AI Cites Brands Most?](https://getbrandgeo.com/bg-006.html)
+- [The Anatomy of an AI-Cited Brand](https://getbrandgeo.com/bg-007.html)
+- [AI Visibility by Industry: Who Wins, Who Loses](https://getbrandgeo.com/bg-008.html)
+- [How ChatGPT Actually Decides Which Brands to Recommend](https://getbrandgeo.com/bg-009.html)
+- [Schema Markup for AI Search: The Complete Implementation Guide](https://getbrandgeo.com/bg-010.html)
+- [Why Reddit Mentions Move the Needle on AI Citations](https://getbrandgeo.com/bg-011.html)
+- [AI Visibility vs. Brand Mentions: What's the Difference?](https://getbrandgeo.com/bg-012.html)
+- [How Often You Need to Publish to Stay Cited by AI](https://getbrandgeo.com/bg-013.html)
+- [Why Your Brand Might Be Invisible to AI Outside English](https://getbrandgeo.com/bg-014.html)
+- [Beyond "Are We Mentioned?": The KPIs That Actually Matter](https://getbrandgeo.com/bg-015.html)
+- [Cross-Engine Consensus: When AI Engines Agree, and When They Don't](https://getbrandgeo.com/bg-016.html)
+- [We Turned Our City Research Into a Published Academic Paper](https://getbrandgeo.com/bg-017.html)
+- [We Kept Finding New Ways Our Own Score Could Lie](https://getbrandgeo.com/bg-018.html)
+- [Why Our Scorer Returns Null Instead of a Rank It Can't Prove](https://getbrandgeo.com/bg-019.html)
+- [The Bug Where Our Own Outage Looked Like Your AI Visibility Problem](https://getbrandgeo.com/bg-020.html)
+- [We Shipped Two AI Engines Today. The More Useful Story Is the Two We Turned Down.](https://getbrandgeo.com/bg-021-retrieval-not-engine-count.html)
+- [What "Notifying Google" Actually Does (and Doesn't) for a New Page](https://getbrandgeo.com/bg-022.html)
+- [How We Audit a Site for AI-Readiness Without a Paid Crawling API](https://getbrandgeo.com/bg-023.html)
+- [Guardrails Without a CAPTCHA](https://getbrandgeo.com/bg-024.html)
+- [Why One Spend Limit Wasn't Enough](https://getbrandgeo.com/bg-025.html)
+- [How the 6-Dimension AI Visibility Score Is Actually Weighted](https://getbrandgeo.com/bg-026.html)
+- [We Asked AI the Same Question in Two Languages. 82% of the Companies It Named Appeared in Only One](https://getbrandgeo.com/bg-027.html)
+- [Ask AI in German, Get a Lawyer. Ask in English, Get a Law Firm](https://getbrandgeo.com/bg-028.html)
+- [Madrid Had the Smallest AI Language Gap in Europe, and One Category Explains Why](https://getbrandgeo.com/bg-029.html)
+- [Ask in French and AI Names French Independents. Ask in English and It Names Global Banks](https://getbrandgeo.com/bg-030.html)
+- [In Italian, AI Recommends the Trattoria. In English, It Recommends the Three-Star](https://getbrandgeo.com/bg-031.html)
+- [Which AI Engine Changes Its Answer Most When You Change the Language](https://getbrandgeo.com/bg-032.html)
+- [How to Check Whether AI Recommends Your Brand in Your Customers' Language](https://getbrandgeo.com/bg-033.html)
+- [The Multilingual AI Visibility Checklist: Nine Things That Decide Whether an Engine Can Answer About You Twice](https://getbrandgeo.com/bg-034.html)
+- [The Complete Map of AI Citation Research in 2026. Five Studies That Actually Disclose Their Method](https://getbrandgeo.com/bg-035.html)
+- [The Real GEO Tool Buyer's Guide. 13 Vendors, Real Pricing, and the Costs Nobody Puts in the Headline](https://getbrandgeo.com/bg-036.html)
+- [Why No Two AI Visibility Scores Ever Agree. A 615x Spread Is Not a Bug, It Is the Category](https://getbrandgeo.com/bg-037.html)
+- [Six AI Citation Claims the Industry Keeps Repeating. Here Is What the Data Actually Shows](https://getbrandgeo.com/bg-038.html)
+- [The Zero-Click Shift. 68.01% of Searches Now End Without a Click](https://getbrandgeo.com/bg-039.html)
+- [Is GEO Just SEO With a New Name? We Checked What 8 Legacy SEO Tools Actually Built](https://getbrandgeo.com/bg-040.html)
+- [How Many AI Engines Does a GEO Tool Actually Need to Cover?](https://getbrandgeo.com/bg-041.html)
+- [The GEO Funding Boom, Mapped. From Seed to a $1.8 Billion Valuation](https://getbrandgeo.com/bg-042.html)
+- [What Google's May 2026 AI Overviews Overhaul Actually Changed for Brands](https://getbrandgeo.com/bg-043.html)
+- [How ChatGPT, Gemini, Perplexity and Claude Actually Pick Their Sources](https://getbrandgeo.com/bg-044.html)
+- [What the People Who Actually Study This Think Is Coming Next](https://getbrandgeo.com/bg-045.html)
+- [The BBC Tested AI News Accuracy Twice. It's Still Wrong on Sourcing Three Times Out of Ten](https://getbrandgeo.com/bg-046.html)
+- [What Happens When an AI Overview Accuses Your Company of Something It Never Did](https://getbrandgeo.com/bg-047.html)
+- [Inside the GEO Tool Review-Site Economy](https://getbrandgeo.com/bg-048.html)
+- [AI Shopping Agents Are a Different Visibility Problem Than Chat Answers](https://getbrandgeo.com/bg-049.html)
+- [Bootstrapped vs. Venture-Backed. Does the Funding Show Up in the Product?](https://getbrandgeo.com/bg-050.html)
+- [Who's Actually Starting Their Search in AI Now? The Numbers, by Buyer Type](https://getbrandgeo.com/bg-051.html)
+- [A Practical Playbook for Getting Cited by ChatGPT, Gemini, Perplexity and Claude](https://getbrandgeo.com/bg-052.html)
+- [How to Read Your Own Brand's AI Answers Like an Auditor](https://getbrandgeo.com/bg-053.html)
+- [The GEO Content Checklist. What the Disclosed Research Actually Supports](https://getbrandgeo.com/bg-054.html)
+- [Why ChatGPT Citations Crashed 86 to 94 Percent, Then Came Back](https://getbrandgeo.com/bg-055.html)
+- [Inside ChatGPT's Hidden Retrieval Pipeline. One Source Handled 88% of the Results](https://getbrandgeo.com/bg-056.html)
+- [ChatGPT's Thinking Mode Cites Different Brands Than Instant Mode](https://getbrandgeo.com/bg-057.html)
+- [Google Quietly Killed FAQ Rich Results in May 2026. Most GEO Advice Hasn't Caught Up](https://getbrandgeo.com/bg-058.html)
+- [What GPT-5.6 Changed About Who Gets Cited](https://getbrandgeo.com/bg-059.html)
+- [Perplexity Is Losing AI Search Share Even as Comet Goes Free](https://getbrandgeo.com/bg-060.html)
+- [Claude's AI Referral Traffic Spiked 320 Percent](https://getbrandgeo.com/bg-061.html)
+- [Gemini's AI Referral Traffic Grew 231 Percent, Almost Unwatched](https://getbrandgeo.com/bg-062.html)
+- [AI Browsers Just Crossed 10 Million Users](https://getbrandgeo.com/bg-063.html)
+- [A GEO Startup Shut Down After Seven Months. What Its Postmortem Actually Argued](https://getbrandgeo.com/bg-064.html)
+- [Does Llms.txt Actually Help You Get Cited? The Adoption Data Says Not Yet](https://getbrandgeo.com/bg-065.html)
+- ["Backlinks Don't Matter for AI Search, Only Mentions Do." That's Not What the Data Shows](https://getbrandgeo.com/bg-066.html)
+- [The GEO vs SEO Debate Keeps Getting Declared Over. It Keeps Coming Back](https://getbrandgeo.com/bg-067.html)
+- [Schema Markup Gets You a 44% Citation Lift, Some Vendors Claim. One Study Tested It and Found Nothing](https://getbrandgeo.com/bg-068.html)
+- [Your "Evergreen" Page Might Be Losing AI Citations. Here's the Freshness Data](https://getbrandgeo.com/bg-069.html)
+- [Why GEO Cannot Be Tracked With a Pixel. And What to Show Instead](https://getbrandgeo.com/bg-070.html)
+- [The 40 Percent FAQ Schema Weighting Stat. Has No Disclosed Source](https://getbrandgeo.com/bg-071.html)
+- [Reddit Dominates Perplexity's Citations. Nearly Invisible in Gemini's](https://getbrandgeo.com/bg-072.html)
+- [AI Search Visitors Convert Up to 23 Times Higher Than Organic](https://getbrandgeo.com/bg-073.html)
+- [AI Referral Traffic Grew 527 Percent Year Over Year. What Is Actually Driving It.](https://getbrandgeo.com/bg-074.html)
+- [Brand Mentions Correlate With AI Visibility More Than Backlinks Do](https://getbrandgeo.com/bg-075.html)
+- [Only 28 Percent of AI Answers Combine a Mention With a Citation](https://getbrandgeo.com/bg-076.html)
+- [AI Overviews Cut Organic Click-Through by Nearly 60 Percent. The Citation Payoff Is Less Clear.](https://getbrandgeo.com/bg-077.html)
+- [GEO Market Size Estimates Disagree by 36 Percent](https://getbrandgeo.com/bg-078.html)
+- [86 Percent of AI Citations Come From a Brand's Own Website, Not Earned Media](https://getbrandgeo.com/bg-079.html)
+- [A 90-Day Content Calendar Built Around What Actually Gets AI Citations](https://getbrandgeo.com/bg-080.html)
+- [A 10-Minute Way to Check If Your Competitors Outrank You in AI Answers](https://getbrandgeo.com/bg-081.html)
+- [What the Princeton GEO Paper Actually Tested. All Nine Techniques, Ranked](https://getbrandgeo.com/bg-082.html)
+- [What to Fix on a Product Page Before an AI Shopping Agent Can Recommend It](https://getbrandgeo.com/bg-083.html)
+- [A Board-Ready Case for a GEO Budget When There Is No ROI Metric to Show](https://getbrandgeo.com/bg-084.html)
+- [How to Prepare Your Google Business Profile for AI Overviews, Not Just Maps](https://getbrandgeo.com/bg-085.html)
+- [How PR and Earned Media Actually Move the Citation Needle](https://getbrandgeo.com/bg-086.html)
+- [A Pre-Publish Checklist for Making a New Page Citable From Day One](https://getbrandgeo.com/bg-087.html)
+- [Profound vs Peec vs Otterly. Which AI Visibility Tool Fits Your Budget](https://getbrandgeo.com/bg-088.html)
+- [The Real Cost of Starting at Dollar X. What GEO Tools Charge Once You Add Credits](https://getbrandgeo.com/bg-089.html)
+- [Six GEO Startups You Have Not Heard Of Yet](https://getbrandgeo.com/bg-090.html)
+- [How Agencies Are Reselling AI Visibility Monitoring](https://getbrandgeo.com/bg-091.html)
+- [What a Six-Figure Enterprise GEO Contract Actually Includes](https://getbrandgeo.com/bg-092.html)
+- [How to Choose an AI Brand Monitoring Tool on a Small Business Budget](https://getbrandgeo.com/bg-093.html)
+- [Free Audit vs Paid Monitoring: When You Actually Need to Upgrade](https://getbrandgeo.com/bg-094.html)
+- [Why B2B Software Buyers Now Start Vendor Research in an AI Chat, Not a Search Bar](https://getbrandgeo.com/bg-095.html)
+- [Why Travel Brands Are Seeing Outsized AI Referral Growth](https://getbrandgeo.com/bg-096.html)
+- [A Local Service Business Guide to Showing Up in AI Overviews, Not Just Maps](https://getbrandgeo.com/bg-097.html)
+- [How SaaS Companies Should Track Competitor Mentions Across AI Engines](https://getbrandgeo.com/bg-098.html)
+- [What Changed in AI Search This Quarter: Q3 2026](https://getbrandgeo.com/bg-099.html)
+- [Five Predictions for How AI Search Visibility Changes by the End of 2026](https://getbrandgeo.com/bg-100.html)
+- [The AI Chat Market Is Not Just a ChatGPT Story Anymore](https://getbrandgeo.com/bg-101.html)
+- [94 Percent of CMOs Say They Are Increasing AEO Spend. Few Can Say What AEO Means.](https://getbrandgeo.com/bg-102.html)
+- [How to Check Whether ChatGPT, Gemini and Claude Describe Your Brand Accurately](https://getbrandgeo.com/bg-103.html)
+- [What 'Citation' Actually Means to an AI Model, and Why It Is Not the Same as a Link](https://getbrandgeo.com/bg-104.html)
+- [The Brand Fact Error Rate: We Published the Method Before the Data](https://getbrandgeo.com/bg-105.html)
+- [The Directories AI Engines Name When They Recommend Local Professionals](https://getbrandgeo.com/bg-106.html)
+- [When an AI Engine Names No One](https://getbrandgeo.com/bg-107.html)
+- [How Often AI Engines Quote Star Ratings](https://getbrandgeo.com/bg-108.html)
+- [How Often AI Engines Give an Address or a Phone Number](https://getbrandgeo.com/bg-109.html)
+- [What Fees AI Engines Quote When They Recommend a Firm](https://getbrandgeo.com/bg-110.html)
+- [How Often AI Engines Tell Buyers to Check a Firm First](https://getbrandgeo.com/bg-111.html)
+- [The Facts AI Engines Attach to the Local Firms They Recommend](https://getbrandgeo.com/bg-112.html)
+- [How Often AI Engines Put a National Brand Next to Local Property Managers](https://getbrandgeo.com/bg-113.html)
+- [Which National Brokerage Names AI Engines Put Beside Real Estate Agents](https://getbrandgeo.com/bg-114.html)
+- [Which Year AI Engines Say Their Local Recommendations Are For](https://getbrandgeo.com/bg-115.html)
+- [London and Dublin, Same Questions: Which Names AI Engines Carry Across the Border](https://getbrandgeo.com/bg-116.html)
+- [How AI Engines Use AILA When They Recommend Immigration Lawyers](https://getbrandgeo.com/bg-117.html)
+- [Which Case Types AI Engines Attach to Personal Injury Firms](https://getbrandgeo.com/bg-118.html)
+- [AI Visibility in Austin: Three Engines Agree on Home Builders, Not Lawyers](https://getbrandgeo.com/bg-119.html)
+- [ChatGPT Says Its Search Is a Fifth of Google's](https://getbrandgeo.com/bg-120.html)
+- [AI Visibility in Portland: Engines Agree on IP Lawyers and Breweries](https://getbrandgeo.com/bg-121.html)
+- [What Search Console Shows You About AI Search Today](https://getbrandgeo.com/bg-122.html)
+- [What Each AI Engine Tells a Buyer About a Local Firm](https://getbrandgeo.com/bg-123.html)
+- [AI Visibility in Las Vegas: Engines Agree on Gaming Lawyers, Not Event Planners](https://getbrandgeo.com/bg-124.html)
+- [Can a Business Game an AI Recommendation?](https://getbrandgeo.com/bg-125.html)
+- [45% Ask AI for a Local Business. Almost All Double Check](https://getbrandgeo.com/bg-126.html)
+- [AI Visibility in Orlando: Six Firms in Common Across Three Engines](https://getbrandgeo.com/bg-127.html)
+- [Which Languages a Firm Speaks: How Often AI Engines Say It](https://getbrandgeo.com/bg-128.html)
+- [From Tracking to Acting: Agents in AI Visibility Tools](https://getbrandgeo.com/bg-129.html)
+- [What 45 GEO Studies Agree On, and Where the Evidence Is Thin](https://getbrandgeo.com/bg-130.html)
+- [AI Visibility in Nashville: Engines Agree on Music Lawyers, Not on Real Estate Agents](https://getbrandgeo.com/bg-131.html)
+- [AI Overviews on 68% or 40% of Local Searches?](https://getbrandgeo.com/bg-132.html)
+- [AI Mode Can Book a Table. Is Your Business Bookable?](https://getbrandgeo.com/bg-133.html)
+- [AI Visibility in Sacramento: Engines Agree on Property Managers, Not on Agents](https://getbrandgeo.com/bg-134.html)
+- [Who Owns Your AI Visibility Tool Now?](https://getbrandgeo.com/bg-135.html)
+- [What Changed in AI Search, October to Early November 2026](https://getbrandgeo.com/bg-136.html)
+- [Five Things to Check in AI Answers Before the New Year](https://getbrandgeo.com/bg-137.html)
+- [A Year-End AI Visibility Review Before You Plan 2027](https://getbrandgeo.com/bg-138.html)
+- [What to Measure When You Budget for AI Visibility in 2027](https://getbrandgeo.com/bg-139.html)
+- [After Black Friday: Test What AI Answers Say About Your Store](https://getbrandgeo.com/bg-140.html)
 
-## Capabilities
+## City AI visibility studies
 
-- Up to seven-engine monitoring. Five core engines from Growth up: ChatGPT (OpenAI, with web search enabled), Gemini (Google, web-integrated), Claude (Anthropic, reasoning-focused, selective citations), Perplexity (real-time cited web search), and Google AI Mode (Google's generative search tab, the one a searcher switches to on purpose). Growth PRO and above add two more, for seven: Grok (xAI), the only monitored engine that reads live X/Twitter as well as the open web, and Google AI Overviews (Google), the AI summary shown at the top of an ordinary results page, which is a separate surface from AI Mode and reaches far more searchers. Essentials covers the first three; Free covers ChatGPT only. Queries run with live web search enabled where available, to capture current engine behaviour rather than stale training-data responses.
-- A weighted 0-100 AI Visibility Score across six dimensions (see above), recalculated on every collection run with week-over-week trend tracking.
-- Competitor tracking against 3-5 named competitors per prompt, including which competitor gets named instead when the brand itself is missing.
-- Multi-market and multi-language monitoring, including local-language versus English query comparisons for the same brand and category - see the City AI Visibility Studies below for real, published examples of this in practice.
-- A "Fix This" action hub of specific, prioritized recommendations tied to the actual query results the brand received, not generic advice.
-- A free, one-time AI Visibility audit, available once per brand domain (see FAQ summaries below for what it includes).
-- A site audit of the brand's own website on Growth and above: up to 10 pages on Growth, 30 on Growth PRO, 100 on Managed.
-- Self-serve dashboard access (app.getbrandgeo.com) on every tier, plus a fully managed, done-for-you service option (Managed, Custom Enterprise) where the BrandGEO team runs strategy, research, and reporting directly rather than the client operating the dashboard alone.
-- Weekly reporting (on the paid tiers) covering the overall score and its direction, exact quotes of what each engine said about the brand, competitor comparison, which engines did and didn't mention the brand, what changed since the prior week, and specific prioritized recommendations.
+- [AI Visibility in Atlanta: A Real Estate Team Breaks the Pattern](https://getbrandgeo.com/ai-visibility-for-atlanta.html)
+- [AI Visibility in Baltimore: Four Systems, One Convergence](https://getbrandgeo.com/ai-visibility-for-baltimore.html)
+- [AI Visibility in Berlin: German vs. English Answers from the Same AI Engines](https://getbrandgeo.com/ai-visibility-for-berlin.html)
+- [AI Visibility in Boston: Three Categories, Full Unanimous Consensus](https://getbrandgeo.com/ai-visibility-for-boston.html)
+- [AI Visibility in Charlotte: A Banking Hub, Twice Over](https://getbrandgeo.com/ai-visibility-for-charlotte.html)
+- [AI Visibility in Chicago: One Property Manager Sweeps Every Engine](https://getbrandgeo.com/ai-visibility-for-chicago.html)
+- [AI Visibility in Dallas: Real Estate Agents Are Wide Open](https://getbrandgeo.com/ai-visibility-for-dallas.html)
+- [AI Visibility in Denver: Colorado's Economy, Mirrored Twice](https://getbrandgeo.com/ai-visibility-for-denver.html)
+- [AI Visibility in Detroit: Seven Firms, One Industry](https://getbrandgeo.com/ai-visibility-for-detroit.html)
+- [AI Visibility in Dublin: When One Engine Answers Every Question the Same Way](https://getbrandgeo.com/ai-visibility-for-dublin.html)
+- [AI Visibility in Houston: One Hospital System Is Unanimous #1](https://getbrandgeo.com/ai-visibility-for-houston.html)
+- [AI Visibility in London: What ChatGPT, Gemini & Perplexity Actually Recommend](https://getbrandgeo.com/ai-visibility-for-london.html)
+- [AI Visibility in Los Angeles: One Firm Sweeps Entertainment Law](https://getbrandgeo.com/ai-visibility-for-losangeles.html)
+- [AI Visibility in Madrid: Why the Same Engine Can Answer Differently in Spanish vs. English](https://getbrandgeo.com/ai-visibility-for-madrid.html)
+- [AI Visibility in Miami: Immigration Law Breaks the Pattern](https://getbrandgeo.com/ai-visibility-for-miami.html)
+- [AI Visibility in Minneapolis: Five Firms Converge at Once](https://getbrandgeo.com/ai-visibility-for-minneapolis.html)
+- [AI Visibility in New York: Institutions Beat Individuals, National Beats Local](https://getbrandgeo.com/ai-visibility-for-newyork.html)
+- [AI Visibility in Paris: When Language Changes Which Brands Get Recommended](https://getbrandgeo.com/ai-visibility-for-paris.html)
+- [AI Visibility in Philadelphia: Two Hospital Systems Are Unanimous](https://getbrandgeo.com/ai-visibility-for-philadelphia.html)
+- [AI Visibility in Phoenix: Consensus Becomes the Norm](https://getbrandgeo.com/ai-visibility-for-phoenix.html)
+- [AI Visibility in Rome: When One Engine Repeats Itself Word for Word](https://getbrandgeo.com/ai-visibility-for-rome.html)
+- [AI Visibility in San Antonio: A Perfect Streak Hits 20 Cities](https://getbrandgeo.com/ai-visibility-for-sanantonio.html)
+- [AI Visibility in San Diego: A West Coast Pattern Confirmed](https://getbrandgeo.com/ai-visibility-for-sandiego.html)
+- [AI Visibility in San Francisco: One Firm Is Unanimous Everywhere](https://getbrandgeo.com/ai-visibility-for-sanfrancisco.html)
+- [AI Visibility in Seattle: One Brand Sweeps the Coast](https://getbrandgeo.com/ai-visibility-for-seattle.html)
+- [AI Visibility in Tampa: A Team Breaks the Pattern Again](https://getbrandgeo.com/ai-visibility-for-tampa.html)
+- [AI Visibility in Washington DC: Two Lobbying Firms Sweep Every Engine](https://getbrandgeo.com/ai-visibility-for-washingtondc.html)
 
-## Published Academic Research
+## Industry guides
 
-BrandGEO has published a peer-citable, open-access empirical data paper on
-Zenodo (DOI-issuing, permanent archive): "Cross-Engine Consensus in
-AI-Generated Brand Recommendations: An Empirical Study Across Seven Cities
-and Five Large Language Models" (Constantin Daniel, BrandGEO, published
-July 2026). DOI: 10.5281/zenodo.21395598. Permanent URL:
-https://doi.org/10.5281/zenodo.21395598. Licensed CC BY 4.0 (free to cite,
-quote, and redistribute with attribution).
-
-The paper analyzes 222 real, production API responses (not scraped or
-simulated output) across 56 buyer-intent commercial prompts, spanning
-seven cities (London, Berlin, Madrid, New York, Paris, Rome, Dublin) and
-four AI engines (Google Gemini, Anthropic Claude, Perplexity, Meta AI; a
-fifth engine, OpenAI ChatGPT, is disclosed and excluded from analysis
-after an account-level API quota failure affected all of its scheduled
-calls in this run). It introduces and measures "cross-engine consensus":
-the degree to which independently queried AI systems converge on the same
-named brand or provider for the same buyer-intent question. Key findings:
-categories with a small, well-documented set of providers (project
-management software, business banking, large corporate law firms)
-converge strongly, often unanimously; categories with many similarly
-qualified independent providers (employment law, independent financial
-advice) rarely converge at all; query language can change the entire
-considered competitor set, not just the ranking (a Paris wealth-management
-query returned different providers entirely depending on whether it was
-asked in French or English); and one city (Rome) showed zero categories
-reaching even three-engine agreement while simultaneously showing the
-strongest single-engine cross-lingual stability observed in the study.
-This paper is the underlying data/methodology this City AI Visibility
-Studies section draws its per-city findings from.
-
-## Research (BrandGEO Research™)
-
-Original research index: https://getbrandgeo.com/blog.html
-
-- **BG-001 - The AI Visibility Gap** (bg-001.html): Introduces the six core disciplines - GEO, AEO, LLMO, Semantic SEO, Entity SEO, Technical SEO - and why most brands are currently invisible to AI engines answering commercial questions.
-- **BG-002 - From Rankings to Recommendations** (bg-002.html): For 20 years the operating question was "do you rank on Google." Millions of professionals now ask ChatGPT, Gemini, Claude, and Perplexity for a recommendation instead of browsing search results - a structurally different question with different winners.
-- **BG-003 - How Does ChatGPT Decide Which Brands to Recommend?** (bg-003.html): Breaks down the six-stage retrieval/evaluation pipeline and eight signal categories AI systems weigh before naming a brand in an answer - not a black box, a describable process.
-- **BG-004 - #1 on Three AI Engines, Absent on Gemini** (bg-004.html): A real 20-question, 5-engine audit case study for one catering brand - ranked #1 on ChatGPT, Claude, and Perplexity, completely absent on Gemini for the identical questions. Demonstrates that ranking well on one engine does not transfer to another.
-- **BG-005 - GEO vs SEO: The Fundamental Difference** (bg-005.html): SEO optimizes for a ranked list a human scans; GEO optimizes for a single synthesized answer an AI model generates. Treating GEO as "AI SEO" misses the difference and costs real visibility.
-- **BG-006 - Perplexity vs Gemini: Which AI Cites Brands Most?** (bg-006.html): Perplexity cites a named brand on 75-85% of commercial queries (highest of any engine tested in the underlying study); Gemini cites on 55-65%. Explains the retrieval mechanics behind the gap - Perplexity's RAG pipeline evaluates ~10 candidate pages and cites 3-5; Gemini's grounding classifier decides per-query whether to search live or answer from training data, and prefers a brand's own domain (52% of citations) more than ChatGPT does (49% third-party sources for the same query set).
-- **BG-007 - The Anatomy of an AI-Cited Brand** (bg-007.html): Brand mentions correlate roughly 3x stronger with AI citation than backlinks do, per a 75,000-brand study. Content published or refreshed within the last 13 weeks accounts for about half of AI-cited content. Schema markup's citation impact is contested in the literature - one study found a 2.3x boost, another found none - presented as an open question, not resolved either way.
-- **BG-008 - AI Visibility by Industry: Who Wins, Who Loses** (bg-008.html): 98.8% of local businesses are effectively invisible to ChatGPT's local recommendations in one large study. B2B SaaS market leaders have lost 70-80% of organic traffic as AI answers replace click-throughs. Healthcare has the highest AI-citation/organic-ranking overlap of any industry studied (24%).
-- **BG-009 - How ChatGPT Actually Decides Which Brands to Recommend** (bg-009.html): ChatGPT triggers live web search on roughly 34.5% of queries; the other ~65% are answered from training data alone with no live retrieval. Explains both paths and what each means for how a brand can and cannot influence the answer.
-- **BG-010 - Schema Markup for AI Search: The Complete Implementation Guide** (bg-010.html): A practical implementation checklist resolving BG-007's contested schema finding into concrete guidance - what to implement regardless of the debate, and why some AI engines tokenize JSON-LD as raw text rather than parsing it structurally.
-- **BG-011 - Why Reddit Mentions Move the Needle on AI Citations** (bg-011.html): Reddit accounts for up to 24% of Perplexity's citations and a large share of Google AI Overviews' social-source citations - the single most-cited domain across the engines studied. Covers both why this happens and a documented case where artificial Reddit promotion backfired.
-- **BG-012 - AI Visibility vs. Brand Mentions: What's the Difference?** (bg-012.html): A brand can be mentioned by an AI engine and still be losing - ranked eighth, or framed as a cautionary example rather than a recommendation. Mention rate alone is not the same measurement as AI Visibility.
-- **BG-013 - How Often You Need to Publish to Stay Cited by AI** (bg-013.html): Content under 30 days old earns up to 3.2x more citations in one study. Perplexity's citation share on aged content drops from roughly 82% (under 30 days) to 37% (over 6 months). Recommends a refresh cadence by content type.
-- **BG-014 - Why Your Brand Might Be Invisible to AI Outside English** (bg-014.html): Large language models are trained overwhelmingly on English text (Meta's own published data puts Llama 2's corpus at 89.7% English). Citation share for the identical query can swing roughly 5x between English and another language for the same brand.
-- **BG-015 - Beyond "Are We Mentioned?": The AI Visibility KPIs That Actually Matter** (bg-015.html): The same underlying data can produce an 11-point swing in a reported score depending on measurement methodology (mention-based vs. position-weighted vs. citation-based). Proposes position, sentiment, share of voice, and consistency as the KPIs that matter beyond a bare mention count.
-- **BG-016 - Cross-Engine Consensus: When AI Engines Agree, and When They Don't** (bg-016.html): Across 20 real buyer categories tested in 7 cities, 10 reached a clear cross-engine consensus leader and 10 showed no agreement at all. Explains the pattern - category structure, not brand quality alone, predicts which side a category falls on.
-- **BG-017 - Our AI Visibility Research Is Now a Published Academic Paper** (bg-017.html): A plain-language summary of the empirical data paper formalizing this City AI Visibility Studies research - 222 real API responses, 7 cities, published with a permanent DOI under CC BY 4.0, disclosed limits included.
-
-## City AI Visibility Studies
-
-Original data from real commercial-buyer prompts run through BrandGEO's own
-collection pipeline across multiple AI engines, city by city. Several
-cities test the identical prompt in the local language versus English.
-
-- **London** (ai-visibility-for-london.html): 8 real London buyer prompts across 4 engines. Some categories (e.g. commercial disputes law) show strong cross-engine consensus; others (employment law, independent financial advisors) show no consensus leader at all.
-- **Berlin** (ai-visibility-for-berlin.html): German vs. English testing. Some brands (e.g. an accounting software leader) were named unanimously in German across every engine that returned a usable result, and returned nothing at all in English for the identical question on some engines - a real language-dependent visibility gap, not a translation artifact.
-- **Madrid** (ai-visibility-for-madrid.html): Spanish vs. English testing. One brand (an airport hotel) swept every engine unanimously in both languages. For other categories, some engines gave a stable answer regardless of language while others flipped their entire recommended set depending on which language was used.
-- **New York** (ai-visibility-for-newyork.html): 8 categories, 4 engines. A rental-listing platform swept every responding engine. Legacy, nationally-known brokerages beat individually-named star agents; national law firms beat NYC-specific boutiques - institutions and national recognition outperforming local/individual reputation.
-- **Paris** (ai-visibility-for-paris.html): French vs. English testing across 4 categories. One digital bank was named unanimously by every engine in both languages. In wealth management, the query language changed which type of competitor was recommended entirely, not just the ranking.
-- **Rome** (ai-visibility-for-rome.html): Italian vs. English testing. One engine reproduced an identical, identically-ordered ranked list in both languages for one category - the strongest single-engine language-stability result among the four cities this program asked in two languages (Berlin, Madrid, Paris, Rome, all collected 2026-07-10). No brand achieved full cross-engine consensus in Rome.
-- **Dublin** (ai-visibility-for-dublin.html): 8 English-language prompts, 4 engines. Two categories (project management software, business banking) hit unanimous 4/4 consensus. One engine showed a recurring bias toward the same large institutional names regardless of what was actually asked.
-
-## Industry Guides
-
-Practical guides on how AI engines recommend brands within a specific
-industry, each citing sourced 2026 data specific to that vertical.
-
-- **SaaS** (ai-visibility-for-saas.html): 51% of B2B buyers now start research in an AI chatbot, up from 29% year over year.
-- **E-commerce** (ai-visibility-for-ecommerce.html): How AI shopping assistants select and recommend products, and what gets a brand cited instead of skipped.
-- **Law Firms** (ai-visibility-for-law-firms.html): 77-78% of legal search queries now trigger a Google AI Overview, the highest of any industry measured; roughly 1 in 5 consumers say they'd use ChatGPT directly to pick a lawyer.
-- **Hotels & Travel** (ai-visibility-for-hotels.html): How AI engines recommend hotels and travel brands to a traveler asking a direct question.
-- **Financial Services & Fintech** (ai-visibility-for-financial-services.html): How financial brands earn AI citations, and why "your money or your life" caution changes what's required to get recommended in this category.
-- **Healthcare** (ai-visibility-for-healthcare.html): How healthcare providers get recommended by ChatGPT, Gemini & Perplexity; healthcare has the highest AI-citation/organic-ranking overlap of any industry studied.
-- **Real Estate** (ai-visibility-for-real-estate.html): 91% of real estate agents are effectively invisible to ChatGPT and Gemini recommendations in one large dataset.
-- **Home Services & Contractors** (ai-visibility-for-home-services.html): How plumbers, HVAC pros, and contractors get cited by AI engines instead of overlooked entirely.
-- **Restaurants & Hospitality** (ai-visibility-for-restaurants.html): Diners now ask ChatGPT and Gemini where to eat, not only Google - real 2026 data on AI restaurant discovery.
-- **Education** (ai-visibility-for-education.html): How ChatGPT, Gemini, and Perplexity recommend schools, courses, and EdTech products today.
+- [AI Visibility for E-commerce Brands: How to Get Recommended by ChatGPT, Gemini & Perplexity](https://getbrandgeo.com/ai-visibility-for-ecommerce.html)
+- [AI Visibility for Education & Online Learning: How to Get Recommended by ChatGPT, Gemini & Perplexity](https://getbrandgeo.com/ai-visibility-for-education.html)
+- [AI Visibility for Financial Services & Fintech: How to Get Recommended by ChatGPT, Gemini & Perplexity](https://getbrandgeo.com/ai-visibility-for-financial-services.html)
+- [AI Visibility for Healthcare Providers: How to Get Recommended by ChatGPT, Gemini & Perplexity](https://getbrandgeo.com/ai-visibility-for-healthcare.html)
+- [AI Visibility for Home Services & Contractors: How to Get Recommended by ChatGPT, Gemini & Perplexity](https://getbrandgeo.com/ai-visibility-for-home-services.html)
+- [AI Visibility for Hotels & Travel Brands: How to Get Recommended by ChatGPT, Gemini & Perplexity](https://getbrandgeo.com/ai-visibility-for-hotels.html)
+- [AI Visibility for Law Firms: How to Get Recommended by ChatGPT, Gemini & Perplexity](https://getbrandgeo.com/ai-visibility-for-law-firms.html)
+- [AI Visibility for Real Estate Agencies: How to Get Recommended by ChatGPT, Gemini & Perplexity](https://getbrandgeo.com/ai-visibility-for-real-estate.html)
+- [AI Visibility for Restaurants & Hospitality: How to Get Recommended by ChatGPT, Gemini & Perplexity](https://getbrandgeo.com/ai-visibility-for-restaurants.html)
+- [AI Visibility for SaaS Companies: How to Get Recommended by ChatGPT, Gemini & Perplexity](https://getbrandgeo.com/ai-visibility-for-saas.html)
 
 ## Comparisons
 
-Honest, two-sided comparisons against every named direct competitor -
-pricing verified live at time of writing, genuine strengths stated on both
-sides, not one-sided marketing copy.
+- [BrandGEO vs Ahrefs Brand Radar](https://getbrandgeo.com/brandgeo-vs-ahrefs-brand-radar.html)
+- [BrandGEO vs AthenaHQ](https://getbrandgeo.com/brandgeo-vs-athenahq.html)
+- [BrandGEO vs Brand24](https://getbrandgeo.com/brandgeo-vs-brand24.html)
+- [BrandGEO vs Conductor](https://getbrandgeo.com/brandgeo-vs-conductor.html)
+- [BrandGEO vs Goodie AI](https://getbrandgeo.com/brandgeo-vs-goodie.html)
+- [BrandGEO vs Otterly.AI](https://getbrandgeo.com/brandgeo-vs-otterly.html)
+- [BrandGEO vs Peec AI](https://getbrandgeo.com/brandgeo-vs-peec.html)
+- [BrandGEO vs Profound](https://getbrandgeo.com/brandgeo-vs-profound.html)
+- [BrandGEO vs Rankscale](https://getbrandgeo.com/brandgeo-vs-rankscale.html)
+- [BrandGEO vs Scrunch AI](https://getbrandgeo.com/brandgeo-vs-scrunch.html)
+- [BrandGEO vs Semrush AI Toolkit](https://getbrandgeo.com/brandgeo-vs-semrush.html)
 
-- **vs Peec AI** (brandgeo-vs-peec.html): Peec's real strengths - faster self-serve onboarding, unlimited seats on every plan, a strong G2 rating.
-- **vs Profound** (brandgeo-vs-profound.html): Enterprise-focused, demo-led pricing, large enterprise customer base.
-- **vs Otterly.AI** (brandgeo-vs-otterly.html): Lower entry price, but Claude, Gemini, and Google AI Mode are paid add-ons rather than included.
-- **vs Scrunch AI** (brandgeo-vs-scrunch.html): No managed-service tier at any price point, even at its highest tier.
-- **vs AthenaHQ** (brandgeo-vs-athenahq.html): Credit-based pricing model rather than a flat monthly fee.
-- **vs Rankscale** (brandgeo-vs-rankscale.html): Broadest raw engine count of any competitor checked (17+), also credit-based, no managed service.
-- **vs Ahrefs Brand Radar** (brandgeo-vs-ahrefs-brand-radar.html): An add-on bolted onto an existing Ahrefs subscription, never sold standalone; no Claude support.
-- **vs Semrush AI Toolkit** (brandgeo-vs-semrush.html): Broader engine coverage reserved for a custom Enterprise tier only.
-- **vs Conductor** (brandgeo-vs-conductor.html): Enterprise-only, quote-based pricing with no public price list.
-- **vs Goodie AI** (brandgeo-vs-goodie.html): Positions as a single-platform tool combining monitoring, optimization, attribution, and content intelligence; sales-led, pricing not public.
+## News
 
-BrandGEO offers a self-serve path on Free, Radar, Essentials, Growth and
-Growth PRO, and a done-for-you service on Managed and Custom Enterprise,
-where the team handles strategy, research and reporting. Full list and
-comparison hub: https://getbrandgeo.com/blog.html#compare
+- [Radar launch, 1 Aug 2026](https://getbrandgeo.com/news/radar-plan-launch/): EUR 29 entry tier for the first 100 customers, free plan moved from ChatGPT to Gemini.
+- [Grok and Google AI Overviews added](https://getbrandgeo.com/news/grok-google-ai-overviews-launch/): seven monitored engines, on Growth PRO and above.
+- [AI Visibility Index launch, 14 Jul 2026](https://getbrandgeo.com/news/ai-visibility-index-launch/)
+- [Real-time monitoring engine](https://getbrandgeo.com/news/real-time-ai-visibility-engine-launch/)
 
-## Glossary summaries
+## FAQ
 
-Full glossary with cross-links to the research that covers each term in
-depth: https://getbrandgeo.com/glossary.html. 22 terms across four
-categories, each defined in one line below, condensed from the published
-DefinedTermSet structured data on that page:
+**What is AI visibility?** A brand's ability to be mentioned, recommended or cited in answers from AI engines. It is separate from search ranking: a brand can rank first on Google and be absent from AI answers.
 
-Core GEO Disciplines:
-- **Generative Engine Optimization (GEO)**: The practice of structuring content and brand signals so generative AI engines synthesize a brand directly into the answers they generate, rather than simply linking to its site.
-- **Answer Engine Optimization (AEO)**: Optimizing content to directly answer a specific question in a format an AI engine can lift and cite verbatim.
-- **Large Language Model Optimization (LLMO)**: Shaping how large language models describe and understand a brand at the model level, through consistent, accurate information across the sources those models are trained on and retrieve from.
-- **Semantic SEO**: Organizing content around topics, entities, and the relationships between them, rather than isolated keywords, so both search engines and AI systems understand what content actually means.
-- **Entity SEO**: Establishing a brand as a distinct, verifiable entity inside the knowledge graphs AI engines draw from, through consistent naming, structured data, and cross-referenced third-party confirmation.
-- **Technical SEO**: The foundational discipline of keeping a site crawlable, fast, and well-structured, which every AI retrieval system still depends on even when generating conversational answers.
+**What is GEO?** Generative engine optimization: improving how AI engines mention, recommend or cite a brand. Three pillars: entity recognition, concept association, trust signals.
 
-Measurement & Product Concepts:
-- **AI Visibility**: A brand's ability to be mentioned, recommended, or cited in answers generated by AI engines such as ChatGPT, Gemini, Claude, Perplexity, Google AI Mode, Grok, and Google AI Overviews.
-- **AI Visibility Score**: A composite measurement of a brand's AI Visibility across multiple weighted dimensions, rather than a single mention count.
-- **AI Visibility Gap**: The difference between a brand's ranking in traditional search and its presence in AI-generated recommendations for the same queries.
-- **Share of Voice (in LLMs)**: The proportion of AI-generated answers, within a given category or query set, that mention a specific brand relative to its competitors.
-- **Citation**: An instance where an AI engine names a specific brand, source, or fact in its generated answer, sometimes with an attributed link and sometimes without one.
-- **Cross-Engine Consensus**: The degree to which multiple AI engines, queried independently on the same question, name the same brand or set of brands.
-- **Sentiment & Framing**: How an AI engine characterizes a brand when it does mention it - not just whether the brand appears, but whether it is described favorably, neutrally, or critically.
+**Do I still need SEO?** Yes. Technical SEO and entity SEO underpin both; keyword density and backlink volume do not carry over the same way.
 
-Technical Concepts:
-- **Retrieval-Augmented Generation (RAG)**: An architecture where an AI model retrieves relevant documents or web pages at query time and generates its answer grounded in that retrieved content, rather than relying only on what it learned during training.
-- **Grounding**: A model's decision, at query time, to run a live web search and base its answer on those results rather than answering from training data alone.
-- **Knowledge Graph**: A structured representation of entities and the relationships between them that an AI system uses to understand what a brand is, what category it belongs to, and how it connects to other entities.
-- **Structured Data (Schema.org / JSON-LD)**: Machine-readable markup embedded in a webpage that explicitly labels its content for search engines and AI crawlers, using a shared vocabulary.
-- **Zero-Click Search**: A search interaction where the user gets their answer directly from the AI-generated response and never clicks through to a source website.
-- **Content Freshness**: How recently a piece of content was published or updated, used by several AI engines as a signal when deciding which sources to retrieve and cite.
+**Which engines does BrandGEO monitor?** Up to seven; the plan table above shows which engines each plan checks.
 
-Trust & Risk Concepts:
-- **Entity Recognition**: Whether an AI engine's knowledge base treats a brand as a distinct, real entity with a clear category, location, and purpose, rather than failing to recognize it at all.
-- **Trust Signals**: The independent, third-party indicators - press coverage, authoritative citations, original data, clear authorship - that AI engines weigh when deciding how much confidence to place in a source.
-- **Hallucination**: An instance where an AI engine states something as fact that is fabricated, outdated, or unverifiable, rather than genuinely grounded in a real source.
+**What does it cost?** Free EUR 0; Radar EUR 29/month launch price (EUR 39 list); Essentials EUR 99; Growth EUR 299; Growth PRO EUR 449; Managed from EUR 1,500; Custom Enterprise on request.
 
-## FAQ summaries
+**Is there a contract?** Monthly plans can be cancelled anytime. Annual plans are 12-month commitments paid upfront; per the Terms, annual plans are refundable in full within 14 calendar days if no reports were delivered and no onboarding call took place.
 
-Full FAQ (20 questions, six categories) at https://getbrandgeo.com/faq.html.
-Condensed, accurate summaries of every question below, grouped by category:
+**Are there hidden fees?** No. Every price shown is the full price, and the software plans have no setup fee.
 
-AI Visibility & Generative Engine Optimization:
-- **What is AI Visibility?** A brand's ability to be mentioned, recommended, or cited in AI-generated answers (ChatGPT, Gemini, Claude, Perplexity, Google AI Mode, Grok, Google AI Overviews) - entirely distinct from traditional search ranking, since a brand can rank #1 on Google and still be completely absent from AI recommendations.
-- **What is Generative Engine Optimization (GEO)?** The practice of optimizing a brand's presence so AI engines are more likely to mention, recommend, or cite it. Three pillars: entity recognition, concept association, and trust signals - not keyword rankings or click-through rates.
-- **How is AI Visibility different from SEO?** SEO gets a brand traffic via a clicked search result; AI Visibility gets a brand a citation, often with no link ever clicked. The two require different content strategies and different measurement.
-- **Do I still need SEO if I'm doing GEO?** Yes - they're parallel disciplines. Technical SEO and Entity SEO are foundational to both; keyword density, backlink volume, and anchor text (the tactical core of classic SEO) don't carry over the same way.
-- **Why does AI Visibility matter right now?** Citation patterns in AI engines are still being established.
+**What does the free audit include?** A one-time snapshot with the AI Visibility Score, per-engine status, top improvement areas and a competitor comparison, within 48 hours, once per brand domain. No dashboard access.
 
-The AI Visibility Score:
-- **How is the AI Visibility Score (0-100) calculated?** A weighted composite across six dimensions - see the dedicated AI Visibility Score section above for the exact weighting.
-- **What do KNOW, PARTIAL, and MISSING mean?** Per-engine, per-query-category status labels - KNOW (mentioned accurately and confidently), PARTIAL (mentioned with uncertainty or incomplete/mixed information), or MISSING (not mentioned, or a competitor named instead).
-- **What does the position number (#1, #2, #3) mean?** The rank at which a brand was named when an AI engine mentions multiple brands in one answer; #1 carries the highest weight in the score.
+**Managed or self-serve?** Both. Dashboard access is included on every tier.
 
-BrandGEO Platform:
-- **Which AI engines does BrandGEO monitor?** Five core engines from Growth up - ChatGPT, Gemini, Claude, Perplexity, and Google AI Mode - with Grok and Google AI Overviews added on Growth PRO and above, for seven in total. Essentials covers the first three; Free covers ChatGPT only. All queried with live web search enabled where available.
-- **How does BrandGEO measure AI Visibility?** A structured query methodology built on the client's actual customer-facing questions, run weekly across every engine the plan covers - see the Methodology section above.
-- **What does the weekly report include?** The overall score and its direction, exact quotes of what each engine said, competitor comparison, which engines did and didn't mention the brand, what changed since last week, and specific P0/P1/P2 recommendations.
-- **Is BrandGEO a managed service or a self-serve tool?** Both, depending on plan - Free, Essentials, Growth and Growth PRO are self-serve; Managed and Custom Enterprise add a fully managed service on top, with dashboard access included on every tier either way.
+## Key pages
 
-Comparisons:
-- **How does BrandGEO compare to other AI visibility tools like Peec, Profound, or Semrush AI Toolkit?** Most competitors are self-serve-only dashboards. BrandGEO offers that same self-serve path plus a genuinely done-for-you managed tier, which several of those competitors have no equivalent for at any price point.
-
-Free Audit:
-- **What does the free audit include?** A one-time snapshot across the five core engines (ChatGPT, Gemini, Claude, Perplexity, Google AI Mode), delivered within 48 hours: the AI Visibility Score, per-engine KNOW/PARTIAL/MISSING status, top 3 improvement areas, and a comparison against 1-2 direct competitors. Does not include dashboard access or ongoing monitoring.
-- **How often can I get the free audit?** Once per brand domain, refreshable after 6 months. Ongoing monitoring before that point is what the paid plans are for.
-- **What's the difference between the free plan and a paid plan?** Free gives a baseline (1 project, 5 prompts, ChatGPT only, monthly refresh). Paid tiers move to a weekly refresh and add more engines, more prompts, competitor tracking, a site audit (Growth and above), and, on Managed and Custom Enterprise, a managed service.
-
-Pricing & Plans:
-- **What does BrandGEO cost?** Six tiers: Free (EUR 0), Essentials (EUR 99/mo or EUR 990/yr), Growth (EUR 299/mo or EUR 2,990/yr), Growth PRO (EUR 449/mo or EUR 4,490/yr), Managed (from EUR 1,500/mo or EUR 15,000/yr), and Custom Enterprise (custom pricing, scoped on a call) - see the Plans section above for the full breakdown.
-- **Is there a contract or minimum commitment?** Essentials, Growth, Growth PRO, and Managed monthly all have no minimum - cancel anytime. The annual options (Essentials EUR 990, Growth EUR 2,990, Growth PRO EUR 4,490, Managed EUR 15,000) are 12-month commitments paid upfront.
-- **Are there any hidden fees?** No. No tier carries a setup fee, and the listed plan price is the only fee. On Managed, onboarding and the baseline report are included in the first month's payment rather than billed separately.
-- **What is your refund policy?** Monthly plans: cancel anytime, no proration on partial months already billed. Annual plans: full refund within 14 calendar days of the start date provided no reports have been delivered and no onboarding call has taken place; non-refundable after that window.
+Home https://getbrandgeo.com/ | What is BrandGEO https://getbrandgeo.com/what-is-brandgeo.html | FAQ https://getbrandgeo.com/faq.html | Glossary https://getbrandgeo.com/glossary.html | Research https://getbrandgeo.com/blog.html | Support https://getbrandgeo.com/support.html | Terms https://getbrandgeo.com/terms.html | Privacy https://getbrandgeo.com/privacy.html | Cookies https://getbrandgeo.com/cookies.html | Affiliates https://getbrandgeo.com/affiliates.html | Sitemap https://getbrandgeo.com/sitemap.xml
