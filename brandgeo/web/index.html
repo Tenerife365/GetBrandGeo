@@ -22,18 +22,20 @@
   <meta name="msapplication-TileColor" content="#8b5cf6">
   <meta name="msapplication-TileImage" content="mstile-150x150.png">
   <title>BrandGEO | AI Visibility Intelligence</title>
-  <meta name="description" content="See how visible your brand is across up to seven AI engines, from ChatGPT and Gemini to Grok and Google AI Overviews. BrandGEO scores your AI presence.">
+  <meta name="description" content="See whether AI engines name your brand: five engines on Growth, seven on Growth PRO and above, from ChatGPT and Gemini to Grok and Google AI Overviews.">
   <link rel="canonical" href="https://getbrandgeo.com/">
   <meta property="og:title" content="BrandGEO: Be the brand AI recommends">
-  <meta property="og:description" content="See how visible your brand is across up to seven AI engines, from ChatGPT and Gemini to Grok and Google AI Overviews. BrandGEO scores your AI presence.">
+  <meta property="og:description" content="See whether AI engines name your brand: five engines on Growth, seven on Growth PRO and above, from ChatGPT and Gemini to Grok and Google AI Overviews.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://getbrandgeo.com/">
   <meta property="og:image" content="https://getbrandgeo.com/images/og-home.png">
   <meta property="og:site_name" content="BrandGEO">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://getbrandgeo.com/images/og-home.png">
-  <!-- Structured Data: Organization + WebSite + SoftwareApplication.
-       Carried over from index.html UNCHANGED per the spec's hard constraint 5. -->
+  <!-- Structured Data: Organization, founder Person, WebSite and SoftwareApplication,
+       each defined once here with a fixed @id; other pages refer to them by @id.
+       The description sentence comes from scripts/facts.json and is checked
+       against planConfig.ts by scripts/check_facts.py (GBG-GEO-04). -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -46,17 +48,11 @@
         "legalName": "Constantin Daniel",
         "url": "https://getbrandgeo.com/",
         "logo": "https://getbrandgeo.com/logo.png",
-        "description": "BrandGEO is an AI Visibility Intelligence platform that monitors and scores how brands are mentioned, recommended, and cited across up to seven AI engines: ChatGPT, Gemini, Claude, Perplexity, Grok, Google AI Mode, and Google AI Overviews.",
+        "description": "BrandGEO is an AI visibility monitoring platform. It sends the questions buyers ask to up to seven AI engines and shows whether a brand is named: five engines on Growth (ChatGPT, Gemini, Claude, Perplexity and Google AI Mode) and seven engines on Growth PRO and above, which add Grok and Google AI Overviews.",
         "disambiguatingDescription": "BrandGEO (getbrandgeo.com) is an independent, Spain-based company. It is unrelated to and shares no ownership, product, or affiliation with any similarly-named domain, including brandgeo.co or brandgeo.app, which are separate, unaffiliated products.",
         "foundingDate": "2026",
         "founder": {
-          "@type": "Person",
-          "name": "Constantin Daniel",
-          "jobTitle": "Founder",
-          "sameAs": [
-            "https://constantin826.substack.com/",
-            "https://medium.com/@constantin_86167"
-          ]
+          "@id": "https://getbrandgeo.com/#founder"
         },
         "email": "support@getbrandgeo.com",
         "sameAs": [
@@ -104,21 +100,41 @@
         }
       },
       {
+        "@type": "Person",
+        "@id": "https://getbrandgeo.com/#founder",
+        "name": "Constantin Daniel",
+        "jobTitle": "Founder",
+        "worksFor": {
+          "@id": "https://getbrandgeo.com/#organization"
+        },
+        "sameAs": [
+          "https://orcid.org/0009-0008-4924-1987",
+          "https://constantin826.substack.com/",
+          "https://medium.com/@constantin_86167"
+        ]
+      },
+      {
         "@type": "WebSite",
         "@id": "https://getbrandgeo.com/#website",
         "url": "https://getbrandgeo.com/",
         "name": "BrandGEO",
-        "description": "AI Visibility Intelligence that monitors and improves how your brand is mentioned, recommended, and cited across up to seven AI engines: ChatGPT, Gemini, Claude, Perplexity, Grok, Google AI Mode, and Google AI Overviews.",
-        "publisher": {"@id": "https://getbrandgeo.com/#organization"},
+        "description": "BrandGEO is an AI visibility monitoring platform. It sends the questions buyers ask to up to seven AI engines and shows whether a brand is named: five engines on Growth (ChatGPT, Gemini, Claude, Perplexity and Google AI Mode) and seven engines on Growth PRO and above, which add Grok and Google AI Overviews.",
+        "publisher": {
+          "@id": "https://getbrandgeo.com/#organization"
+        },
         "inLanguage": "en"
       },
       {
         "@type": "SoftwareApplication",
+        "@id": "https://getbrandgeo.com/#software",
         "name": "BrandGEO",
         "applicationCategory": "BusinessApplication",
         "operatingSystem": "Web",
         "url": "https://getbrandgeo.com/",
-        "description": "AI Visibility Intelligence platform: a weighted 0-100 score across six dimensions, per-engine breakdowns for ChatGPT, Gemini, Claude, Perplexity and Google AI Mode, competitor tracking, and a prioritised Fix This action hub.",
+        "publisher": {
+          "@id": "https://getbrandgeo.com/#organization"
+        },
+        "description": "BrandGEO is an AI visibility monitoring platform. It sends the questions buyers ask to up to seven AI engines and shows whether a brand is named: five engines on Growth (ChatGPT, Gemini, Claude, Perplexity and Google AI Mode) and seven engines on Growth PRO and above, which add Grok and Google AI Overviews.",
         "offers": [
           {"@type": "Offer", "name": "BrandGEO Free", "price": "0", "priceCurrency": "EUR"},
           {"@type": "Offer", "name": "BrandGEO Radar", "price": "29", "priceCurrency": "EUR", "priceSpecification": {"@type": "UnitPriceSpecification", "price": "29", "priceCurrency": "EUR", "unitText": "MONTH"}},
@@ -215,7 +231,7 @@
       <!-- GSC directive getbrandgeo-2026-11-29 Task A, approved by the founder
            2026-11-30: one plain line naming what BrandGEO is, in the words
            /what-is-brandgeo.html already uses (its first paragraph). -->
-      <p class="hero-def">BrandGEO is an AI visibility monitoring platform. It sends the questions your buyers ask to up to seven AI engines and shows whether your brand is named.</p>
+      <p class="hero-def">BrandGEO is an AI visibility monitoring platform. It sends the questions your buyers ask to up to seven AI engines and shows whether your brand is named: five engines on Growth, seven engines on Growth PRO and above.</p>
       <!-- "under a minute" re-verified at build: one real screening audit
            measured 17.6s end to end over the public endpoint, 2026-08-07.
            "most often invisible" is measured: 31 of 63 audited domains scored

@@ -1,0 +1,30 @@
+{
+  "_note": "GBG-GEO-04. The one engine fact for the home page. Engine lists per plan are copied from PLAN_ENGINES in brandgeo-dashboard/src/lib/planConfig.ts; scripts/check_facts.py fails when they differ, when a sentence below carries a count that does not match them, or when brandgeo/web/index.html does not carry the sentences verbatim. Edit planConfig.ts first, then this file, then the page.",
+  "checked_against": "brandgeo-dashboard/src/lib/planConfig.ts PLAN_ENGINES",
+  "checked_on": "2026-12-15",
+  "engine_labels": {
+    "chatgpt": "ChatGPT",
+    "gemini": "Gemini",
+    "claude": "Claude",
+    "perplexity": "Perplexity",
+    "google_ai": "Google AI Mode",
+    "grok": "Grok",
+    "ai_overview": "Google AI Overviews"
+  },
+  "plan_engines": {
+    "free": ["gemini"],
+    "radar": ["gemini", "claude"],
+    "essentials": ["chatgpt", "gemini", "claude"],
+    "growth": ["chatgpt", "gemini", "claude", "perplexity", "google_ai"],
+    "growth_pro": ["chatgpt", "gemini", "claude", "perplexity", "google_ai", "grok", "ai_overview"],
+    "managed": ["chatgpt", "gemini", "claude", "perplexity", "google_ai", "grok", "ai_overview"]
+  },
+  "sentence": "BrandGEO is an AI visibility monitoring platform. It sends the questions buyers ask to up to seven AI engines and shows whether a brand is named: five engines on Growth (ChatGPT, Gemini, Claude, Perplexity and Google AI Mode) and seven engines on Growth PRO and above, which add Grok and Google AI Overviews.",
+  "hero": "BrandGEO is an AI visibility monitoring platform. It sends the questions your buyers ask to up to seven AI engines and shows whether your brand is named: five engines on Growth, seven engines on Growth PRO and above.",
+  "short": "See whether AI engines name your brand: five engines on Growth, seven on Growth PRO and above, from ChatGPT and Gemini to Grok and Google AI Overviews.",
+  "used_in": {
+    "sentence": ["JSON-LD Organization description", "JSON-LD WebSite description", "JSON-LD SoftwareApplication description"],
+    "hero": ["p.hero-def"],
+    "short": ["meta description", "og:description"]
+  }
+}
