@@ -77,7 +77,7 @@ async function clientPlans(db, clientIds) {
  * and either behind LA today minus 3 or not synced in the last 20 hours (the
  * daily re-fetch of the newest final dates). `ids` narrows to given ids.
  */
-async function dueConnections(db, { now = new Date(), ids = null } = {}) {
+async function dueConnections(db, { now = new Date(), ids = null, limit = MAX_CONNECTIONS_PER_RUN } = {}) {
   // Read every candidate first, filter, THEN cap (review F4): a cap before the
   // due and plan filters left connection 51 and later never synced.
   const rows = []
@@ -99,7 +99,17 @@ async function dueConnections(db, { now = new Date(), ids = null } = {}) {
     if (!c.synced_through || c.synced_through < lastFinal) return true
     const last = c.last_sync_at ? Date.parse(c.last_sync_at) : 0
     return !Number.isFinite(last) || now.getTime() - last >= RESYNC_AFTER_MS
-  }).slice(0, MAX_CONNECTIONS_PER_RUN)
+  })
+    // Least recently synced first (never synced before all), so with more than
+    // 50 due connections every one is reached within a few runs instead of
+    // ids 1 to 50 every day (re-review N2).
+    .sort((a, b) => {
+      const ta = a.last_sync_at ? Date.parse(a.last_sync_at) : -Infinity
+      const tb = b.last_sync_at ? Date.parse(b.last_sync_at) : -Infinity
+      if (ta !== tb) return ta - tb
+      return a.id - b.id
+    })
+    .slice(0, limit)
 }
 
 function syncRange(conn, now) {
@@ -152,7 +162,8 @@ async function syncConnection(db, conn, opts) {
     const pageRows = []
     for (const r of day.pages) {
       // A URL past the key limit would fail the whole date on every run.
-      if (r.page_raw.length > MAX_PAGE_RAW) { out.skipped_long_urls++; continue }
+      // Bytes, not characters: the btree key limit is in bytes (re-review N4).
+      if (Buffer.byteLength(r.page_raw, 'utf8') > MAX_PAGE_RAW) { out.skipped_long_urls++; continue }
       pageRows.push({ ...r, page_norm: norm(r.page_raw), connection_id: conn.id, client_id: conn.client_id })
     }
     let pageFail = false

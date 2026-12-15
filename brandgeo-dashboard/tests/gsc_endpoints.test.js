@@ -111,6 +111,17 @@ async function main() {
     assert.deepStrictEqual([jr.job, jr.ok, jr.detail.due, jr.detail.triggered], ['gsc-sync', true, 1, true])
   })
 
+  await check('N2: the daily trigger starts one worker per batch of 50, covering every due connection', async () => {
+    const db = baseDb()
+    const rows = []
+    for (let i = 1; i <= 120; i++) rows.push({ id: i, client_id: 1, property: `sc-domain:s${i}.example.com`, auth_method: 'service_account', status: 'active', synced_through: null })
+    db.seed('gsc_connections', rows)
+    const batches = []
+    const r = await schedule._run({ httpMethod: 'POST', headers: { 'x-cron-key': 'c'.repeat(32) } }, { db, now: () => NOW, trigger: async (ids) => { batches.push(ids.length) } })
+    assert.deepStrictEqual(batches, [50, 50, 20])
+    assert.strictEqual(bodyOf(r).batches, 3)
+  })
+
   // ── gsc-connect ──
   await check('connect: 401 unauthenticated, 400 unknown action', async () => {
     const db = baseDb()

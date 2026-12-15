@@ -66,7 +66,7 @@ async function main() {
       { id: 6, client_id: 3, auth_method: 'service_account', status: 'active', synced_through: '2026-05-20', last_sync_at: '2026-05-22T10:00:00Z' },
     ])
     const due = await S.dueConnections(db, { now: NOW })
-    assert.deepStrictEqual(due.map((c) => c.id), [5, 6])
+    assert.deepStrictEqual(due.map((c) => c.id), [6, 5], 'least recently synced first (re-review N2)')
     const byId = await S.dueConnections(db, { now: NOW, ids: [1, 2] })
     assert.deepStrictEqual(byId.map((c) => c.id), [1], 'ids still pass the plan gate')
   })
@@ -227,7 +227,7 @@ async function main() {
   }
 
   // Mirrors public.gsc_page_window: by CONNECTION, ordered by page, paged.
-  function pageWindow({ p_connection_id, p_from, p_to, p_limit, p_offset }, d) {
+  function pageWindow({ p_connection_id, p_from, p_to, p_after, p_limit }, d) {
           const by = new Map()
           for (const r of d.tables.gsc_page_daily || []) {
             if (r.connection_id !== p_connection_id || r.date < p_from || r.date > p_to) continue
@@ -239,7 +239,8 @@ async function main() {
           const all = [...by.values()].map(({ raws, ...x }) => ({ ...x, variants: raws.size }))
             .sort((a, b) => (a.page_norm < b.page_norm ? -1 : 1))
           const lim = Math.min(Math.max(p_limit, 1), 1000)
-          return { data: all.slice(Math.max(p_offset, 0), Math.max(p_offset, 0) + lim), error: null }
+          const rest = p_after === null || p_after === undefined ? all : all.filter((x) => x.page_norm > p_after)
+          return { data: rest.slice(0, lim), error: null }
   }
 
   const KEY_ENV = 'k'.repeat(32)
@@ -402,6 +403,92 @@ async function main() {
     }
     assert.strictEqual(await run(-50), 1)
     assert.strictEqual(await run(999), null, 'at the cap, no further chain')
+  })
+
+  // ── re-review fixes (docs/qa/hybrid-truth-phase2-rereview-2026-12-15.md) ──
+
+  await check('N1: a body cut off mid-read is never written as a day of zeros', async () => {
+    const db = createFakeGscDb()
+    seedBase(db)
+    const g = fakeGsc()
+    // Every success body on 2026-05-19 fails while being read (the timeout abort).
+    const fetchImpl = async (url, init) => {
+      const r = await g.fetchImpl(url, init)
+      const b = init && init.body && url.includes('searchAnalytics') ? JSON.parse(init.body) : null
+      if (b && b.startDate === '2026-05-19') return { ok: true, status: 200, text: async () => { throw new Error('aborted') } }
+      return r
+    }
+    const r = await S.syncConnection(db, { ...db.tables.gsc_connections[0] }, { token: 'tok', fetchImpl, sleep: noSleep, now: NOW, throttleMs: 0 })
+    assert.strictEqual(r.error, 'network_error')
+    assert.strictEqual(r.synced_through, '2026-05-18')
+    assert.ok(!db.tables.gsc_property_daily.some((x) => x.date === '2026-05-19'), 'no zero row for the failed date')
+  })
+
+  await check('N2: least recently synced connections go first, so none starves', async () => {
+    const db = createFakeGscDb({ maxRows: 1000 })
+    db.seed('clients', [{ id: 1, plan: 'growth' }])
+    const rows = []
+    for (let i = 1; i <= 60; i++) {
+      rows.push({ id: i, client_id: 1, auth_method: 'service_account', status: 'active', synced_through: '2026-05-20',
+        last_sync_at: i <= 50 ? '2026-05-22T07:00:00Z' : '2026-05-21T07:00:00Z' })
+    }
+    db.seed('gsc_connections', rows)
+    const due = await S.dueConnections(db, { now: NOW })
+    assert.strictEqual(due.length, 50)
+    assert.deepStrictEqual(due.slice(0, 10).map((c) => c.id), [51, 52, 53, 54, 55, 56, 57, 58, 59, 60])
+    const all = await S.dueConnections(db, { now: NOW, limit: 2000 })
+    assert.strictEqual(all.length, 60)
+  })
+
+  await check('N3: active prompts are read past 1,000 for the page mapping', async () => {
+    const db = createFakeGscDb({ maxRows: 1000, rpc: { gsc_page_window: (args, d) => pageWindow(args, d) } })
+    const prompts = []
+    for (let i = 1; i <= 1200; i++) prompts.push({ id: i, client_id: 1, is_active: true })
+    db.seed('prompts', prompts)
+    db.seed('prompt_pages', [{ prompt_id: 1100, client_id: 1, page_norm: 'example.com/a', source: 'manual' }])
+    db.seed('gsc_page_daily', [{ connection_id: 11, client_id: 1, date: '2026-05-19', search_type: 'web', page_raw: 'https://example.com/a',
+      page_norm: 'example.com/a', overall_clicks: 10, overall_impressions: 100, gen_clicks: 1, gen_impressions: 30 }])
+    await Qd.computeClientQuadrants(db, { connectionId: 11, clientId: 1, asOf: '2026-05-20', now: NOW })
+    const row = db.tables.gsc_page_quadrants[0]
+    assert.strictEqual(row.metrics.has_prompts, true)
+    assert.notStrictEqual(row.quadrant, 'hidden_ai_demand')
+  })
+
+  await check('N4: the URL limit counts bytes, so a long non-ASCII URL is skipped', async () => {
+    const db = createFakeGscDb()
+    seedBase(db)
+    const g = fakeGsc()
+    const longJa = 'https://example.com/' + '\u65e5'.repeat(1000)   // 1,020 characters, 3,020 bytes
+    const fetchImpl = async (url, init) => {
+      const r = await g.fetchImpl(url, init)
+      const b = init && init.body ? JSON.parse(init.body) : null
+      if (b && b.dimensions && b.scope === 'overall' && b.type === 'web') {
+        const data = JSON.parse(await r.text())
+        data.rows.push({ keys: [longJa], clicks: 1, impressions: 2 })
+        return res(200, data)
+      }
+      return r
+    }
+    const r = await S.syncConnection(db, { ...db.tables.gsc_connections[0] }, { token: 'tok', fetchImpl, sleep: noSleep, now: NOW, throttleMs: 0 })
+    assert.strictEqual(r.skipped_long_urls, 3)
+    assert.ok(db.tables.gsc_page_daily.every((x) => Buffer.byteLength(x.page_raw, 'utf8') <= 2048))
+  })
+
+  await check('N5: the page window is keyset-paged on page_norm', async () => {
+    const calls = []
+    const db = createFakeGscDb({ maxRows: 1000, rpc: { gsc_page_window: (args, d) => { calls.push(args); return pageWindow(args, d) } } })
+    db.seed('prompts', [])
+    const day = []
+    for (let i = 0; i < 1200; i++) {
+      day.push({ connection_id: 11, client_id: 1, date: '2026-05-19', search_type: 'web', page_raw: `https://example.com/p${i}`,
+        page_norm: `example.com/p${String(i).padStart(4, '0')}`, overall_clicks: 1, overall_impressions: 100, gen_clicks: 0, gen_impressions: 0 })
+    }
+    db.seed('gsc_page_daily', day)
+    const out = await Qd.computeClientQuadrants(db, { connectionId: 11, clientId: 1, asOf: '2026-05-20', now: NOW })
+    assert.strictEqual(out.pages, 1200)
+    const cur = calls.filter((c) => c.p_from === '2026-04-23')
+    assert.deepStrictEqual(cur.map((c) => c.p_after), [null, 'example.com/p0999'])
+    assert.ok(calls.every((c) => !('p_offset' in c)))
   })
 
   console.log(`\n${passed} checks passed`)

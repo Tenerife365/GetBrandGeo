@@ -46,7 +46,9 @@ create table if not exists public.gsc_connections (
   check (backfill_from >= date '2026-05-18'),
   check (synced_through is null or synced_through >= date '2026-05-17'),
   check (auth_method = 'oauth' or oauth_secret_id is null),
-  check (length(property) between 3 and 300)
+  check (length(property) between 3 and 300),
+  -- Lets every data table tie connection_id to its own client_id (re-review N7).
+  constraint gsc_connections_id_client unique (id, client_id)
 );
 create unique index if not exists gsc_connections_one_per_client
   on public.gsc_connections (client_id) where status <> 'revoked';
@@ -67,7 +69,7 @@ create unique index if not exists gsc_connections_one_client_per_site
 -- Both scopes in ONE row: there is no scope column a query could forget.
 -- ----------------------------------------------------------------------------
 create table if not exists public.gsc_property_daily (
-  connection_id       bigint not null references public.gsc_connections(id) on delete cascade,
+  connection_id       bigint not null,
   client_id           integer not null references public.clients(id) on delete cascade,
   date                date not null,
   search_type         text not null check (search_type in ('web','webMultimodal','discover')),
@@ -78,6 +80,7 @@ create table if not exists public.gsc_property_daily (
   gen_impressions     bigint  not null default 0 check (gen_impressions >= 0),
   fetched_at          timestamptz not null default now(),
   primary key (connection_id, date, search_type),
+  foreign key (connection_id, client_id) references public.gsc_connections (id, client_id) on delete cascade,
   check (date >= date '2026-05-18')
 );
 create index if not exists gsc_property_daily_client_date
@@ -87,11 +90,13 @@ create index if not exists gsc_property_daily_client_date
 -- 4.3 gsc_page_daily: page rows, the quadrant source
 -- ----------------------------------------------------------------------------
 create table if not exists public.gsc_page_daily (
-  connection_id       bigint not null references public.gsc_connections(id) on delete cascade,
+  connection_id       bigint not null,
   client_id           integer not null references public.clients(id) on delete cascade,
   date                date not null,
   search_type         text not null check (search_type in ('web','webMultimodal','discover')),
-  page_raw            text not null check (length(page_raw) <= 2048),   -- btree key limit (review F8)
+  -- btree keys are limited in BYTES (about 2,700); a non-ASCII URL can be 3
+  -- bytes a character, so the limit is octet_length (review F8, re-review N4).
+  page_raw            text not null check (octet_length(page_raw) <= 2048),
   page_norm           text not null,
   overall_clicks      integer not null default 0 check (overall_clicks >= 0),
   overall_impressions bigint  not null default 0 check (overall_impressions >= 0),
@@ -99,6 +104,7 @@ create table if not exists public.gsc_page_daily (
   gen_clicks          integer not null default 0 check (gen_clicks >= 0),
   gen_impressions     bigint  not null default 0 check (gen_impressions >= 0),
   primary key (connection_id, date, search_type, page_raw),
+  foreign key (connection_id, client_id) references public.gsc_connections (id, client_id) on delete cascade,
   check (date >= date '2026-05-18')
 );
 create index if not exists gsc_page_daily_client_norm_date
@@ -149,7 +155,7 @@ create trigger trg_prompt_pages_same_client
 -- suggested_prompts is also the weekly cache for "Add Suggested Prompts".
 -- ----------------------------------------------------------------------------
 create table if not exists public.gsc_page_quadrants (
-  connection_id     bigint not null references public.gsc_connections(id) on delete cascade,
+  connection_id     bigint not null,
   client_id         integer not null references public.clients(id) on delete cascade,
   as_of             date not null,
   window_days       smallint not null default 28 check (window_days between 1 and 366),
@@ -158,7 +164,8 @@ create table if not exists public.gsc_page_quadrants (
   metrics           jsonb not null,
   suggested_prompts jsonb,
   computed_at       timestamptz not null default now(),
-  primary key (connection_id, as_of, page_norm)   -- per connection (review F1)
+  primary key (connection_id, as_of, page_norm),  -- per connection (review F1)
+  foreign key (connection_id, client_id) references public.gsc_connections (id, client_id) on delete cascade
 );
 create index if not exists gsc_page_quadrants_client_asof
   on public.gsc_page_quadrants (client_id, as_of desc);
@@ -179,7 +186,7 @@ revoke all on public.gsc_connections, public.gsc_property_daily, public.gsc_page
   from public, anon, authenticated;
 
 -- gsc_connections: every column except oauth_secret_id and created_by.
-grant select (id, client_id, property, auth_method, google_account, status, last_error,
+grant select (id, client_id, property, site_host, auth_method, google_account, status, last_error,
               backfill_from, synced_through, last_sync_at, created_at)
   on public.gsc_connections to authenticated;
 grant select on public.gsc_property_daily, public.gsc_page_daily, public.gsc_page_quadrants
@@ -224,12 +231,13 @@ create policy prompt_pages_delete on public.prompt_pages for delete to authentic
 -- site's 56 day read in the database instead of paging every row out.
 -- Filtered by CONNECTION, not client (review F1): after a reconnect or a
 -- property switch the revoked connection's rows stay, and summing by client
--- would double or mix them. Ordered and paged by the caller through
--- p_limit / p_offset, because PostgREST caps every response at 1,000 rows
--- (review F3). service_role only.
+-- would double or mix them. Paged by KEYSET on page_norm (p_after, the last
+-- page_norm of the previous call, null for the first) because PostgREST caps
+-- every response at 1,000 rows (review F3) and offset paging skips or repeats
+-- a page when another run writes in between (re-review N5). service_role only.
 -- ----------------------------------------------------------------------------
 create or replace function public.gsc_page_window(p_connection_id bigint, p_from date, p_to date,
-                                                  p_limit integer, p_offset integer)
+                                                  p_after text, p_limit integer)
 returns table (page_norm text, overall_clicks bigint, overall_impressions bigint,
                gen_clicks bigint, gen_impressions bigint, variants integer)
 language sql
@@ -246,14 +254,14 @@ as $fn$
     from public.gsc_page_daily d
    where d.connection_id = p_connection_id
      and d.date between p_from and p_to
+     and (p_after is null or d.page_norm > p_after)
    group by d.page_norm
    order by d.page_norm
    limit least(greatest(p_limit, 1), 1000)
-  offset greatest(p_offset, 0)
 $fn$;
 
-revoke all on function public.gsc_page_window(bigint, date, date, integer, integer) from public, anon, authenticated;
-grant execute on function public.gsc_page_window(bigint, date, date, integer, integer) to service_role;
+revoke all on function public.gsc_page_window(bigint, date, date, text, integer) from public, anon, authenticated;
+grant execute on function public.gsc_page_window(bigint, date, date, text, integer) to service_role;
 
 -- ----------------------------------------------------------------------------
 -- Vault reader for Route A (spec 3.1). Returns the JSON key stored by
@@ -330,7 +338,7 @@ commit;
 --          has_function_privilege('authenticated','public.gsc_service_account_key()','execute'),
 --          has_function_privilege('service_role','public.gsc_service_account_key()','execute');
 --   expect false, false, true. The same three checks on
---   'public.gsc_page_window(bigint, date, date, integer, integer)' expect false, false, true.
+--   'public.gsc_page_window(bigint, date, date, text, integer)' expect false, false, true.
 -- R5 RLS probe, inside a block that always rolls back (agency R3 pattern):
 --   as a viewer of client A, select count(*) from each of the five tables
 --   where client_id = B; expect 0 in every one.
@@ -341,7 +349,7 @@ commit;
 -- ----------------------------------------------------------------------------
 -- begin;
 -- delete from ops.watch_expectations where job = 'gsc-sync';
--- drop function if exists public.gsc_page_window(bigint, date, date, integer, integer);
+-- drop function if exists public.gsc_page_window(bigint, date, date, text, integer);
 -- drop function if exists public.gsc_service_account_key();
 -- drop table if exists public.gsc_page_quadrants;
 -- drop table if exists public.prompt_pages;

@@ -87,7 +87,7 @@ async function getServiceAccountToken(rawKey, { fetchImpl = fetch, now = () => D
     throw new GscError('network_error')
   }
   if (!res.ok) throw new GscError(res.status >= 500 ? 'server_error' : 'bad_credentials', res.status)
-  const data = await safeJson(res)
+  const data = await strictJson(res)
   if (!data || typeof data.access_token !== 'string') throw new GscError('bad_credentials', res.status)
   return data.access_token
 }
@@ -125,6 +125,22 @@ function buildQueryBody({ date, type, scope, dimensions = [], startRow = 0 }) {
 
 // ── HTTP ────────────────────────────────────────────────────────────────────
 
+/**
+ * Read a SUCCESS body strictly (re-review N1). The 30 s timeout signal also
+ * covers reading the body, and a body cut off half way must never turn into
+ * "zero rows": that would write a day of zeros and move synced_through past it.
+ *   body read fails (abort, reset)  -> GscError network_error (retried)
+ *   body is not JSON                -> GscError server_error  (retried)
+ *   empty body                      -> null (Google's documented zero-row 200)
+ */
+async function strictJson(res) {
+  let text
+  try { text = await res.text() } catch (_) { throw new GscError('network_error', res.status) }
+  if (!text) return null
+  try { return JSON.parse(text) } catch (_) { throw new GscError('server_error', res.status) }
+}
+
+/** Lenient read for ERROR bodies only (the 403 reason), where a miss is harmless. */
 async function safeJson(res) {
   let text = ''
   try { text = await res.text() } catch (_) { return null }
@@ -161,9 +177,20 @@ async function queryOnce({ token, property, body, fetchImpl = fetch, sleep = def
       throw new GscError('network_error')
     }
     if (res.ok) {
-      const data = await safeJson(res)
-      const rows = data && Array.isArray(data.rows) ? data.rows : []
-      return rows
+      let data
+      try {
+        data = await strictJson(res)
+      } catch (e) {
+        if (attempt < 2) { attempt++; await sleep(1000 * attempt); continue }
+        throw e
+      }
+      // Zero rows only for an empty body or a body without `rows`.
+      if (data === null || data.rows === undefined) return []
+      if (!Array.isArray(data.rows)) {
+        if (attempt < 2) { attempt++; await sleep(1000 * attempt); continue }
+        throw new GscError('server_error', res.status)
+      }
+      return data.rows
     }
     let code = mapStatus(res.status)
     if (res.status === 403) {
@@ -185,7 +212,7 @@ async function listSites({ token, fetchImpl = fetch }) {
     res = await fetchImpl(`${API_BASE}/sites`, { headers: { Authorization: `Bearer ${token}` }, signal: timeoutSignal() })
   } catch (_) { throw new GscError('network_error') }
   if (!res.ok) throw new GscError(mapStatus(res.status), res.status)
-  const data = await safeJson(res)
+  const data = await strictJson(res)
   const entries = data && Array.isArray(data.siteEntry) ? data.siteEntry : []
   return entries
     .filter((e) => e && typeof e.siteUrl === 'string')

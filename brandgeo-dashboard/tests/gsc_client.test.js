@@ -182,6 +182,21 @@ async function main() {
     assert.deepStrictEqual(sites, [{ siteUrl: 'sc-domain:example.com', permissionLevel: 'siteRestrictedUser' }])
   })
 
+  await check('N1: a failed body read retries then is network_error; bad JSON and non-array rows are server_error', async () => {
+    const body = C.buildQueryBody({ date: '2026-12-01', type: 'web', scope: 'overall' })
+    let n = 0
+    const aborted = async () => { n++; return { ok: true, status: 200, text: async () => { throw new Error('aborted') } } }
+    await assert.rejects(C.queryOnce({ token: 't', property: 'p', body, fetchImpl: aborted, sleep: noSleep }), (e) => e.code === 'network_error')
+    assert.strictEqual(n, 3, 'two retries')
+    await assert.rejects(C.queryOnce({ token: 't', property: 'p', body, fetchImpl: async () => res(200, '{"rows": [1, '), sleep: noSleep }), (e) => e.code === 'server_error')
+    await assert.rejects(C.queryOnce({ token: 't', property: 'p', body, fetchImpl: async () => res(200, { rows: 'x' }), sleep: noSleep }), (e) => e.code === 'server_error')
+    let m = 0
+    const flaky = async () => (++m === 1 ? { ok: true, status: 200, text: async () => { throw new Error('reset') } } : res(200, { rows: [{ clicks: 4 }] }))
+    const rows = await C.queryOnce({ token: 't', property: 'p', body, fetchImpl: flaky, sleep: noSleep })
+    assert.strictEqual(rows[0].clicks, 4)
+    await assert.rejects(C.listSites({ token: 't', fetchImpl: aborted }), (e) => e.code === 'network_error')
+  })
+
   await check('F10: every Google call carries a timeout signal', async () => {
     const seen = []
     const fetchImpl = async (url, init) => {

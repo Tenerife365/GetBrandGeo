@@ -139,15 +139,35 @@ async function readAnswers(db, clientId, fromDate, toDate) {
   return out
 }
 
-/** Every page of gsc_page_window for one CONNECTION (review F1), paged. */
+/**
+ * Every page of gsc_page_window for one CONNECTION (review F1), keyset-paged
+ * on page_norm (re-review N5): a write by another run between two calls can
+ * neither repeat nor skip a page.
+ */
 async function readPageWindow(db, connectionId, from, to) {
   const out = []
-  for (let offset = 0; offset < PAGE_WINDOW_CAP; offset += PAGE) {
+  let after = null
+  while (out.length < PAGE_WINDOW_CAP) {
     const { data, error } = await db.rpc('gsc_page_window', {
-      p_connection_id: connectionId, p_from: from, p_to: to, p_limit: PAGE, p_offset: offset,
+      p_connection_id: connectionId, p_from: from, p_to: to, p_after: after, p_limit: PAGE,
     })
     if (error) throw new Error('page_window_failed')
-    out.push(...(data || []))
+    const rows = data || []
+    out.push(...rows)
+    if (rows.length < PAGE) break
+    after = rows[rows.length - 1].page_norm
+  }
+  return out
+}
+
+/** Every active prompt id of a client, paged (re-review N3: Enterprise allows far more than 1,000). */
+async function readActivePromptIds(db, clientId) {
+  const out = []
+  for (let offset = 0; offset < ANSWER_READ_CAP; offset += PAGE) {
+    const { data, error } = await db.from('prompts').select('id').eq('client_id', clientId).eq('is_active', true)
+      .order('id', { ascending: true }).range(offset, offset + PAGE - 1)
+    if (error) throw new Error('prompts_read_failed')
+    out.push(...(data || []).map((r) => r.id))
     if (!data || data.length < PAGE) break
   }
   return out
@@ -182,16 +202,13 @@ async function computeClientQuadrants(db, { connectionId, clientId, asOf, window
   const curPages = await readPageWindow(db, connectionId, w.curFrom, w.curTo)
   const prevPages = await readPageWindow(db, connectionId, w.prevFrom, w.prevTo)
 
-  // Active prompts are bounded by the plan prompt cap (200 at most), under one page.
-  const prompts = await db.from('prompts').select('id').eq('client_id', clientId).eq('is_active', true)
-    .order('id', { ascending: true }).range(0, PAGE - 1)
-  if (prompts.error) throw new Error('prompts_read_failed')
+  const activePromptIds = await readActivePromptIds(db, clientId)
   const promptPages = await readPromptPages(db, clientId)
   const answers = await readAnswers(db, clientId, w.curFrom, w.curTo)
 
   const snap = buildSnapshot({
     curPages, prevPages,
-    activePromptIds: (prompts.data || []).map((r) => r.id),
+    activePromptIds,
     promptPages, answers,
   })
 

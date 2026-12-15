@@ -221,6 +221,14 @@ The fix round changes the migration (`site_host`, `gsc_page_quadrants.connection
 the admin `retry` action. A re-review of the fix round is owed before the
 migration is applied.
 
+Stage 5 re-review, 2026-12-15: `docs/qa/hybrid-truth-phase2-rereview-2026-12-15.md`
+returned FAIL on one new MAJOR (N1, a timed-out body read as zero rows) and one
+MEDIUM (N2, connections past 50 starved). Both, plus N3, N4, N5 and N7, are
+fixed in the worktree; see that report's amendment. The migration changed
+again (keyset `gsc_page_window`, byte-length `page_raw` CHECK, composite keys
+tying `connection_id` to `client_id`). Before apply: a dry run that rolls back
+and the RLS probe, then Constantin's go.
+
 ### Stage 5. bg-verify review of stages 2 to 4
 
 | | |

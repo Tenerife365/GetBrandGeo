@@ -11,7 +11,11 @@
 
 const { createClient } = require('@supabase/supabase-js')
 const { requireCronAuth } = require('./_cron_auth')
-const { dueConnections, recordJobRun } = require('./_gsc_sync')
+const { dueConnections, recordJobRun, MAX_CONNECTIONS_PER_RUN } = require('./_gsc_sync')
+
+// Every due connection gets a worker today: one background run per batch of
+// MAX_CONNECTIONS_PER_RUN, least recently synced first (re-review N2).
+const MAX_DUE_PER_DAY = 2000
 
 async function triggerWorker(ids) {
   const base = process.env.URL || 'https://app.getbrandgeo.com'
@@ -32,20 +36,22 @@ async function run(event, deps = {}) {
 
   let due
   try {
-    due = await dueConnections(db, { now })
+    due = await dueConnections(db, { now, limit: MAX_DUE_PER_DAY })
   } catch (e) {
     await recordJobRun(db, 'gsc-sync', false, { stage: 'connections', error: 'connections_read_failed' })
     return { statusCode: 500, body: JSON.stringify({ error: 'connections_read_failed' }) }
   }
 
   const ids = due.map((c) => c.id)
-  let triggered = false
-  let triggerError = null
-  if (ids.length) {
-    try { await trigger(ids); triggered = true } catch (e) { triggerError = 'trigger_failed' }
+  let batches = 0
+  let failedBatches = 0
+  for (let i = 0; i < ids.length; i += MAX_CONNECTIONS_PER_RUN) {
+    try { await trigger(ids.slice(i, i + MAX_CONNECTIONS_PER_RUN)); batches++ } catch (e) { failedBatches++ }
   }
-  await recordJobRun(db, 'gsc-sync', !triggerError, { due: ids.length, triggered, error: triggerError })
-  return { statusCode: 200, body: JSON.stringify({ due: ids.length, triggered }) }
+  const triggered = batches > 0
+  const triggerError = failedBatches ? 'trigger_failed' : null
+  await recordJobRun(db, 'gsc-sync', !triggerError, { due: ids.length, triggered, batches, failed_batches: failedBatches, error: triggerError })
+  return { statusCode: 200, body: JSON.stringify({ due: ids.length, triggered, batches }) }
 }
 
 exports.handler = (event) => run(event)
