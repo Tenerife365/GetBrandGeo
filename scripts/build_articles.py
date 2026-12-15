@@ -195,6 +195,16 @@ def page_title(a):
     return base
 
 
+# GBG-GEO-13 and GBG-GEO-15 PILOT, NOT A ROLLOUT. Like content-dates.json (ticket 03), these two
+# template changes render on ONE article only. The template-wide rollout is held: decision u (core
+# update status, structural window -04 t) is unanswered, and decision b (byline person, disclosure)
+# is open, so no Person author and no AI-assistance line are emitted here. Every other article
+# renders byte for byte as before. To roll out, replace the sets with "all" handling.
+GEO_ENTITY_PILOT = {"bg-042"}      # ticket 13: author and publisher refer to the home #organization
+GEO_LANDMARK_PILOT = {"bg-042"}    # ticket 15: <main>, <article> and a skip link
+ORG_REF = {"@id": "https://getbrandgeo.com/#organization"}
+
+
 def dates_for(a):
     """GBG-GEO-03. For a page in the scope of scripts/content-dates.json, the one published and
     modified value plus the visible meta line and the article:modified_time tag. None otherwise,
@@ -229,6 +239,10 @@ def render(a):
         "publisher": {"@type": "Organization", "name": "BrandGEO", "url": "https://getbrandgeo.com"},
         "about": a["about"],
     }
+    if slug in GEO_ENTITY_PILOT:
+        # One Organization, declared once on the home page; the duplicate nodes go.
+        ld["author"] = dict(ORG_REF)
+        ld["publisher"] = dict(ORG_REF)
     blocks = [json.dumps(ld, indent=2, ensure_ascii=False)]
     # No FAQPage block (audit fix 5, 2026-12-02). The template never renders
     # a["faq"] on the page, and Google's structured data policy forbids
@@ -263,6 +277,8 @@ def render(a):
         for href, rid, t, h in a["related"]
     )
     tags = "\n".join(f'    <span class="badge-tag">{t}</span>' for t in a["tags"])
+    byline = ('<span class="meta-item"><strong><a href="/what-is-brandgeo.html" style="color:inherit">BrandGEO Research</a></strong></span>'
+              if slug in GEO_ENTITY_PILOT else '<span class="meta-item"><strong>BrandGEO Research</strong></span>')
     meta_line = dd["meta_line"] if dd else f'<span class="meta-item">{a["date_label"]}</span>'
 
     return f"""<!DOCTYPE html>
@@ -318,7 +334,7 @@ def render(a):
   <h1>{a['h1']}</h1>
   <p class="article-subtitle">{a['subtitle']}</p>
   <div class="article-meta">
-    <span class="meta-item"><strong>BrandGEO Research</strong></span>
+    {byline}
     {meta_line}
     <span class="meta-item">{a['read']} min read</span>
     <span class="meta-item">Research ID: <strong>{a['bid']}</strong></span>
