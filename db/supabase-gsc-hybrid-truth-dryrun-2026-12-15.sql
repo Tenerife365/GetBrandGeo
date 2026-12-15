@@ -634,7 +634,10 @@ begin
     insert into public.prompt_pages (prompt_id, client_id, page_norm, source) values (v_pb, v_b, v_hostb || '/z', 'manual');
   exception when others then v_state := sqlstate; end;
   reset role;
-  perform pg_temp.rb('G7 viewer A may not map a page for client B (42501)', v_state = '42501', v_state);
+  -- Refused either way: the BEFORE INSERT trigger prompt_pages_same_client runs
+  -- as the viewer, cannot see client B's prompt and raises 23514 before the RLS
+  -- WITH CHECK (42501) is reached. The live dry run of 2026-12-15 got 23514.
+  perform pg_temp.rb('G7 viewer A may not map a page for client B (23514 or 42501)', v_state in ('23514', '42501'), v_state);
 
   v_state := 'no error';
   begin

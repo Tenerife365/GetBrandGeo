@@ -233,8 +233,12 @@ Stage 5 third review, 2026-12-15: `docs/qa/hybrid-truth-phase2-third-review-2026
 returned PASS WITH FINDINGS; N1 to N5 and N7 closed, nothing above LOW. T1 and
 T2 fixed after it. Prepared, not run: `db/supabase-gsc-hybrid-truth-dryrun-2026-12-15.sql`,
 the rollback-only dry run with the viewer RLS probe (expected answer
-"READBACK GSC: 29 pass, 0 fail."). Next: Constantin runs it in the master
-session; then the apply, the readback and the push wait for his go.
+"READBACK GSC: 29 pass, 0 fail."). Live dry run 2026-12-15 in the master
+session: 28 of 29, everything rolled back and read back as gone. The one
+fail was the probe's own expectation (the same-client trigger refuses with
+23514 before RLS refuses with 42501); the check now accepts either. No
+migration change. Next: a re-run of the dry run, then the apply, the
+readback and the push, each on Constantin's go.
 
 ### Stage 5. bg-verify review of stages 2 to 4
 
