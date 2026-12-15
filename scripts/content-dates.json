@@ -1,7 +1,9 @@
 {
   "scope": [
     "/bg-042.html",
-    "/ai-visibility-index-2026-07.html"
+    "/ai-visibility-index-2026-07.html",
+    "/about.html",
+    "/methodology.html"
   ],
   "pages": {
     "/bg-042.html": {
@@ -13,6 +15,16 @@
       "published": "2026-07-14",
       "modified": "2026-12-15",
       "hash": "772787309268a3f8"
+    },
+    "/about.html": {
+      "published": "2026-12-15",
+      "modified": "2026-12-15",
+      "hash": "69206b67077a2de7"
+    },
+    "/methodology.html": {
+      "published": "2026-12-15",
+      "modified": "2026-12-15",
+      "hash": "b5ba41b8f2250bc2"
     }
   }
 }
