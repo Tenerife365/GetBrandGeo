@@ -20,7 +20,115 @@
 
 ---
 
-## CURRENT STATE (newest entry 2026-12-01)
+## CURRENT STATE (newest entry 2026-12-15)
+
+> Entries for 2 to 14 Dec 2026 were not written here (for example
+> `56d627e`, 14 Dec: llms.txt and llms-full.txt list all 140 articles).
+> Read `git log` for that stretch.
+
+### 2026-12-15: Force Refresh keeps history LIVE (7085121); December batches LIVE (585d4e5); GEO plan Batches 1, 2a, 2b and 3 LIVE (9aa84c0, 473a040, 4ff3bc4, 737e39e)
+
+Every push this day was on Constantin's own go, typed in BG-Master.
+
+**Force Refresh keeps history, `7085121`.** Pushed 08:20 UTC with
+`BATCH_PUSH=1`, one Netlify build.
+- The defect: a manual Force Refresh deleted every earlier `ai_results` row
+  of the prompts it re-ran, with no date limit. Run 248 on client 2, 15 Dec
+  08:02 UTC, lost its rows. No copy exists inside the database; whether a
+  Supabase backup covers it was not checked.
+- The fix: `_enqueue.js` and `collect-prompt.js` delete nothing now. History
+  reads keep the newest answer per prompt, engine and UTC day
+  (`src/lib/dailyDedupe.ts`, used by `historyRead.ts` and the MCP summary
+  scan), so a same-day rerun counts once. No migration.
+- The MCP visibility summary marks an engine with failed checks and no
+  answered one as paused, in the paused wording.
+- `docs/ops/quota-gap-2026-11-19-to-12-12.md` lists the accounts hit by the
+  19 Nov to 12 Dec provider gap.
+- `health` answered `commit` 7085121, `built_at` 08:20:20Z. Not checked on a
+  real database or the screens signed in.
+- Owed: one single-cell refresh on a client 2 prompt, then confirm the row
+  count grew past 271 and no id at or below 14345 is gone.
+
+**December batches, `585d4e5`.** Branch `website/dec-batches`, rebased and
+pushed 16:58 UTC, 12 commits (packets 29-02 to 29-04, 30-01 to 30-06, 30-26,
+28, 29). `deploy-status.json`: 34 expected, 34 deployed, none failed.
+- Seven comparison pages that named banned vendors were retired with a 301
+  to `/blog.html#compare` (athenahq, otterly, peec, profound, rankscale,
+  scrunch, semrush), and bg-050 with a 301. The files are gone from git; cPanel
+  never deletes, so the old files still sit on the server behind the 301s.
+- Four comparison pages remain: ahrefs-brand-radar, brand24, conductor,
+  goodie.
+
+**GEO plan.** Plan, rulings and QA scripts:
+`C:\Users\const\Constantin Daniel Goane\_geo-aeo-architect\projects\getbrandgeo\`
+(`implementation-plan-getbrandgeo.md`, `qa\`). Live QA results are
+`qa\after-GBG-GEO-*-2026-12-15.txt`. Each batch was prepared in worktrees,
+checked, then pushed as one fast-forward; no dashboard file, so no Netlify
+build.
+- **Batch 1, `9aa84c0`, 19:10 UTC, tickets 02 to 08 and 03.**
+  - Home CSS moved to `assets/home.<hash>.css` (`scripts/extract_inline_css.py`);
+    the home H1 now sits near byte 17,000, was 78,733.
+  - One Organization node and one engine sentence from `planConfig.ts`
+    (`scripts/facts.json`, `check_facts.py`).
+  - A real pricing table in `#pricing`, Offers from one file
+    (`scripts/plans.json`, `gen_pricing.py`, `check_plans.py`); Radar shown at
+    29 EUR with the 39 list.
+  - PREVIEW comment removed; robots.txt comments corrected;
+    `check_outbound_links.py`.
+  - Ticket 03 (one date source: `content-dates.json`, `sync_dates.py`,
+    `sync_sitemap.py`, `check_date_parity.py`) applies to bg-042 only.
+- **Batch 2a, `473a040`, 20:42 UTC, ticket 10, `.htaccess` alone.** www and
+  plain http go to `https://getbrandgeo.com` in one 301, the query kept;
+  `/index.html` goes to `/` and `/news/index.html` to `/news/`. Tested on
+  local Apache before, then read back live on LiteSpeed. `/r/`, `deploy.php`,
+  the retired 301s and the 403 paths are unchanged. If `.htaccess` ever
+  breaks the site, `deploy.php` breaks with it: the recovery is a manual
+  restore in cPanel File Manager (rollback card in the plan's `_runs\`).
+- **Batch 2b, `4ff3bc4`, 21:08 UTC, tickets 11 to 16.**
+  - Home `legalName` is "BrandGEO Global".
+  - The four comparison pages carry a "Checked on" block, a source link per
+    fact read on the competitor's own page that day, from
+    `scripts/comparisons.json` and `gen_compare.py`.
+    `comparison_recheck.py` warns at 30 days and fails the date check at 45;
+    the rows are dated 15 Dec, so a re-check is due by mid January.
+  - Organization references and `<main>`/`<article>` landmarks on bg-042
+    only.
+  - The Index has a visible method block and a Dataset node describing its
+    own 419 answers, with no download link and no Zenodo identifier (neither
+    record covers that data).
+  - New `/about.html` and `/methodology.html` (`scripts/gen_entity_pages.py`).
+    The About page names Constantin with his ORCID.
+- **Batch 3, `737e39e`, 21:49 UTC, tickets 17, 18, 19, 23, 24.**
+  - `scripts/geo-runs/*.json` for the 37 city and industry pages and
+    `check_geo_pages.py`; the data block renders on Atlanta only.
+  - New hub `/ai-visibility-data.html`. `scripts/batch-gate.json` blocks any
+    new city or industry slug until CST-GSC fills batch 0 (`gsc_read_file`,
+    `read_on`, `verdict`, `approved_by`).
+  - Quick answer boxes (40 to 60 words) on the home, faq and the saas and
+    healthcare pages (`check_quick_answer.py`).
+  - Alternatives and sibling sections on the four comparison pages.
+  - New `/research-changelog.html`.
+  - The saas and healthcare pages now say "up to seven AI engines" instead
+    of a five-engine list.
+  - `deploy-status.json`: 15 of 15 deployed.
+
+**Found this day, worth knowing:**
+- The 27 city pages are hand-written HTML made from `ai_results` of the
+  research workspaces 10 to 16 and 28 to 47 (runs 10, 24 and 25 Jul).
+  Workspaces 58 to 67 have no page. The 10 industry pages carry NO BrandGEO
+  data: they cite third-party research.
+- `page_checks.py` PG-MAIN always prints 0 (a regex bug in the QA script).
+
+**Held, not done:**
+- Rolling tickets 03, 13, 15 and 17 out past their one pilot page waits on
+  CST-GSC saying whether a core update is running (decision u).
+- Ticket 20 (split `blog.html`, which touches `publish_article.py`) waits on
+  a GSC read. Ticket 21 (cache headers in `.htaccess`) not before 22 Dec.
+  Ticket 22 (app noindex) waits on decision i.
+- Founder decisions open: bylines and AI-assistance disclosure (b), raw data
+  for a Dataset download (c), `index-new.html` (d), brandgeo.org (k), the
+  Accuracy definition (r), what to do with the industry pages, and whether
+  to re-run the July city data (API spend).
 
 ### 2026-12-01: external audit fixes 1 to 9 LIVE on getbrandgeo.com (e8a4d53); client logos LIVE (242b4e6)
 
