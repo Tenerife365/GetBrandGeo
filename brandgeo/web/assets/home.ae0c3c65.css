@@ -1128,6 +1128,18 @@
     .price-compare .pcr:last-of-type { border-bottom: none; }
     .price-compare .pcr .pc-vendor { color: var(--t2); }
     .price-compare .pc-note { font-family: var(--mono); font-size: var(--m); color: var(--t3); line-height: 1.5; margin-top: 10px; }
+    /* The plan table (GBG-GEO-05): every price, engine count and prompt cap in raw HTML,
+       written by scripts/gen_pricing.py from scripts/plans.json. Scrolls inside its own
+       box on a phone so the page never scrolls sideways. */
+    .pricing-table-wrap { max-width: 1000px; margin: 34px auto 0; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--bd2); border-radius: var(--r); background: var(--s); }
+    .pricing-table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: var(--da); color: var(--t); line-height: 1.45; }
+    .pricing-table caption { caption-side: top; text-align: left; padding: 14px 16px 12px; font-family: var(--mono); font-size: var(--m); color: var(--t3); line-height: 1.5; border-bottom: 1px solid var(--bd); }
+    .pricing-table th, .pricing-table td { padding: 10px 16px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--bd); }
+    .pricing-table tbody tr:last-child th, .pricing-table tbody tr:last-child td { border-bottom: none; }
+    .pricing-table thead th { font-family: var(--mono); font-size: var(--m); font-weight: 500; text-transform: uppercase; letter-spacing: .08em; color: var(--t3); background: var(--s2); }
+    .pricing-table tbody th { font-weight: 600; white-space: nowrap; }
+    .pricing-table td:nth-child(2), .pricing-table td:nth-child(4) { font-family: var(--mono); }
+    .pricing-table td:last-child { color: var(--t2); }
     .fallback { margin: 26px auto 0; background: var(--s); border: 1px solid var(--bd); border-radius: var(--r); padding: 24px 28px; max-width: 660px; display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: wrap; text-align: center; }
     .fallback p { font-size: var(--b); font-weight: 600; color: var(--t); }
     .fallback p span { color: var(--t2); font-weight: 400; font-size: var(--da); display: block; margin-top: 2px; }
