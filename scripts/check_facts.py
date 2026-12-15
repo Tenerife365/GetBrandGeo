@@ -93,9 +93,9 @@ def main():
         m = re.search(r'<meta %s="%s" content="([^"]*)"' % (attr, re.escape(name)), page)
         if not m or _html.unescape(m.group(1)) != facts["short"]:
             fails.append(f"index.html: meta {name} differs from facts.json short")
-    m = re.search(r'<p class="hero-def">(.*?)</p>', page, re.S)
+    m = re.search(r'<p class="quick-answer">(.*?)</p>', page, re.S)
     if not m or _html.unescape(m.group(1)).strip() != facts["hero"]:
-        fails.append("index.html: p.hero-def differs from facts.json hero")
+        fails.append("index.html: p.quick-answer differs from facts.json hero")
 
     if fails:
         for f in fails:
