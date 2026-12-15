@@ -19,6 +19,9 @@ const { FLOOR_DATE, addDays, lastFinalDate, kpis, trendSeries } = require('./_gs
 const PROPERTY_READ_PAGE = 1000
 const PROPERTY_READ_CAP = 6000
 const QUADRANT_PAGE_CAP = 2000
+const READ_PAGE = 1000                 // PostgREST's per-response ceiling
+const SNAPSHOT_READ_CAP = 50000
+const PROMPT_PAGES_READ_CAP = 100000
 
 function reply(headers, statusCode, payload) {
   return { statusCode, headers, body: JSON.stringify(payload) }
@@ -81,33 +84,52 @@ async function run(event, deps = {}) {
   const k = kpis(propertyRows, { from, to })
   const trend = trendSeries(propertyRows.filter((r) => r.date >= from))
 
-  // Latest quadrant snapshot.
+  // Latest quadrant snapshot of THIS connection only (review F1): after a
+  // reconnect the revoked connection's snapshots stay in the table.
   let quadrants = null
   const { data: latest, error: lErr } = await db.from('gsc_page_quadrants').select('as_of')
-    .eq('client_id', client.id).order('as_of', { ascending: false }).limit(1).maybeSingle()
+    .eq('connection_id', conn.id).order('as_of', { ascending: false }).limit(1).maybeSingle()
   if (lErr) return reply(headers, 500, { error: 'quadrant_read_failed' })
   if (latest && latest.as_of) {
-    const { data: rows, error: qErr } = await db.from('gsc_page_quadrants')
-      .select('page_norm, quadrant, metrics, suggested_prompts')
-      .eq('client_id', client.id).eq('as_of', latest.as_of)
-      .limit(QUADRANT_PAGE_CAP)
-    if (qErr) return reply(headers, 500, { error: 'quadrant_read_failed' })
-    const pages = (rows || []).slice().sort((a, b) =>
+    // PostgREST answers at most 1,000 rows (review F3): page the snapshot, so
+    // counts cover every page and the top QUADRANT_PAGE_CAP are the real top.
+    const rows = []
+    for (let offset = 0; offset < SNAPSHOT_READ_CAP; offset += READ_PAGE) {
+      const { data, error: qErr } = await db.from('gsc_page_quadrants')
+        .select('page_norm, quadrant, metrics, suggested_prompts')
+        .eq('connection_id', conn.id).eq('as_of', latest.as_of)
+        .order('page_norm', { ascending: true })
+        .range(offset, offset + READ_PAGE - 1)
+      if (qErr) return reply(headers, 500, { error: 'quadrant_read_failed' })
+      rows.push(...(data || []))
+      if (!data || data.length < READ_PAGE) break
+    }
+    const sorted = rows.slice().sort((a, b) =>
       ((b.metrics && b.metrics.gen_impressions) || 0) - ((a.metrics && a.metrics.gen_impressions) || 0))
     const counts = { validated_winner: 0, zero_click_trap: 0, hidden_ai_demand: 0, ai_visibility_gap: 0, none: 0 }
-    for (const p of pages) counts[p.quadrant || 'none'] = (counts[p.quadrant || 'none'] || 0) + 1
+    for (const p of sorted) counts[p.quadrant || 'none'] = (counts[p.quadrant || 'none'] || 0) + 1
+    const pages = sorted.slice(0, QUADRANT_PAGE_CAP)
 
-    // Mapped prompts per page, for the row drawer.
-    const { data: maps, error: mErr } = await db.from('prompt_pages').select('prompt_id, page_norm, source').eq('client_id', client.id)
-    if (mErr) return reply(headers, 500, { error: 'prompt_pages_read_failed' })
+    // Mapped prompts per page, for the row drawer (paged, review F3).
+    const maps = []
+    for (let offset = 0; offset < PROMPT_PAGES_READ_CAP; offset += READ_PAGE) {
+      const { data, error: mErr } = await db.from('prompt_pages').select('prompt_id, page_norm, source')
+        .eq('client_id', client.id)
+        .order('prompt_id', { ascending: true }).order('page_norm', { ascending: true })
+        .range(offset, offset + READ_PAGE - 1)
+      if (mErr) return reply(headers, 500, { error: 'prompt_pages_read_failed' })
+      maps.push(...(data || []))
+      if (!data || data.length < READ_PAGE) break
+    }
     const pageSet = new Set(pages.map((p) => p.page_norm))
-    const relevant = (maps || []).filter((m) => pageSet.has(m.page_norm))
+    const relevant = maps.filter((m) => pageSet.has(m.page_norm))
     const promptIds = [...new Set(relevant.map((m) => m.prompt_id))]
-    let texts = {}
-    if (promptIds.length) {
-      const { data: ps, error: pErr } = await db.from('prompts').select('id, text').eq('client_id', client.id).in('id', promptIds)
+    const texts = {}
+    for (let i = 0; i < promptIds.length; i += 500) {
+      const { data: ps, error: pErr } = await db.from('prompts').select('id, text')
+        .eq('client_id', client.id).in('id', promptIds.slice(i, i + 500))
       if (pErr) return reply(headers, 500, { error: 'prompts_read_failed' })
-      texts = Object.fromEntries((ps || []).map((p) => [p.id, p.text]))
+      for (const p of ps || []) texts[p.id] = p.text
     }
     const byPage = {}
     for (const m of relevant) {
@@ -117,8 +139,9 @@ async function run(event, deps = {}) {
     quadrants = {
       as_of: latest.as_of,
       counts,
+      total_pages: sorted.length,
       pages: pages.map((p) => ({ ...p, prompts: byPage[p.page_norm] || [] })),
-      truncated: (rows || []).length >= QUADRANT_PAGE_CAP,
+      truncated: sorted.length > QUADRANT_PAGE_CAP,
     }
   }
 

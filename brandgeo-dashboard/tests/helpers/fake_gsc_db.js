@@ -6,7 +6,11 @@
  *
  * createFakeGscDb({ rpc: { name: (args, db) => ({ data, error }) },
  *                   onInsert: (table, row, db) => error|null,
- *                   failOn: { 'table:op': error } })
+ *                   failOn: { 'table:op': error },
+ *                   maxRows: 1000 })
+ * maxRows caps every select and rpc answer the way PostgREST's db-max-rows
+ * does, so a read that forgets to page loses rows here as it would live.
+ * or() understands the 'col.is.null' and 'col.lt.value' terms only.
  */
 
 function clone(v) { return v === undefined ? undefined : JSON.parse(JSON.stringify(v)) }
@@ -34,6 +38,18 @@ class Query {
   in(c, vs) { const s = new Set((vs || []).map(String)); this.filters.push((r) => r[c] != null && s.has(String(r[c]))); return this }
   gte(c, v) { this.filters.push((r) => r[c] != null && cmp(r[c], v) >= 0); return this }
   lte(c, v) { this.filters.push((r) => r[c] != null && cmp(r[c], v) <= 0); return this }
+  lt(c, v) { this.filters.push((r) => r[c] != null && cmp(r[c], v) < 0); return this }
+  or(expr) {
+    const terms = String(expr).split(',').map((t) => {
+      const [col, op, ...rest] = t.split('.')
+      const val = rest.join('.')
+      if (op === 'is' && val === 'null') return (r) => r[col] === null || r[col] === undefined
+      if (op === 'lt') return (r) => r[col] != null && cmp(String(r[col]), val) < 0
+      throw new Error('fake or(): unsupported term ' + t)
+    })
+    this.filters.push((r) => terms.some((f) => f(r)))
+    return this
+  }
   order(c, { ascending = true } = {}) { this.orders.push([c, ascending]); return this }
   limit(n) { this.lim = n; return this }
   range(a, b) { this.rng = [a, b]; return this }
@@ -58,6 +74,7 @@ class Query {
       for (const [c, asc] of [...this.orders].reverse()) rows = rows.slice().sort((a, b) => (asc ? 1 : -1) * cmp(a[c], b[c]))
       if (this.rng) rows = rows.slice(this.rng[0], this.rng[1] + 1)
       if (this.lim !== null) rows = rows.slice(0, this.lim)
+      if (db.maxRows) rows = rows.slice(0, db.maxRows)
       const out = this.project(rows)
       if (this.mode === 'maybe') return out.length > 1 ? { data: null, error: { message: 'multiple rows' } } : { data: out[0] || null, error: null }
       if (this.mode === 'single') return out.length === 1 ? { data: out[0], error: null } : { data: null, error: { message: 'not single' } }
@@ -88,8 +105,9 @@ class Query {
       return { data: null, error: null }
     }
     if (this.op === 'update') {
-      for (const r of t) if (match(r)) Object.assign(r, clone(this.payload))
-      return { data: null, error: null }
+      const hit = []
+      for (const r of t) if (match(r)) { Object.assign(r, clone(this.payload)); hit.push(r) }
+      return { data: this.returning ? this.project(hit) : null, error: null }
     }
     if (this.op === 'delete') {
       db.tables[this.table] = t.filter((r) => !match(r))
@@ -99,15 +117,17 @@ class Query {
   }
 }
 
-function createFakeGscDb({ rpc = {}, onInsert = null, failOn = {} } = {}) {
+function createFakeGscDb({ rpc = {}, onInsert = null, failOn = {}, maxRows = null } = {}) {
   const db = {
-    tables: {}, calls: [], seq: 1000, failOn, onInsert,
+    tables: {}, calls: [], seq: 1000, failOn, onInsert, maxRows,
     from(t) { return new Query(db, t) },
     async rpc(name, args) {
       db.calls.push({ rpc: name, args })
       const h = rpc[name]
       if (!h) return { data: null, error: { message: 'no such function' } }
-      return h(args, db)
+      const out = await h(args, db)
+      if (db.maxRows && out && Array.isArray(out.data)) return { ...out, data: out.data.slice(0, db.maxRows) }
+      return out
     },
     seed(t, rows) { db.tables[t] = (db.tables[t] || []).concat(clone(rows)) },
   }

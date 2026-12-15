@@ -64,11 +64,12 @@ function googleFake(sites) {
 
 function baseDb({ key = KEY } = {}) {
   const db = createFakeGscDb({
+    maxRows: 1000,
     rpc: { gsc_service_account_key: () => ({ data: key, error: null }) },
     onInsert: (table, row, d) => {
       if (table !== 'gsc_connections') return null
       const clash = (d.tables.gsc_connections || []).some((c) => c.status !== 'revoked' &&
-        (c.client_id === row.client_id || String(c.property).toLowerCase() === String(row.property).toLowerCase()))
+        (c.client_id === row.client_id || c.site_host === row.site_host))
       return clash ? { code: '23505', message: 'duplicate key' } : null
     },
   })
@@ -168,7 +169,7 @@ async function main() {
     const r = await connect._run(ev('tok-admin', { action: 'connect', client_id: 1, property: 'sc-domain:example.com' }), { db, fetchImpl, triggerSync: async (id) => { triggered = id } })
     assert.strictEqual(r.statusCode, 200)
     const row = db.tables.gsc_connections[0]
-    assert.deepStrictEqual([row.client_id, row.property, row.auth_method, row.status], [1, 'sc-domain:example.com', 'service_account', 'pending'])
+    assert.deepStrictEqual([row.client_id, row.property, row.site_host, row.auth_method, row.status], [1, 'sc-domain:example.com', 'example.com', 'service_account', 'pending'])
     assert.strictEqual(triggered, row.id)
     const again = await connect._run(ev('tok-admin', { action: 'connect', client_id: 2, property: 'sc-domain:example.com', override_domain_check: true }), { db, fetchImpl, triggerSync: async () => {} })
     assert.deepStrictEqual([again.statusCode, bodyOf(again).error], [409, 'already_connected'])
@@ -214,9 +215,11 @@ async function main() {
     // Page rows that would inflate impressions if anything summed them.
     db.seed('gsc_page_daily', [{ connection_id: 7, client_id: 1, date: '2026-12-12', search_type: 'web', page_norm: 'example.com/a', gen_impressions: 999999 }])
     db.seed('gsc_page_quadrants', [
-      { client_id: 1, as_of: '2026-12-05', page_norm: 'example.com/old', quadrant: 'validated_winner', metrics: { gen_impressions: 1 } },
-      { client_id: 1, as_of: '2026-12-12', page_norm: 'example.com/a', quadrant: 'zero_click_trap', metrics: { gen_impressions: 900 } },
-      { client_id: 1, as_of: '2026-12-12', page_norm: 'example.com/b', quadrant: null, metrics: { gen_impressions: 50 } },
+      { connection_id: 7, client_id: 1, as_of: '2026-12-05', page_norm: 'example.com/old', quadrant: 'validated_winner', metrics: { gen_impressions: 1 } },
+      { connection_id: 7, client_id: 1, as_of: '2026-12-12', page_norm: 'example.com/a', quadrant: 'zero_click_trap', metrics: { gen_impressions: 900 } },
+      { connection_id: 7, client_id: 1, as_of: '2026-12-12', page_norm: 'example.com/b', quadrant: null, metrics: { gen_impressions: 50 } },
+      // A revoked earlier connection of the same client with a newer snapshot (review F1).
+      { connection_id: 6, client_id: 1, as_of: '2026-12-13', page_norm: 'example.com/stale', quadrant: 'ai_visibility_gap', metrics: { gen_impressions: 5 } },
     ])
     db.seed('prompt_pages', [{ prompt_id: 5, client_id: 1, page_norm: 'example.com/a', source: 'manual' }])
     db.seed('prompts', [{ id: 5, client_id: 1, text: 'best example service' }])
@@ -235,6 +238,63 @@ async function main() {
     assert.strictEqual(b.quadrants.counts.zero_click_trap, 1)
     assert.strictEqual(b.quadrants.counts.none, 1)
     assert.ok(!db.calls.some((c) => c.table === 'gsc_page_daily'), 'the report never reads page rows')
+  })
+
+  // ── review fixes ──
+
+  await check('F3: the report pages the snapshot past 1,000 rows; counts cover every page', async () => {
+    const db = baseDb()
+    db.seed('gsc_connections', [{ id: 7, client_id: 1, property: 'sc-domain:example.com', site_host: 'example.com', auth_method: 'service_account', status: 'active', synced_through: '2026-12-12' }])
+    const snap = []
+    for (let i = 0; i < 1500; i++) {
+      snap.push({ connection_id: 7, client_id: 1, as_of: '2026-12-12', page_norm: `example.com/p${String(i).padStart(4, '0')}`,
+        quadrant: i < 10 ? 'hidden_ai_demand' : null, metrics: { gen_impressions: i } })
+    }
+    db.seed('gsc_page_quadrants', snap)
+    const b = bodyOf(await report._run(ev('tok-viewerA', { client_id: 1 }), { db, now: () => NOW }))
+    assert.strictEqual(b.quadrants.total_pages, 1500)
+    assert.strictEqual(b.quadrants.pages.length, 1500)
+    assert.strictEqual(b.quadrants.pages[0].page_norm, 'example.com/p1499', 'the true top page, not the top of the first 1,000')
+    assert.strictEqual(b.quadrants.counts.hidden_ai_demand + b.quadrants.counts.none, 1500)
+    assert.strictEqual(b.quadrants.truncated, false)
+  })
+
+  await check('F5: a property broader than the website is refused; overlapping hosts cannot reach two clients', async () => {
+    const db = baseDb()
+    db.tables.clients.push({ id: 4, plan: 'growth', brand_website: 'https://shop.example.com' })
+    const fetchImpl = googleFake([
+      { siteUrl: 'sc-domain:example.com', permissionLevel: 'siteRestrictedUser' },
+      { siteUrl: 'https://example.com/', permissionLevel: 'siteRestrictedUser' },
+      { siteUrl: 'https://blog.example.com/', permissionLevel: 'siteRestrictedUser' },
+    ])
+    // Website shop.example.com, property the whole of example.com: broader, refused.
+    let r = await connect._run(ev('tok-admin', { action: 'connect', client_id: 4, property: 'sc-domain:example.com' }), { db, fetchImpl })
+    assert.deepStrictEqual([r.statusCode, bodyOf(r).error], [409, 'property_domain_mismatch'])
+    // Client 1 connects the domain property.
+    r = await connect._run(ev('tok-admin', { action: 'connect', client_id: 1, property: 'sc-domain:example.com' }), { db, fetchImpl, triggerSync: async () => {} })
+    assert.strictEqual(r.statusCode, 200)
+    // The URL-prefix form of the same site, and a child host, for other clients: refused.
+    for (const property of ['https://example.com/', 'https://blog.example.com/']) {
+      r = await connect._run(ev('tok-admin', { action: 'connect', client_id: 2, property, override_domain_check: true }), { db, fetchImpl, triggerSync: async () => {} })
+      assert.deepStrictEqual([r.statusCode, bodyOf(r).error], [409, 'already_connected'], property)
+    }
+    assert.strictEqual(connect.hostOfProperty('https://www.Example.com/'), 'example.com')
+    assert.strictEqual(connect.hostOfProperty('sc-domain:bad_host'), null)
+    assert.strictEqual(connect.hostsOverlap('example.com', 'shop.example.com'), true)
+    assert.strictEqual(connect.hostsOverlap('example.com', 'notexample.com'), false)
+  })
+
+  await check('F11: an admin retry moves an access_lost connection back to pending and starts a sync', async () => {
+    const db = baseDb()
+    db.seed('gsc_connections', [{ id: 7, client_id: 1, property: 'sc-domain:example.com', site_host: 'example.com', auth_method: 'service_account', status: 'error', last_error: 'access_lost', synced_through: '2026-12-01' }])
+    assert.strictEqual((await connect._run(ev('tok-viewerA', { action: 'retry', client_id: 1 }), { db })).statusCode, 403)
+    let triggered = null
+    const r = await connect._run(ev('tok-admin', { action: 'retry', client_id: 1 }), { db, triggerSync: async (id) => { triggered = id } })
+    assert.strictEqual(r.statusCode, 200)
+    const c = db.tables.gsc_connections[0]
+    assert.deepStrictEqual([c.status, c.last_error, c.synced_through, triggered], ['pending', null, '2026-12-01', 7])
+    const again = await connect._run(ev('tok-admin', { action: 'retry', client_id: 1 }), { db, triggerSync: async () => {} })
+    assert.deepStrictEqual([again.statusCode, bodyOf(again).error], [409, 'nothing_to_retry'])
   })
 
   console.log(`\n${passed} checks passed`)

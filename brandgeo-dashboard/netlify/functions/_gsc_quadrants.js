@@ -116,6 +116,12 @@ function buildSnapshot({ curPages, prevPages, activePromptIds, promptPages, answ
   return { pages: classifyPages(input), citationLinks: [...citationLinks.values()] }
 }
 
+// PostgREST answers at most 1,000 rows per request (review F3), so every read
+// that can grow past that is paged.
+const PAGE = 1000
+const PAGE_WINDOW_CAP = 200000
+const PROMPT_PAGES_CAP = 100000
+
 async function readAnswers(db, clientId, fromDate, toDate) {
   const out = []
   for (let offset = 0; offset < ANSWER_READ_CAP; offset += ANSWER_READ_PAGE) {
@@ -133,45 +139,84 @@ async function readAnswers(db, clientId, fromDate, toDate) {
   return out
 }
 
-/**
- * computeClientQuadrants(db, clientId, { asOf, windowDays, now })
- *  -> { as_of, pages, counts, citation_links }
- * Stores eligible pages only (the 50 impression floor), with quadrant null for
- * eligible pages that meet no rule.
- */
-async function computeClientQuadrants(db, clientId, { asOf, windowDays = WINDOW_DAYS, now = new Date() }) {
-  const w = windows(asOf, windowDays)
-  const cur = await db.rpc('gsc_page_window', { p_client_id: clientId, p_from: w.curFrom, p_to: w.curTo })
-  if (cur.error) throw new Error('page_window_failed')
-  const prev = await db.rpc('gsc_page_window', { p_client_id: clientId, p_from: w.prevFrom, p_to: w.prevTo })
-  if (prev.error) throw new Error('page_window_failed')
+/** Every page of gsc_page_window for one CONNECTION (review F1), paged. */
+async function readPageWindow(db, connectionId, from, to) {
+  const out = []
+  for (let offset = 0; offset < PAGE_WINDOW_CAP; offset += PAGE) {
+    const { data, error } = await db.rpc('gsc_page_window', {
+      p_connection_id: connectionId, p_from: from, p_to: to, p_limit: PAGE, p_offset: offset,
+    })
+    if (error) throw new Error('page_window_failed')
+    out.push(...(data || []))
+    if (!data || data.length < PAGE) break
+  }
+  return out
+}
 
+async function readPromptPages(db, clientId) {
+  const out = []
+  for (let offset = 0; offset < PROMPT_PAGES_CAP; offset += PAGE) {
+    const { data, error } = await db.from('prompt_pages').select('prompt_id, page_norm')
+      .eq('client_id', clientId)
+      .order('prompt_id', { ascending: true }).order('page_norm', { ascending: true })
+      .range(offset, offset + PAGE - 1)
+    if (error) throw new Error('prompt_pages_read_failed')
+    out.push(...(data || []))
+    if (!data || data.length < PAGE) break
+  }
+  return out
+}
+
+/**
+ * computeClientQuadrants(db, { connectionId, clientId, asOf, windowDays, now })
+ *  -> { as_of, pages, counts, citation_links }
+ *
+ * Per connection, so a reconnect or a property switch never mixes or doubles
+ * pages (review F1). Stores eligible pages only (the 50 impression floor), with
+ * quadrant null for eligible pages that meet no rule. After writing, deletes
+ * rows of the same connection and as_of that this run did not write (review
+ * F7), so a recompute never leaves stale pages behind.
+ */
+async function computeClientQuadrants(db, { connectionId, clientId, asOf, windowDays = WINDOW_DAYS, now = new Date() }) {
+  const w = windows(asOf, windowDays)
+  const curPages = await readPageWindow(db, connectionId, w.curFrom, w.curTo)
+  const prevPages = await readPageWindow(db, connectionId, w.prevFrom, w.prevTo)
+
+  // Active prompts are bounded by the plan prompt cap (200 at most), under one page.
   const prompts = await db.from('prompts').select('id').eq('client_id', clientId).eq('is_active', true)
+    .order('id', { ascending: true }).range(0, PAGE - 1)
   if (prompts.error) throw new Error('prompts_read_failed')
-  const pp = await db.from('prompt_pages').select('prompt_id, page_norm').eq('client_id', clientId)
-  if (pp.error) throw new Error('prompt_pages_read_failed')
+  const promptPages = await readPromptPages(db, clientId)
   const answers = await readAnswers(db, clientId, w.curFrom, w.curTo)
 
   const snap = buildSnapshot({
-    curPages: cur.data || [], prevPages: prev.data || [],
+    curPages, prevPages,
     activePromptIds: (prompts.data || []).map((r) => r.id),
-    promptPages: pp.data || [], answers,
+    promptPages, answers,
   })
 
   if (snap.citationLinks.length) {
     const rows = snap.citationLinks.map((l) => ({ ...l, client_id: clientId, source: 'citation' }))
-    const { error } = await db.from('prompt_pages').upsert(rows, { onConflict: 'prompt_id,page_norm', ignoreDuplicates: true })
-    if (error) throw new Error('prompt_pages_write_failed')
+    for (let i = 0; i < rows.length; i += SNAPSHOT_CHUNK) {
+      const { error } = await db.from('prompt_pages')
+        .upsert(rows.slice(i, i + SNAPSHOT_CHUNK), { onConflict: 'prompt_id,page_norm', ignoreDuplicates: true })
+      if (error) throw new Error('prompt_pages_write_failed')
+    }
   }
 
+  const computedAt = now.toISOString()
   const stored = snap.pages.filter((p) => p.eligible).map((p) => ({
-    client_id: clientId, as_of: asOf, window_days: windowDays, page_norm: p.page_norm,
-    quadrant: p.quadrant, metrics: p.metrics, computed_at: now.toISOString(),
+    connection_id: connectionId, client_id: clientId, as_of: asOf, window_days: windowDays,
+    page_norm: p.page_norm, quadrant: p.quadrant, metrics: p.metrics, computed_at: computedAt,
   }))
   for (let i = 0; i < stored.length; i += SNAPSHOT_CHUNK) {
-    const { error } = await db.from('gsc_page_quadrants').upsert(stored.slice(i, i + SNAPSHOT_CHUNK), { onConflict: 'client_id,as_of,page_norm' })
+    const { error } = await db.from('gsc_page_quadrants')
+      .upsert(stored.slice(i, i + SNAPSHOT_CHUNK), { onConflict: 'connection_id,as_of,page_norm' })
     if (error) throw new Error('snapshot_write_failed')
   }
+  const { error: dErr } = await db.from('gsc_page_quadrants').delete()
+    .eq('connection_id', connectionId).eq('as_of', asOf).lt('computed_at', computedAt)
+  if (dErr) throw new Error('snapshot_cleanup_failed')
 
   const counts = { validated_winner: 0, zero_click_trap: 0, hidden_ai_demand: 0, ai_visibility_gap: 0, none: 0 }
   for (const p of stored) counts[p.quadrant || 'none']++

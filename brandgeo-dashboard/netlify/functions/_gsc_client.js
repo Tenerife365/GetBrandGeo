@@ -31,6 +31,10 @@ const ROW_LIMIT = 25000
 const MAX_ROWS_PER_DATE_TYPE = 50000
 const SCOPES = Object.freeze(['overall', 'generativeAi'])
 const ALLOWED_DIMENSIONS = Object.freeze([[], ['page']])
+// Every Google call is bounded (review F10): a hung request must not outlive
+// the worker's 13 minute budget.
+const FETCH_TIMEOUT_MS = 30000
+function timeoutSignal() { return AbortSignal.timeout(FETCH_TIMEOUT_MS) }
 
 class GscError extends Error {
   constructor(code, status) {
@@ -78,7 +82,7 @@ async function getServiceAccountToken(rawKey, { fetchImpl = fetch, now = () => D
   const body = new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion }).toString()
   let res
   try {
-    res = await fetchImpl(TOKEN_URL, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body })
+    res = await fetchImpl(TOKEN_URL, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body, signal: timeoutSignal() })
   } catch (_) {
     throw new GscError('network_error')
   }
@@ -150,6 +154,7 @@ async function queryOnce({ token, property, body, fetchImpl = fetch, sleep = def
         method: 'POST',
         headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
+        signal: timeoutSignal(),
       })
     } catch (_) {
       if (attempt < 2) { attempt++; await sleep(1000 * attempt); continue }
@@ -177,7 +182,7 @@ function defaultSleep(ms) { return new Promise((r) => setTimeout(r, ms)) }
 async function listSites({ token, fetchImpl = fetch }) {
   let res
   try {
-    res = await fetchImpl(`${API_BASE}/sites`, { headers: { Authorization: `Bearer ${token}` } })
+    res = await fetchImpl(`${API_BASE}/sites`, { headers: { Authorization: `Bearer ${token}` }, signal: timeoutSignal() })
   } catch (_) { throw new GscError('network_error') }
   if (!res.ok) throw new GscError(mapStatus(res.status), res.status)
   const data = await safeJson(res)
@@ -279,7 +284,7 @@ function numOrNull(v) {
 }
 
 module.exports = {
-  SCOPE_READONLY, TOKEN_URL, API_BASE, ROW_LIMIT, MAX_ROWS_PER_DATE_TYPE, SCOPES,
+  SCOPE_READONLY, TOKEN_URL, API_BASE, ROW_LIMIT, FETCH_TIMEOUT_MS, MAX_ROWS_PER_DATE_TYPE, SCOPES,
   GscError, parseServiceAccountKey, buildAssertion, getServiceAccountToken,
   buildQueryBody, queryOnce, listSites, fetchDate,
 }

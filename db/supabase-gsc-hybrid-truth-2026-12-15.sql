@@ -30,6 +30,8 @@ create table if not exists public.gsc_connections (
   id                 bigint generated always as identity primary key,
   client_id          integer not null references public.clients(id) on delete cascade,
   property           text not null,          -- 'sc-domain:example.com' or 'https://example.com/'
+  site_host          text not null           -- host the property covers, lower case, no www (review F5)
+                       check (site_host ~ '^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$'),
   auth_method        text not null check (auth_method in ('service_account','oauth')),
   oauth_secret_id    uuid,                   -- vault secret id, oauth only, never readable by users
   google_account     text,                   -- the Google login that granted oauth
@@ -50,12 +52,15 @@ create unique index if not exists gsc_connections_one_per_client
   on public.gsc_connections (client_id) where status <> 'revoked';
 create index if not exists gsc_connections_due
   on public.gsc_connections (synced_through) where status = 'active';
--- One client per property. Route A uses ONE service account that can read
--- every property any client granted it, so without this a second client could
--- be connected to the first client's property and read its data. gsc-connect
--- is also admin only for Route A (build stage 4).
-create unique index if not exists gsc_connections_one_client_per_property
-  on public.gsc_connections (lower(property)) where status <> 'revoked';
+-- One client per site. Route A uses ONE service account that can read every
+-- property any client granted it, so without this a second client could be
+-- connected to the first client's site and read its data. Keyed on site_host,
+-- not the property string, so 'sc-domain:example.com' and
+-- 'https://example.com/' are the same site (review F5). gsc-connect also
+-- refuses a host that is a parent or child of a connected host, which an index
+-- cannot express, and connect is admin only for Route A.
+create unique index if not exists gsc_connections_one_client_per_site
+  on public.gsc_connections (site_host) where status <> 'revoked';
 
 -- ----------------------------------------------------------------------------
 -- 4.2 gsc_property_daily: property totals, the KPI source.
@@ -86,7 +91,7 @@ create table if not exists public.gsc_page_daily (
   client_id           integer not null references public.clients(id) on delete cascade,
   date                date not null,
   search_type         text not null check (search_type in ('web','webMultimodal','discover')),
-  page_raw            text not null,
+  page_raw            text not null check (length(page_raw) <= 2048),   -- btree key limit (review F8)
   page_norm           text not null,
   overall_clicks      integer not null default 0 check (overall_clicks >= 0),
   overall_impressions bigint  not null default 0 check (overall_impressions >= 0),
@@ -144,6 +149,7 @@ create trigger trg_prompt_pages_same_client
 -- suggested_prompts is also the weekly cache for "Add Suggested Prompts".
 -- ----------------------------------------------------------------------------
 create table if not exists public.gsc_page_quadrants (
+  connection_id     bigint not null references public.gsc_connections(id) on delete cascade,
   client_id         integer not null references public.clients(id) on delete cascade,
   as_of             date not null,
   window_days       smallint not null default 28 check (window_days between 1 and 366),
@@ -152,10 +158,12 @@ create table if not exists public.gsc_page_quadrants (
   metrics           jsonb not null,
   suggested_prompts jsonb,
   computed_at       timestamptz not null default now(),
-  primary key (client_id, as_of, page_norm)
+  primary key (connection_id, as_of, page_norm)   -- per connection (review F1)
 );
 create index if not exists gsc_page_quadrants_client_asof
   on public.gsc_page_quadrants (client_id, as_of desc);
+create index if not exists gsc_page_quadrants_conn_asof
+  on public.gsc_page_quadrants (connection_id, as_of desc);
 
 -- ----------------------------------------------------------------------------
 -- 4.7 RLS and grants
@@ -214,9 +222,14 @@ create policy prompt_pages_delete on public.prompt_pages for delete to authentic
 -- per normalized page; variants counts the raw URLs that collapsed into it,
 -- so the job can label impressions an upper bound (spec 7.1). Keeps a large
 -- site's 56 day read in the database instead of paging every row out.
--- service_role only.
+-- Filtered by CONNECTION, not client (review F1): after a reconnect or a
+-- property switch the revoked connection's rows stay, and summing by client
+-- would double or mix them. Ordered and paged by the caller through
+-- p_limit / p_offset, because PostgREST caps every response at 1,000 rows
+-- (review F3). service_role only.
 -- ----------------------------------------------------------------------------
-create or replace function public.gsc_page_window(p_client_id integer, p_from date, p_to date)
+create or replace function public.gsc_page_window(p_connection_id bigint, p_from date, p_to date,
+                                                  p_limit integer, p_offset integer)
 returns table (page_norm text, overall_clicks bigint, overall_impressions bigint,
                gen_clicks bigint, gen_impressions bigint, variants integer)
 language sql
@@ -231,13 +244,16 @@ as $fn$
          sum(d.gen_impressions)::bigint,
          count(distinct d.page_raw)::integer
     from public.gsc_page_daily d
-   where d.client_id = p_client_id
+   where d.connection_id = p_connection_id
      and d.date between p_from and p_to
    group by d.page_norm
+   order by d.page_norm
+   limit least(greatest(p_limit, 1), 1000)
+  offset greatest(p_offset, 0)
 $fn$;
 
-revoke all on function public.gsc_page_window(integer, date, date) from public, anon, authenticated;
-grant execute on function public.gsc_page_window(integer, date, date) to service_role;
+revoke all on function public.gsc_page_window(bigint, date, date, integer, integer) from public, anon, authenticated;
+grant execute on function public.gsc_page_window(bigint, date, date, integer, integer) to service_role;
 
 -- ----------------------------------------------------------------------------
 -- Vault reader for Route A (spec 3.1). Returns the JSON key stored by
@@ -314,7 +330,7 @@ commit;
 --          has_function_privilege('authenticated','public.gsc_service_account_key()','execute'),
 --          has_function_privilege('service_role','public.gsc_service_account_key()','execute');
 --   expect false, false, true. The same three checks on
---   'public.gsc_page_window(integer, date, date)' expect false, false, true.
+--   'public.gsc_page_window(bigint, date, date, integer, integer)' expect false, false, true.
 -- R5 RLS probe, inside a block that always rolls back (agency R3 pattern):
 --   as a viewer of client A, select count(*) from each of the five tables
 --   where client_id = B; expect 0 in every one.
@@ -325,7 +341,7 @@ commit;
 -- ----------------------------------------------------------------------------
 -- begin;
 -- delete from ops.watch_expectations where job = 'gsc-sync';
--- drop function if exists public.gsc_page_window(integer, date, date);
+-- drop function if exists public.gsc_page_window(bigint, date, date, integer, integer);
 -- drop function if exists public.gsc_service_account_key();
 -- drop table if exists public.gsc_page_quadrants;
 -- drop table if exists public.prompt_pages;

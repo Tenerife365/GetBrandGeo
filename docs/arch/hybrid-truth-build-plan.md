@@ -213,6 +213,14 @@ read source text and fail on CRLF line endings; they pass in the main
 checkout and no file they read was edited); `tsc` exit 0; `vite build` exit 0;
 `gsc-sync-background.js` bundles with esbuild and loads.
 
+Stage 5 review, 2026-12-15: `docs/qa/hybrid-truth-phase2-review-2026-12-15.md`
+returned FAIL (F1 to F3 MAJOR, F4 and F5 MEDIUM). All of them, plus LOW F6
+to F11, are fixed in the worktree; see the amendment at the end of that report.
+The fix round changes the migration (`site_host`, `gsc_page_quadrants.connection_id`,
+`gsc_page_window` by connection and paged, a `page_raw` length CHECK) and adds
+the admin `retry` action. A re-review of the fix round is owed before the
+migration is applied.
+
 ### Stage 5. bg-verify review of stages 2 to 4
 
 | | |

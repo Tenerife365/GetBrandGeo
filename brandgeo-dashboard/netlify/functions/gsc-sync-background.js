@@ -51,6 +51,8 @@ async function run(event, deps = {}) {
 
   let chain = 0
   try { chain = Number(JSON.parse(event.body || '{}').chain) || 0 } catch (_) { chain = 0 }
+  // Clamped (review F9): a negative or huge value must not slip past MAX_CHAIN.
+  chain = Number.isInteger(chain) ? Math.min(Math.max(chain, 0), MAX_CHAIN) : MAX_CHAIN
   const ids = parseConnectionIds(event.body)
 
   const detail = { connections: 0, dates_written: 0, requests: 0, pages_written: 0, subset_violations: 0, truncated: [], errors: {}, quadrants: 0, chained: false }
@@ -88,6 +90,8 @@ async function run(event, deps = {}) {
     detail.pages_written += r.pages_written
     detail.subset_violations += r.subset_violations
     detail.truncated.push(...r.truncated.slice(0, 20))
+    detail.skipped_long_urls = (detail.skipped_long_urls || 0) + r.skipped_long_urls
+    if (r.revoked) { detail.revoked = (detail.revoked || 0) + 1; continue }
     if (r.error) {
       detail.errors[r.error] = (detail.errors[r.error] || 0) + 1
       // access_lost is the client's action (spec 5.4), not a job failure.
@@ -97,7 +101,7 @@ async function run(event, deps = {}) {
     }
     if (r.dates_written > 0 && r.synced_through) {
       try {
-        await computeClientQuadrants(db, conn.client_id, { asOf: r.synced_through, now })
+        await computeClientQuadrants(db, { connectionId: conn.id, clientId: conn.client_id, asOf: r.synced_through, now })
         detail.quadrants++
       } catch (e) {
         detail.errors[(e && e.message) || 'quadrants_failed'] = (detail.errors[(e && e.message) || 'quadrants_failed'] || 0) + 1

@@ -182,6 +182,21 @@ async function main() {
     assert.deepStrictEqual(sites, [{ siteUrl: 'sc-domain:example.com', permissionLevel: 'siteRestrictedUser' }])
   })
 
+  await check('F10: every Google call carries a timeout signal', async () => {
+    const seen = []
+    const fetchImpl = async (url, init) => {
+      seen.push(init && init.signal instanceof AbortSignal)
+      if (url === 'https://oauth2.googleapis.com/token') return res(200, { access_token: 't' })
+      if (url.endsWith('/sites')) return res(200, { siteEntry: [] })
+      return res(200, { rows: [] })
+    }
+    await C.getServiceAccountToken(KEY, { fetchImpl })
+    await C.listSites({ token: 't', fetchImpl })
+    await C.queryOnce({ token: 't', property: 'p', body: C.buildQueryBody({ date: '2026-12-01', type: 'web', scope: 'overall' }), fetchImpl, sleep: noSleep })
+    assert.deepStrictEqual(seen, [true, true, true])
+    assert.strictEqual(C.FETCH_TIMEOUT_MS, 30000)
+  })
+
   console.log(`\n${passed} checks passed`)
 }
 

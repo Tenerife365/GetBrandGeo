@@ -27,6 +27,9 @@ const REFETCH_DAYS = 3                 // re-fetch synced_through - 3 .. synced_
 const PAGE_UPSERT_CHUNK = 1000
 const RESYNC_AFTER_MS = 20 * 3600 * 1000
 const MAX_CONNECTIONS_PER_RUN = 50
+const CONNECTION_READ_PAGE = 1000
+const CONNECTION_READ_CAP = 20000
+const MAX_PAGE_RAW = 2048             // the migration's CHECK on page_raw (review F8)
 const SYNCABLE_STATUSES = ['pending', 'active']
 const CONNECTION_COLUMNS = 'id, client_id, property, auth_method, status, backfill_from, synced_through, last_sync_at'
 
@@ -60,11 +63,12 @@ async function recordJobRun(db, job, ok, detail) {
 
 /** The plans of the given clients, { [id]: plan }. */
 async function clientPlans(db, clientIds) {
-  if (!clientIds.length) return {}
-  const { data, error } = await db.from('clients').select('id, plan').in('id', clientIds)
-  if (error) throw new Error('clients_read_failed')
   const out = {}
-  for (const c of data || []) out[c.id] = c.plan
+  for (let i = 0; i < clientIds.length; i += 500) {
+    const { data, error } = await db.from('clients').select('id, plan').in('id', clientIds.slice(i, i + 500))
+    if (error) throw new Error('clients_read_failed')
+    for (const c of data || []) out[c.id] = c.plan
+  }
   return out
 }
 
@@ -74,13 +78,19 @@ async function clientPlans(db, clientIds) {
  * daily re-fetch of the newest final dates). `ids` narrows to given ids.
  */
 async function dueConnections(db, { now = new Date(), ids = null } = {}) {
-  let q = db.from('gsc_connections').select(CONNECTION_COLUMNS)
-    .in('status', SYNCABLE_STATUSES)
-    .eq('auth_method', 'service_account')
-  if (ids) q = q.in('id', ids)
-  const { data, error } = await q.order('id', { ascending: true }).limit(MAX_CONNECTIONS_PER_RUN)
-  if (error) throw new Error('connections_read_failed')
-  const rows = data || []
+  // Read every candidate first, filter, THEN cap (review F4): a cap before the
+  // due and plan filters left connection 51 and later never synced.
+  const rows = []
+  for (let offset = 0; offset < CONNECTION_READ_CAP; offset += CONNECTION_READ_PAGE) {
+    let q = db.from('gsc_connections').select(CONNECTION_COLUMNS)
+      .in('status', SYNCABLE_STATUSES)
+      .eq('auth_method', 'service_account')
+    if (ids) q = q.in('id', ids)
+    const { data, error } = await q.order('id', { ascending: true }).range(offset, offset + CONNECTION_READ_PAGE - 1)
+    if (error) throw new Error('connections_read_failed')
+    rows.push(...(data || []))
+    if (!data || data.length < CONNECTION_READ_PAGE) break
+  }
   const plans = await clientPlans(db, [...new Set(rows.map((r) => r.client_id))])
   const lastFinal = lastFinalDate(now)
   return rows.filter((c) => {
@@ -89,7 +99,7 @@ async function dueConnections(db, { now = new Date(), ids = null } = {}) {
     if (!c.synced_through || c.synced_through < lastFinal) return true
     const last = c.last_sync_at ? Date.parse(c.last_sync_at) : 0
     return !Number.isFinite(last) || now.getTime() - last >= RESYNC_AFTER_MS
-  })
+  }).slice(0, MAX_CONNECTIONS_PER_RUN)
 }
 
 function syncRange(conn, now) {
@@ -109,7 +119,8 @@ async function syncConnection(db, conn, opts) {
   const { token, fetchImpl, sleep, now = new Date(), clock = () => Date.now(), deadline = Infinity, throttleMs } = opts
   const out = {
     connection_id: conn.id, client_id: conn.client_id, dates_written: 0, requests: 0, pages_written: 0,
-    subset_violations: 0, truncated: [], error: null, synced_through: conn.synced_through || null, complete: false,
+    subset_violations: 0, truncated: [], skipped_long_urls: 0, error: null,
+    synced_through: conn.synced_through || null, complete: false, revoked: false,
   }
   const range = syncRange(conn, now)
   if (!range) {
@@ -120,6 +131,8 @@ async function syncConnection(db, conn, opts) {
 
   for (let date = range.start; date <= range.end; date = addDays(date, 1)) {
     if (clock() >= deadline) break
+    // Stop at once if the connection was disconnected meanwhile (review F2).
+    if (!(await connectionLive(db, conn.id))) { out.revoked = true; break }
     let day
     try {
       day = await fetchDate({ token, property: conn.property, date, fetchImpl, sleep, throttleMs })
@@ -136,7 +149,12 @@ async function syncConnection(db, conn, opts) {
     const { error: pErr } = await db.from('gsc_property_daily').upsert(propRows, { onConflict: 'connection_id,date,search_type' })
     if (pErr) { out.error = 'db_error'; break }
 
-    const pageRows = day.pages.map((r) => ({ ...r, page_norm: norm(r.page_raw), connection_id: conn.id, client_id: conn.client_id }))
+    const pageRows = []
+    for (const r of day.pages) {
+      // A URL past the key limit would fail the whole date on every run.
+      if (r.page_raw.length > MAX_PAGE_RAW) { out.skipped_long_urls++; continue }
+      pageRows.push({ ...r, page_norm: norm(r.page_raw), connection_id: conn.id, client_id: conn.client_id })
+    }
     let pageFail = false
     for (let i = 0; i < pageRows.length; i += PAGE_UPSERT_CHUNK) {
       const { error: gErr } = await db.from('gsc_page_daily')
@@ -149,19 +167,36 @@ async function syncConnection(db, conn, opts) {
     out.pages_written += pageRows.length
     if (!out.synced_through || date > out.synced_through) {
       out.synced_through = date
-      const { error: cErr } = await db.from('gsc_connections')
+      // Never over a revoked row (review F2), and only forward even when an
+      // overlapping run already moved it further (review F6).
+      const { data: moved, error: cErr } = await db.from('gsc_connections')
         .update({ synced_through: date, status: 'active', last_error: null })
         .eq('id', conn.id)
+        .neq('status', 'revoked')
+        .or(`synced_through.is.null,synced_through.lt.${date}`)
+        .select('id')
       if (cErr) { out.error = 'db_error'; break }
+      if (!moved || moved.length === 0) {
+        const still = await connectionLive(db, conn.id)
+        if (!still) { out.revoked = true; break }
+      }
     }
   }
 
-  out.complete = !out.error && !!out.synced_through && out.synced_through >= range.end
+  out.complete = !out.error && !out.revoked && !!out.synced_through && out.synced_through >= range.end
   await touchConnection(db, conn, out, now)
   return out
 }
 
+/** false when the row is gone or revoked; true on a read error (fail toward continuing). */
+async function connectionLive(db, id) {
+  const { data, error } = await db.from('gsc_connections').select('status').eq('id', id).maybeSingle()
+  if (error) return true
+  return !!data && data.status !== 'revoked'
+}
+
 async function touchConnection(db, conn, out, now) {
+  if (out.revoked) return
   const patch = { last_sync_at: now.toISOString() }
   if (out.error === 'access_lost') { patch.status = 'error'; patch.last_error = 'access_lost' }
   else if (out.error) patch.last_error = out.error
@@ -169,7 +204,8 @@ async function touchConnection(db, conn, out, now) {
     patch.last_error = null
     if (out.dates_written > 0) patch.status = 'active'
   }
-  const { error } = await db.from('gsc_connections').update(patch).eq('id', conn.id)
+  // A disconnect made while this run was going wins (review F2).
+  const { error } = await db.from('gsc_connections').update(patch).eq('id', conn.id).neq('status', 'revoked')
   if (error) console.error('[gsc-sync] connection update failed for', conn.id)
 }
 
