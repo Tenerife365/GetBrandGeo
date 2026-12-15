@@ -128,6 +128,17 @@ def post_card(a):
 
 
 def sitemap_entry(a):
+    # GBG-GEO-03: a page in the scope of scripts/content-dates.json takes its lastmod from
+    # there and carries no changefreq or priority (sync_sitemap.py writes the same shape).
+    from sync_dates import entry  # noqa: E402
+    e = entry("/" + a["slug"] + ".html")
+    if e:
+        return [
+            '  <url>',
+            f'    <loc>https://getbrandgeo.com/{a["slug"]}.html</loc>',
+            f'    <lastmod>{e["modified"]}</lastmod>',
+            '  </url>',
+        ]
     return [
         '  <url>',
         f'    <loc>https://getbrandgeo.com/{a["slug"]}.html</loc>',

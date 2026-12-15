@@ -195,16 +195,33 @@ def page_title(a):
     return base
 
 
+def dates_for(a):
+    """GBG-GEO-03. For a page in the scope of scripts/content-dates.json, the one published and
+    modified value plus the visible meta line and the article:modified_time tag. None otherwise,
+    and then render() writes exactly what it wrote before."""
+    from sync_dates import entry, label  # noqa: E402
+    e = entry("/" + a["slug"] + ".html")
+    if not e:
+        return None
+    pub, mod = e["published"], e["modified"]
+    line = f'<span class="meta-item">Published <time datetime="{pub}">{label(pub)}</time></span>'
+    if mod > pub:
+        line += f'\n    <span class="meta-item">Updated <time datetime="{mod}">{label(mod)}</time></span>'
+    return {"published": pub, "modified": mod, "meta_line": line,
+            "modified_tag": f'\n  <meta property="article:modified_time" content="{mod}">'}
+
+
 def render(a):
     slug = a["slug"]
     url = f"https://getbrandgeo.com/{slug}.html"
+    dd = dates_for(a)
     ld = {
         "@context": "https://schema.org",
         "@type": "Article",
         "headline": a["h1_plain"],
         "description": a["ld_desc"],
-        "datePublished": a["date"],
-        "dateModified": a.get("modified", a["date"]),
+        "datePublished": dd["published"] if dd else a["date"],
+        "dateModified": dd["modified"] if dd else a.get("modified", a["date"]),
         "inLanguage": "en",
         "isAccessibleForFree": True,
         "mainEntityOfPage": {"@type": "WebPage", "@id": url},
@@ -246,6 +263,7 @@ def render(a):
         for href, rid, t, h in a["related"]
     )
     tags = "\n".join(f'    <span class="badge-tag">{t}</span>' for t in a["tags"])
+    meta_line = dd["meta_line"] if dd else f'<span class="meta-item">{a["date_label"]}</span>'
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -263,7 +281,7 @@ def render(a):
   <link rel="canonical" href="{url}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://getbrandgeo.com/images/og/og-{slug}.png">
-  <meta property="article:published_time" content="{a['date']}">
+  <meta property="article:published_time" content="{dd['published'] if dd else a['date']}">{dd['modified_tag'] if dd else ''}
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -301,7 +319,7 @@ def render(a):
   <p class="article-subtitle">{a['subtitle']}</p>
   <div class="article-meta">
     <span class="meta-item"><strong>BrandGEO Research</strong></span>
-    <span class="meta-item">{a['date_label']}</span>
+    {meta_line}
     <span class="meta-item">{a['read']} min read</span>
     <span class="meta-item">Research ID: <strong>{a['bid']}</strong></span>
   </div>
