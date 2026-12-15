@@ -183,12 +183,16 @@
       .compare-table { font-size: 0.85rem; }
       .compare-table th, .compare-table td { padding: 10px; }
     }
+    .skip-link { position: absolute; left: 8px; top: -64px; z-index: 200; padding: 10px 16px; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 6px; }
+    .skip-link:focus { top: 8px; }
   </style>
   <!-- GA4 loads from ga4-init.js ONLY after consent. Do not add a raw
        googletagmanager gtag tag here; that is what 399723c removed site wide. -->
   <script src="/ga4-init.js?v=20260801"></script>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
+
 
 <nav>
   <a href="/" class="logo">
@@ -211,6 +215,7 @@
   </div>
 </nav>
 
+<main id="main">
 <div class="article-header">
   <div class="breadcrumb">
     <a href="/">getbrandgeo.com</a>
@@ -261,6 +266,7 @@
   </div>
 </div>
 
+<article>
 <div class="article-body">
   <p>GEO-native startups have announced rounds from seed to Series D since August 2024, including a $180 million Series D at a $1.8 billion valuation in September 2026. Here is the timeline, and what it does and does not tell you about the category's actual prospects.</p>
 
@@ -333,6 +339,8 @@
     <p class="cta-note">No signup and no card for the test. The free plan stays free after it.</p>
   </div>
 </div>
+</article>
+</main>
 
 <footer>
   <div class="footer-bottom">

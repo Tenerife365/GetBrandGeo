@@ -279,6 +279,13 @@ def render(a):
     tags = "\n".join(f'    <span class="badge-tag">{t}</span>' for t in a["tags"])
     byline = ('<span class="meta-item"><strong><a href="/what-is-brandgeo.html" style="color:inherit">BrandGEO Research</a></strong></span>'
               if slug in GEO_ENTITY_PILOT else '<span class="meta-item"><strong>BrandGEO Research</strong></span>')
+    lm = slug in GEO_LANDMARK_PILOT
+    skip_css = ("\n    .skip-link { position: absolute; left: 8px; top: -64px; z-index: 200; padding: 10px 16px; "
+                "background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 6px; }"
+                "\n    .skip-link:focus { top: 8px; }") if lm else ""
+    skip_html = '<a class="skip-link" href="#main">Skip to main content</a>\n\n' if lm else ""
+    main_open, main_close = ('<main id="main">\n', '</main>\n') if lm else ("", "")
+    art_open, art_close = ('<article>\n', '</article>\n') if lm else ("", "")
     meta_line = dd["meta_line"] if dd else f'<span class="meta-item">{a["date_label"]}</span>'
 
     return f"""<!DOCTYPE html>
@@ -308,17 +315,17 @@ def render(a):
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7f7fc">
 {ld_html}
   <style>
-{STYLE}
+{STYLE}{skip_css}
   </style>
   <!-- GA4 loads from ga4-init.js ONLY after consent. Do not add a raw
        googletagmanager gtag tag here; that is what 399723c removed site wide. -->
   <script src="/ga4-init.js?v=20260801"></script>
 </head>
 <body>
-
+{skip_html}
 {NAV}
 
-<div class="article-header">
+{main_open}<div class="article-header">
   <div class="breadcrumb">
     <a href="/">getbrandgeo.com</a>
     <span class="breadcrumb-sep">/</span>
@@ -350,7 +357,7 @@ def render(a):
   </div>
 </div>
 
-<div class="article-body">
+{art_open}<div class="article-body">
 {a['body']}
 
   <div class="findings-label" style="margin:48px 0 16px;">&#9679; Related research</div>
@@ -360,7 +367,7 @@ def render(a):
 
 {CTA.format(cta_h=a['cta_h'], cta_p=a['cta_p'])}
 </div>
-
+{art_close}{main_close}
 {FOOTER}
 
 <script src="/site.js"></script>
