@@ -118,8 +118,35 @@ async function main() {
     db.seed('gsc_connections', rows)
     const batches = []
     const r = await schedule._run({ httpMethod: 'POST', headers: { 'x-cron-key': 'c'.repeat(32) } }, { db, now: () => NOW, trigger: async (ids) => { batches.push(ids.length) } })
-    assert.deepStrictEqual(batches, [50, 50, 20])
+    assert.deepStrictEqual(batches.slice().sort((a, b) => b - a), [50, 50, 20])
     assert.strictEqual(bodyOf(r).batches, 3)
+  })
+
+  await check('T1: a trigger that is not accepted (not 202) is a failed batch and a failed job_runs row', async () => {
+    const realFetch = global.fetch
+    try {
+      global.fetch = async () => ({ status: 503 })
+      await assert.rejects(schedule._triggerWorker([1]), /trigger_status_503/)
+      global.fetch = async () => ({ status: 202 })
+      await schedule._triggerWorker([1])
+    } finally { global.fetch = realFetch }
+    const db = baseDb()
+    db.seed('gsc_connections', [{ id: 7, client_id: 1, property: 'sc-domain:example.com', auth_method: 'service_account', status: 'active', synced_through: null }])
+    await schedule._run({ httpMethod: 'POST', headers: { 'x-cron-key': 'c'.repeat(32) } }, { db, now: () => NOW, trigger: async () => { throw new Error('trigger_status_503') } })
+    const jr = db.tables.job_runs[0]
+    assert.deepStrictEqual([jr.ok, jr.detail.failed_batches, jr.detail.error], [false, 1, 'trigger_failed'])
+  })
+
+  await check('T2: forty batches are triggered five at a time', async () => {
+    const db = baseDb()
+    const rows = []
+    for (let i = 1; i <= 2000; i++) rows.push({ id: i, client_id: 1, property: `sc-domain:s${i}.example.com`, auth_method: 'service_account', status: 'active', synced_through: null })
+    db.seed('gsc_connections', rows)
+    let inFlight = 0, peak = 0, calls = 0
+    const trigger = async () => { calls++; inFlight++; peak = Math.max(peak, inFlight); await new Promise((r) => setTimeout(r, 5)); inFlight-- }
+    await schedule._run({ httpMethod: 'POST', headers: { 'x-cron-key': 'c'.repeat(32) } }, { db, now: () => NOW, trigger })
+    assert.strictEqual(calls, 40)
+    assert.strictEqual(peak, 5)
   })
 
   // ── gsc-connect ──

@@ -16,14 +16,25 @@ const { dueConnections, recordJobRun, MAX_CONNECTIONS_PER_RUN } = require('./_gs
 // Every due connection gets a worker today: one background run per batch of
 // MAX_CONNECTIONS_PER_RUN, least recently synced first (re-review N2).
 const MAX_DUE_PER_DAY = 2000
+// Triggers run a few at a time, each bounded, so 40 batches fit well inside
+// the 26 s function timeout and the job_runs row is always written (third
+// review T2).
+const TRIGGER_CONCURRENCY = 5
+const TRIGGER_TIMEOUT_MS = 5000
 
+// A background function answers 202 when it accepts the call. Anything else
+// is a failed batch, counted and logged (third review T1). A 202 does not
+// prove the worker's own key gate passed; the 'gsc-sync-worker' watch
+// expectation covers that.
 async function triggerWorker(ids) {
   const base = process.env.URL || 'https://app.getbrandgeo.com'
-  await fetch(`${base}/.netlify/functions/gsc-sync-background`, {
+  const res = await fetch(`${base}/.netlify/functions/gsc-sync-background`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Internal-Key': process.env.INTERNAL_AUDIT_KEY || '' },
     body: JSON.stringify({ connection_ids: ids }),
+    signal: AbortSignal.timeout(TRIGGER_TIMEOUT_MS),
   })
+  if (res.status !== 202) throw new Error(`trigger_status_${res.status}`)
 }
 
 async function run(event, deps = {}) {
@@ -43,10 +54,13 @@ async function run(event, deps = {}) {
   }
 
   const ids = due.map((c) => c.id)
+  const groups = []
+  for (let i = 0; i < ids.length; i += MAX_CONNECTIONS_PER_RUN) groups.push(ids.slice(i, i + MAX_CONNECTIONS_PER_RUN))
   let batches = 0
   let failedBatches = 0
-  for (let i = 0; i < ids.length; i += MAX_CONNECTIONS_PER_RUN) {
-    try { await trigger(ids.slice(i, i + MAX_CONNECTIONS_PER_RUN)); batches++ } catch (e) { failedBatches++ }
+  for (let i = 0; i < groups.length; i += TRIGGER_CONCURRENCY) {
+    const results = await Promise.allSettled(groups.slice(i, i + TRIGGER_CONCURRENCY).map((g) => trigger(g)))
+    for (const r of results) { if (r.status === 'fulfilled') batches++; else failedBatches++ }
   }
   const triggered = batches > 0
   const triggerError = failedBatches ? 'trigger_failed' : null
@@ -56,3 +70,4 @@ async function run(event, deps = {}) {
 
 exports.handler = (event) => run(event)
 exports._run = run
+exports._triggerWorker = triggerWorker

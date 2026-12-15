@@ -290,7 +290,11 @@ grant execute on function public.gsc_service_account_key() to service_role;
 -- ----------------------------------------------------------------------------
 insert into ops.watch_expectations (job, source, max_silence, consecutive, enabled, note) values
   ('gsc-sync', 'job_runs', interval '50 hours', 1, false,
-   'Hybrid Truth daily GSC sync; enable after cron.schedule(''gsc-sync'')')
+   'Hybrid Truth daily GSC sync; enable after cron.schedule(''gsc-sync'')'),
+  -- The worker's own row: a 202 from the trigger does not prove the worker's
+  -- key gate passed (third review T1, first review F15).
+  ('gsc-sync-worker', 'job_runs', interval '50 hours', 1, false,
+   'Hybrid Truth sync worker; enable together with gsc-sync')
 on conflict (job) do nothing;
 
 commit;
@@ -306,7 +310,7 @@ commit;
 --     headers := jsonb_build_object('Content-Type','application/json',
 --       'x-cron-key', (select decrypted_secret from vault.decrypted_secrets where name = 'cron_secret'))
 --   ); $job$);
--- update ops.watch_expectations set enabled = true where job = 'gsc-sync';
+-- update ops.watch_expectations set enabled = true where job in ('gsc-sync', 'gsc-sync-worker');
 -- ============================================================================
 
 -- ============================================================================
@@ -348,7 +352,7 @@ commit;
 -- ROLLBACK (only before any data matters; drops every snapshot)
 -- ----------------------------------------------------------------------------
 -- begin;
--- delete from ops.watch_expectations where job = 'gsc-sync';
+-- delete from ops.watch_expectations where job in ('gsc-sync', 'gsc-sync-worker');
 -- drop function if exists public.gsc_page_window(bigint, date, date, text, integer);
 -- drop function if exists public.gsc_service_account_key();
 -- drop table if exists public.gsc_page_quadrants;

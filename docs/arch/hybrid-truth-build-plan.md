@@ -229,6 +229,13 @@ again (keyset `gsc_page_window`, byte-length `page_raw` CHECK, composite keys
 tying `connection_id` to `client_id`). Before apply: a dry run that rolls back
 and the RLS probe, then Constantin's go.
 
+Stage 5 third review, 2026-12-15: `docs/qa/hybrid-truth-phase2-third-review-2026-12-15.md`
+returned PASS WITH FINDINGS; N1 to N5 and N7 closed, nothing above LOW. T1 and
+T2 fixed after it. Prepared, not run: `db/supabase-gsc-hybrid-truth-dryrun-2026-12-15.sql`,
+the rollback-only dry run with the viewer RLS probe (expected answer
+"READBACK GSC: 29 pass, 0 fail."). Next: Constantin runs it in the master
+session; then the apply, the readback and the push wait for his go.
+
 ### Stage 5. bg-verify review of stages 2 to 4
 
 | | |
