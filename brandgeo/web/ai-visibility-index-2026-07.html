@@ -39,7 +39,7 @@
     "description": "BrandGEO's first monthly AI Visibility Index, built from 419 real AI responses across 7 cities and 5 engines, honestly caveated on its early sample size.",
     "url": "https://getbrandgeo.com/ai-visibility-index-2026-07.html",
     "datePublished": "2026-07-14",
-    "dateModified": "2026-07-14",
+    "dateModified": "2026-12-15",
     "author": {"@type": "Organization", "name": "BrandGEO"},
     "publisher": {"@type": "Organization", "name": "BrandGEO", "url": "https://getbrandgeo.com"},
     "about": ["AI Visibility", "Generative Engine Optimization", "Cross-Engine Consensus", "AI Search Data"],
@@ -54,6 +54,33 @@
   </script>
 
   <!-- Structured Data: FAQPage -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    "@id": "https://getbrandgeo.com/ai-visibility-index-2026-07.html#dataset",
+    "name": "The AI Visibility Index: July 2026",
+    "description": "Responses from AI engines to commercial buyer-intent prompts, collected by BrandGEO from 2026-07-06 to 2026-07-13: 419 responses from 12 accounts, with a seven-city anchor program (London, Berlin, Madrid, New York, Paris, Rome, Dublin) run once on 2026-07-10. Four engines answered (Gemini, Claude, Perplexity, Meta AI); ChatGPT failed on every prompt in this run. The data record which brands each engine named and how many engines agreed. Limits: one snapshot, not a trend, and a small sample per city.",
+    "url": "https://getbrandgeo.com/ai-visibility-index-2026-07.html",
+    "isAccessibleForFree": true,
+    "inLanguage": "en",
+    "creator": {
+      "@id": "https://getbrandgeo.com/#organization"
+    },
+    "publisher": {
+      "@id": "https://getbrandgeo.com/#organization"
+    },
+    "datePublished": "2026-07-14",
+    "dateModified": "2026-12-15",
+    "temporalCoverage": "2026-07-06/2026-07-13",
+    "measurementTechnique": "BrandGEO sent commercial buyer-intent prompts to AI engines (ChatGPT, Gemini, Claude, Perplexity and Meta AI were targeted; Gemini, Claude, Perplexity and Meta AI returned answers, ChatGPT failed on every prompt in this run) and recorded which brands and providers each answer named. 419 responses from 12 accounts were collected from 2026-07-06 to 2026-07-13. The seven-city anchor program (London, Berlin, Madrid, New York, Paris, Rome, Dublin) used one collection pass per city, run on 2026-07-10. A brand reaches consensus in a city and category when at least 3 of the 4 answering engines name it.",
+    "variableMeasured": [
+      "Brands and providers named in each AI engine's answer, by city, category and engine",
+      "Cross-engine agreement: how many of the answering engines name the same brand"
+    ],
+    "citation": "https://doi.org/10.5281/zenodo.21395598"
+  }
+  </script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -250,7 +277,7 @@
   <h1>The AI Visibility Index: <em>July 2026</em></h1>
   <p>This is the first issue of a monthly report built entirely from BrandGEO's own collection data: real commercial-buyer prompts run against real AI engines, then compared side by side. No survey data, no vendor estimates, no simulated queries.</p>
   <p>It's also, honestly, an early one. This issue leans on a 7-city research program that ran a single collection pass per city, not a long-running trend. We're publishing it anyway, with the limits stated plainly, because a caveated real number is worth more than a polished guess.</p>
-  <div class="updated-note">Issue #1 &middot; published 2026-07-14 &middot; BrandGEO's own AI Visibility pipeline</div>
+  <div class="updated-note">Issue #1 &middot; published <time datetime="2026-07-14">2026-07-14</time> &middot; updated <time datetime="2026-12-15">2026-12-15</time> (method block added) &middot; BrandGEO's own AI Visibility pipeline</div>
 </div>
 
 <div class="wrap">
@@ -313,6 +340,19 @@
     <p><strong>ChatGPT collection failed on every prompt in every city this run.</strong> That's a documented collection error on our side, not a real "ChatGPT recommends nothing" signal. The findings above are drawn from Claude, Gemini, Meta AI, and Perplexity, and the ChatGPT gap is being fixed.</p>
     <p><strong>Real, paying-client data only started accumulating daily as of 2026-07-13.</strong> Until then, this dataset was blocked on access to enough live volume to be worth reporting on. Issue #2 onward will be able to show actual month-over-month movement from real accounts, not just single-city snapshots.</p>
   </div>
+
+  <section id="method">
+    <h2>Method</h2>
+    <p class="lede">This block states how the numbers in this issue were produced, so they can be checked and cited. It repeats the details already given in the sections above and adds nothing new to the findings.</p>
+    <p class="lede"><strong>What was measured.</strong> Which brands and providers AI engines name when a buyer asks a commercial question, and how many of the answering engines name the same one.</p>
+    <p class="lede"><strong>Engines.</strong> Five were targeted: ChatGPT, Gemini, Claude, Perplexity and Meta AI. Four returned answers (Gemini, Claude, Perplexity and Meta AI). ChatGPT failed on every prompt in this run, so no ChatGPT answer is counted anywhere in this issue.</p>
+    <p class="lede"><strong>Responses and window.</strong> 419 responses from 12 accounts (real clients and research-only accounts), collected from <time datetime="2026-07-06">2026-07-06</time> to <time datetime="2026-07-13">2026-07-13</time>.</p>
+    <p class="lede"><strong>The seven-city program.</strong> London, Berlin, Madrid, New York, Paris, Rome and Dublin, one collection pass per city, run on <time datetime="2026-07-10">2026-07-10</time>. The preprint linked below reports 56 buyer-intent prompts across these seven cities. Some prompts were asked in the local language as well as in English (for example French in Paris, Italian in Rome, German in Berlin). As the preprint states, the answers come from each vendor's own production API, not from simulated or scraped output.</p>
+    <p class="lede"><strong>Repeats.</strong> None. Each city reflects a single pass, which is why this issue is a snapshot and not a trend.</p>
+    <p class="lede"><strong>How agreement is counted.</strong> An engine counts as naming a brand when the brand or provider appears in that engine's answer to the prompt. A brand reaches consensus in a city and category when at least 3 of the 4 answering engines name it. The tables show this as engine agreement, for example 4 of 4.</p>
+    <p class="lede"><strong>Limits.</strong> One snapshot, four engines instead of five, and a small sample per city. The three limits above apply in full.</p>
+    <p class="lede"><strong>Creator and citation.</strong> Collected and published by BrandGEO (BrandGEO Global). The seven-city program is documented in a preprint on Zenodo, released <time datetime="2026-07-16">2026-07-16</time> under the Creative Commons Attribution 4.0 license: Constantin, Daniel, <em>Cross-Engine Consensus in AI-Generated Brand Recommendations: An Empirical Study Across Seven Cities and Five Large Language Models</em>, <a href="https://doi.org/10.5281/zenodo.21395598" target="_blank" rel="noopener">doi.org/10.5281/zenodo.21395598</a>. The preprint reports 278 responses collected and 222 analysed for the seven-city program; the 419 above counts every response collected across all accounts in the window. To cite this page: BrandGEO, The AI Visibility Index: July 2026 (Issue #1), published 2026-07-14, updated 2026-12-15, https://getbrandgeo.com/ai-visibility-index-2026-07.html.</p>
+  </section>
 
   <h2>What Issue #2 will add</h2>
   <ol class="checklist">

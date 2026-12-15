@@ -1,12 +1,18 @@
 {
   "scope": [
-    "/bg-042.html"
+    "/bg-042.html",
+    "/ai-visibility-index-2026-07.html"
   ],
   "pages": {
     "/bg-042.html": {
       "published": "2026-08-13",
       "modified": "2026-12-01",
       "hash": "595e46fe1ced20b3"
+    },
+    "/ai-visibility-index-2026-07.html": {
+      "published": "2026-07-14",
+      "modified": "2026-12-15",
+      "hash": "772787309268a3f8"
     }
   }
 }
