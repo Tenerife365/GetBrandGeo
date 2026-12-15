@@ -12,8 +12,12 @@ it. A relayed go does not count.
 
 ## A. Questions for Constantin (rule these first)
 
-Answer each with "default" or your choice. Nothing past stage 0 starts until
-D2 is ruled; the migration (stage 2) also needs D4, D5 and D7.
+**RULED 2026-12-15, Constantin: "Accept all defaults".** Relayed by the
+BG-Master session. Every row below is decided as its proposed default: D1
+Growth and up with a teaser below; D2 Route A first, Route B review in
+parallel; D3 yes for Perplexity and ChatGPT, Gemini only if its links are real
+page URLs; D4 one property per client; D5 per-country after release one; D6
+the spec section 9 thresholds; D7 keep snapshots forever. Do not re-argue.
 
 | | Question | Proposed default |
 |---|---|---|
