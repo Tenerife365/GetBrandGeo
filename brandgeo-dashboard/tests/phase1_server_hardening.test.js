@@ -324,16 +324,14 @@ function filterVal(st, op, key) {
     assert.deepStrictEqual(collectCalls[0].engines, ['gemini'])
   })
 
-  await check('admin + force: deletes and reruns only the server-allowed set', async () => {
+  await check('admin + force: keeps earlier rows (2026-12-15) and reruns only the server-allowed set', async () => {
     resetDb(promptDb({ clientsRow: { plan: 'growth', engines_enabled: null }, alreadyRan: ['perplexity'] }))
     const res = await postPrompt('tok-admin', { force: true, active_engines: ['perplexity', 'grok'] })
     const body = JSON.parse(res.body)
     assert.strictEqual(body.done, true)
     assert.ok(!('force_ignored' in body))
-    const dels = dbLog.filter(s => s.op === 'delete')
-    assert.strictEqual(dels.length, 1)
-    assert.deepStrictEqual(filterVal(dels[0], 'in', 'llm'), ['perplexity'], 'grok is not on growth, never deleted')
-    assert.deepStrictEqual(collectCalls[0].engines, ['perplexity'])
+    assert.strictEqual(dbLog.filter(s => s.op === 'delete').length, 0, 'a force refresh deletes nothing')
+    assert.deepStrictEqual(collectCalls[0].engines, ['perplexity'], 'grok is not on growth, never run')
   })
 
   // ════════════════════════════════════════════════════════════════════════

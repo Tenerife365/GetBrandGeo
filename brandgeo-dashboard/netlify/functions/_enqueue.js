@@ -182,24 +182,14 @@ async function enqueueClientCollection(supabase, {
 
   let perPromptEngines  // Map<prompt_id, string[]>
 
-  // (b) Replace: destructive, manual Force Refresh only. Note this is a separate
-  // `if` from the force branch below, not an else-arm of it. The two decisions
-  // are independent now and a scheduled run takes the force branch WITHOUT this.
-  if (replace) {
-    // Delete existing rows for the engines we're about to re-run - but NEVER
-    // delete a monthly-capped engine (that would wipe the row the cap relies on,
-    // and its cadence is managed by the cap, not by force).
-    const enginesForDelete = engines.filter(e => !MONTHLY_CAPPED_ENGINES.includes(e))
-    if (enginesForDelete.length > 0) {
-      const { error: delErr } = await supabase
-        .from('ai_results')
-        .delete()
-        .eq('client_id', clientId)
-        .in('prompt_id', promptIds)
-        .in('llm', enginesForDelete)
-      if (delErr) console.error('[Enqueue] force-delete failed:', delErr.message)
-    }
-  }
+  // (b) Replace: NO LONGER DELETES (2026-12-15). A manual Force Refresh used to
+  // delete every earlier ai_results row for these prompts on the re-run engines,
+  // with no date limit, so a client's trend restarted on each click (run 248,
+  // client 2). It now keeps every row and only asks again; history reads keep
+  // the newest answer per prompt, engine and UTC day (src/lib/dailyDedupe.ts).
+  // The latest-answer layer (client_results_latest) already
+  // takes the newest row per cell, so the dashboard shows the new answers.
+  // `replace` is still reported so callers and logs can tell a manual force run.
 
   // (a) What to collect.
   if (force) {

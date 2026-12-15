@@ -25,7 +25,7 @@
  *
  * The four required properties, one section each:
  *   1. a SCHEDULED run preserves prior rows and adds new ones
- *   2. a MANUAL force refresh still deletes and recollects
+ *   2. a MANUAL force refresh keeps prior rows too (since 2026-12-15) and recollects
  *   3. the monthly cap still binds, and still survives a force refresh
  *   4. the non-force manual path still skips completed prompts
  *
@@ -225,32 +225,26 @@ console.log('\n1. a SCHEDULED run PRESERVES prior rows and adds new ones')
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-console.log('\n2. a MANUAL force refresh still DELETES and recollects')
+console.log('\n2. a MANUAL force refresh KEEPS prior rows and recollects (2026-12-15)')
 {
+  // Run 248 (client 2, 2026-12-15) deleted every earlier row for 15 prompts on
+  // five engines with one click. A Force Refresh now only asks again; history
+  // reads keep the newest answer per prompt, engine and day (dailyDedupe.ts).
   const db = makeDb({ clients: [CLIENT], prompts: PROMPTS, ai_results: [...weekOneRows(daysAgo(7)), FOREIGN_ROW] })
 
   const res = await (enqueueClientCollection(db, {
     clientId: 1, force: true, trigger: 'manual', createdBy: 'user-uuid',
   }))
 
-  assert.strictEqual(db.state._deleted.length, 4, 'all four of this client\'s rows must go')
-  assert.strictEqual(db.state.ai_results.filter(r => r.client_id === 1).length, 0)
-  ok('4 stale rows deleted, as the user asked for')
+  assert.strictEqual(db.state._deleted.length, 0, 'a Force Refresh must delete nothing')
+  assert.strictEqual(db.state.ai_results.filter(r => r.client_id === 1).length, 4,
+    'all four earlier rows of this client must survive')
+  assert.strictEqual(db.state.ai_results.filter(r => r.client_id === 2).length, 1)
+  ok('0 rows deleted, 4 earlier rows kept, foreign client untouched')
 
-  // Scope: the delete is keyed to (client, prompts, engines) and must not reach
-  // another tenant. A regression here would be a cross-tenant data loss incident,
-  // not a bug, so it is asserted even though it is unchanged by this fix.
-  assert.strictEqual(db.state.ai_results.filter(r => r.client_id === 2).length, 1,
-    'another client\'s rows must never be inside the blast radius')
-  ok('foreign client row untouched')
-
-  assert.strictEqual(engineCalls(db), 4, 'and it recollects the full breadth')
-  assert.strictEqual(res.replaced, true)
+  assert.strictEqual(engineCalls(db), 4, 'and it still recollects the full breadth')
+  assert.strictEqual(res.replaced, true, 'the result still reports a manual force run')
   ok('4 engine calls re-enqueued, result reports replaced:true')
-
-  // The default is what carries this: a manual force refresh that passes no
-  // replaceExisting must still be destructive, or the button loses its meaning.
-  ok('default for trigger=manual + force=true is destructive (exercised above)')
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -311,7 +305,7 @@ console.log('\n3. the MONTHLY CAP still binds, and still survives a force refres
     assert.strictEqual(jobFor(db, 101).engines.includes('google_ai'), false,
       'a force refresh must not bypass the cap')
     const survivor = db.state.ai_results.find(r => r.llm === 'google_ai' && r.prompt_id === 101)
-    assert.ok(survivor, 'the capped row must survive the force-delete, it is the cap\'s evidence')
+    assert.ok(survivor, 'the capped row must survive a force refresh, it is the cap\'s evidence')
     assert.strictEqual(db.state._deleted.some(r => r.llm === 'google_ai'), false)
     ok('force refresh neither bypasses the cap nor deletes the row it reads')
   }
@@ -402,8 +396,9 @@ console.log('\n6. the DEFAULT fails toward keeping data')
   await (enqueueClientCollection(forced, {
     clientId: 1, force: true, replaceExisting: true, trigger: 'scheduled', createdBy: null,
   }))
-  assert.strictEqual(forced.state._deleted.length, 4, 'an explicit replaceExisting:true is honoured')
-  ok('explicit replaceExisting:true on a scheduled trigger still replaces')
+  assert.strictEqual(forced.state._deleted.length, 0, 'since 2026-12-15 no run deletes, even with replaceExisting:true')
+  assert.strictEqual(forced.state.ai_results.length, 4)
+  ok('explicit replaceExisting:true no longer deletes anything')
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -423,14 +418,14 @@ console.log('\n7. the scheduler call site is pinned in source')
     'the old conflating comment must be gone')
   ok('the "scheduled refresh = automated Force Refresh" line is gone')
 
-  // The delete must not sit inside the force branch any more.
+  // Since 2026-12-15 neither enqueue path nor the single-cell collector deletes
+  // ai_results rows (run 248 deleted a client's history with one click).
   const enq = fs.readFileSync(path.join(FN_DIR, '_enqueue.js'), 'utf8')
-  const deleteIdx = enq.indexOf(".from('ai_results')\n        .delete()")
-  assert.ok(deleteIdx > 0, 'expected the ai_results delete to still exist for the manual path')
-  const guard = enq.slice(0, deleteIdx)
-  assert.match(guard.slice(-600), /if \(replace\)/,
-    'the ai_results delete must be guarded by `replace`, not by `force`')
-  ok('the ai_results delete is guarded by `replace`')
+  const cp = fs.readFileSync(path.join(FN_DIR, 'collect-prompt.js'), 'utf8')
+  for (const [name, text] of [['_enqueue.js', enq], ['collect-prompt.js', cp]]) {
+    assert.doesNotMatch(text, /from\('ai_results'\)\s*\.delete\(\)/, `${name} must not delete ai_results rows`)
+  }
+  ok('no ai_results delete in _enqueue.js or collect-prompt.js')
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

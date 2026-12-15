@@ -54,6 +54,7 @@ const { isNoAnswerRow } = require('../../src/lib/aiVisibilityScore.ts')
 const { aggregateCompetitors, cleanCompetitorName, isLikelyCompanyName } = require('../../src/lib/competitorFilter.ts')
 const { buildFixResultMap, buildFixItems } = require('../../src/lib/fixItems.ts')
 const { readAllById } = require('../../src/lib/keysetRead.ts')
+const { dedupeDaily } = require('../../src/lib/dailyDedupe.ts')
 const { parseMetricKey, metricLabel, measureFix, evaluateFix, verdictCutoff, isOpenState } = require('../../src/lib/fixStates.ts')
 const { buildFixPrompt, formatDay } = require('../../src/lib/fixPrompt.ts')
 const { MARKETS } = require('../../src/lib/markets.ts')
@@ -277,7 +278,29 @@ async function scanResults(sb, cfg, clientId, fromIso, cols, extra = (q) => q) {
     lastId = data[data.length - 1].id
     if (rows.length >= cfg.scanCeiling || Date.now() - t0 > cfg.scanBudgetMs) { truncated = true; break }
   }
+  // A Force Refresh keeps earlier rows, so one day can hold two answers for a
+  // prompt and engine: count only the newest (src/lib/dailyDedupe.ts).
+  rows = dedupeDaily(rows)
   return { rows, truncated }
+}
+
+/**
+ * Engines with no answered check in the window that did run and fail there.
+ * They are reported as paused, not as a 0% mention rate (the 19 Nov to 12 Dec
+ * 2026 gap on ChatGPT, Perplexity and Grok). The words follow the ruling for
+ * paused engines (ed3cb07): no credits, quota, billing or error in viewer copy.
+ * Fail-open: a failed read reports nothing paused.
+ */
+const PAUSED_NOTE = 'Temporarily paused: no results in this window. Earlier results stay visible.'
+async function pausedInWindow(sb, clientId, fromIso, zeroEngines) {
+  if (zeroEngines.length === 0) return new Set()
+  try {
+    const { data, error } = await sb.from('ai_results').select('llm')
+      .eq('client_id', clientId).eq('status', 'error').gte('checked_at', fromIso)
+      .in('llm', zeroEngines).limit(1000)
+    if (error) return new Set()
+    return new Set((data || []).map((r) => r.llm))
+  } catch { return new Set() }
 }
 
 /** Active prompt ids of the client, keyset-paged by id, up to the ceiling (rule 4). */
@@ -395,12 +418,16 @@ async function toolVisibilitySummary(ctx, args) {
     }
   }
   const snapMentioned = Array.from(latest.values()).filter((r) => r.brand_mentioned === true).length
+  const paused = await pausedInWindow(sb, clientId, win.from, engines.filter((e) => per.get(e).s.checks === 0))
   return {
     client_id: clientId,
     generated_at: nowIso,
     window: { ...win, effective_from: effectiveFrom(win, raw, truncated) },
     overall: finishStats(overall, overallPos),
-    by_engine: engines.map((e) => ({ engine: e, label: ENGINE_LABELS[e] || e, ...finishStats(per.get(e).s, per.get(e).pos) })),
+    by_engine: engines.map((e) => ({
+      engine: e, label: ENGINE_LABELS[e] || e, ...finishStats(per.get(e).s, per.get(e).pos),
+      ...(paused.has(e) ? { status: 'paused', note: PAUSED_NOTE } : {}),
+    })),
     latest_snapshot: { pairs: latest.size, mentioned: snapMentioned, mention_rate: rate(snapMentioned, latest.size) },
     rows_scanned: raw.length,
     truncated,

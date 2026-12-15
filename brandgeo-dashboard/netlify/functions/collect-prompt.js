@@ -274,20 +274,11 @@ exports.handler = withObservability('collect-prompt', async (event) => {
   let toRun
 
   if (force) {
-    // On force, only delete rows for the engines we're about to re-run — never a
-    // capped engine that already ran this week (excluded from delete AND run).
-    const enginesForDelete = allowed.filter(e => !cappedNow(e))
-    if (enginesForDelete.length > 0) {
-      const { error: delErr } = await supabase
-        .from('ai_results')
-        .delete()
-        .eq('prompt_id', prompt_id)
-        .eq('client_id', client_id)
-        .in('llm', enginesForDelete)
-      if (delErr) console.error('[Delete] failed:', delErr.message)
-      else console.log('[Delete] cleared', enginesForDelete.join(', '), 'for prompt', prompt_id)
-    }
-    toRun = enginesForDelete
+    // On force, re-run every allowed engine except a capped one that already ran
+    // inside its window. Earlier rows are KEPT (2026-12-15): history reads keep
+    // the newest answer per prompt, engine and UTC day (src/lib/dailyDedupe.ts), and
+    // the latest-answer layer takes the newest row per cell.
+    toRun = allowed.filter(e => !cappedNow(e))
   } else {
     const monthStart = new Date()
     monthStart.setDate(1); monthStart.setHours(0, 0, 0, 0)

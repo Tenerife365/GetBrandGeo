@@ -102,7 +102,7 @@ db.seed('ai_results', [
   r({ id: 1, client_id: 1, prompt_id: 1, llm: 'gemini', brand_mentioned: true, brand_position: 2, sentiment: 'positive', competitors_mentioned: JSON.stringify([{ name: 'Beta Corp', pos: 1 }, { name: 'Gamma Ltd', pos: 99 }]), checked_at: daysAgo(1) }),
   r({ id: 2, client_id: 1, prompt_id: 1, llm: 'claude', brand_mentioned: false, sentiment: 'none', competitors_mentioned: JSON.stringify(['Beta Corp']), checked_at: daysAgo(1) }),
   r({ id: 3, client_id: 1, prompt_id: 2, llm: 'gemini', brand_mentioned: true, brand_position: 1, sentiment: 'negative', checked_at: daysAgo(2) }),
-  r({ id: 4, client_id: 1, prompt_id: 2, llm: 'gemini', brand_mentioned: false, response_snippet: '[no_ai_overview] nothing rendered', checked_at: daysAgo(2) }),
+  r({ id: 4, client_id: 1, prompt_id: 2, llm: 'gemini', brand_mentioned: false, response_snippet: '[no_ai_overview] nothing rendered', checked_at: daysAgo(3) }), // a day apart from row 3: same-day pairs collapse to the newest (dailyDedupe.ts),
   r({ id: 5, client_id: 1, prompt_id: 1, llm: 'gemini', status: 'error', brand_mentioned: true, brand_position: 1, sentiment: 'positive', competitors_mentioned: JSON.stringify(['ErrorCo Inc']), response_snippet: 'ERRORROW', checked_at: daysAgo(1) }),
   r({ id: 6, client_id: 1, prompt_id: 1, llm: 'grok', brand_mentioned: true, brand_position: 1, sentiment: 'positive', competitors_mentioned: JSON.stringify(['GrokOnly Ltd']), response_snippet: 'GROKROW', checked_at: daysAgo(1) }),
   r({ id: 7, client_id: 1, prompt_id: 4, llm: 'gemini', brand_mentioned: true, brand_position: 3, sentiment: 'positive', competitors_mentioned: JSON.stringify(['Retired Co']), checked_at: daysAgo(3) }),

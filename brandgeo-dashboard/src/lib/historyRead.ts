@@ -5,9 +5,12 @@
  * Keyset-paged through readAllById so the 1,000-row PostgREST cap cannot cut a
  * trend short. Error rows are always excluded; no-answer rows are the caller's
  * to drop (isNoAnswerRow). Rows come back newest first (compareNewestFirst).
+ * Only the newest answer per prompt, engine and UTC day is kept (dailyDedupe.ts):
+ * a Force Refresh keeps earlier rows, so a day can hold two answers.
  */
 import { readAllById } from './keysetRead'
 import { compareNewestFirst } from './metrics'
+import { dedupeDaily } from './dailyDedupe'
 
 // Only what the builder needs: select, eq, neq, gte.
 interface HistoryQuery {
@@ -42,5 +45,5 @@ export async function readResultHistory<Row extends { id: number; checked_at: st
     if (opts.sinceIso) q = q.gte('checked_at', opts.sinceIso)
     return q
   })
-  return { rows: res.rows.slice().sort(compareNewestFirst), truncated: res.truncated, error: res.error }
+  return { rows: dedupeDaily(res.rows.slice().sort(compareNewestFirst)), truncated: res.truncated, error: res.error }
 }
