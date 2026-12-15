@@ -211,6 +211,39 @@ def check_data_run(slug, d, web=WEB):
     return True, f
 
 
+def check_hub(slugs, web=WEB):
+    """The data hub lists exactly the geo pages on disk, each link resolves to a file, and it equals its generator."""
+    import gen_data_hub as H
+    path = os.path.join(web, H.NAME)
+    if not os.path.exists(path):
+        return ["hub: " + H.NAME + " is missing"], []
+    with open(path, encoding="utf-8") as fh:
+        t = fh.read().replace("\r\n", "\n")
+    f, info = [], []
+    links = set(re.findall(r'href="/(ai-visibility-for-[a-z\-]+)\.html"', t))
+    if links != set(slugs):
+        f.append(f"hub: links differ from the pages on disk: missing {sorted(set(slugs) - links)[:3]}, extra {sorted(links - set(slugs))[:3]}")
+    for l in sorted(links):
+        if not os.path.exists(os.path.join(web, l + ".html")):
+            f.append(f"hub: {l}.html does not exist")
+    info.append(f"INFO: hub lists {len(links)} geo page links, all resolving to files in the web folder" if not f else "")
+    if t != H.render().replace("\r\n", "\n"):
+        f.append("hub: page differs from what gen_data_hub.py renders from the json")
+    for needle in ("<time datetime=", "<table"):
+        if needle not in t:
+            f.append(f"hub: lacks {needle}")
+    for name, why in (("ai-visibility-index-2026-07.html", "the Index page"), ("index.html", "the home footer")):
+        with open(os.path.join(web, name), encoding="utf-8") as fh:
+            if 'href="/' + H.NAME + '"' not in fh.read():
+                f.append(f"hub: {why} does not link to it")
+    with open(os.path.join(web, "blog.html"), encoding="utf-8") as fh:
+        if H.NAME in fh.read():
+            f.append("hub: blog.html links to it (held until the structural window)")
+    back = [s for s in slugs if H.NAME in open(os.path.join(web, s + ".html"), encoding="utf-8").read()]
+    info.append(f"INFO: {len(back)} of {len(slugs)} geo pages link back to the hub (the 37 pages get no back link until the structural window)")
+    return f, [i for i in info if i]
+
+
 def self_test():
     """The gate must refuse a fake 38th slug and accept it only behind a filled gate."""
     base = {"batches": [{"id": 0, "slugs": ["ai-visibility-for-a"], "went_live_on": "2026-07-25",
@@ -290,6 +323,9 @@ def main():
             with_sec.append(s)
         fails += f
     lines.append(f"INFO: data-run section rendered on {len(with_sec)} page(s): {', '.join(with_sec) or 'none'}")
+    hf, hi = check_hub(slugs, a.web)
+    fails += hf
+    lines += hi
     # gate
     if os.path.exists(a.gate):
         with open(a.gate, encoding="utf-8") as fh:
@@ -300,7 +336,7 @@ def main():
         on_batch = sum(len(b.get("slugs", [])) for b in gate.get("batches", []))
         lines.append(f"INFO: batch-gate.json lists {on_batch} slug(s) in {len(gate.get('batches', []))} batch(es); {'gate clear' if not gf else str(len(gf)) + ' gate failure(s)'}")
     else:
-        lines.append("INFO: no scripts/batch-gate.json yet (added by GBG-GEO-18); the batch gate is not checked")
+        fails.append(f"gate: {a.gate} is missing; the batch gate cannot be skipped")
     if a.self_test:
         ok, out = self_test()
         lines += out
