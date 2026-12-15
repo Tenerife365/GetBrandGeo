@@ -1,0 +1,177 @@
+{
+  "checked_on": "2026-12-15",
+  "method": "How we checked: each source below was read on the competitor's own public page, with no login, no trial and no form. Not published, or not stated, means we did not find it on that page on the read date. A competitor price the competitor does not publish would appear only as a linked third-party estimate; otherwise it is removed. Where an archive.org copy already existed, its link follows the source; the copy shows the page on its own date, not the read date.",
+  "sources": {
+    "b24home": {"label": "Brand24 home page", "url": "https://brand24.com/", "archive": ["2026-11-24", "https://web.archive.org/web/20261124124738/https://brand24.com/"]},
+    "b24prices": {"label": "Brand24 pricing", "url": "https://brand24.com/prices/", "archive": ["2026-12-06", "https://web.archive.org/web/20261206162155/https://brand24.com/prices/"]},
+    "b24ai": {"label": "Brand24 AI Visibility", "url": "https://brand24.com/ai-visibility/", "archive": ["2026-11-26", "https://web.archive.org/web/20261126225100/https://brand24.com/ai-visibility/"]},
+    "cbprice": {"label": "Chatbeat pricing", "url": "https://chatbeat.com/pricing", "archive": ["2026-11-22", "https://web.archive.org/web/20261122040147/https://chatbeat.com/pricing"]},
+    "ahbr": {"label": "Ahrefs Brand Radar", "url": "https://ahrefs.com/brand-radar", "archive": ["2026-12-14", "https://web.archive.org/web/20261214062436/https://ahrefs.com/brand-radar/"]},
+    "ahprice": {"label": "Ahrefs pricing", "url": "https://ahrefs.com/pricing", "archive": ["2026-12-15", "https://web.archive.org/web/20261215163234/https://ahrefs.com/pricing"]},
+    "ahfaq": {"label": "Ahrefs FAQ", "url": "https://ahrefs.com/faq", "archive": ["2026-12-08", "https://web.archive.org/web/20261208122952/https://ahrefs.com/faq"]},
+    "ahhelp": {"label": "Ahrefs help center", "url": "https://help.ahrefs.com/en/articles/11064852-what-is-brand-radar-and-how-to-use-it", "archive": ["2026-12-14", "https://web.archive.org/web/20261214225458/https://help.ahrefs.com/en/articles/11064852-what-is-brand-radar-and-how-to-use-it"]},
+    "ahlog": {"label": "Ahrefs changelog", "url": "https://ahrefs.com/blog/new-features/", "archive": ["2026-10-27", "https://web.archive.org/web/20261027140943/https://ahrefs.com/blog/new-features/"]},
+    "techr": {"label": "TechRadar Pro review", "url": "https://www.techradar.com/pro/ahrefs-brand-radar-review", "archive": ["2026-11-19", "https://web.archive.org/web/20261119080841/https://www.techradar.com/pro/ahrefs-brand-radar-review"]},
+    "cdprice": {"label": "Conductor pricing", "url": "https://www.conductor.com/pricing/", "archive": ["2026-12-14", "https://web.archive.org/web/20261214194536/https://www.conductor.com/pricing/"]},
+    "cdplat": {"label": "Conductor platform", "url": "https://www.conductor.com/platform/", "archive": ["2026-12-14", "https://web.archive.org/web/20261214024759/https://www.conductor.com/platform/"]},
+    "cdai": {"label": "Conductor AI Search Performance", "url": "https://www.conductor.com/platform/features/ai-search-performance/", "archive": ["2026-11-22", "https://web.archive.org/web/20261122040148/https://www.conductor.com/platform/features/ai-search-performance/"]},
+    "cdent": {"label": "Conductor enterprise", "url": "https://www.conductor.com/why-conductor/enterprise/", "archive": ["2026-12-14", "https://web.archive.org/web/20261214131009/https://www.conductor.com/why-conductor/enterprise/"]},
+    "gdprice": {"label": "Goodie pricing", "url": "https://higoodie.com/pricing", "archive": ["2026-12-14", "https://web.archive.org/web/20261214210031/https://higoodie.com/pricing/"]},
+    "gdmodels": {"label": "Goodie models", "url": "https://higoodie.com/models"},
+    "gdfeat": {"label": "Goodie features", "url": "https://higoodie.com/features", "archive": ["2026-12-08", "https://web.archive.org/web/20261208023419/https://higoodie.com/features/"]},
+    "gdag": {"label": "Goodie agency pricing", "url": "https://higoodie.com/pricing/agencies", "archive": ["2026-12-02", "https://web.archive.org/web/20261202132625/https://higoodie.com/pricing/agencies/"]},
+    "sevis": {"label": "SE Visible", "url": "https://visible.seranking.com/", "archive": ["2026-12-04", "https://web.archive.org/web/20261204232334/https://visible.seranking.com/"]},
+    "bedge": {"label": "BrightEdge", "url": "https://www.brightedge.com/", "archive": ["2026-12-15", "https://web.archive.org/web/20261215031328/https://www.brightedge.com/"]},
+    "seom": {"label": "SEOmonitor", "url": "https://seomonitor.com/", "archive": ["2026-08-11", "https://web.archive.org/web/20260811173051/https://www.seomonitor.com/"]},
+    "brank": {"label": "BrandRank.AI", "url": "https://brandrank.ai/", "archive": ["2026-12-07", "https://web.archive.org/web/20261207092107/https://www.brandrank.ai/"]},
+    "gauge": {"label": "Gauge", "url": "https://withgauge.com/", "archive": ["2026-12-12", "https://web.archive.org/web/20261212165654/https://www.withgauge.com/"]},
+    "pepper": {"label": "Pepper", "url": "https://pepper.inc/", "archive": ["2026-11-17", "https://web.archive.org/web/20261117101047/https://www.pepper.inc/"]}
+  },
+  "pages": {
+    "brandgeo-vs-brand24.html": {
+      "llms": "Read on 15 December 2026 on Brand24's and Chatbeat's own pages: Brand24 Individual $199 a month billed yearly; Chatbeat Essential $99 a month for 30 prompts; Brand24's AI Visibility page names ChatGPT, Gemini, Perplexity, Claude, DeepSeek and Grok for Chatbeat. Sources are linked on the page.",
+      "rows": [
+        {"id": "b24-tracks", "fact": "Brand24: what it tracks", "src": ["b24home"], "state": "Social media, news, blogs, forums, reviews and other public sources; the home page cites 25,000,000 online sources and 108 languages", "cells": [{"t": 0, "label": "What it tracks", "col": 2, "text": "Social media, news, blogs, forums, reviews and other public sources; the home page cites 25,000,000 online sources and 108 languages"}]},
+        {"id": "b24-module", "fact": "Brand24: AI Visibility module", "src": ["b24prices"], "state": "Listed on the pricing page in its comparison table and in the Enterprise feature list; the page names no engines for it", "cells": [{"t": 0, "label": "AI engines", "col": 2, "text": "Its pricing page lists an AI Visibility module but names no engines for it"}]},
+        {"id": "b24-entry", "fact": "Brand24: entry price", "src": ["b24prices"], "state": "Individual $199/mo billed yearly, $249 billed monthly (3 keywords, 2,000 mentions a month)", "cells": [{"t": 0, "label": "Entry price", "col": 2, "text": "Individual $199/mo billed yearly, $249 billed monthly (3 keywords, 2,000 mentions a month)"}]},
+        {"id": "b24-tiers", "fact": "Brand24: higher tiers", "src": ["b24prices"], "state": "Team $299, Pro $399, Business $599/mo billed yearly; Enterprise from $1,499/mo billed annually", "cells": [{"t": 0, "label": "Higher tiers", "col": 2, "text": "Team $299, Pro $399, Business $599/mo billed yearly; Enterprise from $1,499/mo billed annually"}]},
+        {"id": "b24-refresh", "fact": "Brand24: refresh", "src": ["b24prices"], "state": "Every 12 hours (Individual), every hour (Team), real time (Pro and up)", "cells": [{"t": 0, "label": "Refresh", "col": 2, "text": "Every 12 hours (Individual), every hour (Team), real time (Pro and up)"}]},
+        {"id": "b24-dfy", "fact": "Brand24: done for you", "src": ["b24prices"], "state": "Not listed as a plan; the pricing page lists a Client Success Lead on Business and dedicated consulting on Enterprise", "cells": [{"t": 0, "label": "Done for you", "col": 2, "text": "Not listed as a plan; the pricing page lists a Client Success Lead on Business and dedicated consulting on Enterprise"}]},
+        {"id": "b24-gaps", "fact": "Brand24: fixing the gaps", "src": ["b24prices"], "state": "Not stated on the home, pricing or AI Visibility pages we read", "cells": [{"t": 0, "label": "Fixing the gaps", "col": 2, "text": "Not stated on the home, pricing or AI Visibility pages we read"}]},
+        {"id": "b24-trial", "fact": "Brand24: free trial", "src": ["b24prices"], "state": "14 day free trial; the pricing FAQ says no credit card is required", "cells": [{"t": 0, "label": "Start without paying", "col": 2, "text": "14 day free trial, no card"}]},
+        {"id": "cb-tracks", "fact": "Chatbeat: what it tracks", "src": ["b24ai"], "state": "How often and how favourably a brand appears in answers from AI assistants (Brand24's description)", "cells": [{"t": 0, "label": "What it tracks", "col": 3, "text": "How often and how favourably a brand appears in answers from AI assistants, per Brand24's description"}]},
+        {"id": "cb-engines", "fact": "Chatbeat: engines", "src": ["b24ai", "cbprice"], "state": "Brand24's AI Visibility page names ChatGPT, Gemini, Perplexity, Claude, DeepSeek and Grok, with new models added as they gain adoption; Chatbeat's pricing page shows logos only, and its two plan tables give different model counts for Essential (8 and 3)", "cells": [{"t": 0, "label": "AI engines", "col": 3, "text": "ChatGPT, Gemini, Perplexity, Claude, DeepSeek and Grok, per Brand24's AI Visibility page; Chatbeat's pricing page names none"}]},
+        {"id": "cb-entry", "fact": "Chatbeat: entry price", "src": ["cbprice"], "state": "Essential $99/mo (30 prompts, 1 project, 2 seats)", "cells": [{"t": 0, "label": "Entry price", "col": 3, "text": "Essential $99/mo (30 prompts, 1 project)"}]},
+        {"id": "cb-tiers", "fact": "Chatbeat: higher tiers", "src": ["cbprice"], "state": "Business $599/mo (300 prompts); Enterprise custom, billed annually; the Advanced price differs between the page's two tables ($249 and $299)", "cells": [{"t": 0, "label": "Higher tiers", "col": 3, "text": "Business $599/mo (300 prompts); Enterprise custom, billed annually; Advanced shows $249 in one table and $299 in the other"}]},
+        {"id": "cb-refresh", "fact": "Chatbeat: refresh", "src": ["cbprice"], "state": "A daily refresh is listed on every plan", "cells": [{"t": 0, "label": "Refresh", "col": 3, "text": "A daily refresh is listed on every plan"}]},
+        {"id": "cb-dfy", "fact": "Chatbeat: done for you", "src": ["cbprice"], "state": "Not listed as a plan; Business and Enterprise list a dedicated project manager", "cells": [{"t": 0, "label": "Done for you", "col": 3, "text": "Not listed as a plan; Business and Enterprise list a dedicated project manager"}]},
+        {"id": "cb-gaps", "fact": "Chatbeat: fixing the gaps", "src": ["cbprice"], "state": "AI sources analytics and competition benchmarks are listed on Essential", "cells": [{"t": 0, "label": "Fixing the gaps", "col": 3, "text": "AI sources analytics and competition benchmarks are listed on Essential"}]},
+        {"id": "cb-trial", "fact": "Chatbeat: free trial", "src": ["cbprice"], "state": "A free 14 day trial with no card in the plan section; the FAQ says 10 days", "cells": [{"t": 0, "label": "Start without paying", "col": 3, "text": "Free trial, no card: 14 days in the plan section, 10 days in the FAQ"}]}
+      ]
+    },
+    "brandgeo-vs-ahrefs-brand-radar.html": {
+      "llms": "Read on 15 December 2026 on Ahrefs' own pages: Brand Radar custom prompt packages $50, $100 or $250 a month, sold without an Ahrefs subscription; one AI platform index $199 a month, all platforms $699 a month; Claude uses 8 checks per update. Sources are linked on the page.",
+      "rows": [
+        {"id": "ah-custom", "fact": "Ahrefs: custom prompt packages", "src": ["ahhelp", "ahfaq"], "state": "Basic $50, Growth $100, Scale $250 a month, with 2,500, 7,000 or 25,000 checks and overage of $0.020, $0.015 or $0.010 a check; sold standalone, no Ahrefs subscription required", "cells": [
+          {"t": 0, "label": "Custom prompts", "col": 1, "text": "$50, $100 or $250 a month"},
+          {"t": 0, "label": "Custom prompts", "col": 2, "text": "2,500, 7,000 or 25,000 checks a month; overage $0.020, $0.015 or $0.010 per check"},
+          {"t": 0, "label": "Custom prompts", "col": 3, "text": "No, sold standalone from $50 a month"},
+          {"t": 1, "label": "Entry price", "col": 2, "text": "Custom prompt package from $50/mo, no Ahrefs subscription required"}]},
+        {"id": "ah-one", "fact": "Ahrefs: one AI platform index", "src": ["ahhelp"], "state": "$199 a month per AI platform index; needs the Brand Radar AI add-on on a paid Ahrefs plan", "cells": [
+          {"t": 0, "label": "One AI platform index", "col": 1, "text": "$199 a month"}]},
+        {"id": "ah-all", "fact": "Ahrefs: all AI platform indexes", "src": ["ahhelp"], "state": "$699 a month, including 2,500 custom prompt checks a month; needs the Brand Radar AI add-on on a paid Ahrefs plan", "cells": [
+          {"t": 0, "label": "All AI platform indexes", "col": 1, "text": "$699 a month"},
+          {"t": 1, "label": "AI index pricing", "col": 2, "text": "$199/mo for one AI platform index, or $699/mo for all platforms (including 2,500 custom prompt checks a month), on a paid Ahrefs plan"}]},
+        {"id": "ah-eur", "fact": "Ahrefs: prices shown in euros", "src": ["ahprice"], "state": "Brand Radar AI add-on from EUR 179 a month; custom packages EUR 46.7, EUR 93 and EUR 234; base plans Starter EUR 27, Lite EUR 119, Standard EUR 229, Advanced EUR 419; excluding tax; annual billing saves up to 17%", "cells": []},
+        {"id": "ah-checks", "fact": "Ahrefs: how checks are counted", "src": ["ahprice", "ahbr"], "state": "One prompt on one platform in one location uses 1 check; Claude consumes 8 checks per update", "cells": []},
+        {"id": "ah-allow", "fact": "Ahrefs: allowances on paid Ahrefs plans", "src": ["ahbr"], "state": "Lite 150 checks and 5 prompts, Standard 300 and 10, Advanced 600 and 20, Enterprise from 2,500 checks and 83 prompts", "cells": []},
+        {"id": "ah-db", "fact": "Ahrefs: prompt database and refresh", "src": ["ahbr"], "state": "623 million+ prompts, taken from Ahrefs' keyword database and expanded through People Also Ask and semantic fanout; index questions re-tested monthly; 90 day reporting window; the page says used by 3,000+ companies and offers a free AI visibility preview", "cells": []},
+        {"id": "ah-engines", "fact": "Ahrefs: engines", "src": ["ahbr", "ahhelp"], "state": "Brand Radar page: AI Overviews, AI Mode, ChatGPT, Gemini and Perplexity, with Claude available. Help center: Copilot listed; Claude for custom prompts only; Grok listed, but Ahrefs says it is temporarily unable to gather new data", "cells": [
+          {"t": 1, "label": "Engine coverage (standard)", "col": 2, "text": "AI Overviews, AI Mode, ChatGPT, Gemini and Perplexity indexes; Copilot listed; Claude for custom prompts only (8 checks per update); Grok listed, but Ahrefs says it is temporarily unable to gather new data"}]},
+        {"id": "ah-dfy", "fact": "Ahrefs: done for you", "src": ["ahbr", "ahprice", "ahfaq"], "state": "No managed service stated on the Brand Radar page, the pricing page or the FAQ", "cells": [
+          {"t": 1, "label": "Done-for-you option", "col": 2, "text": "Self-serve software; no done-for-you service stated on the Brand Radar page, pricing page or FAQ"}]},
+        {"id": "ah-sent", "fact": "Ahrefs: sentiment", "src": ["ahfaq", "ahlog"], "state": "The FAQ describes sentiment analysis of how AI responses reference a brand; the changelog dates it 15 October", "cells": [
+          {"t": 1, "label": "Sentiment", "col": 2, "text": "Yes, added October 15, 2026"}]},
+        {"id": "ah-stand", "fact": "Ahrefs: standalone or not", "src": ["ahfaq", "ahhelp"], "state": "Custom prompts are sold standalone; the AI indexes need a paid Ahrefs plan plus the Brand Radar AI add-on", "cells": [
+          {"t": 1, "label": "Standalone product", "col": 2, "text": "Partly: custom prompts are sold standalone; the AI indexes need a paid Ahrefs plan plus the Brand Radar AI add-on"}]},
+        {"id": "ah-chan", "fact": "Ahrefs: emerging channels", "src": ["ahfaq"], "state": "YouTube, Reddit and TikTok tracked as beta Emerging Channels; Reddit and TikTok free on Lite or higher plans", "cells": []},
+        {"id": "ah-log", "fact": "Ahrefs: 2026 additions", "src": ["ahlog"], "state": "Claude 13 July, entity extraction 21 August, intent and funnel stage 7 October, sentiment 15 October, prompt topic categories 29 October", "cells": []},
+        {"id": "ah-tr", "fact": "TechRadar Pro review", "src": ["techr"], "state": "Published 19 October 2026; says Brand Radar is useful for investigating competitor visibility in AI answers and cited sources, that the full index costs $699 a month, and that some findings need checking by hand", "cells": []},
+        {"id": "se-vis", "fact": "SE Visible: price, trial and engines", "src": ["sevis"], "state": "Basic from EUR 64 a month (EUR 80 shown beside it), annual billing saves 20%; 14 day free trial; ChatGPT, Gemini, AI Mode, AI Overview and Copilot on Basic and Core, Claude on Agency; API on all plans", "cells": [
+          {"t": 2, "label": "SE Visible", "col": 2, "text": "ChatGPT, Gemini, Google AI Mode, Google AI Overviews and Copilot; Claude on the Agency plan"},
+          {"t": 2, "label": "SE Visible", "col": 3, "text": "From EUR 64 a month, EUR 80 shown beside it; annual billing saves 20%"}]},
+        {"id": "be-ho", "fact": "BrightEdge: price and engines", "src": ["bedge"], "state": "No price on its home page, only a request a demo button; names Google Search, AI Overviews, ChatGPT and Perplexity; AI products named AI Hyper Cube and Agent Edge", "cells": [
+          {"t": 2, "label": "BrightEdge", "col": 2, "text": "Google AI Overviews, ChatGPT, Perplexity"},
+          {"t": 2, "label": "BrightEdge", "col": 3, "text": "No price shown on its homepage"}]}
+      ]
+    },
+    "brandgeo-vs-conductor.html": {
+      "llms": "Read on 15 December 2026 on Conductor's own pages: no dollar prices; Essentials, Growth and Enterprise tiers with stated limits (Essentials 500 tracked keywords, Growth 5,000); Essentials has a Try for Free button, Growth a demo, Enterprise sales; its AI Search Performance page names ChatGPT, Perplexity and Google AI Overviews and gives no engine count. Sources are linked on the page.",
+      "rows": [
+        {"id": "cd-price", "fact": "Conductor: published pricing", "src": ["cdprice"], "state": "No dollar prices; pricing is usage-based and the page says it is not built around seats; Enterprise is custom quoted", "cells": [
+          {"t": 0, "label": "Published pricing", "col": 2, "text": "No dollar prices. Pricing is usage-based, and the page says it is not built around the seats you buy; Enterprise is custom quoted"},
+          {"t": 0, "label": "Seats", "col": 2, "text": "No seat count stated on its pricing page; pricing is not built around seats"}]},
+        {"id": "cd-ess", "fact": "Conductor: Essentials tier", "src": ["cdprice"], "state": "500 tracked keywords, 1,000 pages analyzed, 100,000 pages monitored, 60 Writing Assistant drafts a year, 3 tracked websites; no public price", "cells": [
+          {"t": 0, "label": "Entry tier", "col": 2, "text": "Essentials: 500 tracked keywords, 1,000 pages analyzed, 100,000 monitored pages, 60 Writing Assistant drafts a year; no public price"}]},
+        {"id": "cd-gro", "fact": "Conductor: Growth tier", "src": ["cdprice"], "state": "5,000 keywords, 25,000 pages analyzed, 500,000 monitored pages, 180 drafts and 2,500 AI Search Credits a year; no public price", "cells": [
+          {"t": 0, "label": "Mid tier", "col": 2, "text": "Growth: 5,000 keywords, 25,000 pages analyzed, 500,000 monitored pages, 180 drafts and 2,500 AI Search Credits a year; no public price"}]},
+        {"id": "cd-ent", "fact": "Conductor: Enterprise tier", "src": ["cdprice"], "state": "60,000+ keywords, 125,000+ pages analyzed, 2,500+ AI Search Credits a year, 24/7 monitoring for websites of any size; contact sales. The page shows 600 drafts a year in its highlights and Custom in its table", "cells": [
+          {"t": 0, "label": "Top / enterprise tier", "col": 2, "text": "Enterprise: 60,000+ keywords, 125,000+ pages analyzed, 2,500+ AI Search Credits a year, monitoring for sites of any size; custom quote"}]},
+        {"id": "cd-buy", "fact": "Conductor: how you buy", "src": ["cdprice", "cdplat"], "state": "Essentials has a Try for Free button; Growth shows Request a Demo; Enterprise shows Contact Sales; the platform page says Try Conductor free for 3 weeks", "cells": [
+          {"t": 0, "label": "How you buy it", "col": 2, "text": "Essentials has a Try for Free button, and the platform page offers a free trial of 3 weeks. Growth goes through a demo, Enterprise through sales"}]},
+        {"id": "cd-dfy", "fact": "Conductor: done for you", "src": ["cdprice", "cdent"], "state": "No managed service described on the pricing page; the enterprise page lists 1:1 training from customer success managers, expert-led onboarding and professional services", "cells": [
+          {"t": 0, "label": "Done-for-you option", "col": 2, "text": "A managed service is not described on its pricing page. Its enterprise page lists 1:1 training, expert-led onboarding and professional services"}]},
+        {"id": "cd-eng", "fact": "Conductor: engines", "src": ["cdai", "cdplat"], "state": "The AI Search Performance page names ChatGPT, Perplexity and Google AI Overviews and says coverage includes more, with no count; the free AI Visibility tool on the platform page names ChatGPT, Perplexity and Gemini", "cells": [
+          {"t": 0, "label": "Engine coverage", "col": 2, "text": "Its AI Search Performance page names ChatGPT, Perplexity and Google AI Overviews and says coverage includes more, with no count; its free AI Visibility tool names ChatGPT, Perplexity and Gemini"}]},
+        {"id": "cd-scope", "fact": "Conductor: product scope", "src": ["cdplat"], "state": "Conductor Intelligence, Creator, Monitoring and AgentStack; the page names an MCP Server and a Data API", "cells": [
+          {"t": 0, "label": "Product scope", "col": 2, "text": "Suite: Conductor Intelligence, Creator, AgentStack and Monitoring; the platform page names an MCP Server and a Data API"}]},
+        {"id": "cd-cust", "fact": "Conductor: customers and security", "src": ["cdent"], "state": "Testimonials from BambooHR, Parker Hannifin, Brother USA and POOLCORP; SOC 2 Type 1 and Type 2, ISO 27001 and ISO 42001", "cells": []},
+        {"id": "ov-pepper", "fact": "Pepper", "src": ["pepper"], "state": "The home page says 250+ industry leaders trust Pepper, and that visibility is measured daily across ChatGPT, Perplexity, Gemini, Claude, Microsoft Copilot and AI overviews", "cells": []},
+        {"id": "ov-seom", "fact": "SEOmonitor", "src": ["seom"], "state": "AI Search Tracking described as ChatGPT, Claude, Gemini and Perplexity, weekly or daily, with daily ChatGPT a paid add-on; daily AI Overview brand detection; a free index for the UK and Romanian markets", "cells": []},
+        {"id": "ov-bedge", "fact": "BrightEdge", "src": ["bedge"], "state": "Describes one platform across Google Search, AI Overviews, ChatGPT and Perplexity; no price on its home page", "cells": []},
+        {"id": "ov-brank", "fact": "BrandRank.AI", "src": ["brank"], "state": "Tracks must-win prompts daily across seven engines: ChatGPT, Gemini, Perplexity, Grok, Claude, Meta AI and DeepSeek", "cells": []},
+        {"id": "ov-gauge", "fact": "Gauge", "src": ["gauge"], "state": "Describes an agent-led growth platform for AI search visibility, agent preference and agent experience; names ChatGPT, Gemini, Claude and Perplexity", "cells": []}
+      ]
+    },
+    "brandgeo-vs-goodie.html": {
+      "llms": "Read on 15 December 2026 on Goodie AI's own pages: Core $295 a month billed annually with a 7 day trial, Pro $999 a month, Enterprise custom; Core tracks 5 engines, Pro 8, Enterprise up to 14; its models page names 14 engines. Sources are linked on the page.",
+      "rows": [
+        {"id": "gd-price", "fact": "Goodie: plan prices", "src": ["gdprice"], "state": "Core $295 a month billed annually; Pro $999 a month; Enterprise a custom quote after a demo", "cells": [
+          {"t": 0, "label": "Price", "col": 1, "text": "$295/mo billed annually"},
+          {"t": 0, "label": "Price", "col": 2, "text": "$999/mo"},
+          {"t": 0, "label": "Price", "col": 3, "text": "Custom quote"},
+          {"t": 1, "label": "Entry price", "col": 2, "text": "Core $295/mo billed annually, self-serve, 7 day free trial (card at sign up)"},
+          {"t": 1, "label": "Mid tier", "col": 2, "text": "Pro $999/mo (8 engines, 250 prompts); the free trial covers Core, not Pro"},
+          {"t": 1, "label": "Top self-serve tier", "col": 2, "text": "Core is the plan with a free trial; Enterprise starts with a demo"},
+          {"t": 1, "label": "Pricing transparency", "col": 2, "text": "Core and Pro prices published; Enterprise is a custom quote after a demo"}]},
+        {"id": "gd-trial", "fact": "Goodie: free trial", "src": ["gdprice"], "state": "7 days free on Core only; a card is added at sign up and not charged during the trial; Pro and Enterprise start with a demo", "cells": [
+          {"t": 0, "label": "How you start", "col": 1, "text": "Self-serve, 7 day free trial, card at sign up"},
+          {"t": 0, "label": "How you start", "col": 2, "text": "The free trial covers Core, not Pro"},
+          {"t": 0, "label": "How you start", "col": 3, "text": "Demo"},
+          {"t": 2, "label": "Free start", "col": 1, "text": "7 day trial on Core, card at sign up"}]},
+        {"id": "gd-eng", "fact": "Goodie: engines per plan", "src": ["gdprice"], "state": "Core 5 (ChatGPT, AI Overview, Perplexity, AI Mode, Microsoft Copilot); Pro 8 (adds Gemini, Alexa, Sparky); Enterprise up to 14, with 13 named in the plan table, including Claude, Meta AI, DeepSeek, Grok and Muse", "cells": [
+          {"t": 0, "label": "Engines tracked", "col": 1, "text": "5: ChatGPT, AI Overview, Perplexity, AI Mode, Copilot"},
+          {"t": 0, "label": "Engines tracked", "col": 2, "text": "8: Core's five plus Gemini, Alexa, Sparky"},
+          {"t": 0, "label": "Engines tracked", "col": 3, "text": "Up to 14; 13 named in the plan table, including Claude, Meta AI, DeepSeek, Grok and Muse"},
+          {"t": 1, "label": "Engine coverage", "col": 2, "text": "Up to 14 engines; Core tracks 5 (ChatGPT, AI Overview, Perplexity, AI Mode, Copilot), Pro 8, Enterprise up to 14, including Claude, Meta AI, DeepSeek and Grok"},
+          {"t": 2, "label": "Engines", "col": 1, "text": "5 on Core, 8 on Pro, up to 14 on Enterprise"}]},
+        {"id": "gd-models", "fact": "Goodie: models page", "src": ["gdmodels"], "state": "14 engines named: Claude, ChatGPT, Gemini, AI Overview, Meta AI, Grok, AI Mode, Alexa for Shopping, Perplexity, Copilot, Sparky, Muse, Instinct and DeepSeek", "cells": []},
+        {"id": "gd-scope", "fact": "Goodie: prompts, brands, countries, collection", "src": ["gdprice"], "state": "Prompts 110, 250, tailored (500+ in the plan table); brands 1, 1, 1+; countries and languages 2 and 2, 5 and 5, 8+ and 8+; data collection daily on all three plans", "cells": [
+          {"t": 0, "label": "Prompts", "col": 1, "text": "110"},
+          {"t": 0, "label": "Prompts", "col": 2, "text": "250"},
+          {"t": 0, "label": "Prompts", "col": 3, "text": "Tailored (500+ in the plan table)"},
+          {"t": 0, "label": "Brands", "col": 1, "text": "1"},
+          {"t": 0, "label": "Brands", "col": 2, "text": "1"},
+          {"t": 0, "label": "Brands", "col": 3, "text": "1+"},
+          {"t": 0, "label": "Countries / languages", "col": 1, "text": "2 / 2"},
+          {"t": 0, "label": "Countries / languages", "col": 2, "text": "5 / 5"},
+          {"t": 0, "label": "Countries / languages", "col": 3, "text": "8+ / 8+"},
+          {"t": 0, "label": "Data collection", "col": 1, "text": "Daily"},
+          {"t": 0, "label": "Data collection", "col": 2, "text": "Daily"},
+          {"t": 0, "label": "Data collection", "col": 3, "text": "Daily"}]},
+        {"id": "gd-data", "fact": "Goodie: data access", "src": ["gdprice"], "state": "MCP on all three plans; export on Pro and Enterprise; API on Enterprise only", "cells": [
+          {"t": 0, "label": "Data access", "col": 1, "text": "MCP"},
+          {"t": 0, "label": "Data access", "col": 2, "text": "MCP, export"},
+          {"t": 0, "label": "Data access", "col": 3, "text": "MCP, export, API"},
+          {"t": 2, "label": "Data access", "col": 1, "text": "MCP on all plans; export from Pro; API on Enterprise"}]},
+        {"id": "gd-comm", "fact": "Goodie: commerce and attribution", "src": ["gdprice"], "state": "Agentic commerce visibility not included on Core, included on Pro (SKU-level, 5+ models) and Enterprise; revenue attribution included on Enterprise only", "cells": [
+          {"t": 0, "label": "Commerce and attribution", "col": 1, "text": "Not included"},
+          {"t": 0, "label": "Commerce and attribution", "col": 2, "text": "SKU-level agentic commerce visibility; revenue attribution not included"},
+          {"t": 0, "label": "Commerce and attribution", "col": 3, "text": "Agentic commerce visibility, revenue attribution"}]},
+        {"id": "gd-support", "fact": "Goodie: support", "src": ["gdprice"], "state": "Core and Pro: email and a 30 minute onboarding call. Enterprise: email and Slack, custom onboarding hours, bi-weekly meetings, a dedicated AEO strategist. The Core and Pro plan cards also mention AEO strategist support, which the plan table marks as not included", "cells": [
+          {"t": 0, "label": "Support", "col": 1, "text": "Email, 30 minute onboarding call"},
+          {"t": 0, "label": "Support", "col": 2, "text": "Email, 30 minute onboarding call"},
+          {"t": 0, "label": "Support", "col": 3, "text": "Email and Slack, custom onboarding hours, bi-weekly meetings, a dedicated AEO strategist"},
+          {"t": 1, "label": "Done-for-you option", "col": 2, "text": "Enterprise is a custom quote and adds Slack support, bi-weekly meetings and a dedicated AEO strategist"}]},
+        {"id": "gd-content", "fact": "Goodie: content tools", "src": ["gdprice", "gdfeat"], "state": "AEO content writer and blog generation listed as included on all three plans; the features page names Content Studio, which creates new content and optimizes existing pages", "cells": []},
+        {"id": "gd-feat", "fact": "Goodie: named features", "src": ["gdfeat"], "state": "Prompt Research, Visibility Monitoring, Optimization Actions, Content Studio, AI Traffic Analytics and Revenue Attribution", "cells": []},
+        {"id": "gd-agency", "fact": "Goodie: agency plans", "src": ["gdag"], "state": "Growth $275 a month, billed quarterly or annually, with 10 pitch workspaces a month and 3 engines (ChatGPT, AI Overview, Perplexity); client workspaces from $399 a month; Enterprise custom; both show a Get a Demo button and no free trial. The plan card says up to 14 engines on Enterprise while the feature table lists 12", "cells": []},
+        {"id": "se-vis2", "fact": "SE Visible: price, trial, engines, API", "src": ["sevis"], "state": "Basic from EUR 64 a month (EUR 80 shown beside it), annual billing saves 20%; Agency from EUR 284 (EUR 355 shown beside it); 14 day free trial; ChatGPT, Gemini, AI Mode, AI Overview and Copilot on Basic and Core, Claude on Agency; API on all plans; content gap analysis under Coming soon", "cells": [
+          {"t": 2, "label": "Entry price", "col": 2, "text": "From EUR 64 a month, EUR 80 shown beside it; annual billing saves 20%"},
+          {"t": 2, "label": "Free start", "col": 2, "text": "14 day free trial"},
+          {"t": 2, "label": "Engines", "col": 2, "text": "ChatGPT, Gemini, Google AI Mode, Google AI Overviews and Copilot on Basic and Core; Claude on Agency"},
+          {"t": 2, "label": "Data access", "col": 2, "text": "API on all plans"}]}
+      ]
+    }
+  }
+}

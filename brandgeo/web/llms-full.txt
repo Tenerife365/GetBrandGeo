@@ -248,10 +248,10 @@ A weighted 0 to 100 composite recalculated on every run: Recognition 25%, Knowle
 
 ## Comparisons
 
-- [BrandGEO vs Ahrefs Brand Radar](https://getbrandgeo.com/brandgeo-vs-ahrefs-brand-radar.html)
-- [BrandGEO vs Brand24](https://getbrandgeo.com/brandgeo-vs-brand24.html)
-- [BrandGEO vs Conductor](https://getbrandgeo.com/brandgeo-vs-conductor.html)
-- [BrandGEO vs Goodie AI](https://getbrandgeo.com/brandgeo-vs-goodie.html)
+- [BrandGEO vs Ahrefs Brand Radar](https://getbrandgeo.com/brandgeo-vs-ahrefs-brand-radar.html): Read on 15 December 2026 on Ahrefs' own pages: Brand Radar custom prompt packages $50, $100 or $250 a month, sold without an Ahrefs subscription; one AI platform index $199 a month, all platforms $699 a month; Claude uses 8 checks per update. Sources are linked on the page.
+- [BrandGEO vs Brand24](https://getbrandgeo.com/brandgeo-vs-brand24.html): Read on 15 December 2026 on Brand24's and Chatbeat's own pages: Brand24 Individual $199 a month billed yearly; Chatbeat Essential $99 a month for 30 prompts; Brand24's AI Visibility page names ChatGPT, Gemini, Perplexity, Claude, DeepSeek and Grok for Chatbeat. Sources are linked on the page.
+- [BrandGEO vs Conductor](https://getbrandgeo.com/brandgeo-vs-conductor.html): Read on 15 December 2026 on Conductor's own pages: no dollar prices; Essentials, Growth and Enterprise tiers with stated limits (Essentials 500 tracked keywords, Growth 5,000); Essentials has a Try for Free button, Growth a demo, Enterprise sales; its AI Search Performance page names ChatGPT, Perplexity and Google AI Overviews and gives no engine count. Sources are linked on the page.
+- [BrandGEO vs Goodie AI](https://getbrandgeo.com/brandgeo-vs-goodie.html): Read on 15 December 2026 on Goodie AI's own pages: Core $295 a month billed annually with a 7 day trial, Pro $999 a month, Enterprise custom; Core tracks 5 engines, Pro 8, Enterprise up to 14; its models page names 14 engines. Sources are linked on the page.
 
 ## News
 

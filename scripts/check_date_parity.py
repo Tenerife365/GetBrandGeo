@@ -72,10 +72,15 @@ def main():
     future = [p for p, se in entries.items() if (re.search(r"<lastmod>([^<]+)</lastmod>", se) or [None, ""])[1][:10] > today]
     if future:
         fails.append(f"sitemap: {len(future)} lastmod value(s) after today: {future[:5]}")
+    import comparison_recheck as R  # GBG-GEO-12: comparison rows warn at 30 days, fail at 45
+    cwarns, cfails = R.check(dt.date.today())
+    for w in cwarns:
+        print("WARN: " + w)
+    fails += cfails
     for f in fails:
         print("FAIL: " + f)
     if not fails:
-        print(f"PASS: {n} page(s) in scope; visible <time>, JSON-LD, article:modified_time and sitemap lastmod carry one value; no unrecorded content change; no future lastmod")
+        print(f"PASS: {n} page(s) in scope; visible <time>, JSON-LD, article:modified_time and sitemap lastmod carry one value; no unrecorded content change; no future lastmod; comparison rows within 45 days")
     return 1 if fails else 0
 
 
