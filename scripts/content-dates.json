@@ -4,7 +4,8 @@
     "/ai-visibility-index-2026-07.html",
     "/about.html",
     "/methodology.html",
-    "/research-changelog.html"
+    "/research-changelog.html",
+    "/ai-visibility-for-atlanta.html"
   ],
   "pages": {
     "/bg-042.html": {
@@ -31,6 +32,11 @@
       "published": "2026-12-15",
       "modified": "2026-12-15",
       "hash": "dab0236636529c93"
+    },
+    "/ai-visibility-for-atlanta.html": {
+      "published": "2026-07-24",
+      "modified": "2026-12-15",
+      "hash": "589d2e5be52b4d16"
     }
   }
 }

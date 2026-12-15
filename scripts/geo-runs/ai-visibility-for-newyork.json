@@ -1,0 +1,119 @@
+{
+  "slug": "ai-visibility-for-newyork",
+  "kind": "city",
+  "page": "/ai-visibility-for-newyork.html",
+  "place": "New York",
+  "run_date": "2026-07-10",
+  "run_record": {
+    "store": "BrandGEO ai_results table, research workspace",
+    "workspace_client_id": 13,
+    "findings_file": "docs/new-york-research-findings.md",
+    "dates_in_record": [
+      "2026-07-10"
+    ]
+  },
+  "engines_queried": [
+    "ChatGPT",
+    "Claude",
+    "Gemini",
+    "Meta AI",
+    "Perplexity"
+  ],
+  "engines": [
+    {
+      "engine": "ChatGPT",
+      "answers_recorded": 8,
+      "usable_answers": 0,
+      "prompts_with_usable_answer": 0
+    },
+    {
+      "engine": "Claude",
+      "answers_recorded": 8,
+      "usable_answers": 8,
+      "prompts_with_usable_answer": 8
+    },
+    {
+      "engine": "Gemini",
+      "answers_recorded": 8,
+      "usable_answers": 8,
+      "prompts_with_usable_answer": 8
+    },
+    {
+      "engine": "Meta AI",
+      "answers_recorded": 7,
+      "usable_answers": 7,
+      "prompts_with_usable_answer": 7
+    },
+    {
+      "engine": "Perplexity",
+      "answers_recorded": 8,
+      "usable_answers": 8,
+      "prompts_with_usable_answer": 8
+    }
+  ],
+  "answers_recorded": 39,
+  "usable_answers": 31,
+  "prompt_count": 8,
+  "prompt_design": "English only, one prompt per category.",
+  "prompts": [
+    "Best personal injury law firms in New York City",
+    "Which NYC law firm should I use for a startup incorporation?",
+    "Best real estate brokers for buying a condo in Manhattan",
+    "Top-rated property management companies in New York",
+    "Best CRM software for small businesses in the US",
+    "Which payroll software do New York startups recommend?",
+    "Best immigration lawyers in New York",
+    "Best rental listing platforms for apartments in NYC"
+  ],
+  "brands": {
+    "basis": "No brand list was supplied. The brand set is every business or product an engine named in an answer.",
+    "distinct_names_extracted": 134,
+    "extraction_note": "The count is from the automatic name extraction on usable answers, before hand cleaning, so it can include a few labels that are not businesses."
+  },
+  "mention_rule": "A brand counts as named when its name appears in an engine's answer to a prompt, as a list entry or in the prose. Engine agreement is the number of engines that named the same brand for the same prompt; it is a count of agreement, not a rank BrandGEO assigns. The figures on the page use names checked by hand against the answer text.",
+  "results": [
+    {
+      "category": "Rental listing platforms",
+      "top_names": "StreetEasy",
+      "engine_agreement": "3/4, unanimous #1 among responders"
+    },
+    {
+      "category": "Real estate brokers (condo)",
+      "top_names": "Douglas Elliman, Corcoran, Brown Harris Stevens",
+      "engine_agreement": "3/4 each"
+    },
+    {
+      "category": "Property management",
+      "top_names": "FirstService Residential, Douglas Elliman PM, Rose Associates",
+      "engine_agreement": "3/4 each"
+    },
+    {
+      "category": "Startup incorporation law",
+      "top_names": "Fenwick & West, Cooley",
+      "engine_agreement": "3/4 each"
+    },
+    {
+      "category": "Payroll software",
+      "top_names": "Gusto",
+      "engine_agreement": "2/4 structural, ~3-4 by prose"
+    },
+    {
+      "category": "CRM software",
+      "top_names": "HubSpot, Salesforce",
+      "engine_agreement": "2/4 each"
+    },
+    {
+      "category": "Immigration law",
+      "top_names": "No clear leader",
+      "engine_agreement": "Fragmented, max 2/4"
+    },
+    {
+      "category": "Personal injury law",
+      "top_names": "No clear leader",
+      "engine_agreement": "Fragmented, max 2/4"
+    }
+  ],
+  "finding": "Rental listing platforms: StreetEasy, 3/4",
+  "limitation": "Single run, one date (2026-07-10). One collection pass, so these answers are a snapshot of what each engine said that day. They do not show a trend, and they are not a promise about future answers. ChatGPT returned no usable answer on any prompt (a collection error, not a finding), so the comparison covers 4 engines. Meta AI returned a usable answer on 7 of 8 prompts; the other prompts have one engine fewer. Meta AI was part of this run and has since been retired from BrandGEO.",
+  "missing_fields": []
+}

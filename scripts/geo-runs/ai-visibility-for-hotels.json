@@ -1,0 +1,29 @@
+{
+  "slug": "ai-visibility-for-hotels",
+  "kind": "industry",
+  "page": "/ai-visibility-for-hotels.html",
+  "place": "Hotels",
+  "data_basis": "cited_third_party_research",
+  "data_basis_note": "This page cites named third-party research. There is no BrandGEO research workspace or run record for this industry, so there is no run date, engine list or prompt set to publish.",
+  "sources_cited_hosts": [
+    "facebook.com",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "instagram.com",
+    "linkedin.com",
+    "tiktok.com",
+    "x.com",
+    "youtube.com"
+  ],
+  "finding": "How hotels & travel brands get recommended by ChatGPT, Gemini, and Perplexity: real traveler AI-search data plus a practical AI Visibility checklist.",
+  "limitation": "Figures on this page come from the research it names, with each source's own date and method. They are not BrandGEO measurements and carry no BrandGEO run date.",
+  "missing_fields": [
+    "run_date",
+    "engines_queried",
+    "prompt_count",
+    "prompts",
+    "brands",
+    "mention_rule",
+    "results"
+  ]
+}

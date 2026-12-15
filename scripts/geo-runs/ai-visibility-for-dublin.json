@@ -1,0 +1,109 @@
+{
+  "slug": "ai-visibility-for-dublin",
+  "kind": "city",
+  "page": "/ai-visibility-for-dublin.html",
+  "place": "Dublin",
+  "run_date": "2026-07-10",
+  "run_record": {
+    "store": "BrandGEO ai_results table, research workspace",
+    "workspace_client_id": 16,
+    "findings_file": "docs/dublin-research-findings.md",
+    "dates_in_record": [
+      "2026-07-10"
+    ]
+  },
+  "engines_queried": [
+    "ChatGPT",
+    "Claude",
+    "Gemini",
+    "Meta AI",
+    "Perplexity"
+  ],
+  "engines": [
+    {
+      "engine": "ChatGPT",
+      "answers_recorded": 8,
+      "usable_answers": 0,
+      "prompts_with_usable_answer": 0
+    },
+    {
+      "engine": "Claude",
+      "answers_recorded": 8,
+      "usable_answers": 8,
+      "prompts_with_usable_answer": 8
+    },
+    {
+      "engine": "Gemini",
+      "answers_recorded": 8,
+      "usable_answers": 8,
+      "prompts_with_usable_answer": 8
+    },
+    {
+      "engine": "Meta AI",
+      "answers_recorded": 8,
+      "usable_answers": 8,
+      "prompts_with_usable_answer": 8
+    },
+    {
+      "engine": "Perplexity",
+      "answers_recorded": 8,
+      "usable_answers": 8,
+      "prompts_with_usable_answer": 8
+    }
+  ],
+  "answers_recorded": 40,
+  "usable_answers": 32,
+  "prompt_count": 8,
+  "prompt_design": "English only, one prompt per category.",
+  "prompts": [
+    "Best employment solicitors in Dublin",
+    "Which Dublin law firm should I use for a commercial contract dispute?",
+    "Top SaaS CRM tools used by Dublin startups",
+    "Best project management software for Irish startups",
+    "Best financial advisors in Dublin",
+    "Which Dublin wealth management firms are recommended for expats?",
+    "Best fintech apps for business banking in Ireland",
+    "Top-rated solicitors for property purchase in Dublin"
+  ],
+  "brands": {
+    "basis": "No brand list was supplied. The brand set is every business or product an engine named in an answer.",
+    "distinct_names_extracted": 144,
+    "extraction_note": "The count is from the automatic name extraction on usable answers, before hand cleaning, so it can include a few labels that are not businesses."
+  },
+  "mention_rule": "A brand counts as named when its name appears in an engine's answer to a prompt, as a list entry or in the prose. Engine agreement is the number of engines that named the same brand for the same prompt; it is a count of agreement, not a rank BrandGEO assigns. The figures on the page use names checked by hand against the answer text.",
+  "results": [
+    {
+      "category": "Project management software",
+      "top_names": "Monday.com",
+      "engine_agreement": "4 of 4"
+    },
+    {
+      "category": "Business banking fintech",
+      "top_names": "Revolut (Business)",
+      "engine_agreement": "4 of 4"
+    },
+    {
+      "category": "Commercial contract dispute",
+      "top_names": "A&L Goodbody, Matheson, McCann FitzGerald, Arthur Cox, William Fry",
+      "engine_agreement": "3 of 3 each"
+    },
+    {
+      "category": "SaaS CRM tools",
+      "top_names": "HubSpot, Salesforce, Pipedrive",
+      "engine_agreement": "3 of 3 each"
+    },
+    {
+      "category": "Wealth management (expats)",
+      "top_names": "Davy / Davy Wealth",
+      "engine_agreement": "3 of 3"
+    },
+    {
+      "category": "Financial advisors",
+      "top_names": "Rockwell Financial (Management)",
+      "engine_agreement": "3 of 4"
+    }
+  ],
+  "finding": "Project management software: Monday.com, 4 of 4",
+  "limitation": "Single run, one date (2026-07-10). One collection pass, so these answers are a snapshot of what each engine said that day. They do not show a trend, and they are not a promise about future answers. ChatGPT returned no usable answer on any prompt (a collection error, not a finding), so the comparison covers 4 engines. Meta AI was part of this run and has since been retired from BrandGEO.",
+  "missing_fields": []
+}

@@ -1,0 +1,47 @@
+{
+  "slug": "ai-visibility-for-home-services",
+  "kind": "industry",
+  "page": "/ai-visibility-for-home-services.html",
+  "place": "Home services",
+  "data_basis": "cited_third_party_research",
+  "data_basis_note": "This page cites named third-party research. There is no BrandGEO research workspace or run record for this industry, so there is no run date, engine list or prompt set to publish.",
+  "sources_cited_hosts": [
+    "5wpr.com",
+    "facebook.com",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "instagram.com",
+    "linkedin.com",
+    "tiktok.com",
+    "x.com",
+    "youtube.com"
+  ],
+  "finding": "How ChatGPT, Gemini & Perplexity recommend plumbers, HVAC pros and contractors - and how home service businesses can get cited instead of overlooked.",
+  "limitation": "Figures on this page come from the research it names, with each source's own date and method. They are not BrandGEO measurements and carry no BrandGEO run date.",
+  "missing_fields": [
+    "run_date",
+    "engines_queried",
+    "prompt_count",
+    "prompts",
+    "brands",
+    "mention_rule"
+  ],
+  "results": [
+    {
+      "figure": "45%",
+      "claim": "of consumers now use AI tools to find local businesses, up from just 6% a year earlier, a sevenfold jump (BrightLocal, 2026 Local Consumer Review Survey)"
+    },
+    {
+      "figure": "22%",
+      "claim": "of homeowners now go to an AI tool like ChatGPT first, before Google, when they need a contractor (Scorpion, 2026 State of Home Services Marketing Report)"
+    },
+    {
+      "figure": "87%",
+      "claim": "of independent HVAC and plumbing contractors have effectively zero AI citation share in their own metro and category (5WPR, HVAC & Plumbing AI Visibility Index 2026)"
+    },
+    {
+      "figure": "98.8%",
+      "claim": "of local business locations overall are invisible to AI recommendations, per SOCi's 2026 Local Visibility Index, the most AI-invisible category in that 350,000-location audit. Our breakdown: BG-008"
+    }
+  ]
+}

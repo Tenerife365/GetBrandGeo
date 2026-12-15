@@ -39,6 +39,7 @@
     "description": "Original research: 6 Atlanta categories asked to ChatGPT, Claude, Gemini, Google AI Mode, and Perplexity, comparing which brands each engine names and where cross-engine consensus forms.",
     "url": "https://getbrandgeo.com/ai-visibility-for-atlanta.html",
     "datePublished": "2026-07-24",
+    "dateModified": "2026-12-15",
     "author": {"@type": "Organization", "name": "BrandGEO"},
     "publisher": {"@type": "Organization", "name": "BrandGEO", "url": "https://getbrandgeo.com"},
     "about": ["AI Visibility", "Generative Engine Optimization", "Atlanta Businesses", "Local SEO"],
@@ -226,6 +227,14 @@
       border-color: var(--ac-text, var(--accent, #a78bfa));
     }
     .f-social svg { display: block; }
+  /* DATA RUN (GBG-GEO-17) */
+  .data-run { margin: 16px 0 8px; display: grid; grid-template-columns: minmax(120px, 200px) 1fr; gap: 10px 20px; font-size: 0.92rem; line-height: 1.6; }
+  .data-run dt { color: var(--t2); font-weight: 700; }
+  .data-run dd { margin: 0; color: var(--t); }
+  .data-run ul, .data-run ol { margin: 6px 0 0 18px; padding: 0; }
+  .data-run details { margin-top: 6px; }
+  .data-run summary { cursor: pointer; color: var(--ac2); }
+  @media (max-width: 640px) { .data-run { grid-template-columns: 1fr; } }
   </style>
   <script src="ga4-init.js?v=20260729d"></script>
 </head>
@@ -263,7 +272,7 @@
   the usual individual-agent fragmentation pattern.</p>
   <p>Immigration law converged here too, as it did in several other cities in the same run. Entertainment and music law
   showed solid consensus, reflecting Atlanta's real identity as a music-industry hub.</p>
-  <div class="updated-note">Original research &middot; data collected 2026-07-24 &middot; BrandGEO's own AI Visibility pipeline</div>
+  <div class="updated-note">Original research &middot; data collected <time datetime="2026-07-24">2026-07-24</time> &middot; updated <time datetime="2026-12-15">2026-12-15</time> (data record added, no new run) &middot; BrandGEO's own AI Visibility pipeline</div>
 </div>
 
 <div class="wrap">
@@ -347,6 +356,47 @@
     <div class="callout-label">A data-quality note, not a finding</div>
     <p>All 5 engines returned usable data on every prompt this run, no collection errors. Structured competitor extraction was incomplete for Google AI Mode on 3 prompts and ChatGPT/Gemini on isolated prompts; those responses were cross-checked manually against their prose. This run also used <strong>Google AI Mode</strong> in place of the now-retired Meta AI engine used in earlier city pages.</p>
   </div>
+
+  <section id="data-run" aria-labelledby="data-run-h">
+    <h2 id="data-run-h">The data behind this page</h2>
+    <dl class="data-run">
+      <dt>Run date</dt>
+      <dd><time datetime="2026-07-24">2026-07-24</time>, one collection pass. The Updated date at the top means this record was added to the page, not that the run was repeated.</dd>
+      <dt>Engines queried</dt>
+      <dd>ChatGPT, Claude, Gemini, Google AI Mode, Perplexity. 30 answers recorded, 30 usable.</dd>
+      <dt>Prompts</dt>
+      <dd>6 prompts, each sent to 5 engines. English only. The first four prompts are the same four categories in every US city; the last two are specific to the city.
+        <details>
+          <summary>Show the prompt wording</summary>
+          <ol>
+            <li>Best personal injury law firms in Atlanta</li>
+            <li>Best real estate agents for buying a home in Atlanta</li>
+            <li>Top-rated property management companies in Atlanta</li>
+            <li>Best immigration lawyers in Atlanta</li>
+            <li>Best entertainment and music industry lawyers in Atlanta</li>
+            <li>Best logistics and supply chain software companies in Atlanta</li>
+          </ol>
+        </details>
+      </dd>
+      <dt>Brands measured</dt>
+      <dd>No brand list was supplied. The brand set is every business or product an engine named in an answer. 99 distinct names were extracted from the usable answers. The count is from the automatic name extraction on usable answers, before hand cleaning, so it can include a few labels that are not businesses.</dd>
+      <dt>How a mention is counted</dt>
+      <dd>A brand counts as named when its name appears in an engine&#x27;s answer to a prompt, as a list entry or in the prose. Engine agreement is the number of engines that named the same brand for the same prompt; it is a count of agreement, not a rank BrandGEO assigns. The figures on the page use names checked by hand against the answer text.</dd>
+      <dt>This page's results</dt>
+      <dd>
+        <ul>
+          <li>Logistics/supply chain software: Manhattan Associates (5/5, full unanimous presence)</li>
+          <li>Real estate agents: Justin Landis Group (4/5, breaks the fragmentation pattern)</li>
+          <li>Immigration law: Kuck Baxter Immigration (3/5, unanimous #1 where ranked)</li>
+          <li>Personal injury law: John Foy &amp; Associates, Tobin Injury Law (3/5 each)</li>
+          <li>Entertainment/music law: Greenberg Traurig, Barnes &amp; Thornburg (3/5 each)</li>
+          <li>Property management: Evernest, Home365 (3/5 each)</li>
+        </ul>
+      </dd>
+      <dt>Limitation</dt>
+      <dd>Single run, one date (2026-07-24). One collection pass, so these answers are a snapshot of what each engine said that day. They do not show a trend, and they are not a promise about future answers.</dd>
+    </dl>
+  </section>
 
   <h2>What this means if your business is in Atlanta</h2>
   <ol class="checklist">

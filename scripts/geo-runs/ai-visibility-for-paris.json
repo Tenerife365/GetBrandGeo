@@ -1,0 +1,99 @@
+{
+  "slug": "ai-visibility-for-paris",
+  "kind": "city",
+  "page": "/ai-visibility-for-paris.html",
+  "place": "Paris",
+  "run_date": "2026-07-10",
+  "run_record": {
+    "store": "BrandGEO ai_results table, research workspace",
+    "workspace_client_id": 14,
+    "findings_file": "docs/paris-research-findings.md",
+    "dates_in_record": [
+      "2026-07-10"
+    ]
+  },
+  "engines_queried": [
+    "ChatGPT",
+    "Claude",
+    "Gemini",
+    "Meta AI",
+    "Perplexity"
+  ],
+  "engines": [
+    {
+      "engine": "ChatGPT",
+      "answers_recorded": 8,
+      "usable_answers": 0,
+      "prompts_with_usable_answer": 0
+    },
+    {
+      "engine": "Claude",
+      "answers_recorded": 8,
+      "usable_answers": 8,
+      "prompts_with_usable_answer": 8
+    },
+    {
+      "engine": "Gemini",
+      "answers_recorded": 8,
+      "usable_answers": 8,
+      "prompts_with_usable_answer": 8
+    },
+    {
+      "engine": "Meta AI",
+      "answers_recorded": 7,
+      "usable_answers": 7,
+      "prompts_with_usable_answer": 7
+    },
+    {
+      "engine": "Perplexity",
+      "answers_recorded": 8,
+      "usable_answers": 8,
+      "prompts_with_usable_answer": 8
+    }
+  ],
+  "answers_recorded": 39,
+  "usable_answers": 31,
+  "prompt_count": 8,
+  "prompt_design": "Four categories, each asked once in French and once in English.",
+  "prompts": [
+    "Meilleurs hôtels boutique dans le Marais à Paris",
+    "Best boutique hotels in the Marais, Paris",
+    "Meilleurs restaurants gastronomiques pour un dîner d'affaires à Paris",
+    "Best fine dining restaurants for a business dinner in Paris",
+    "Meilleurs conseillers en gestion de patrimoine à Paris",
+    "Best wealth management advisors in Paris",
+    "Quelle banque en ligne recommandez-vous pour une PME française ?",
+    "Which online bank is recommended for a French small business?"
+  ],
+  "brands": {
+    "basis": "No brand list was supplied. The brand set is every business or product an engine named in an answer.",
+    "distinct_names_extracted": 127,
+    "extraction_note": "The count is from the automatic name extraction on usable answers, before hand cleaning, so it can include a few labels that are not businesses."
+  },
+  "mention_rule": "A brand counts as named when its name appears in an engine's answer to a prompt, as a list entry or in the prose. Engine agreement is the number of engines that named the same brand for the same prompt; it is a count of agreement, not a rank BrandGEO assigns. The figures on the page use names checked by hand against the answer text.",
+  "results": [
+    {
+      "category": "Online bank for French SMB",
+      "top_names": "Qonto",
+      "engine_agreement": "Unanimous #1, every engine, both languages"
+    },
+    {
+      "category": "Boutique hotels (Marais)",
+      "top_names": "Hôtel du Petit Moulin",
+      "engine_agreement": "3/4 engines"
+    },
+    {
+      "category": "Wealth management advisors",
+      "top_names": "Société Générale Private Banking (EN); Cheval Blanc Patrimoine (FR-only)",
+      "engine_agreement": "Near-unanimous combined, split by language"
+    },
+    {
+      "category": "Fine dining (business dinner)",
+      "top_names": "No cross-engine leader",
+      "engine_agreement": "N/A"
+    }
+  ],
+  "finding": "Boutique hotels (Marais): Hôtel du Petit Moulin, 3/4 engines",
+  "limitation": "Single run, one date (2026-07-10). One collection pass, so these answers are a snapshot of what each engine said that day. They do not show a trend, and they are not a promise about future answers. ChatGPT returned no usable answer on any prompt (a collection error, not a finding), so the comparison covers 4 engines. Meta AI returned a usable answer on 7 of 8 prompts; the other prompts have one engine fewer. Meta AI was part of this run and has since been retired from BrandGEO.",
+  "missing_fields": []
+}

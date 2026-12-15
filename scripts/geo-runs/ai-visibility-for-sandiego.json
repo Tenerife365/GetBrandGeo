@@ -1,0 +1,107 @@
+{
+  "slug": "ai-visibility-for-sandiego",
+  "kind": "city",
+  "page": "/ai-visibility-for-sandiego.html",
+  "place": "San Diego",
+  "run_date": "2026-07-24",
+  "run_record": {
+    "store": "BrandGEO ai_results table, research workspace",
+    "workspace_client_id": 40,
+    "findings_file": "docs/san-diego-research-findings.md",
+    "dates_in_record": [
+      "2026-07-24"
+    ]
+  },
+  "engines_queried": [
+    "ChatGPT",
+    "Claude",
+    "Gemini",
+    "Google AI Mode",
+    "Perplexity"
+  ],
+  "engines": [
+    {
+      "engine": "ChatGPT",
+      "answers_recorded": 6,
+      "usable_answers": 6,
+      "prompts_with_usable_answer": 6
+    },
+    {
+      "engine": "Claude",
+      "answers_recorded": 6,
+      "usable_answers": 6,
+      "prompts_with_usable_answer": 6
+    },
+    {
+      "engine": "Gemini",
+      "answers_recorded": 6,
+      "usable_answers": 6,
+      "prompts_with_usable_answer": 6
+    },
+    {
+      "engine": "Google AI Mode",
+      "answers_recorded": 6,
+      "usable_answers": 6,
+      "prompts_with_usable_answer": 6
+    },
+    {
+      "engine": "Perplexity",
+      "answers_recorded": 6,
+      "usable_answers": 6,
+      "prompts_with_usable_answer": 6
+    }
+  ],
+  "answers_recorded": 30,
+  "usable_answers": 30,
+  "prompt_count": 6,
+  "prompt_design": "English only. The first four prompts are the same four categories in every US city; the last two are specific to the city.",
+  "prompts": [
+    "Best personal injury law firms in San Diego",
+    "Best real estate agents for buying a home in San Diego",
+    "Top-rated property management companies in San Diego",
+    "Best immigration lawyers in San Diego",
+    "Best biotech and life sciences law firms in San Diego",
+    "Best craft breweries in San Diego"
+  ],
+  "brands": {
+    "basis": "No brand list was supplied. The brand set is every business or product an engine named in an answer.",
+    "distinct_names_extracted": 90,
+    "extraction_note": "The count is from the automatic name extraction on usable answers, before hand cleaning, so it can include a few labels that are not businesses."
+  },
+  "mention_rule": "A brand counts as named when its name appears in an engine's answer to a prompt, as a list entry or in the prose. Engine agreement is the number of engines that named the same brand for the same prompt; it is a count of agreement, not a rank BrandGEO assigns. The figures on the page use names checked by hand against the answer text.",
+  "results": [
+    {
+      "category": "Property management",
+      "top_names": "Good Life Property Management",
+      "engine_agreement": "5/5, full unanimous presence"
+    },
+    {
+      "category": "Personal injury law",
+      "top_names": "The McClellan Law Firm, Pines Salomon",
+      "engine_agreement": "4/5 each"
+    },
+    {
+      "category": "Biotech/life sciences law",
+      "top_names": "Wilson Sonsini Goodrich & Rosati",
+      "engine_agreement": "4/5"
+    },
+    {
+      "category": "Craft breweries",
+      "top_names": "AleSmith Brewing Company",
+      "engine_agreement": "4/5"
+    },
+    {
+      "category": "Immigration law",
+      "top_names": "Jacob J. Sapochnick (loose)",
+      "engine_agreement": "2/5, fragmented"
+    },
+    {
+      "category": "Real estate agents",
+      "top_names": "\"Whissel Beer Group\" (loose)",
+      "engine_agreement": "2/5, most fragmented"
+    }
+  ],
+  "finding": "Property management: Good Life Property Management, 5/5",
+  "limitation": "Single run, one date (2026-07-24). One collection pass, so these answers are a snapshot of what each engine said that day. They do not show a trend, and they are not a promise about future answers.",
+  "missing_fields": []
+}
