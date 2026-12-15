@@ -3,7 +3,8 @@
     "/bg-042.html",
     "/ai-visibility-index-2026-07.html",
     "/about.html",
-    "/methodology.html"
+    "/methodology.html",
+    "/research-changelog.html"
   ],
   "pages": {
     "/bg-042.html": {
@@ -24,7 +25,12 @@
     "/methodology.html": {
       "published": "2026-12-15",
       "modified": "2026-12-15",
-      "hash": "b5ba41b8f2250bc2"
+      "hash": "8fe7b47b19fb6454"
+    },
+    "/research-changelog.html": {
+      "published": "2026-12-15",
+      "modified": "2026-12-15",
+      "hash": "dab0236636529c93"
     }
   }
 }

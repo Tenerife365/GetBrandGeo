@@ -1,4 +1,4 @@
-"""Write brandgeo/web/about.html and brandgeo/web/methodology.html (GBG-GEO-16).
+"""Write brandgeo/web/about.html, methodology.html (GBG-GEO-16) and research-changelog.html (GBG-GEO-24).
 
 DRAFT for the Founder's read: the entity text (who runs BrandGEO, the relation to other
 similarly named sites) is his to sign before any push.
@@ -218,22 +218,117 @@ def methodology():
       <tr><td><a href="{ZEN_PROTOCOL}" target="_blank" rel="noopener">Brand Fact Error Rate (protocol)</a></td><td>Pre-registered protocol with a planned sample of 150 to 200 European B2B SaaS companies; it contains no results</td><td>Not a result. The protocol fixes the method before any data is collected.</td></tr>
     </table>
   </div>
-  <p class="lede" style="margin-top:12px">A single run is a snapshot. The weekly cadence on paid plans is what builds a trend, and every published study says which engines answered and which did not.</p>
+  <p class="lede" style="margin-top:12px">A single run is a snapshot. The weekly cadence on paid plans is what builds a trend, and every published study says which engines answered and which did not. Changes to the research, engines and plans are dated in the <a href="/research-changelog.html">research changelog</a>.</p>
 
   <div class="section-label">&#9679; Keep reading</div>
   <div class="link-grid">
     <a class="link-card" href="/what-is-brandgeo.html"><h3>What is BrandGEO?</h3><p>What it does and what it costs.</p></a>
     <a class="link-card" href="/about.html"><h3>About BrandGEO Global</h3><p>Who runs BrandGEO and where it is based.</p></a>
     <a class="link-card" href="/ai-visibility-index-2026-07.html"><h3>AI Visibility Index</h3><p>The monthly report, with its method block.</p></a>
+    <a class="link-card" href="/research-changelog.html"><h3>Research changelog</h3><p>Dated changes to the research, engines and plans, and whether a number moved.</p></a>
     <a class="link-card" href="/faq.html"><h3>FAQ</h3><p>Plans, billing and the free audit.</p></a>
   </div>
 '''
     return page(title, desc, url, ld, "Methodology", "How BrandGEO measures AI visibility",
                 "How prompts are chosen, which engines each plan checks, how often the checks run, and the sample size and limits of the published studies.", body)
 
+CHANGELOG = [
+    # (iso date, shown date, what changed, did a published number change, [(label, href)])
+    ("2026-12-15", "15 December 2026",
+     "Search-readiness work on this site: About and Methodology pages added, this changelog added, a visible Method block added to the AI Visibility Index, a dated \u201cHow we checked\u201d table added to the four comparison pages, and the pricing shown as one table.",
+     "No. No measured study figure changed. Prices and plan limits are unchanged and now come from one file.",
+     [("About", "/about.html"), ("Methodology", "/methodology.html"), ("Index method block", "/ai-visibility-index-2026-07.html#method")]),
+    ("2026-12-01", "1 December 2026",
+     "Audit fixes: the Terms were brought in line with the plans in the product, funding facts were corrected on five articles, and unsourced statistics were removed or given a source. Free check calls to action now name Gemini only.",
+     "Yes, some stated facts were corrected (plan terms, funding figures, statistics). No study dataset is described as re-run.",
+     [("Terms", "/terms.html")]),
+    ("2026-11-30", "30 November 2026",
+     "The public free check asks Gemini only, and was given the time Gemini needs to answer.",
+     "No published study figure changed. The free check now reports one engine.",
+     [("Home page", "/")]),
+    ("2026-09-03", "3 September 2026",
+     "The Brand Fact Error Rate protocol was pre-registered on Zenodo. It states the method and contains no results.",
+     "No. There are no results to change.",
+     [("Zenodo record", ZEN_PROTOCOL), ("BG-105", "/bg-105.html")]),
+    ("2026-08-01", "1 August 2026",
+     "Radar, an entry plan, was announced (added in the product on 31 July), and the free plan moved from ChatGPT to Gemini.",
+     "Plan and price figures changed (a new plan). No study figure changed.",
+     [("Announcement", "/news/radar-plan-launch/")]),
+    ("2026-07-30", "30 July 2026",
+     "Wording on seven city pages was corrected so that no 5/5 result is called the first or the strongest in the program. One count on the Boston page changed from two categories to one.",
+     "Yes, one stated count (Boston). The commit changed page text only and collected no new data.",
+     [("Boston", "/ai-visibility-for-boston.html")]),
+    ("2026-07-29", "29 July 2026",
+     "Grok and Google AI Overviews went live on Growth PRO and above, bringing the engines BrandGEO can monitor to seven.",
+     "No published study figure changed. The engine count in product descriptions moved from five to seven.",
+     [("Announcement", "/news/grok-google-ai-overviews-launch/")]),
+    ("2026-07-25", "24 and 25 July 2026",
+     "Twenty US city pages were added, ten on each day, bringing the city program to 27 city pages.",
+     "No earlier page was re-measured. These are new studies.",
+     [("Research library", "/blog.html")]),
+    ("2026-07-16", "16 July 2026",
+     "Meta AI was retired as a monitored engine and Google AI Mode became the fifth live engine. Separately, the Cross-Engine Consensus preprint was released on Zenodo.",
+     "No. Index Issue #1 still reports the Meta AI answers it collected, as collected.",
+     [("Preprint", ZEN_PREPRINT), ("Index Issue #1", "/ai-visibility-index-2026-07.html")]),
+    ("2026-07-14", "14 July 2026",
+     "AI Visibility Index Issue #1 was published: 419 responses from 12 accounts, collected 6 to 13 July 2026.",
+     "Not applicable. First publication.",
+     [("Index Issue #1", "/ai-visibility-index-2026-07.html")]),
+]
+
+
+def changelog():
+    url = "https://getbrandgeo.com/research-changelog.html"
+    title = "BrandGEO Research Changelog: Dated Changes and Whether Numbers Moved"
+    desc = ("A dated list of changes to BrandGEO's published research, engines and plans, and whether "
+            "each one changed a published number.")
+    ld = {
+        "@context": "https://schema.org",
+        "@graph": [{
+            "@type": "WebPage",
+            "@id": url + "#webpage",
+            "url": url,
+            "name": title,
+            "description": desc,
+            "inLanguage": "en",
+            "datePublished": DATE,
+            "dateModified": DATE,
+            "about": ORG,
+            "publisher": ORG,
+            "isPartOf": SITE,
+        }],
+    }
+    rows = []
+    for _, shown, what, numbers, links in CHANGELOG:
+        src = "; ".join('<a href="%s"%s>%s</a>' % (h, ' target="_blank" rel="noopener"' if h.startswith("http") else "", esc(l)) for l, h in links)
+        rows.append(f"      <tr><td>{shown}</td><td>{esc(what)}</td><td>{esc(numbers)}</td><td>{src}</td></tr>")
+    body = f'''  <section class="answer-box" aria-labelledby="short-answer">
+    <h2 id="short-answer">The short answer</h2>
+    <p>This page lists dated changes to BrandGEO's published research, engine coverage and plans, newest first, and says for each whether a published number changed. It lists only changes recorded in the site and product history. Everything is a snapshot of one run; see the <a href="/methodology.html">methodology</a> for sample sizes and limits.</p>
+  </section>
+
+  <div class="section-label">&#9679; Changes</div>
+  <div class="compare-wrap">
+    <table class="compare-table">
+      <tr><th scope="col">Date</th><th scope="col">What changed</th><th scope="col">Did a published number change?</th><th scope="col">Where to read it</th></tr>
+{chr(10).join(rows)}
+    </table>
+  </div>
+
+  <div class="section-label">&#9679; Keep reading</div>
+  <div class="link-grid">
+    <a class="link-card" href="/methodology.html"><h3>Methodology</h3><p>How prompts are chosen, which engines each plan checks, and the limits of the studies.</p></a>
+    <a class="link-card" href="/ai-visibility-index-2026-07.html"><h3>AI Visibility Index</h3><p>The monthly report, with its method block.</p></a>
+    <a class="link-card" href="/blog.html"><h3>Research library</h3><p>Articles and studies with their data and limits.</p></a>
+    <a class="link-card" href="/about.html"><h3>About BrandGEO Global</h3><p>Who runs BrandGEO and where it is based.</p></a>
+  </div>
+'''
+    return page(title, desc, url, ld, "Research changelog", "Research changelog",
+                "Dated changes to BrandGEO's research, engines and plans, and whether each one changed a published number.", body)
+
 
 def main():
-    for name, fn in (("about.html", about), ("methodology.html", methodology)):
+    for name, fn in (("about.html", about), ("methodology.html", methodology), ("research-changelog.html", changelog)):
         out = fn().replace("\n", "\r\n")
         with open(os.path.join(WEB, name), "wb") as fh:
             fh.write(out.encode("utf-8"))
