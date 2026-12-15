@@ -478,3 +478,20 @@
 # for several clients inside a 19s budget. The 10s default would cut both off.
 [functions."client-logo"]
   timeout = 26
+
+# Hybrid Truth Engine (docs/arch/hybrid-truth-engine.md, build plan stage 4).
+# gsc-connect and gsc-schedule call Google or Supabase a few times; gsc-report
+# reads up to six pages of property rows plus one quadrant snapshot.
+# gsc-sync-background is a background function (15 min) and is esbuild-bundled
+# because _gsc_quadrants.js requires src/lib/dailyDedupe.ts.
+[functions."gsc-connect"]
+  timeout = 26
+
+[functions."gsc-schedule"]
+  timeout = 26
+
+[functions."gsc-report"]
+  timeout = 26
+
+[functions."gsc-sync-background"]
+  node_bundler = "esbuild"

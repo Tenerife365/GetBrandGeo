@@ -183,6 +183,36 @@ or a function gate on Opus, reviewers on Opus.
 | Acceptance | All node tests pass, `tsc` exit 0, build exit 0. Unauthenticated calls: `gsc-schedule` 401 without `x-cron-key`, `gsc-sync-background` 401 without the internal key and 503 when the key is unset, `gsc-connect` and `gsc-report` 401. A viewer of client A gets 403 for client B. 429 stops the connection for the run and keeps `synced_through`; 401/403 sets `access_lost`. No Google response body is logged. |
 | Waits on | stages 2 and 3; D1 |
 
+### Build notes for stages 2 to 4 (written 2026-12-15, worktree branch, not pushed)
+
+Stages 2 (file only, NOT applied), 3 and 4 are written and tested against
+fakes. Deviations from the spec, each on purpose, for the stage 5 reviewer:
+- The Vault reader is `public.gsc_service_account_key()`, not
+  `ops.gsc_service_account()`: PostgREST exposes only `public`, and the
+  function is reached with `supabase.rpc()`. Still `service_role` only.
+- New `public.gsc_page_window(client, from, to)` (service_role only) sums page
+  rows per normalized page inside the database, so the quadrant job never pages
+  a large site's 56 days of rows out of Postgres.
+- New unique index on `lower(property)` where not revoked, and `gsc-connect`
+  makes `connect`, `list_properties` and `disconnect` admin only. Route A uses
+  one service account that can read every property any client shared with it;
+  without both, a viewer could attach another client's property and read its
+  data. `connect` also requires the property host to match the client's
+  website (admin override) and the service account to already see it.
+  Viewers get `status` only, with the email to add as a Restricted user.
+- Quadrant Gap also requires `non_ai_clicks > 0`, so a client whose pages all
+  have zero clicks gets no Gap rows from a zero percentile.
+- The snapshot stores pages above the 50 impression floor only; eligible pages
+  that meet no rule are stored with quadrant null.
+- Stage 3b (citations for more engines) is not built; `CITATION_ENGINES` in
+  `_gsc_quadrants.js` is the one line it extends.
+
+Checks run: 5 new test files, 56 checks; all 87 node test files: 84 pass, 3
+fail only in a worktree (`explee_import`, `mcp_admin`, `phase2_collector_gate`
+read source text and fail on CRLF line endings; they pass in the main
+checkout and no file they read was edited); `tsc` exit 0; `vite build` exit 0;
+`gsc-sync-background.js` bundles with esbuild and loads.
+
 ### Stage 5. bg-verify review of stages 2 to 4
 
 | | |

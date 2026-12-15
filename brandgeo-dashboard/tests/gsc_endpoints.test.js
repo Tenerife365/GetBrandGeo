@@ -1,0 +1,243 @@
+/**
+ * gsc_endpoints.test.js - gates and contracts of gsc-schedule, gsc-connect and
+ * gsc-report (docs/arch/hybrid-truth-engine.md 5.1, 8.3, 10; build plan stage 4).
+ *
+ * Fakes: _auth.js (a requireAuth that honours adminOnly and clientId the way
+ * the real one does), the database (tests/helpers/fake_gsc_db.js) and fetch.
+ * No network. Fixtures name no real client.
+ * Run: node tests/gsc_endpoints.test.js
+ */
+const assert = require('assert')
+const crypto = require('crypto')
+const path = require('path')
+const Module = require('module')
+const { createFakeGscDb } = require('./helpers/fake_gsc_db')
+
+const FN = path.join(__dirname, '..', 'netlify', 'functions')
+
+let passed = 0
+async function check(name, fn) { await fn(); passed++; console.log(`ok ${passed} - ${name}`) }
+
+function installModule(resolved, exportsObj) {
+  const m = new Module(resolved, null)
+  m.filename = resolved; m.loaded = true; m.exports = exportsObj
+  require.cache[resolved] = m
+}
+
+const PROFILES = {
+  'tok-admin':   { id: '00000000-0000-4000-8000-0000000000a1', role: 'admin',  client_id: null },
+  'tok-viewerA': { id: '00000000-0000-4000-8000-0000000000b1', role: 'viewer', client_id: 1 },
+}
+installModule(path.join(FN, '_auth.js'), {
+  async requireAuth(event, { adminOnly = false, clientId = null } = {}) {
+    const h = (event.headers && (event.headers.authorization || event.headers.Authorization)) || ''
+    const token = h.startsWith('Bearer ') ? h.slice(7) : ''
+    const p = PROFILES[token]
+    if (!p) return { response: { statusCode: 401, headers: {}, body: JSON.stringify({ error: 'Unauthorized: missing token' }) } }
+    if (adminOnly && p.role !== 'admin') return { response: { statusCode: 403, headers: {}, body: JSON.stringify({ error: 'Forbidden: admin access required' }) } }
+    if (clientId !== null && clientId !== undefined && p.role !== 'admin' && String(p.client_id) !== String(clientId)) {
+      return { response: { statusCode: 403, headers: {}, body: JSON.stringify({ error: 'Forbidden: client mismatch' }) } }
+    }
+    return { user: { id: p.id }, profile: { role: p.role, client_id: p.client_id }, supabase: {}, headers: { 'Content-Type': 'application/json' } }
+  },
+})
+
+const schedule = require(path.join(FN, 'gsc-schedule.js'))
+const connect = require(path.join(FN, 'gsc-connect.js'))
+const report = require(path.join(FN, 'gsc-report.js'))
+
+const NOW = new Date('2026-12-15T18:00:00Z')   // newest final date 2026-12-12
+const { privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 })
+const KEY = JSON.stringify({ client_email: 'reader@test.iam.gserviceaccount.com', private_key: privateKey.export({ type: 'pkcs8', format: 'pem' }) })
+
+function res(status, body) {
+  const text = body === undefined ? '' : JSON.stringify(body)
+  return { ok: status >= 200 && status < 300, status, text: async () => text }
+}
+function googleFake(sites) {
+  return async (url) => {
+    if (url === 'https://oauth2.googleapis.com/token') return res(200, { access_token: 'tok' })
+    if (url.endsWith('/webmasters/v3/sites')) return res(200, { siteEntry: sites })
+    return res(404)
+  }
+}
+
+function baseDb({ key = KEY } = {}) {
+  const db = createFakeGscDb({
+    rpc: { gsc_service_account_key: () => ({ data: key, error: null }) },
+    onInsert: (table, row, d) => {
+      if (table !== 'gsc_connections') return null
+      const clash = (d.tables.gsc_connections || []).some((c) => c.status !== 'revoked' &&
+        (c.client_id === row.client_id || String(c.property).toLowerCase() === String(row.property).toLowerCase()))
+      return clash ? { code: '23505', message: 'duplicate key' } : null
+    },
+  })
+  db.seed('clients', [
+    { id: 1, plan: 'growth', brand_website: 'https://www.example.com' },
+    { id: 2, plan: 'growth', brand_website: 'example.org' },
+    { id: 3, plan: 'essentials', brand_website: 'example.net' },
+  ])
+  return db
+}
+
+const ev = (token, body) => ({ httpMethod: 'POST', headers: token ? { authorization: `Bearer ${token}` } : {}, body: JSON.stringify(body) })
+const bodyOf = (r) => JSON.parse(r.body)
+
+async function main() {
+  // ── gsc-schedule ──
+  await check('schedule: 405, 503 fail closed, 401 on a missing or wrong key', async () => {
+    const db = baseDb()
+    assert.strictEqual((await schedule._run({ httpMethod: 'GET', headers: {} }, { db })).statusCode, 405)
+    delete process.env.CRON_SECRET
+    assert.strictEqual((await schedule._run({ httpMethod: 'POST', headers: {} }, { db })).statusCode, 503)
+    process.env.CRON_SECRET = 'c'.repeat(32)
+    assert.strictEqual((await schedule._run({ httpMethod: 'POST', headers: {} }, { db })).statusCode, 401)
+    assert.strictEqual((await schedule._run({ httpMethod: 'POST', headers: { 'x-cron-key': 'x'.repeat(32) } }, { db })).statusCode, 401)
+    assert.strictEqual((db.tables.job_runs || []).length, 0)
+  })
+
+  await check('schedule: triggers the worker with due ids and writes job_runs gsc-sync', async () => {
+    const db = baseDb()
+    db.seed('gsc_connections', [
+      { id: 7, client_id: 1, property: 'sc-domain:example.com', auth_method: 'service_account', status: 'active', synced_through: '2026-12-10' },
+      { id: 8, client_id: 3, property: 'sc-domain:example.net', auth_method: 'service_account', status: 'active', synced_through: null },
+    ])
+    let sent = null
+    const r = await schedule._run({ httpMethod: 'POST', headers: { 'x-cron-key': 'c'.repeat(32) } }, { db, now: () => NOW, trigger: async (ids) => { sent = ids } })
+    assert.strictEqual(r.statusCode, 200)
+    assert.deepStrictEqual(sent, [7], 'the Essentials client is not synced (D1)')
+    const jr = db.tables.job_runs[0]
+    assert.deepStrictEqual([jr.job, jr.ok, jr.detail.due, jr.detail.triggered], ['gsc-sync', true, 1, true])
+  })
+
+  // ── gsc-connect ──
+  await check('connect: 401 unauthenticated, 400 unknown action', async () => {
+    const db = baseDb()
+    assert.strictEqual((await connect._run(ev(null, { action: 'status', client_id: 1 }), { db })).statusCode, 401)
+    assert.strictEqual((await connect._run(ev('tok-viewerA', { action: 'drop_table', client_id: 1 }), { db })).statusCode, 400)
+  })
+
+  await check('connect: a viewer reads status for their own brand only, never the secret id', async () => {
+    const db = baseDb()
+    db.seed('gsc_connections', [{ id: 7, client_id: 1, property: 'sc-domain:example.com', auth_method: 'service_account', status: 'active', oauth_secret_id: null, created_by: 'x' }])
+    const r = await connect._run(ev('tok-viewerA', { action: 'status', client_id: 1 }), { db })
+    assert.strictEqual(r.statusCode, 200)
+    const b = bodyOf(r)
+    assert.strictEqual(b.allowed, true)
+    assert.strictEqual(b.service_account_email, 'reader@test.iam.gserviceaccount.com')
+    assert.strictEqual(b.connection.id, 7)
+    assert.ok(!('oauth_secret_id' in b.connection) && !('created_by' in b.connection))
+    assert.ok(!r.body.includes('PRIVATE KEY'))
+    assert.strictEqual((await connect._run(ev('tok-viewerA', { action: 'status', client_id: 2 }), { db })).statusCode, 403)
+  })
+
+  await check('connect: status below Growth says not allowed and withholds the email', async () => {
+    const db = baseDb()
+    const r = await connect._run(ev('tok-admin', { action: 'status', client_id: 3 }), { db })
+    const b = bodyOf(r)
+    assert.deepStrictEqual([b.allowed, b.min_plan, b.service_account_email], [false, 'growth', null])
+  })
+
+  await check('connect: list_properties, connect and disconnect are admin only', async () => {
+    const db = baseDb()
+    for (const action of ['list_properties', 'connect', 'disconnect']) {
+      const r = await connect._run(ev('tok-viewerA', { action, client_id: 1, property: 'sc-domain:example.com' }), { db })
+      assert.strictEqual(r.statusCode, 403, action)
+    }
+    assert.strictEqual((db.tables.gsc_connections || []).length, 0)
+  })
+
+  await check('connect: property must match the website unless overridden, and be shared with the service account', async () => {
+    const db = baseDb()
+    const fetchImpl = googleFake([{ siteUrl: 'sc-domain:example.com', permissionLevel: 'siteRestrictedUser' }, { siteUrl: 'sc-domain:example.org', permissionLevel: 'siteRestrictedUser' }])
+    let r = await connect._run(ev('tok-admin', { action: 'connect', client_id: 1, property: 'sc-domain:example.org' }), { db, fetchImpl })
+    assert.deepStrictEqual([r.statusCode, bodyOf(r).error], [409, 'property_domain_mismatch'])
+    r = await connect._run(ev('tok-admin', { action: 'connect', client_id: 1, property: 'https://shop.example.com/' }), { db, fetchImpl })
+    assert.deepStrictEqual([r.statusCode, bodyOf(r).error], [409, 'property_not_shared'])
+    r = await connect._run(ev('tok-admin', { action: 'connect', client_id: 1, property: 'not a property' }), { db, fetchImpl })
+    assert.deepStrictEqual([r.statusCode, bodyOf(r).error], [400, 'invalid_property'])
+    r = await connect._run(ev('tok-admin', { action: 'connect', client_id: 3, property: 'sc-domain:example.net' }), { db, fetchImpl })
+    assert.deepStrictEqual([r.statusCode, bodyOf(r).error], [403, 'plan_required'])
+    assert.strictEqual((db.tables.gsc_connections || []).length, 0)
+  })
+
+  await check('connect: success inserts a pending Route A row and starts the first sync; a second claim is refused', async () => {
+    const db = baseDb()
+    const fetchImpl = googleFake([{ siteUrl: 'sc-domain:example.com', permissionLevel: 'siteRestrictedUser' }])
+    let triggered = null
+    const r = await connect._run(ev('tok-admin', { action: 'connect', client_id: 1, property: 'sc-domain:example.com' }), { db, fetchImpl, triggerSync: async (id) => { triggered = id } })
+    assert.strictEqual(r.statusCode, 200)
+    const row = db.tables.gsc_connections[0]
+    assert.deepStrictEqual([row.client_id, row.property, row.auth_method, row.status], [1, 'sc-domain:example.com', 'service_account', 'pending'])
+    assert.strictEqual(triggered, row.id)
+    const again = await connect._run(ev('tok-admin', { action: 'connect', client_id: 2, property: 'sc-domain:example.com', override_domain_check: true }), { db, fetchImpl, triggerSync: async () => {} })
+    assert.deepStrictEqual([again.statusCode, bodyOf(again).error], [409, 'already_connected'])
+  })
+
+  await check('connect: disconnect revokes and keeps the data', async () => {
+    const db = baseDb()
+    db.seed('gsc_connections', [{ id: 7, client_id: 1, property: 'sc-domain:example.com', auth_method: 'service_account', status: 'active' }])
+    db.seed('gsc_property_daily', [{ connection_id: 7, client_id: 1, date: '2026-12-01', search_type: 'web' }])
+    const r = await connect._run(ev('tok-admin', { action: 'disconnect', client_id: 1 }), { db })
+    assert.strictEqual(r.statusCode, 200)
+    assert.strictEqual(db.tables.gsc_connections[0].status, 'revoked')
+    assert.strictEqual(db.tables.gsc_property_daily.length, 1)
+  })
+
+  await check('propertyMatchesWebsite: hosts, subdomains, www', async () => {
+    assert.strictEqual(connect.propertyMatchesWebsite('sc-domain:example.com', 'https://www.example.com/'), true)
+    assert.strictEqual(connect.propertyMatchesWebsite('https://blog.example.com/', 'example.com'), true)
+    assert.strictEqual(connect.propertyMatchesWebsite('sc-domain:example.com', 'notexample.com'), false)
+    assert.strictEqual(connect.propertyMatchesWebsite('sc-domain:example.com', ''), false)
+  })
+
+  // ── gsc-report ──
+  await check('report: 401, cross-client 403, teaser below Growth, not connected', async () => {
+    const db = baseDb()
+    assert.strictEqual((await report._run(ev(null, { client_id: 1 }), { db })).statusCode, 401)
+    assert.strictEqual((await report._run(ev('tok-viewerA', { client_id: 2 }), { db })).statusCode, 403)
+    assert.deepStrictEqual(bodyOf(await report._run(ev('tok-admin', { client_id: 3 }), { db })), { allowed: false, min_plan: 'growth' })
+    assert.deepStrictEqual(bodyOf(await report._run(ev('tok-viewerA', { client_id: 1 }), { db })), { allowed: true, connected: false })
+    assert.strictEqual((await report._run(ev('tok-viewerA', { client_id: 1, window_days: 3 }), { db })).statusCode, 400)
+  })
+
+  await check('report: KPIs from property totals only, trend, latest snapshot with mapped prompts', async () => {
+    const db = baseDb()
+    db.seed('gsc_connections', [{ id: 7, client_id: 1, property: 'sc-domain:example.com', auth_method: 'service_account', status: 'active', synced_through: '2026-12-12' }])
+    const rows = []
+    for (let i = 0; i < 14; i++) {
+      const d = new Date(Date.UTC(2026, 10, 29 + i)).toISOString().slice(0, 10)
+      rows.push({ connection_id: 7, client_id: 1, date: d, search_type: 'web', overall_clicks: 100, overall_impressions: 1000, gen_clicks: 10, gen_impressions: 100 })
+      rows.push({ connection_id: 7, client_id: 1, date: d, search_type: 'discover', overall_clicks: 20, overall_impressions: 200, gen_clicks: 5, gen_impressions: 50 })
+    }
+    db.seed('gsc_property_daily', rows)
+    // Page rows that would inflate impressions if anything summed them.
+    db.seed('gsc_page_daily', [{ connection_id: 7, client_id: 1, date: '2026-12-12', search_type: 'web', page_norm: 'example.com/a', gen_impressions: 999999 }])
+    db.seed('gsc_page_quadrants', [
+      { client_id: 1, as_of: '2026-12-05', page_norm: 'example.com/old', quadrant: 'validated_winner', metrics: { gen_impressions: 1 } },
+      { client_id: 1, as_of: '2026-12-12', page_norm: 'example.com/a', quadrant: 'zero_click_trap', metrics: { gen_impressions: 900 } },
+      { client_id: 1, as_of: '2026-12-12', page_norm: 'example.com/b', quadrant: null, metrics: { gen_impressions: 50 } },
+    ])
+    db.seed('prompt_pages', [{ prompt_id: 5, client_id: 1, page_norm: 'example.com/a', source: 'manual' }])
+    db.seed('prompts', [{ id: 5, client_id: 1, text: 'best example service' }])
+    db.calls.length = 0
+    const r = await report._run(ev('tok-viewerA', { client_id: 1, window_days: 7 }), { db, now: () => NOW })
+    assert.strictEqual(r.statusCode, 200)
+    const b = bodyOf(r)
+    assert.deepStrictEqual(b.window, { from: '2026-12-06', to: '2026-12-12', prev_from: '2026-11-29', prev_to: '2026-12-05' })
+    assert.strictEqual(b.kpis.current.ai_clicks, 105)
+    assert.strictEqual(b.kpis.current.overall_clicks, 840)
+    assert.strictEqual(b.kpis.enough_history, true)
+    assert.strictEqual(b.trend.length, 7)
+    assert.strictEqual(b.quadrants.as_of, '2026-12-12')
+    assert.deepStrictEqual(b.quadrants.pages.map((p) => p.page_norm), ['example.com/a', 'example.com/b'])
+    assert.deepStrictEqual(b.quadrants.pages[0].prompts, [{ prompt_id: 5, text: 'best example service', source: 'manual' }])
+    assert.strictEqual(b.quadrants.counts.zero_click_trap, 1)
+    assert.strictEqual(b.quadrants.counts.none, 1)
+    assert.ok(!db.calls.some((c) => c.table === 'gsc_page_daily'), 'the report never reads page rows')
+  })
+
+  console.log(`\n${passed} checks passed`)
+}
+
+main().catch((e) => { console.error('FAIL', e); process.exit(1) })
