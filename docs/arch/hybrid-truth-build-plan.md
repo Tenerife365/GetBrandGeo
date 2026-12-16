@@ -210,6 +210,28 @@ answer 401 without a login, gsc-schedule 401 without the cron key;
 lazy chunk GoogleAiReality-xrcQiH4d.js the AI clicks sentence. Not checked by
 anyone: the page signed in. Next: stage 7 on Constantin's go.
 
+Stage 7 DONE 2026-12-16 on Constantin's "Start stage 7" typed in the build
+session. One SQL insert (no admin login exists for an agent): connection id 1,
+client 2, property `https://getbrandgeo.com/`, site_host getbrandgeo.com,
+service_account, status pending, backfill_from 2026-05-18. `cron.job` 12
+`gsc-sync`, `55 6 * * *`, active, the same net.http_post and X-Cron-Key
+pattern as schedule-collections. The scheduler picks pending and active
+connections, so the first run is 2026-12-17 06:55Z.
+
+Watch rows, both left DISABLED on purpose, read from ops.watchdog_findings():
+- `gsc-sync`: an enabled expectation with no job_runs row reads as
+  job_silent at once. Enable it after the first `gsc-sync` row exists:
+  `update ops.watch_expectations set enabled = true where job = 'gsc-sync';`
+- `gsc-sync-worker`: job_unscheduled fires for any enabled expectation
+  without a cron.job row of the same name, and the worker has none, so
+  enabling it alerts forever. The third review's T1 row is therefore inert.
+  OPEN: watch the worker another way (gsc-schedule reading the worker's last
+  job_runs row, or a watchdog clause for job_runs-only jobs); a
+  watchdog change is an ops migration and needs its own go.
+
+Next: stage 8, the backfill. Either the cron walks it from tomorrow, or
+gsc-schedule is started once by hand now with the same net.http_post.
+
 ### Stage 2. Migration
 
 | | |
