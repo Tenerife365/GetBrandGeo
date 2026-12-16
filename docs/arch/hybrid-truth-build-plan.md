@@ -199,6 +199,17 @@ present and disabled, 0 connections; the Vault reader returns the stored key
 as service_role. Next: the push (functions and page in one Netlify build, with
 BATCH_PUSH=1) on Constantin's go, then stage 7 (connection row and cron).
 
+PUSHED and LIVE 2026-12-16 on Constantin's "Push it" typed in the build
+session: origin/main merged into the branch (clean), checks re-run (tsc 0,
+86 of 89 test files, the 3 others pass in the main checkout, build 0, worker
+bundle loads), then `BATCH_PUSH=1 git push origin HEAD:main`, dec84e5..3970aa0,
+one Netlify build. Read from outside: `health` answers commit 3970aa0,
+built_at 17:12:39Z, supabase, jobs and watchdog ok; gsc-report and gsc-connect
+answer 401 without a login, gsc-schedule 401 without the cron key;
+/google-ai answers 200; the entry chunk carries "Google AI Reality" and the
+lazy chunk GoogleAiReality-xrcQiH4d.js the AI clicks sentence. Not checked by
+anyone: the page signed in. Next: stage 7 on Constantin's go.
+
 ### Stage 2. Migration
 
 | | |
