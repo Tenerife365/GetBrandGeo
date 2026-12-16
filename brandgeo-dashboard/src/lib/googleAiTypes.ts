@@ -214,7 +214,8 @@ export function formatKpiDelta(entry: KpiDeltaEntry | undefined, kind: 'count' |
     const head = sign === 0 ? '0' : `${sign > 0 ? '+' : '-'}${fmtClicks(Math.abs(entry.abs))}`
     text = entry.pct === null || sign === 0 ? head : `${head} (${entry.pct > 0 ? '+' : '-'}${Math.round(Math.abs(entry.pct) * 100)}%)`
   }
-  const direction: DeltaTone = neutral || sign === 0 ? 'flat' : sign > 0 ? 'better' : 'worse'
+  const rounds0 = kind === 'points' && Math.abs(entry.abs * 100) < 0.05
+  const direction: DeltaTone = neutral || sign === 0 || rounds0 ? 'flat' : sign > 0 ? 'better' : 'worse'
   return { direction, text }
 }
 

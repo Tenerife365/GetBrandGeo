@@ -49,9 +49,36 @@ function freshSuggestions(sp, now) {
   return sp.items.filter((x) => typeof x === 'string')
 }
 
+const SUGGEST_QUADRANT = 'hidden_ai_demand'
+const trackedSet = (rows) => new Set(rows.filter((r) => r.is_active !== false).map((r) => normText(r.text)))
 const normText = (s) => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase()
 
-async function liveSnapshotRow(db, clientId, pageNorm) {
+const CACHE_LOOKBACK_DAYS = 14   // a cache is at most 7 days old; its snapshot is a little older
+
+/** The newest still fresh cache for these pages across every snapshot of the
+ *  connection (D1): the nightly sync writes a new dated row, the cache must not
+ *  die with the old one. Returns Map page_norm -> { generated_at, items }. */
+async function freshCacheByPage(db, connId, pageNorms, now) {
+  const out = new Map()
+  const since = new Date(now.getTime() - CACHE_LOOKBACK_DAYS * 24 * 3600 * 1000).toISOString().slice(0, 10)
+  for (let i = 0; i < pageNorms.length; i += 100) {
+    const { data, error } = await db.from('gsc_page_quadrants').select('page_norm, as_of, suggested_prompts')
+      .eq('connection_id', connId).in('page_norm', pageNorms.slice(i, i + 100)).gte('as_of', since)
+      .order('as_of', { ascending: false }).range(0, 999)
+    if (error) return { error }
+    for (const r of data || []) {
+      const items = freshSuggestions(r.suggested_prompts, now)
+      if (!items) continue
+      const cur = out.get(r.page_norm)
+      if (!cur || Date.parse(r.suggested_prompts.generated_at) > Date.parse(cur.generated_at)) {
+        out.set(r.page_norm, { generated_at: r.suggested_prompts.generated_at, items })
+      }
+    }
+  }
+  return { map: out }
+}
+
+async function liveSnapshotRow(db, clientId, pageNorm, now) {
   const { data: conn, error: kErr } = await db.from('gsc_connections').select('id')
     .eq('client_id', clientId).neq('status', 'revoked').maybeSingle()
   if (kErr) return { status: 500, error: 'connection_read_failed' }
@@ -65,7 +92,9 @@ async function liveSnapshotRow(db, clientId, pageNorm) {
     .eq('connection_id', conn.id).eq('as_of', latest.as_of).eq('page_norm', pageNorm).maybeSingle()
   if (rErr) return { status: 500, error: 'quadrant_read_failed' }
   if (!row) return { status: 404, error: 'page_not_found' }
-  return { conn, as_of: latest.as_of, row }
+  const c = await freshCacheByPage(db, conn.id, [pageNorm], now)
+  if (c.error) return { status: 500, error: 'quadrant_read_failed' }
+  return { conn, as_of: latest.as_of, row, cache: c.map.get(pageNorm) || null }
 }
 
 async function activePromptRows(db, clientId) {
@@ -83,12 +112,16 @@ async function activePromptRows(db, clientId) {
 async function suggest({ db, client, body, headers, now, deps }) {
   const pageNorm = typeof body.page_norm === 'string' ? body.page_norm : ''
   if (!pageNorm || pageNorm.length > 2048) return reply(headers, 400, { error: 'page_norm required' })
-  const found = await liveSnapshotRow(db, client.id, pageNorm)
+  const found = await liveSnapshotRow(db, client.id, pageNorm, now)
   if (found.error) return reply(headers, found.status, { error: found.error })
+  // Design 3.6 item 6: suggestions exist for Hidden AI demand pages only.
+  if (found.row.quadrant !== SUGGEST_QUADRANT) return reply(headers, 400, { error: 'not_eligible' })
 
-  const cached = freshSuggestions(found.row.suggested_prompts, now)
-  if (cached) {
-    return reply(headers, 200, { allowed: true, page_norm: pageNorm, suggestions: cached, cached: true, generated_at: found.row.suggested_prompts.generated_at })
+  if (found.cache) {
+    const own = await activePromptRows(db, client.id)
+    if (own.error) return reply(headers, 500, { error: 'prompts_read_failed' })
+    const tracked = trackedSet(own.rows)
+    return reply(headers, 200, { allowed: true, page_norm: pageNorm, suggestions: found.cache.items.filter((t) => !tracked.has(normText(t))), cached: true, generated_at: found.cache.generated_at })
   }
 
   // Per client daily ceiling, shared with the Prompts page suggester. Fails open.
@@ -102,6 +135,14 @@ async function suggest({ db, client, body, headers, now, deps }) {
     }
   } catch (e) {
     console.warn('[gsc-report] suggestion rate check failed (continuing):', e.message)
+  }
+
+  // Counted before the call: a failed or aborted request still spends it (D2).
+  try {
+    const { error: uErr } = await db.from('assistant_events').insert([{ ip_hash: `client:${client.id}`, kind: 'suggest_prompts', meta: { client_id: client.id, source: 'gsc-report' } }])
+    if (uErr) console.warn('[gsc-report] suggestion usage log failed:', String(uErr.message).slice(0, 200))
+  } catch (e) {
+    console.warn('[gsc-report] suggestion usage log failed:', e.message)
   }
 
   let texts
@@ -121,16 +162,10 @@ async function suggest({ db, client, body, headers, now, deps }) {
     return reply(headers, 502, { error: 'suggestions_unavailable' })
   }
 
-  try {
-    await db.from('assistant_events').insert([{ ip_hash: `client:${client.id}`, kind: 'suggest_prompts', meta: { client_id: client.id, source: 'gsc-report' } }])
-  } catch (e) {
-    console.warn('[gsc-report] suggestion usage log failed:', e.message)
-  }
-
   // Drop what the client already tracks and duplicates inside the answer.
   const existing = await activePromptRows(db, client.id)
   if (existing.error) return reply(headers, 500, { error: 'prompts_read_failed' })
-  const seen = new Set(existing.rows.filter((r) => r.is_active !== false).map((r) => normText(r.text)))
+  const seen = trackedSet(existing.rows)
   const items = []
   for (const t of texts || []) {
     const k = normText(t)
@@ -141,7 +176,8 @@ async function suggest({ db, client, body, headers, now, deps }) {
   }
 
   const generatedAt = now.toISOString()
-  if (items.length) {
+  {
+    // Cached even when empty, so an all tracked answer is not regenerated.
     const { error: wErr } = await db.from('gsc_page_quadrants').update({ suggested_prompts: { generated_at: generatedAt, items } })
       .eq('connection_id', found.conn.id).eq('as_of', found.as_of).eq('page_norm', pageNorm)
     if (wErr) console.error(`[gsc-report] suggestion cache write failed client=${client.id}: ${String(wErr.message).slice(0, 200)}`)
@@ -166,11 +202,12 @@ async function addSuggested({ db, client, body, headers, now, auth }) {
       || body.prompts.some((p) => typeof p !== 'string')) {
     return reply(headers, 400, { error: 'prompts must be 1 to 5 texts' })
   }
-  const found = await liveSnapshotRow(db, client.id, pageNorm)
+  const found = await liveSnapshotRow(db, client.id, pageNorm, now)
   if (found.error) return reply(headers, found.status, { error: found.error })
 
-  // Only texts we suggested for this page, still inside the week, can be added.
-  const offered = freshSuggestions(found.row.suggested_prompts, now)
+  // Only texts we suggested for this page, still inside the week (in any
+  // snapshot of this connection), can be added.
+  const offered = found.cache ? found.cache.items : null
   const offeredByKey = new Map((offered || []).map((t) => [normText(t), t]))
   const chosen = []
   for (const p of body.prompts) {
@@ -211,7 +248,7 @@ async function addSuggested({ db, client, body, headers, now, auth }) {
   if (iErr) {
     const msg = String(iErr.message || '')
     console.error(`[gsc-report] add_suggested insert failed client=${client.id}: ${msg.slice(0, 200)}`)
-    if (msg.includes('prompt_cap_reached')) return reply(headers, 200, { added: 0, refused: 'prompt_cap', mapped: true })
+    if (msg.includes('prompt_cap_reached')) return reply(headers, 200, { added: 0, already_tracked: chosen.length - fresh.length, refused: 'prompt_cap', mapped: true })
     if (msg.includes('location_archived') || msg.includes('location_invalid')) return reply(headers, 409, { error: 'location_unavailable' })
     return reply(headers, 500, { error: 'prompt_insert_failed' })
   }
@@ -221,9 +258,17 @@ async function addSuggested({ db, client, body, headers, now, auth }) {
   // leave a plan over its cap. Roll back what this call added if so.
   if (!isAdmin && capValue !== null) {
     const after = await activePromptRows(db, client.id)
-    if (!after.error && after.rows.filter((r) => r.is_active !== false).length > capValue) {
-      await db.from('prompts').delete().in('id', made.map((r) => r.id))
-      return reply(headers, 200, { added: 0, refused: 'prompt_cap', mapped: true })
+    const unreadable = !!after.error
+    if (unreadable || after.rows.filter((r) => r.is_active !== false).length > capValue) {
+      // Fail closed: a recount that cannot be read is treated as over the cap.
+      if (unreadable) console.error(`[gsc-report] add_suggested recount failed client=${client.id}: ${String(after.error.message).slice(0, 200)}`)
+      const { error: dErr } = await db.from('prompts').delete().in('id', made.map((r) => r.id))
+      if (dErr) {
+        console.error(`[gsc-report] add_suggested rollback failed client=${client.id}: ${String(dErr.message).slice(0, 200)}`)
+        return reply(headers, 500, { error: 'rollback_failed' })
+      }
+      if (unreadable) return reply(headers, 500, { error: 'cap_check_failed' })
+      return reply(headers, 200, { added: 0, already_tracked: chosen.length - fresh.length, refused: 'prompt_cap', mapped: true })
     }
   }
 
@@ -359,13 +404,32 @@ async function run(event, deps = {}) {
       if (!(m.prompt_id in texts)) continue
       ;(byPage[m.page_norm] = byPage[m.page_norm] || []).push({ prompt_id: m.prompt_id, text: texts[m.prompt_id], source: m.source })
     }
+    // Suggestions: the newest fresh cache across snapshots (D1), minus texts the
+    // client already tracks (M1).
+    const wantCache = pages.filter((p) => p.quadrant === SUGGEST_QUADRANT).map((p) => p.page_norm)
+    let cacheMap = new Map()
+    let trackedTexts = new Set()
+    if (wantCache.length) {
+      const c = await freshCacheByPage(db, conn.id, wantCache, now)
+      if (c.error) return reply(headers, 500, { error: 'quadrant_read_failed' })
+      cacheMap = c.map
+      if (cacheMap.size) {
+        const own = await activePromptRows(db, client.id)
+        if (own.error) return reply(headers, 500, { error: 'prompts_read_failed' })
+        trackedTexts = trackedSet(own.rows)
+      }
+    }
+    const suggestionsFor = (p) => {
+      const c = p.quadrant === SUGGEST_QUADRANT ? cacheMap.get(p.page_norm) : null
+      return c ? c.items.filter((t) => !trackedTexts.has(normText(t))) : null
+    }
     quadrants = {
       as_of: latest.as_of,
       counts,
       total_pages: sorted.length,
       // suggested_prompts is the weekly cache object in the table; the client
       // gets a plain list of texts while it is fresh, else null.
-      pages: pages.map((p) => ({ ...p, suggested_prompts: freshSuggestions(p.suggested_prompts, now), prompts: byPage[p.page_norm] || [] })),
+      pages: pages.map((p) => ({ ...p, suggested_prompts: suggestionsFor(p), prompts: byPage[p.page_norm] || [] })),
       truncated: sorted.length > QUADRANT_PAGE_CAP,
     }
   }

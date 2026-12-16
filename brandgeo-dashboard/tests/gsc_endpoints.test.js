@@ -439,6 +439,94 @@ async function main() {
     assert.strictEqual(racing.tables.prompts.filter((p) => p.text === 'q one for widgets').length, 0)
   })
 
+  // ── 9e review: server findings ──
+
+  await check('M1: the report and suggest drop texts the client already tracks; a repeat add says already_tracked', async () => {
+    const db = await primed({ cap: 5, active: 0 })
+    await add(db, ['q one for widgets'])
+    const rep = bodyOf(await report._run(ev('tok-viewerA', { client_id: 1 }), { db, now: () => NOW }))
+    assert.deepStrictEqual(rep.quadrants.pages[0].suggested_prompts, ['q two for widgets', 'q three for widgets'])
+    const s = bodyOf(await report._run(ev('tok-viewerA', { action: 'suggest', client_id: 1, page_norm: 'example.com/a' }), { db, now: () => NOW, generate: gen([]) }))
+    assert.deepStrictEqual(s.suggestions, ['q two for widgets', 'q three for widgets'])
+    const again = bodyOf(await add(db, ['q one for widgets']))
+    assert.deepStrictEqual([again.added, again.already_tracked, again.refused], [0, 1, null])
+  })
+
+  await check('D1: the weekly cache survives the nightly snapshot; add works after a sync', async () => {
+    const db = await primed({ cap: 5, active: 0 })
+    // The sync writes a new dated row without a cache.
+    db.tables.gsc_page_quadrants.push({ connection_id: 7, client_id: 1, as_of: '2026-12-13', page_norm: 'example.com/a', quadrant: 'hidden_ai_demand', metrics: { gen_impressions: 95 }, suggested_prompts: null })
+    const calls = []
+    const later = new Date(NOW.getTime() + 24 * 3600 * 1000)
+    const rep = bodyOf(await report._run(ev('tok-viewerA', { client_id: 1 }), { db, now: () => later }))
+    assert.strictEqual(rep.quadrants.as_of, '2026-12-13')
+    assert.strictEqual(rep.quadrants.pages[0].suggested_prompts.length, 3)
+    const s = bodyOf(await report._run(ev('tok-viewerA', { action: 'suggest', client_id: 1, page_norm: 'example.com/a' }), { db, now: () => later, generate: gen(calls) }))
+    assert.strictEqual(s.cached, true)
+    assert.strictEqual(calls.length, 0)
+    const r = bodyOf(await report._run(ev('tok-viewerA', { action: 'add_suggested', client_id: 1, page_norm: 'example.com/a', prompts: ['q one for widgets'] }), { db, now: () => later }))
+    assert.strictEqual(r.added, 1)
+  })
+
+  await check('D2: suggest only for Hidden AI demand; failed calls count; an all tracked answer is cached', async () => {
+    const db = suggestDb()
+    db.tables.gsc_page_quadrants[0].quadrant = 'validated_winner'
+    const calls = []
+    const r = await report._run(ev('tok-viewerA', { action: 'suggest', client_id: 1, page_norm: 'example.com/a' }), { db, now: () => NOW, generate: gen(calls) })
+    assert.strictEqual(r.statusCode, 400)
+    assert.strictEqual(calls.length, 0)
+    assert.strictEqual((db.tables.assistant_events || []).length, 0)
+    // A failed call is counted against the daily ceiling.
+    const db2 = suggestDb()
+    const orig = console.error; console.error = () => {}
+    try { await report._run(ev('tok-viewerA', { action: 'suggest', client_id: 1, page_norm: 'example.com/a' }), { db: db2, now: () => NOW, generate: async () => { throw new Error('upstream down') } }) }
+    finally { console.error = orig }
+    assert.strictEqual(db2.tables.assistant_events.length, 1)
+    // Everything generated is already tracked: cached empty, not regenerated.
+    const db3 = suggestDb({ active: 1 })
+    const c3 = []
+    const body = { action: 'suggest', client_id: 1, page_norm: 'example.com/a' }
+    const e1 = bodyOf(await report._run(ev('tok-viewerA', body), { db: db3, now: () => NOW, generate: gen(c3, ['existing prompt 0']) }))
+    assert.deepStrictEqual(e1.suggestions, [])
+    const e2 = bodyOf(await report._run(ev('tok-viewerA', body), { db: db3, now: () => NOW, generate: gen(c3, ['existing prompt 0']) }))
+    assert.strictEqual(e2.cached, true)
+    assert.strictEqual(c3.length, 1)
+  })
+
+  await check('L1: an unreadable recount rolls the insert back (fail closed) and a failed rollback is a 500', async () => {
+    const hook = (db, { failDelete = false } = {}) => {
+      const realFrom = db.from.bind(db)
+      let inserted = false
+      db.from = (t) => {
+        const q = realFrom(t)
+        if (t === 'prompts') {
+          const ins = q.insert.bind(q)
+          q.insert = (rows) => { inserted = true; return ins(rows) }
+          const rng = q.range.bind(q)
+          q.range = (a, b) => (inserted ? Promise.resolve({ data: null, error: { message: 'read boom' } }) : rng(a, b))
+          if (failDelete) q.delete = () => ({ in: () => Promise.resolve({ error: { message: 'delete boom' } }) })
+        }
+        return q
+      }
+    }
+    const errs = []
+    const orig = console.error; console.error = (...a) => errs.push(a.join(' '))
+    try {
+      const db = await primed({ cap: 5, active: 0 })
+      hook(db)
+      const r = await add(db, ['q one for widgets'])
+      assert.strictEqual(r.statusCode, 500)
+      assert.strictEqual(db.tables.prompts.filter((p) => p.text === 'q one for widgets').length, 0)
+      assert.ok(errs.some((e) => /recount failed client=1/.test(e)))
+      const db2 = await primed({ cap: 5, active: 0 })
+      hook(db2, { failDelete: true })
+      const r2 = await add(db2, ['q one for widgets'])
+      assert.strictEqual(r2.statusCode, 500)
+      assert.strictEqual(bodyOf(r2).error, 'rollback_failed')
+      assert.ok(errs.some((e) => /rollback failed client=1/.test(e)))
+    } finally { console.error = orig }
+  })
+
   // ── review fixes ──
 
   await check('F3: the report pages the snapshot past 1,000 rows; counts cover every page', async () => {

@@ -61,7 +61,7 @@ export function DisconnectButton({ clientId, property, onDone }: { clientId: num
           <div role="dialog" aria-modal="true" aria-labelledby="gar-disc-title" className="relative w-full max-w-[420px] rounded-card border border-line bg-surface-2 p-5 shadow-raised">
             <h3 id="gar-disc-title" className="m-0 text-body text-ink">{`Disconnect ${property}? Your saved history is kept. You can connect again at any time.`}</h3>
             <div className="mt-4 flex justify-end gap-2">
-              <button ref={cancelRef} type="button" onClick={() => setOpen(false)} className="inline-flex h-9 items-center rounded-control px-3.5 text-body text-ink-2 hover:bg-surface-3 max-md:min-h-[44px]">Cancel</button>
+              <button ref={cancelRef} type="button" onClick={() => setOpen(false)} className="inline-flex h-10 items-center rounded-control px-3.5 text-body text-ink-2 hover:bg-surface-3 max-md:min-h-[44px]">Cancel</button>
               <Button variant="danger" loading={busy} onClick={go}>Disconnect</Button>
             </div>
           </div>

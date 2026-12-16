@@ -67,12 +67,19 @@ export default function GoogleAiReality() {
   const [firstSyncLong, setFirstSyncLong] = useState(false)
   const [selected, setSelected] = useState<QuadrantPage | null>(null)
   const triggerRef = useRef<HTMLElement | null>(null)
+  const scopeRef = useRef('')
   const reload = useCallback(() => setReloadKey(k => k + 1), [])
 
   useEffect(() => {
     if (!ready) return
     if (!mirrorAllowed) { setLoading(false); setReport(null); return }
     let live = true
+    // A refetch of the same client and window keeps the last report on screen
+    // (the drawer and its messages stay put). Only a new scope shows the skeleton.
+    const scope = `${activeClientId}|${windowDays}|${demoState}`
+    const sameScope = scopeRef.current === scope
+    scopeRef.current = scope
+    if (!sameScope) setReport(null)
     setLoading(true); setLoadError(false)
     if (isDemoMode) {
       const r = fixtureReport(demoState)
@@ -83,7 +90,10 @@ export default function GoogleAiReality() {
     }
     gscPost<GscReport>('gsc-report', { client_id: activeClientId, window_days: windowDays }).then(async r => {
       if (!live) return
-      if (r.status !== 200 || !r.data) { setLoadError(true); setReport(null); setLoading(false); return }
+      if (r.status !== 200 || !r.data) {
+        if (sameScope) { setLoading(false); return } // keep what the viewer already has
+        setLoadError(true); setReport(null); setLoading(false); return
+      }
       setReport(r.data)
       const d = r.data
       const needsEmail = d.allowed && (!d.connected || d.connection.status === 'error')
@@ -115,7 +125,7 @@ export default function GoogleAiReality() {
     [results.snapshot],
   )
 
-  if (!ready || loading) {
+  if (!ready || (loading && !report)) {
     return (
       <Page>
         <PageHeader title="Google AI Reality" subtitle="See how many of your Google clicks come from Google's AI features, and which pages to act on." />

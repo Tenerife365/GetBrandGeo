@@ -19,8 +19,9 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), [tabi
 const SRC_LABEL = { citation: 'Cited', manual: 'Added by you', suggested: 'Suggested' } as const
 
 type AddState =
-  | { kind: 'idle' } | { kind: 'adding' } | { kind: 'added'; n: number }
-  | { kind: 'cap' } | { kind: 'budget' } | { kind: 'error' }
+  | { kind: 'idle' } | { kind: 'adding' }
+  | { kind: 'result'; added: number; already: number; cap: boolean; mapped: boolean }
+  | { kind: 'budget' } | { kind: 'error' }
 
 function Row({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
@@ -52,26 +53,35 @@ export default function QuadrantDrawer({ page, clientId, activePrompts, onClose,
   const [add, setAdd] = useState<AddState>({ kind: 'idle' })
   const [fetched, setFetched] = useState<string[] | null>(null)
   const [checked, setChecked] = useState<Record<string, boolean>>({})
+  const [done, setDone] = useState<string[]>([])
+  // Pages already asked about while this page is open: the server said there is
+  // nothing to offer (or failed), so a reopen or refetch does not ask again.
+  const askedRef = useRef<Set<string>>(new Set())
 
   const key = page?.page_norm ?? ''
+  const keyRef = useRef(key)
+  keyRef.current = key
+  const quadrantKey = page?.quadrant ?? ''
+  const hasCached = !!page?.suggested_prompts
   useEffect(() => {
-    setPick(null); setMapNote(false); setMapFailed(false); setAdd({ kind: 'idle' }); setFetched(null); setChecked({})
+    setPick(null); setMapNote(false); setMapFailed(false); setAdd({ kind: 'idle' }); setFetched(null); setChecked({}); setDone([])
   }, [key])
 
-  const suggestions = page?.suggested_prompts ?? fetched
+  const rawSuggestions = page?.suggested_prompts ?? fetched
+  const suggestions = rawSuggestions ? rawSuggestions.filter(s => !done.includes(s)) : null
   useEffect(() => {
-    if (!page || page.quadrant !== 'hidden_ai_demand' || page.suggested_prompts || isDemoMode) return
-    let live = true
-    gscPost<{ suggestions?: string[] }>('gsc-report', { action: 'suggest', client_id: clientId, page_norm: page.page_norm }).then(r => {
-      if (live && r.status === 200 && r.data?.suggestions?.length) setFetched(r.data.suggestions)
+    if (!key || quadrantKey !== 'hidden_ai_demand' || hasCached || isDemoMode) return
+    if (askedRef.current.has(key)) return
+    askedRef.current.add(key)
+    gscPost<{ suggestions?: string[] }>('gsc-report', { action: 'suggest', client_id: clientId, page_norm: key }).then(r => {
+      if (keyRef.current === key && r.status === 200 && r.data?.suggestions?.length) setFetched(r.data.suggestions)
     })
-    return () => { live = false }
-  }, [page, clientId])
+  }, [key, quadrantKey, hasCached, clientId])
 
   useEffect(() => {
-    if (!suggestions) return
-    setChecked(Object.fromEntries(suggestions.map(s => [s, true])))
-  }, [suggestions])
+    if (!rawSuggestions) return
+    setChecked(prev => Object.fromEntries(rawSuggestions.map(s => [s, prev[s] ?? true])))
+  }, [rawSuggestions])
 
   useEffect(() => {
     if (!open) return
@@ -91,7 +101,10 @@ export default function QuadrantDrawer({ page, clientId, activePrompts, onClose,
   }, [open, triggerRef])
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Escape') { e.stopPropagation(); onClose(); return }
+    if (e.key === 'Escape') {
+      if (e.defaultPrevented) return // the prompt picker used it to close its own list
+      e.stopPropagation(); onClose(); return
+    }
     if (e.key !== 'Tab') return
     const nodes = panelRef.current ? Array.from(panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)) : []
     if (!nodes.length) return
@@ -122,12 +135,21 @@ export default function QuadrantDrawer({ page, clientId, activePrompts, onClose,
   const doAdd = async () => {
     if (!chosen.length) return
     setAdd({ kind: 'adding' })
-    if (isDemoMode) { setAdd({ kind: 'added', n: chosen.length }); return }
+    if (isDemoMode) {
+      setAdd({ kind: 'result', added: chosen.length, already: 0, cap: false, mapped: true })
+      setDone(d => [...d, ...chosen])
+      return
+    }
     const r = await gscPost<AddSuggestedResult>('gsc-report', { action: 'add_suggested', client_id: clientId, page_norm: page.page_norm, prompts: chosen })
     if (r.status === 200 && r.data) {
-      if (r.data.added > 0) { setAdd({ kind: 'added', n: r.data.added }); onMapped() }
-      else if (r.data.refused === 'prompt_cap') setAdd({ kind: 'cap' })
-      else setAdd({ kind: 'added', n: r.data.already_tracked ?? chosen.length })
+      const added = r.data.added
+      const already = r.data.already_tracked ?? 0
+      const cap = r.data.refused === 'prompt_cap'
+      if (added === 0 && already === 0 && !cap) { setAdd({ kind: 'error' }); return }
+      setAdd({ kind: 'result', added, already, cap, mapped: r.data.mapped !== false })
+      if (cap) setChecked(c => Object.fromEntries(Object.keys(c).map(k => [k, false])))
+      else setDone(d => [...d, ...chosen]) // all were added or already tracked
+      if (added > 0) onMapped()
     } else if (r.status === 429) setAdd({ kind: 'budget' })
     else setAdd({ kind: 'error' })
   }
@@ -209,20 +231,40 @@ export default function QuadrantDrawer({ page, clientId, activePrompts, onClose,
             <div aria-live="polite">
               {mapNote && <p className="m-0 mt-2 text-meta text-ink-2">Saved. The page group updates after tonight&apos;s run.</p>}
             </div>
-            {mapFailed && <p className="m-0 mt-2 text-meta text-neg">Could not add the prompts. Your list is unchanged. Press Retry.</p>}
+            {/* copy: pending bg-copy */}
+            {mapFailed && <p className="m-0 mt-2 text-meta text-neg">Could not save the link to this page. Your list is unchanged. Press Map prompt to try again.</p>}
           </section>
 
           {q === 'hidden_ai_demand' && (
             <section>
               <h3 className="m-0 text-body font-semibold text-ink">Suggested prompts</h3>
+              {/* Result lines: the region exists before its text so screen readers announce it. */}
+              <div aria-live="polite">
+                {add.kind === 'result' && (
+                  <div className="mt-2 space-y-1 text-body text-ink">
+                    {add.added > 0 && (
+                      <p className="m-0">
+                        {add.added === 1 ? 'Added 1 prompt. See it on the ' : `Added ${add.added} prompts. See them on the `}
+                        <Link to="/prompts" className="text-accent-ink underline underline-offset-2">Prompts page</Link>.
+                      </p>
+                    )}
+                    {/* copy: pending bg-copy */}
+                    {add.already > 0 && (
+                      <p className="m-0">{add.already === 1 ? '1 prompt was already on your Prompts page.' : `${add.already} prompts were already on your Prompts page.`}</p>
+                    )}
+                    {add.cap && (
+                      <p className="m-0 text-meta text-ink-2">Not added. Your plan&apos;s prompt limit is reached. Remove a prompt or upgrade in <Link to="/account" className="text-accent-ink underline underline-offset-2">Account</Link>.</p>
+                    )}
+                    {/* copy: pending bg-copy */}
+                    {add.added > 0 && !add.mapped && (
+                      <p className="m-0 text-meta text-ink-2">The prompts were added but not linked to this page yet. Map them below.</p>
+                    )}
+                  </div>
+                )}
+              </div>
               {!suggestions ? (
                 <p className="m-0 mt-2 text-body text-ink-3">Suggestions for this page are prepared once a week. Check back soon.</p>
-              ) : add.kind === 'added' ? (
-                <p className="m-0 mt-2 text-body text-ink" aria-live="polite">
-                  {add.n === 1 ? 'Added 1 prompt. See it on the ' : `Added ${add.n} prompts. See them on the `}
-                  <Link to="/prompts" className="text-accent-ink underline underline-offset-2">Prompts page</Link>.
-                </p>
-              ) : (
+              ) : suggestions.length === 0 ? null : (
                 <>
                   <ul className="m-0 mt-2 list-none space-y-1 p-0">
                     {suggestions.slice(0, 3).map(s => (
@@ -242,9 +284,6 @@ export default function QuadrantDrawer({ page, clientId, activePrompts, onClose,
                   <div className="mt-2">
                     <Button variant="primary" size="sm" loading={add.kind === 'adding'} disabled={!chosen.length} onClick={doAdd}>Add selected prompts</Button>
                   </div>
-                  {add.kind === 'cap' && (
-                    <p className="m-0 mt-2 text-meta text-ink-2">Not added. Your plan&apos;s prompt limit is reached. Remove a prompt or upgrade in <Link to="/account" className="text-accent-ink underline underline-offset-2">Account</Link>.</p>
-                  )}
                   {add.kind === 'budget' && (
                     <p className="m-0 mt-2 text-meta text-ink-2">Not added right now. Try again later, or add the prompts yourself on the <Link to="/prompts" className="text-accent-ink underline underline-offset-2">Prompts page</Link>.</p>
                   )}

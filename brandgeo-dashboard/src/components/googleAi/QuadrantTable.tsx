@@ -220,7 +220,7 @@ export default function QuadrantTable({ quadrants, onOpen, loading = false }: {
             </ul>
             {rows.length > shown && (
               <div className="flex justify-center">
-                <button type="button" onClick={() => setShown(n => n + PAGE_STEP)} className="inline-flex h-9 items-center rounded-control border border-edge bg-surface-2 px-3.5 text-body text-ink hover:bg-surface-3 max-md:min-h-[44px]">
+                <button type="button" onClick={() => setShown(n => n + PAGE_STEP)} className="inline-flex h-10 items-center rounded-control border border-edge bg-surface-2 px-3.5 text-body text-ink hover:bg-surface-3 max-md:min-h-[44px]">
                   Show 25 more
                 </button>
               </div>
