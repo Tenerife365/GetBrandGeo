@@ -80,9 +80,15 @@ needs the proof script from stage 1, so wait for that before step 4.
 
 ### B4. Run the proof, then store the key in Supabase Vault
 
-1. Run the proof script from stage 1 with the downloaded file (the build
-   session gives you the exact PowerShell line). It prints only the property
-   list and a few row counts, never the key.
+1. Run the proof script from stage 1 with the downloaded file, in PowerShell
+   (put the real file name of the downloaded key in place of KEYFILE):
+   ```powershell
+   node "C:\Users\const\Constantin Daniel Goane\BrandGEO\.claude\worktrees\hybrid-truth\scripts\gsc-proof.js" "$env:USERPROFILE\Downloads\KEYFILE.json"
+   ```
+   It prints only the property list, six totals, page counts and whether
+   Google refuses the query dimension, never the key or the token. The last
+   line reads PROOF PASSED or PROOF FAILED. Paste the output to the build
+   session; it holds no secret.
 2. Store the key in Vault. In the Supabase dashboard, project `brandgeo-dashboard`:
    **Integrations**, **Vault**, **Secrets**, **Add new secret**.
    - Name: `gsc_service_account`
@@ -143,6 +149,13 @@ or a function gate on Opus, reviewers on Opus.
 | Acceptance | `sites.list` shows getbrandgeo.com with `siteRestrictedUser`; the six totals print; generative AI clicks are at most overall clicks for each type; the `query` result is recorded in the spec's section 1 table. |
 | If it fails | Service accounts cannot be property users: Route A is dead, D2 becomes Route B only, stages 2 onward wait for Google's verification. |
 | Waits on | D2, stage 0 |
+
+Stage 1 built 2026-12-16 on the branch: `scripts/gsc-proof.js` reuses the
+production `_gsc_client.js` (Node built-ins only), so a pass also proves the
+sync job's own token, sites.list and fetchDate code against real Google.
+`tests/gsc_proof.test.js`, 6 checks against a fake Google with a throwaway
+key, including that the key, the token and query text never print. Not run
+against Google: that is B4 step 1, on Constantin's machine.
 
 ### Stage 2. Migration
 
