@@ -1,0 +1,38 @@
+{
+  "slug": "ai-visibility-for-ecommerce",
+  "kind": "industry",
+  "page": "/ai-visibility-for-ecommerce.html",
+  "place": "E-commerce",
+  "data_basis": "cited_third_party_research",
+  "data_basis_note": "This page cites named third-party research. There is no BrandGEO research workspace or run record for this industry, so there is no run date, engine list or prompt set to publish.",
+  "sources_cited_hosts": [
+    "facebook.com",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "instagram.com",
+    "linkedin.com",
+    "tiktok.com",
+    "x.com",
+    "youtube.com"
+  ],
+  "finding": "How AI shopping assistants like ChatGPT, Gemini & Perplexity recommend products, and what e-commerce brands need to do to get cited instead of skipped.",
+  "limitation": "Figures on this page come from the research it names, with each source's own date and method. They are not BrandGEO measurements and carry no BrandGEO run date.",
+  "missing_fields": [
+    "run_date",
+    "engines_queried",
+    "prompt_count",
+    "prompts",
+    "brands",
+    "mention_rule"
+  ],
+  "results": [
+    {
+      "figure": "693%",
+      "claim": "Year-over-year surge in AI-driven traffic to US retail sites during the 2025 holiday season, per Adobe Analytics, converting 31% better than non-AI traffic."
+    },
+    {
+      "figure": "~40%",
+      "claim": "Of Amazon shopping sessions on Black Friday 2025 involved Rufus, the retailer's own AI assistant, converting at 3.5x the rate of non-Rufus sessions, per Sensor Tower's 100,000-session holiday analysis."
+    }
+  ]
+}

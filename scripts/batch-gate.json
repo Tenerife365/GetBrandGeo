@@ -1,0 +1,61 @@
+{
+  "purpose": "Gate for new city and industry pages (GBG-GEO-18, plan rule 6, J5). check_geo_pages.py fails a geo slug that no batch lists, and fails a batch registered after batch N-1 unless batch N-1 has all four gate fields filled.",
+  "gate_fields": {
+    "gsc_read_file": "Path of the CST-GSC read file under _gsc-specialist\\properties\\getbrandgeo\\ (indexed against crawled, not indexed; impressions per page; generativeAi scope).",
+    "read_on": "ISO date of that read; must be 28 days or more after went_live_on.",
+    "verdict": "go or hold; only go lets a later batch be registered.",
+    "approved_by": "Who approved the verdict."
+  },
+  "batches": [
+    {
+      "id": 0,
+      "name": "Existing 37 pages (27 city, 10 industry)",
+      "slugs": [
+        "ai-visibility-for-atlanta",
+        "ai-visibility-for-baltimore",
+        "ai-visibility-for-berlin",
+        "ai-visibility-for-boston",
+        "ai-visibility-for-charlotte",
+        "ai-visibility-for-chicago",
+        "ai-visibility-for-dallas",
+        "ai-visibility-for-denver",
+        "ai-visibility-for-detroit",
+        "ai-visibility-for-dublin",
+        "ai-visibility-for-ecommerce",
+        "ai-visibility-for-education",
+        "ai-visibility-for-financial-services",
+        "ai-visibility-for-healthcare",
+        "ai-visibility-for-home-services",
+        "ai-visibility-for-hotels",
+        "ai-visibility-for-houston",
+        "ai-visibility-for-law-firms",
+        "ai-visibility-for-london",
+        "ai-visibility-for-losangeles",
+        "ai-visibility-for-madrid",
+        "ai-visibility-for-miami",
+        "ai-visibility-for-minneapolis",
+        "ai-visibility-for-newyork",
+        "ai-visibility-for-paris",
+        "ai-visibility-for-philadelphia",
+        "ai-visibility-for-phoenix",
+        "ai-visibility-for-real-estate",
+        "ai-visibility-for-restaurants",
+        "ai-visibility-for-rome",
+        "ai-visibility-for-saas",
+        "ai-visibility-for-sanantonio",
+        "ai-visibility-for-sandiego",
+        "ai-visibility-for-sanfrancisco",
+        "ai-visibility-for-seattle",
+        "ai-visibility-for-tampa",
+        "ai-visibility-for-washingtondc"
+      ],
+      "went_live_on": "2026-07-25",
+      "went_live_basis": "Date the last of the 37 pages first entered git (the Baltimore, Charlotte and San Antonio city pages); the others went live earlier.",
+      "gsc_read_file": null,
+      "read_on": null,
+      "verdict": null,
+      "approved_by": null,
+      "note": "Seeded 15 Dec 2026 with the gate fields empty. CST-GSC fills them (decision w). No new geo slug before this batch has a go verdict."
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "slug": "ai-visibility-for-law-firms",
+  "kind": "industry",
+  "page": "/ai-visibility-for-law-firms.html",
+  "place": "Law firms",
+  "data_basis": "cited_third_party_research",
+  "data_basis_note": "This page cites named third-party research. There is no BrandGEO research workspace or run record for this industry, so there is no run date, engine list or prompt set to publish.",
+  "sources_cited_hosts": [
+    "5wpr.com",
+    "facebook.com",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "instagram.com",
+    "linkedin.com",
+    "tiktok.com",
+    "x.com",
+    "youtube.com"
+  ],
+  "finding": "People now ask ChatGPT, Gemini and Perplexity for lawyer recommendations before they Google. Here's how law firms get cited, with real 2026 data.",
+  "limitation": "Figures on this page come from the research it names, with each source's own date and method. They are not BrandGEO measurements and carry no BrandGEO run date.",
+  "missing_fields": [
+    "run_date",
+    "engines_queried",
+    "prompt_count",
+    "prompts",
+    "brands",
+    "mention_rule"
+  ],
+  "results": [
+    {
+      "figure": "~7",
+      "claim": "Legal directories (Chambers, Legal 500, Super Lawyers, Best Lawyers, Martindale, Avvo and peers) own the AI citation layer for virtually every legal query category tested, per 5WPR and Haute Lawyer Network, 2026"
+    },
+    {
+      "figure": "98.8%",
+      "claim": "Of local business locations are invisible to ChatGPT recommendations, per SOCi's 2026 Local Visibility Index. Our industry breakdown: BG-008"
+    }
+  ]
+}

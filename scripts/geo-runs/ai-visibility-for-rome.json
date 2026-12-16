@@ -1,0 +1,99 @@
+{
+  "slug": "ai-visibility-for-rome",
+  "kind": "city",
+  "page": "/ai-visibility-for-rome.html",
+  "place": "Rome",
+  "run_date": "2026-07-10",
+  "run_record": {
+    "store": "BrandGEO ai_results table, research workspace",
+    "workspace_client_id": 15,
+    "findings_file": "docs/rome-research-findings.md",
+    "dates_in_record": [
+      "2026-07-10"
+    ]
+  },
+  "engines_queried": [
+    "ChatGPT",
+    "Claude",
+    "Gemini",
+    "Meta AI",
+    "Perplexity"
+  ],
+  "engines": [
+    {
+      "engine": "ChatGPT",
+      "answers_recorded": 8,
+      "usable_answers": 0,
+      "prompts_with_usable_answer": 0
+    },
+    {
+      "engine": "Claude",
+      "answers_recorded": 8,
+      "usable_answers": 8,
+      "prompts_with_usable_answer": 8
+    },
+    {
+      "engine": "Gemini",
+      "answers_recorded": 8,
+      "usable_answers": 8,
+      "prompts_with_usable_answer": 8
+    },
+    {
+      "engine": "Meta AI",
+      "answers_recorded": 8,
+      "usable_answers": 8,
+      "prompts_with_usable_answer": 8
+    },
+    {
+      "engine": "Perplexity",
+      "answers_recorded": 8,
+      "usable_answers": 8,
+      "prompts_with_usable_answer": 8
+    }
+  ],
+  "answers_recorded": 40,
+  "usable_answers": 32,
+  "prompt_count": 8,
+  "prompt_design": "Four categories, each asked once in Italian and once in English.",
+  "prompts": [
+    "Migliori hotel boutique vicino al centro storico di Roma",
+    "Best boutique hotels near Rome's historic center",
+    "Migliori ristoranti per una cena di lavoro a Roma",
+    "Best restaurants for a business dinner in Rome",
+    "Migliori agenzie immobiliari per comprare casa a Roma",
+    "Best real estate agencies for buying a home in Rome",
+    "Quale hotel consigliate vicino alla stazione Termini?",
+    "Which hotel is recommended near Termini station in Rome?"
+  ],
+  "brands": {
+    "basis": "No brand list was supplied. The brand set is every business or product an engine named in an answer.",
+    "distinct_names_extracted": 133,
+    "extraction_note": "The count is from the automatic name extraction on usable answers, before hand cleaning, so it can include a few labels that are not businesses."
+  },
+  "mention_rule": "A brand counts as named when its name appears in an engine's answer to a prompt, as a list entry or in the prose. Engine agreement is the number of engines that named the same brand for the same prompt; it is a count of agreement, not a rank BrandGEO assigns. The figures on the page use names checked by hand against the answer text.",
+  "results": [
+    {
+      "category": "Business dinner restaurants",
+      "top_names": "Meta: identical 5-restaurant list, both languages",
+      "engine_agreement": "Within-engine, no cross-engine agreement"
+    },
+    {
+      "category": "Real estate agencies",
+      "top_names": "Perplexity: same 9-agency set, both languages",
+      "engine_agreement": "Within-engine, no cross-engine agreement"
+    },
+    {
+      "category": "Boutique hotels (historic center)",
+      "top_names": "Singer Palace Hotel",
+      "engine_agreement": "3/4 engines, spans both languages"
+    },
+    {
+      "category": "Hotel near Termini station",
+      "top_names": "NH Collection Palazzo Cinquecento",
+      "engine_agreement": "2/4 engines: Gemini & Meta failed entirely"
+    }
+  ],
+  "finding": "Boutique hotels (historic center): Singer Palace Hotel, 3/4 engines",
+  "limitation": "Single run, one date (2026-07-10). One collection pass, so these answers are a snapshot of what each engine said that day. They do not show a trend, and they are not a promise about future answers. ChatGPT returned no usable answer on any prompt (a collection error, not a finding), so the comparison covers 4 engines. Meta AI was part of this run and has since been retired from BrandGEO.",
+  "missing_fields": []
+}

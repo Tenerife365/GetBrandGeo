@@ -1,6 +1,8 @@
 # getbrandgeo.com robots.txt
+# Every crawler below is allowed everywhere. The named groups change no behaviour
+# against the default group at the end; they state the policy per agent.
 
-# Standard crawlers — always welcome
+# Standard crawlers, always welcome
 User-agent: Googlebot
 Allow: /
 
@@ -13,13 +15,36 @@ Allow: /
 User-agent: DuckDuckBot
 Allow: /
 
-# AI retrieval bots — explicitly allowed for grounding & citations
+User-agent: Applebot
+Allow: /
+
+# AI search and retrieval crawlers, explicitly allowed for grounding and citations
 User-agent: OAI-SearchBot
 Allow: /
 
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: YouBot
+Allow: /
+
+# User-triggered fetchers. They fetch a page when a person asks an assistant to.
+# ChatGPT-User and Perplexity-User may ignore robots.txt for such requests, by their
+# operators' own documentation, so for them these lines state our policy rather
+# than enforce it.
 User-agent: ChatGPT-User
 Allow: /
 
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+# Training crawlers and training control tokens
 User-agent: GPTBot
 Allow: /
 
@@ -29,15 +54,22 @@ Allow: /
 User-agent: anthropic-ai
 Allow: /
 
-User-agent: PerplexityBot
+User-agent: CCBot
 Allow: /
 
-User-agent: YouBot
+User-agent: Amazonbot
 Allow: /
 
-# Google Gemini grounding (live retrieval, not training)
-# Blocking Google-Extended would only affect future Gemini training data,
-# NOT live grounding — so we allow everything here.
+User-agent: Meta-ExternalAgent
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+# Google-Extended is a control token, not a separate crawler. It governs whether
+# Google may use pages for training and grounding of certain generative products
+# such as Gemini apps. It does not control AI Overviews or AI Mode in Google Search,
+# which follow Googlebot. We allow it.
 User-agent: Google-Extended
 Allow: /
 

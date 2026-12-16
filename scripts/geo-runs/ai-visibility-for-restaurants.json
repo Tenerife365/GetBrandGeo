@@ -1,0 +1,32 @@
+{
+  "slug": "ai-visibility-for-restaurants",
+  "kind": "industry",
+  "page": "/ai-visibility-for-restaurants.html",
+  "place": "Restaurants",
+  "data_basis": "cited_third_party_research",
+  "data_basis_note": "This page cites named third-party research. There is no BrandGEO research workspace or run record for this industry, so there is no run date, engine list or prompt set to publish.",
+  "sources_cited_hosts": [
+    "5wpr.com",
+    "bloomintelligence.com",
+    "businesswire.com",
+    "facebook.com",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "instagram.com",
+    "linkedin.com",
+    "tiktok.com",
+    "x.com",
+    "youtube.com"
+  ],
+  "finding": "Diners now ask ChatGPT and Gemini where to eat, not just Google. See real 2026 data on AI restaurant discovery and how to get recommended.",
+  "limitation": "Figures on this page come from the research it names, with each source's own date and method. They are not BrandGEO measurements and carry no BrandGEO run date.",
+  "missing_fields": [
+    "run_date",
+    "engines_queried",
+    "prompt_count",
+    "prompts",
+    "brands",
+    "mention_rule",
+    "results"
+  ]
+}

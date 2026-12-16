@@ -1,0 +1,42 @@
+{
+  "slug": "ai-visibility-for-financial-services",
+  "kind": "industry",
+  "page": "/ai-visibility-for-financial-services.html",
+  "place": "Financial services",
+  "data_basis": "cited_third_party_research",
+  "data_basis_note": "This page cites named third-party research. There is no BrandGEO research workspace or run record for this industry, so there is no run date, engine list or prompt set to publish.",
+  "sources_cited_hosts": [
+    "facebook.com",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "instagram.com",
+    "linkedin.com",
+    "tiktok.com",
+    "x.com",
+    "youtube.com"
+  ],
+  "finding": "How financial services and fintech brands earn citations from ChatGPT, Gemini & Perplexity, and why YMYL caution changes what it takes to get recommended.",
+  "limitation": "Figures on this page come from the research it names, with each source's own date and method. They are not BrandGEO measurements and carry no BrandGEO run date.",
+  "missing_fields": [
+    "run_date",
+    "engines_queried",
+    "prompt_count",
+    "prompts",
+    "brands",
+    "mention_rule"
+  ],
+  "results": [
+    {
+      "figure": "55%",
+      "claim": "Of Americans have asked an AI chatbot for financial advice in 2026, up from just 10% in 2025"
+    },
+    {
+      "figure": "49%",
+      "claim": "Of AI chatbot users say AI has already influenced at least one real financial decision they made"
+    },
+    {
+      "figure": "18%",
+      "claim": "Feel comfortable letting AI make a major financial decision on its own. Trust is thin, and AI's caution reflects it"
+    }
+  ]
+}

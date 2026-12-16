@@ -195,16 +195,43 @@ def page_title(a):
     return base
 
 
+# GBG-GEO-13 and GBG-GEO-15 PILOT, NOT A ROLLOUT. Like content-dates.json (ticket 03), these two
+# template changes render on ONE article only. The template-wide rollout is held: decision u (core
+# update status, structural window -04 t) is unanswered, and decision b (byline person, disclosure)
+# is open, so no Person author and no AI-assistance line are emitted here. Every other article
+# renders byte for byte as before. To roll out, replace the sets with "all" handling.
+GEO_ENTITY_PILOT = {"bg-042"}      # ticket 13: author and publisher refer to the home #organization
+GEO_LANDMARK_PILOT = {"bg-042"}    # ticket 15: <main>, <article> and a skip link
+ORG_REF = {"@id": "https://getbrandgeo.com/#organization"}
+
+
+def dates_for(a):
+    """GBG-GEO-03. For a page in the scope of scripts/content-dates.json, the one published and
+    modified value plus the visible meta line and the article:modified_time tag. None otherwise,
+    and then render() writes exactly what it wrote before."""
+    from sync_dates import entry, label  # noqa: E402
+    e = entry("/" + a["slug"] + ".html")
+    if not e:
+        return None
+    pub, mod = e["published"], e["modified"]
+    line = f'<span class="meta-item">Published <time datetime="{pub}">{label(pub)}</time></span>'
+    if mod > pub:
+        line += f'\n    <span class="meta-item">Updated <time datetime="{mod}">{label(mod)}</time></span>'
+    return {"published": pub, "modified": mod, "meta_line": line,
+            "modified_tag": f'\n  <meta property="article:modified_time" content="{mod}">'}
+
+
 def render(a):
     slug = a["slug"]
     url = f"https://getbrandgeo.com/{slug}.html"
+    dd = dates_for(a)
     ld = {
         "@context": "https://schema.org",
         "@type": "Article",
         "headline": a["h1_plain"],
         "description": a["ld_desc"],
-        "datePublished": a["date"],
-        "dateModified": a.get("modified", a["date"]),
+        "datePublished": dd["published"] if dd else a["date"],
+        "dateModified": dd["modified"] if dd else a.get("modified", a["date"]),
         "inLanguage": "en",
         "isAccessibleForFree": True,
         "mainEntityOfPage": {"@type": "WebPage", "@id": url},
@@ -212,6 +239,10 @@ def render(a):
         "publisher": {"@type": "Organization", "name": "BrandGEO", "url": "https://getbrandgeo.com"},
         "about": a["about"],
     }
+    if slug in GEO_ENTITY_PILOT:
+        # One Organization, declared once on the home page; the duplicate nodes go.
+        ld["author"] = dict(ORG_REF)
+        ld["publisher"] = dict(ORG_REF)
     blocks = [json.dumps(ld, indent=2, ensure_ascii=False)]
     # No FAQPage block (audit fix 5, 2026-12-02). The template never renders
     # a["faq"] on the page, and Google's structured data policy forbids
@@ -246,6 +277,16 @@ def render(a):
         for href, rid, t, h in a["related"]
     )
     tags = "\n".join(f'    <span class="badge-tag">{t}</span>' for t in a["tags"])
+    byline = ('<span class="meta-item"><strong><a href="/what-is-brandgeo.html" style="color:inherit">BrandGEO Research</a></strong></span>'
+              if slug in GEO_ENTITY_PILOT else '<span class="meta-item"><strong>BrandGEO Research</strong></span>')
+    lm = slug in GEO_LANDMARK_PILOT
+    skip_css = ("\n    .skip-link { position: absolute; left: 8px; top: -64px; z-index: 200; padding: 10px 16px; "
+                "background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 6px; }"
+                "\n    .skip-link:focus { top: 8px; }") if lm else ""
+    skip_html = '<a class="skip-link" href="#main">Skip to main content</a>\n\n' if lm else ""
+    main_open, main_close = ('<main id="main">\n', '</main>\n') if lm else ("", "")
+    art_open, art_close = ('<article>\n', '</article>\n') if lm else ("", "")
+    meta_line = dd["meta_line"] if dd else f'<span class="meta-item">{a["date_label"]}</span>'
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -263,7 +304,7 @@ def render(a):
   <link rel="canonical" href="{url}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://getbrandgeo.com/images/og/og-{slug}.png">
-  <meta property="article:published_time" content="{a['date']}">
+  <meta property="article:published_time" content="{dd['published'] if dd else a['date']}">{dd['modified_tag'] if dd else ''}
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -274,17 +315,17 @@ def render(a):
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7f7fc">
 {ld_html}
   <style>
-{STYLE}
+{STYLE}{skip_css}
   </style>
   <!-- GA4 loads from ga4-init.js ONLY after consent. Do not add a raw
        googletagmanager gtag tag here; that is what 399723c removed site wide. -->
   <script src="/ga4-init.js?v=20260801"></script>
 </head>
 <body>
-
+{skip_html}
 {NAV}
 
-<div class="article-header">
+{main_open}<div class="article-header">
   <div class="breadcrumb">
     <a href="/">getbrandgeo.com</a>
     <span class="breadcrumb-sep">/</span>
@@ -300,8 +341,8 @@ def render(a):
   <h1>{a['h1']}</h1>
   <p class="article-subtitle">{a['subtitle']}</p>
   <div class="article-meta">
-    <span class="meta-item"><strong>BrandGEO Research</strong></span>
-    <span class="meta-item">{a['date_label']}</span>
+    {byline}
+    {meta_line}
     <span class="meta-item">{a['read']} min read</span>
     <span class="meta-item">Research ID: <strong>{a['bid']}</strong></span>
   </div>
@@ -316,7 +357,7 @@ def render(a):
   </div>
 </div>
 
-<div class="article-body">
+{art_open}<div class="article-body">
 {a['body']}
 
   <div class="findings-label" style="margin:48px 0 16px;">&#9679; Related research</div>
@@ -326,7 +367,7 @@ def render(a):
 
 {CTA.format(cta_h=a['cta_h'], cta_p=a['cta_p'])}
 </div>
-
+{art_close}{main_close}
 {FOOTER}
 
 <script src="/site.js"></script>

@@ -1,0 +1,81 @@
+{
+  "_note": "GBG-GEO-05. One source for the home pricing table and the SoftwareApplication Offers. Engines, prompts and cadence are copied from brandgeo-dashboard/src/lib/planConfig.ts (PLAN_ENGINES, PLAN_PROMPTS, PLAN_REFRESH_CADENCE, PLAN_LABELS); prices are the ones the live home pricing cards show. scripts/check_plans.py fails when either disagrees. Write the page with scripts/gen_pricing.py.",
+  "checked_on": "2026-12-15",
+  "checked_on_text": "15 December 2026",
+  "currency": "EUR",
+  "yearly_saving_label_percent": 17,
+  "plans": [
+    {
+      "id": "free",
+      "name": "Free",
+      "price_month": 0,
+      "price_year": null,
+      "engines": ["gemini"],
+      "prompts": 5,
+      "cadence": "monthly",
+      "best_for": "Seeing your baseline score, no credit card"
+    },
+    {
+      "id": "radar",
+      "name": "Radar",
+      "price_month": 29,
+      "price_list_month": 39,
+      "price_note": "launch price, list 39",
+      "price_year": null,
+      "engines": ["gemini", "claude"],
+      "prompts": 7,
+      "cadence": "weekly",
+      "best_for": "One project tracked weekly on a small budget"
+    },
+    {
+      "id": "essentials",
+      "name": "Essentials",
+      "price_month": 99,
+      "price_year": 990,
+      "engines": ["chatgpt", "gemini", "claude"],
+      "prompts": 18,
+      "cadence": "weekly",
+      "best_for": "Adding ChatGPT and competitor tracking"
+    },
+    {
+      "id": "growth",
+      "name": "Growth",
+      "price_month": 299,
+      "price_year": 2990,
+      "engines": ["chatgpt", "gemini", "claude", "perplexity", "google_ai"],
+      "prompts": 35,
+      "cadence": "weekly",
+      "best_for": "Adding Perplexity and Google AI Mode"
+    },
+    {
+      "id": "growth_pro",
+      "name": "Growth PRO",
+      "price_month": 449,
+      "price_year": 4490,
+      "engines": ["chatgpt", "gemini", "claude", "perplexity", "google_ai", "grok", "ai_overview"],
+      "prompts": 56,
+      "cadence": "weekly",
+      "best_for": "All seven engines and a deeper site audit"
+    },
+    {
+      "id": "managed",
+      "name": "Managed",
+      "price_month": 1500,
+      "price_prefix": "from ",
+      "price_year": 15000,
+      "engines": ["chatgpt", "gemini", "claude", "perplexity", "google_ai", "grok", "ai_overview"],
+      "prompts": 200,
+      "cadence": "weekly",
+      "best_for": "Having us run your AI visibility for you"
+    }
+  ],
+  "engine_labels": {
+    "chatgpt": "ChatGPT",
+    "gemini": "Gemini",
+    "claude": "Claude",
+    "perplexity": "Perplexity",
+    "google_ai": "Google AI Mode",
+    "grok": "Grok",
+    "ai_overview": "Google AI Overviews"
+  }
+}

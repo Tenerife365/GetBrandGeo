@@ -59,7 +59,7 @@ A weighted 0 to 100 composite recalculated on every run: Recognition 25%, Knowle
 - AI Visibility Index, Issue 1, July 2026: 419 AI responses, 7 cities, 5 engines, caveats stated. https://getbrandgeo.com/ai-visibility-index-2026-07.html
 - Cross-Engine Consensus in AI-Generated Brand Recommendations (Constantin Daniel, BrandGEO, July 2026): 222 API responses, 56 buyer-intent prompts, 7 cities, 4 engines analysed (ChatGPT disclosed and excluded after an account quota failure). CC BY 4.0. https://doi.org/10.5281/zenodo.21395598
 - Brand Fact Error Rate, pre-registered protocol: https://getbrandgeo.com/bg-105.html (DOI 10.5281/zenodo.22279050)
-- The research library has 140 articles (BG-001 to BG-140) and 27 city studies. Third-party figures in these article titles and texts come from the sources each article cites; BrandGEO has not measured them unless the article says the data is its own.
+- The research library has 139 articles (BG-001 to BG-140) and 27 city studies. Third-party figures in these article titles and texts come from the sources each article cites; BrandGEO has not measured them unless the article says the data is its own.
 
 ### Research index (all articles)
 
@@ -112,7 +112,6 @@ A weighted 0 to 100 composite recalculated on every run: Recognition 25%, Knowle
 - [What Happens When an AI Overview Accuses Your Company of Something It Never Did](https://getbrandgeo.com/bg-047.html)
 - [Inside the GEO Tool Review-Site Economy](https://getbrandgeo.com/bg-048.html)
 - [AI Shopping Agents Are a Different Visibility Problem Than Chat Answers](https://getbrandgeo.com/bg-049.html)
-- [Bootstrapped vs. Venture-Backed. Does the Funding Show Up in the Product?](https://getbrandgeo.com/bg-050.html)
 - [Who's Actually Starting Their Search in AI Now? The Numbers, by Buyer Type](https://getbrandgeo.com/bg-051.html)
 - [A Practical Playbook for Getting Cited by ChatGPT, Gemini, Perplexity and Claude](https://getbrandgeo.com/bg-052.html)
 - [How to Read Your Own Brand's AI Answers Like an Auditor](https://getbrandgeo.com/bg-053.html)
@@ -150,7 +149,7 @@ A weighted 0 to 100 composite recalculated on every run: Recognition 25%, Knowle
 - [How to Prepare Your Google Business Profile for AI Overviews, Not Just Maps](https://getbrandgeo.com/bg-085.html)
 - [How PR and Earned Media Actually Move the Citation Needle](https://getbrandgeo.com/bg-086.html)
 - [A Pre-Publish Checklist for Making a New Page Citable From Day One](https://getbrandgeo.com/bg-087.html)
-- [Profound vs Peec vs Otterly. Which AI Visibility Tool Fits Your Budget](https://getbrandgeo.com/bg-088.html)
+- [Which AI Visibility Tool Fits Your Budget? What Each Price Band Buys](https://getbrandgeo.com/bg-088.html)
 - [The Real Cost of Starting at Dollar X. What GEO Tools Charge Once You Add Credits](https://getbrandgeo.com/bg-089.html)
 - [Six GEO Startups You Have Not Heard Of Yet](https://getbrandgeo.com/bg-090.html)
 - [How Agencies Are Reselling AI Visibility Monitoring](https://getbrandgeo.com/bg-091.html)
@@ -194,7 +193,7 @@ A weighted 0 to 100 composite recalculated on every run: Recognition 25%, Knowle
 - [From Tracking to Acting: Agents in AI Visibility Tools](https://getbrandgeo.com/bg-129.html)
 - [What 45 GEO Studies Agree On, and Where the Evidence Is Thin](https://getbrandgeo.com/bg-130.html)
 - [AI Visibility in Nashville: Engines Agree on Music Lawyers, Not on Real Estate Agents](https://getbrandgeo.com/bg-131.html)
-- [AI Overviews on 68% or 40% of Local Searches?](https://getbrandgeo.com/bg-132.html)
+- [How Often Do AI Overviews Show Up on Local Searches?](https://getbrandgeo.com/bg-132.html)
 - [AI Mode Can Book a Table. Is Your Business Bookable?](https://getbrandgeo.com/bg-133.html)
 - [AI Visibility in Sacramento: Engines Agree on Property Managers, Not on Agents](https://getbrandgeo.com/bg-134.html)
 - [Who Owns Your AI Visibility Tool Now?](https://getbrandgeo.com/bg-135.html)
@@ -249,17 +248,10 @@ A weighted 0 to 100 composite recalculated on every run: Recognition 25%, Knowle
 
 ## Comparisons
 
-- [BrandGEO vs Ahrefs Brand Radar](https://getbrandgeo.com/brandgeo-vs-ahrefs-brand-radar.html)
-- [BrandGEO vs AthenaHQ](https://getbrandgeo.com/brandgeo-vs-athenahq.html)
-- [BrandGEO vs Brand24](https://getbrandgeo.com/brandgeo-vs-brand24.html)
-- [BrandGEO vs Conductor](https://getbrandgeo.com/brandgeo-vs-conductor.html)
-- [BrandGEO vs Goodie AI](https://getbrandgeo.com/brandgeo-vs-goodie.html)
-- [BrandGEO vs Otterly.AI](https://getbrandgeo.com/brandgeo-vs-otterly.html)
-- [BrandGEO vs Peec AI](https://getbrandgeo.com/brandgeo-vs-peec.html)
-- [BrandGEO vs Profound](https://getbrandgeo.com/brandgeo-vs-profound.html)
-- [BrandGEO vs Rankscale](https://getbrandgeo.com/brandgeo-vs-rankscale.html)
-- [BrandGEO vs Scrunch AI](https://getbrandgeo.com/brandgeo-vs-scrunch.html)
-- [BrandGEO vs Semrush AI Toolkit](https://getbrandgeo.com/brandgeo-vs-semrush.html)
+- [BrandGEO vs Ahrefs Brand Radar](https://getbrandgeo.com/brandgeo-vs-ahrefs-brand-radar.html): Read on 15 December 2026 on Ahrefs' own pages: Brand Radar custom prompt packages $50, $100 or $250 a month, sold without an Ahrefs subscription; one AI platform index $199 a month, all platforms $699 a month; Claude uses 8 checks per update. Sources are linked on the page.
+- [BrandGEO vs Brand24](https://getbrandgeo.com/brandgeo-vs-brand24.html): Read on 15 December 2026 on Brand24's and Chatbeat's own pages: Brand24 Individual $199 a month billed yearly; Chatbeat Essential $99 a month for 30 prompts; Brand24's AI Visibility page names ChatGPT, Gemini, Perplexity, Claude, DeepSeek and Grok for Chatbeat. Sources are linked on the page.
+- [BrandGEO vs Conductor](https://getbrandgeo.com/brandgeo-vs-conductor.html): Read on 15 December 2026 on Conductor's own pages: no dollar prices; Essentials, Growth and Enterprise tiers with stated limits (Essentials 500 tracked keywords, Growth 5,000); Essentials has a Try for Free button, Growth a demo, Enterprise sales; its AI Search Performance page names ChatGPT, Perplexity and Google AI Overviews and gives no engine count. Sources are linked on the page.
+- [BrandGEO vs Goodie AI](https://getbrandgeo.com/brandgeo-vs-goodie.html): Read on 15 December 2026 on Goodie AI's own pages: Core $295 a month billed annually with a 7 day trial, Pro $999 a month, Enterprise custom; Core tracks 5 engines, Pro 8, Enterprise up to 14; its models page names 14 engines. Sources are linked on the page.
 
 ## News
 

@@ -283,16 +283,6 @@ make("og-bg-049.png", "BG-049 \u00b7 AI Shopping",
      ("2", "separate visibility problems, 1 category label", "Chat citation vs shopping-agent surfacing")],
     "Discovery Is Not Citation")
 
-make("og-bg-050.png", "BG-050 \u00b7 Funding vs Product",
-    [[("Does The Funding", 'w')], [("Show Up ", 'w'), ("In The Product?", 'g')]],
-    ["Bootstrapped vs venture-backed GEO",
-     "tools, checked on pricing honesty."],
-    [("$63M", "raised by Bluefish AI, pricing page still a 404", "The most funded, least transparent"),
-     ("$2.7M", "AthenaHQ's total funding", "The least funded, most transparent"),
-     ("3 platforms", "what one G2 review says Peec AI's $95 covers", "Vendor's page lists 6 at that price"),
-     ("0", "bootstrapped vendors with fully hidden pricing", "That distinction belongs to 2 funded ones")],
-    "Funding Doesn't Buy Honesty")
-
 make("og-bg-051.png", "BG-051 \u00b7 Buyer Behavior",
     [[("Who's Starting", 'w')], [("In AI ", 'w'), ("Search Now?", 'g')]],
     ["Three audiences, three speeds,",
