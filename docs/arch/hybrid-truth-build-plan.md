@@ -179,8 +179,11 @@ BG-Master, no secret in it). What changed from B2 and B3:
 - **Query dimension:** refused, HTTP 400, "Request for scope GENERATIVE_AI
   cannot be grouped by QUERY". Spec section 1 row 4b is now CONFIRMED.
 
-Next: B4 step 2, the key into Vault, then the dry run, apply and push, each
-on Constantin's go typed in the build session.
+B4 step 2 DONE 2026-12-16: Constantin stored the key in Vault as
+`gsc_service_account` (created 10:56:53Z). Read back without the value: valid
+JSON, type service_account, client_email the indexing account, private key
+whole. Next: the dry run, apply and push, each on Constantin's go typed in the
+build session.
 
 ### Stage 2. Migration
 
