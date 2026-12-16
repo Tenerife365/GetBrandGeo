@@ -188,8 +188,16 @@ Dry run DONE 2026-12-16 on Constantin's "Yes, run the dry run" typed in the
 build session: READBACK GSC 29 pass, 0 fail, ended in its deliberate error.
 Read back after: 0 tables, 0 functions, 0 watch rows, 0 scratch clients or
 users. Stage 9a to 9d built on the branch (design, copy, report additions,
-page); 9e review next. Next for the database: the apply and readback, then
-the push, each on Constantin's go typed in the build session.
+page); 9e review FAIL then fixed (d87eef3).
+
+Migration APPLIED 2026-12-16 on Constantin's "Apply it" and "Retry, I'll
+approve" typed in the build session, as `20261216170847
+gsc_hybrid_truth_2026_12_15`. Read back: RLS on all 5 tables, 7 policies, 0
+anon or PUBLIC grants, oauth_secret_id and created_by not granted, the Vault
+reader and page window executable by service_role only, both watch rows
+present and disabled, 0 connections; the Vault reader returns the stored key
+as service_role. Next: the push (functions and page in one Netlify build, with
+BATCH_PUSH=1) on Constantin's go, then stage 7 (connection row and cron).
 
 ### Stage 2. Migration
 
