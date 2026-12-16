@@ -686,6 +686,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     { to: '/ai-visibility', icon: Bot,             label: t.nav_aiVisibility },
     { to: '/mentions',      icon: MessageSquare,   label: t.nav_mentions     },
     { to: '/sentiment',     icon: Smile,           label: t.nav_sentiment    },
+    { to: '/google-ai',     icon: Eye,             label: 'Google AI Reality' },
   ]
   const actionItems: typeof nav = [
     { to: '/competitors',     icon: Users,     label: t.nav_competitors     },

@@ -25,6 +25,7 @@ const Competitors = lazy(() => import('./pages/Competitors'))
 const Prompts = lazy(() => import('./pages/Prompts'))
 const AIVisibility = lazy(() => import('./pages/AIVisibility'))
 const BrandSentiment = lazy(() => import('./pages/BrandSentiment'))
+const GoogleAiReality = lazy(() => import('./pages/GoogleAiReality'))
 const Recommendations = lazy(() => import('./pages/Recommendations'))
 const Onboard = lazy(() => import('./pages/Onboard'))
 const Revenue = lazy(() => import('./pages/Revenue'))
@@ -306,6 +307,7 @@ export default function App() {
               <Route path="/prompts" element={<PrivateRoute><OnboardGate><Layout><RouteView><Prompts /></RouteView></Layout></OnboardGate></PrivateRoute>} />
               <Route path="/ai-visibility" element={<PrivateRoute><OnboardGate><Layout><RouteView><AIVisibility /></RouteView></Layout></OnboardGate></PrivateRoute>} />
               <Route path="/sentiment" element={<PrivateRoute><OnboardGate><Layout><RouteView><BrandSentiment /></RouteView></Layout></OnboardGate></PrivateRoute>} />
+              <Route path="/google-ai" element={<PrivateRoute><OnboardGate><Layout><RouteView><GoogleAiReality /></RouteView></Layout></OnboardGate></PrivateRoute>} />
               <Route path="/recommendations" element={<PrivateRoute><OnboardGate><Layout><RouteView><Recommendations /></RouteView></Layout></OnboardGate></PrivateRoute>} />
               <Route path="/onboard" element={<PrivateRoute><OnboardGate><Layout><RouteView><Onboard /></RouteView></Layout></OnboardGate></PrivateRoute>} />
               <Route path="/social" element={<PrivateRoute><OnboardGate><Layout><RouteView><Social /></RouteView></Layout></OnboardGate></PrivateRoute>} />
