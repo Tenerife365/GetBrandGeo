@@ -157,6 +157,31 @@ sync job's own token, sites.list and fetchDate code against real Google.
 key, including that the key, the token and query text never print. Not run
 against Google: that is B4 step 1, on Constantin's machine.
 
+Stage 1 PASSED live, 2026-12-16, on Constantin's machine (output read by
+BG-Master, no secret in it). What changed from B2 and B3:
+
+- **Account.** The new `brandgeo-gsc-reader` account could not be added in
+  Search Console: "email not found", Google's known bug with service accounts
+  created since April 2026. The key belongs instead to the existing
+  `indexing@brandgeo-502609.iam.gserviceaccount.com` (created July 2026, the
+  account of the dropped Indexing API work). Constantin lowered it on the
+  property from Owner to **Restricted** and made a new JSON key. Owed:
+  delete that account's older keys in Google Cloud (IAM & Admin, Service
+  Accounts, indexing, Keys) so only the key in Vault is live, and delete the
+  unused `brandgeo-gsc-reader` account.
+- **Property.** getbrandgeo.com is a **URL prefix** property,
+  `https://getbrandgeo.com/`, not a Domain property. It covers only
+  `https://getbrandgeo.com/` URLs (not `http://` or `www.`). `gsc-connect.js`
+  already accepts it: `hostOfProperty` gives `getbrandgeo.com`, the website
+  match passes. Stage 7's connection row uses `property = 'https://getbrandgeo.com/'`.
+- **Totals for 2026-12-13:** web overall 0 clicks and 49 impressions, AI 0 and
+  2, 21 pages; webMultimodal and discover 0 and 0. AI never above overall.
+- **Query dimension:** refused, HTTP 400, "Request for scope GENERATIVE_AI
+  cannot be grouped by QUERY". Spec section 1 row 4b is now CONFIRMED.
+
+Next: B4 step 2, the key into Vault, then the dry run, apply and push, each
+on Constantin's go typed in the build session.
+
 ### Stage 2. Migration
 
 | | |
