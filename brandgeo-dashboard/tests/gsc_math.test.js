@@ -112,6 +112,26 @@ check('kpis: types add up, multimodal plus discover share, previous window, hist
   assert.strictEqual(short.enough_history, false)
 })
 
+check('kpis: precomputed deltas only with enough history, null base gives null pct', () => {
+  const rows = []
+  for (let i = 0; i < 14; i++) {
+    const date = new Date(Date.UTC(2026, 10, 1 + i)).toISOString().slice(0, 10)
+    const cur = i >= 7
+    rows.push({ date, search_type: 'web', overall_clicks: 100, overall_impressions: 1000, gen_clicks: cur ? 20 : 10, gen_impressions: 100 })
+  }
+  const k = M.kpis(rows, { from: '2026-11-08', to: '2026-11-14' })
+  assert.strictEqual(k.enough_history, true)
+  assert.strictEqual(k.delta.ai_clicks.abs, 70)
+  close(k.delta.ai_clicks.pct, 1, 'ai_clicks pct')
+  close(k.delta.ai_share_of_organic.abs, 0.1, 'share abs')
+  assert.strictEqual(k.delta.overall_clicks.abs, 0)
+  // Previous share of discover is zero: no base, pct null, abs still given.
+  assert.strictEqual(k.delta.multimodal_discover_share.pct, null)
+  const short = M.kpis(rows, { from: '2026-11-12', to: '2026-11-14' })
+  assert.strictEqual(short.enough_history, false)
+  assert.strictEqual(short.delta, null)
+})
+
 check('trendSeries: one point per date, all equals the sum of the types', () => {
   const s = M.trendSeries([
     { date: '2026-12-02', search_type: 'web', gen_clicks: 2, overall_clicks: 20 },

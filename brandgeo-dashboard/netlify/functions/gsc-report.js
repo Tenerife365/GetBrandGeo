@@ -33,6 +33,213 @@ function windowDaysOf(v) {
   return Number.isInteger(n) && n >= 7 && n <= 365 ? n : null
 }
 
+// ── suggested prompts (stage 9c) ────────────────────────────────────────────
+
+const SUGGEST_TTL_MS = 7 * 24 * 3600 * 1000
+const SUGGEST_MAX = 3
+const ADD_MAX = 5
+const FALLBACK_CAP = 5            // the trigger's last resort: never unlimited
+
+/** Cache shape in gsc_page_quadrants.suggested_prompts: { generated_at, items }. */
+function freshSuggestions(sp, now) {
+  if (!sp || typeof sp !== 'object' || Array.isArray(sp)) return null
+  const t = Date.parse(sp.generated_at)
+  if (!Number.isFinite(t) || !Array.isArray(sp.items)) return null
+  if (now.getTime() - t >= SUGGEST_TTL_MS || t > now.getTime() + 60000) return null
+  return sp.items.filter((x) => typeof x === 'string')
+}
+
+const normText = (s) => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase()
+
+async function liveSnapshotRow(db, clientId, pageNorm) {
+  const { data: conn, error: kErr } = await db.from('gsc_connections').select('id')
+    .eq('client_id', clientId).neq('status', 'revoked').maybeSingle()
+  if (kErr) return { status: 500, error: 'connection_read_failed' }
+  if (!conn) return { status: 409, error: 'not_connected' }
+  const { data: latest, error: lErr } = await db.from('gsc_page_quadrants').select('as_of')
+    .eq('connection_id', conn.id).order('as_of', { ascending: false }).limit(1).maybeSingle()
+  if (lErr) return { status: 500, error: 'quadrant_read_failed' }
+  if (!latest) return { status: 404, error: 'page_not_found' }
+  const { data: row, error: rErr } = await db.from('gsc_page_quadrants')
+    .select('page_norm, quadrant, suggested_prompts')
+    .eq('connection_id', conn.id).eq('as_of', latest.as_of).eq('page_norm', pageNorm).maybeSingle()
+  if (rErr) return { status: 500, error: 'quadrant_read_failed' }
+  if (!row) return { status: 404, error: 'page_not_found' }
+  return { conn, as_of: latest.as_of, row }
+}
+
+async function activePromptRows(db, clientId) {
+  const rows = []
+  for (let offset = 0; offset < 20000; offset += READ_PAGE) {
+    const { data, error } = await db.from('prompts').select('id, text, is_active, position')
+      .eq('client_id', clientId).order('id', { ascending: true }).range(offset, offset + READ_PAGE - 1)
+    if (error) return { error }
+    rows.push(...(data || []))
+    if (!data || data.length < READ_PAGE) break
+  }
+  return { rows }
+}
+
+async function suggest({ db, client, body, headers, now, deps }) {
+  const pageNorm = typeof body.page_norm === 'string' ? body.page_norm : ''
+  if (!pageNorm || pageNorm.length > 2048) return reply(headers, 400, { error: 'page_norm required' })
+  const found = await liveSnapshotRow(db, client.id, pageNorm)
+  if (found.error) return reply(headers, found.status, { error: found.error })
+
+  const cached = freshSuggestions(found.row.suggested_prompts, now)
+  if (cached) {
+    return reply(headers, 200, { allowed: true, page_norm: pageNorm, suggestions: cached, cached: true, generated_at: found.row.suggested_prompts.generated_at })
+  }
+
+  // Per client daily ceiling, shared with the Prompts page suggester. Fails open.
+  try {
+    const { DAILY_CALL_CAP } = require('./suggest-prompts')
+    const since = new Date(now.getTime() - 24 * 3600 * 1000).toISOString()
+    const { count } = await db.from('assistant_events').select('id', { count: 'exact', head: true })
+      .eq('ip_hash', `client:${client.id}`).eq('kind', 'suggest_prompts').gte('created_at', since)
+    if (count !== null && count !== undefined && count >= DAILY_CALL_CAP) {
+      return reply(headers, 429, { error: 'suggestions_later' })
+    }
+  } catch (e) {
+    console.warn('[gsc-report] suggestion rate check failed (continuing):', e.message)
+  }
+
+  let texts
+  try {
+    const generate = deps.generate || (async (args) => {
+      const { generateSuggestions } = require('./suggest-prompts')
+      const apiKey = process.env.OPENAI_API_KEY
+      if (!apiKey) throw new Error('suggester_not_configured')
+      return generateSuggestions({
+        apiKey, brand: args.brand, website: args.website,
+        userMessage: `Suggest prompts that people ask AI assistants and that the page "${args.page_norm}" on this business's website could answer.`,
+      })
+    })
+    texts = await generate({ brand: client.brand_name, website: client.brand_website, page_norm: pageNorm })
+  } catch (e) {
+    console.error(`[gsc-report] suggest failed client=${client.id} page=${pageNorm.slice(0, 120)}: ${String(e && e.message).slice(0, 200)}`)
+    return reply(headers, 502, { error: 'suggestions_unavailable' })
+  }
+
+  try {
+    await db.from('assistant_events').insert([{ ip_hash: `client:${client.id}`, kind: 'suggest_prompts', meta: { client_id: client.id, source: 'gsc-report' } }])
+  } catch (e) {
+    console.warn('[gsc-report] suggestion usage log failed:', e.message)
+  }
+
+  // Drop what the client already tracks and duplicates inside the answer.
+  const existing = await activePromptRows(db, client.id)
+  if (existing.error) return reply(headers, 500, { error: 'prompts_read_failed' })
+  const seen = new Set(existing.rows.filter((r) => r.is_active !== false).map((r) => normText(r.text)))
+  const items = []
+  for (const t of texts || []) {
+    const k = normText(t)
+    if (!k || seen.has(k)) continue
+    seen.add(k)
+    items.push(String(t).replace(/\s+/g, ' ').trim())
+    if (items.length >= SUGGEST_MAX) break
+  }
+
+  const generatedAt = now.toISOString()
+  if (items.length) {
+    const { error: wErr } = await db.from('gsc_page_quadrants').update({ suggested_prompts: { generated_at: generatedAt, items } })
+      .eq('connection_id', found.conn.id).eq('as_of', found.as_of).eq('page_norm', pageNorm)
+    if (wErr) console.error(`[gsc-report] suggestion cache write failed client=${client.id}: ${String(wErr.message).slice(0, 200)}`)
+  }
+  return reply(headers, 200, { allowed: true, page_norm: pageNorm, suggestions: items, cached: false, generated_at: generatedAt })
+}
+
+/** The plan's active prompt cap, as enforce_prompt_cap reads it. */
+async function promptCapFor(db, plan) {
+  const { data, error } = await db.from('plan_prompt_caps').select('plan, prompt_cap').in('plan', [plan || 'free', 'free'])
+  if (error) return { error }
+  const usable = (r) => r && r.prompt_cap !== null && r.prompt_cap !== undefined && Number.isFinite(Number(r.prompt_cap))
+  const own = (data || []).find((r) => r.plan === (plan || 'free'))
+  const free = (data || []).find((r) => r.plan === 'free')
+  return { cap: usable(own) ? Number(own.prompt_cap) : usable(free) ? Number(free.prompt_cap) : FALLBACK_CAP }
+}
+
+async function addSuggested({ db, client, body, headers, now, auth }) {
+  const pageNorm = typeof body.page_norm === 'string' ? body.page_norm : ''
+  if (!pageNorm || pageNorm.length > 2048) return reply(headers, 400, { error: 'page_norm required' })
+  if (!Array.isArray(body.prompts) || body.prompts.length < 1 || body.prompts.length > ADD_MAX
+      || body.prompts.some((p) => typeof p !== 'string')) {
+    return reply(headers, 400, { error: 'prompts must be 1 to 5 texts' })
+  }
+  const found = await liveSnapshotRow(db, client.id, pageNorm)
+  if (found.error) return reply(headers, found.status, { error: found.error })
+
+  // Only texts we suggested for this page, still inside the week, can be added.
+  const offered = freshSuggestions(found.row.suggested_prompts, now)
+  const offeredByKey = new Map((offered || []).map((t) => [normText(t), t]))
+  const chosen = []
+  for (const p of body.prompts) {
+    const t = offeredByKey.get(normText(p))
+    if (!t) return reply(headers, 400, { error: 'not_suggested' })
+    if (!chosen.includes(t)) chosen.push(t)
+  }
+
+  const existing = await activePromptRows(db, client.id)
+  if (existing.error) return reply(headers, 500, { error: 'prompts_read_failed' })
+  const active = existing.rows.filter((r) => r.is_active !== false)
+  const have = new Set(active.map((r) => normText(r.text)))
+  const fresh = chosen.filter((t) => !have.has(normText(t)))
+
+  // The insert below runs with the service key, which the cap trigger waves
+  // through, so the plan cap is applied here exactly as the trigger reads it.
+  // BrandGEO admins may exceed a cap, as in the trigger.
+  const isAdmin = !!(auth.profile && auth.profile.role === 'admin')
+  let room = fresh.length
+  let capValue = null
+  if (!isAdmin) {
+    const c = await promptCapFor(db, client.plan)
+    if (c.error) return reply(headers, 500, { error: 'cap_read_failed' })
+    capValue = c.cap
+    room = Math.max(0, Math.min(fresh.length, c.cap - active.length))
+  }
+  const toAdd = fresh.slice(0, room)
+  const refused = toAdd.length < fresh.length ? 'prompt_cap' : null
+  if (toAdd.length === 0) {
+    return reply(headers, 200, { added: 0, already_tracked: chosen.length - fresh.length, refused, mapped: true })
+  }
+
+  const maxPos = existing.rows.reduce((m, r) => Math.max(m, Number(r.position) || 0), 0)
+  // No location_id: the prompt trigger places each prompt in the primary
+  // location, as the Prompts page does for a one location client.
+  const rows = toAdd.map((text, i) => ({ text, category: 'general', position: maxPos + 1 + i, client_id: client.id }))
+  const { data: inserted, error: iErr } = await db.from('prompts').insert(rows).select('id, text')
+  if (iErr) {
+    const msg = String(iErr.message || '')
+    console.error(`[gsc-report] add_suggested insert failed client=${client.id}: ${msg.slice(0, 200)}`)
+    if (msg.includes('prompt_cap_reached')) return reply(headers, 200, { added: 0, refused: 'prompt_cap', mapped: true })
+    if (msg.includes('location_archived') || msg.includes('location_invalid')) return reply(headers, 409, { error: 'location_unavailable' })
+    return reply(headers, 500, { error: 'prompt_insert_failed' })
+  }
+  const made = inserted || []
+
+  // Re-count after the write: two adds racing past the same count must not
+  // leave a plan over its cap. Roll back what this call added if so.
+  if (!isAdmin && capValue !== null) {
+    const after = await activePromptRows(db, client.id)
+    if (!after.error && after.rows.filter((r) => r.is_active !== false).length > capValue) {
+      await db.from('prompts').delete().in('id', made.map((r) => r.id))
+      return reply(headers, 200, { added: 0, refused: 'prompt_cap', mapped: true })
+    }
+  }
+
+  let mapped = true
+  if (made.length) {
+    const { error: mErr } = await db.from('prompt_pages').upsert(
+      made.map((r) => ({ prompt_id: r.id, client_id: client.id, page_norm: pageNorm, source: 'suggested' })),
+      { onConflict: 'prompt_id,page_norm', ignoreDuplicates: true })
+    if (mErr) {
+      mapped = false
+      console.error(`[gsc-report] add_suggested page map failed client=${client.id}: ${String(mErr.message).slice(0, 200)}`)
+    }
+  }
+  return reply(headers, 200, { added: made.length, already_tracked: chosen.length - fresh.length, refused, mapped })
+}
+
 async function run(event, deps = {}) {
   let body
   try { body = JSON.parse(event.body || '{}') } catch (_) { body = {} }
@@ -41,22 +248,38 @@ async function run(event, deps = {}) {
   if (auth.response) return auth.response
   const headers = auth.headers
   if (clientId === null || clientId === undefined) return reply(headers, 400, { error: 'client_id required' })
+  const action = body.action === undefined || body.action === null ? 'report' : body.action
+  if (!['report', 'suggest', 'add_suggested'].includes(action)) return reply(headers, 400, { error: 'invalid action' })
   const windowDays = windowDaysOf(body.window_days)
-  if (windowDays === null) return reply(headers, 400, { error: 'invalid window_days' })
+  if (action === 'report' && windowDays === null) return reply(headers, 400, { error: 'invalid window_days' })
 
   const db = deps.db || createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY)
   const now = deps.now ? deps.now() : new Date()
 
-  const { data: client, error: cErr } = await db.from('clients').select('id, plan').eq('id', clientId).maybeSingle()
+  const { data: client, error: cErr } = await db.from('clients')
+    .select('id, plan, brand_name, brand_website').eq('id', clientId).maybeSingle()
   if (cErr) return reply(headers, 500, { error: 'client_read_failed' })
   if (!client) return reply(headers, 404, { error: 'client_not_found' })
   if (!gscAllowedFor(client.plan)) return reply(headers, 200, { allowed: false, min_plan: GSC_MIN_PLAN })
+
+  if (action === 'suggest') return suggest({ db, client, body, headers, now, deps })
+  if (action === 'add_suggested') return addSuggested({ db, client, body, headers, now, auth, deps })
 
   const { data: conn, error: kErr } = await db.from('gsc_connections')
     .select('id, property, status, last_error, synced_through, last_sync_at')
     .eq('client_id', client.id).neq('status', 'revoked').maybeSingle()
   if (kErr) return reply(headers, 500, { error: 'connection_read_failed' })
-  if (!conn) return reply(headers, 200, { allowed: true, connected: false })
+  if (!conn) {
+    // A client whose newest connection was revoked reads as disconnected, not
+    // as never connected (design ruling 3). Still no data.
+    const { data: gone, error: gErr } = await db.from('gsc_connections')
+      .select('id, property, status, last_error, synced_through, last_sync_at')
+      .eq('client_id', client.id).eq('status', 'revoked')
+      .order('id', { ascending: false }).limit(1).maybeSingle()
+    if (gErr) return reply(headers, 500, { error: 'connection_read_failed' })
+    if (gone) return reply(headers, 200, { allowed: true, connected: false, connection: { ...gone, status: 'revoked' } })
+    return reply(headers, 200, { allowed: true, connected: false })
+  }
 
   const base = { allowed: true, connected: true, connection: conn }
   if (!conn.synced_through) return reply(headers, 200, { ...base, window: null, kpis: null, trend: [], quadrants: null })
@@ -140,7 +363,9 @@ async function run(event, deps = {}) {
       as_of: latest.as_of,
       counts,
       total_pages: sorted.length,
-      pages: pages.map((p) => ({ ...p, prompts: byPage[p.page_norm] || [] })),
+      // suggested_prompts is the weekly cache object in the table; the client
+      // gets a plain list of texts while it is fresh, else null.
+      pages: pages.map((p) => ({ ...p, suggested_prompts: freshSuggestions(p.suggested_prompts, now), prompts: byPage[p.page_norm] || [] })),
       truncated: sorted.length > QUADRANT_PAGE_CAP,
     }
   }

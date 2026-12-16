@@ -278,6 +278,167 @@ async function main() {
     assert.ok(!db.calls.some((c) => c.table === 'gsc_page_daily'), 'the report never reads page rows')
   })
 
+  await check('9c: a revoked newest connection reads as revoked, with no data; never connected stays bare', async () => {
+    const db = baseDb()
+    db.seed('gsc_connections', [
+      { id: 5, client_id: 1, property: 'sc-domain:old.example.com', auth_method: 'service_account', status: 'revoked', synced_through: '2026-12-01' },
+      { id: 6, client_id: 1, property: 'sc-domain:example.com', auth_method: 'service_account', status: 'revoked', synced_through: '2026-12-10' },
+    ])
+    const b = bodyOf(await report._run(ev('tok-viewerA', { client_id: 1 }), { db, now: () => NOW }))
+    assert.deepStrictEqual([b.allowed, b.connected, b.connection.status, b.connection.id], [true, false, 'revoked', 6])
+    assert.ok(!('kpis' in b) && !('quadrants' in b))
+    assert.deepStrictEqual(bodyOf(await report._run(ev('tok-admin', { client_id: 2 }), { db, now: () => NOW })), { allowed: true, connected: false })
+  })
+
+  await check('9c: the report carries precomputed KPI deltas', async () => {
+    const db = baseDb()
+    db.seed('gsc_connections', [{ id: 7, client_id: 1, property: 'sc-domain:example.com', auth_method: 'service_account', status: 'active', synced_through: '2026-12-12' }])
+    const rows = []
+    for (let i = 0; i < 14; i++) {
+      const d = new Date(Date.UTC(2026, 10, 29 + i)).toISOString().slice(0, 10)
+      rows.push({ connection_id: 7, client_id: 1, date: d, search_type: 'web', overall_clicks: 100, overall_impressions: 1000, gen_clicks: i >= 7 ? 20 : 10, gen_impressions: 100 })
+    }
+    db.seed('gsc_property_daily', rows)
+    const b = bodyOf(await report._run(ev('tok-viewerA', { client_id: 1, window_days: 7 }), { db, now: () => NOW }))
+    assert.strictEqual(b.kpis.delta.ai_clicks.abs, 70)
+    const thin = bodyOf(await report._run(ev('tok-viewerA', { client_id: 1, window_days: 14 }), { db, now: () => NOW }))
+    assert.strictEqual(thin.kpis.enough_history, false)
+    assert.strictEqual(thin.kpis.delta, null)
+  })
+
+  // Suggestions and adding them (stage 9c).
+  function suggestDb({ plan = 'growth', cap = 5, active = 0 } = {}) {
+    const db = baseDb()
+    db.tables.clients[0].plan = plan
+    db.tables.clients[0].brand_name = 'Acme'
+    db.seed('plan_prompt_caps', [{ plan: 'free', prompt_cap: 5 }, { plan: 'growth', prompt_cap: cap }])
+    db.seed('gsc_connections', [{ id: 7, client_id: 1, property: 'sc-domain:example.com', auth_method: 'service_account', status: 'active', synced_through: '2026-12-12' }])
+    db.seed('gsc_page_quadrants', [{ connection_id: 7, client_id: 1, as_of: '2026-12-12', page_norm: 'example.com/a', quadrant: 'hidden_ai_demand', metrics: { gen_impressions: 90 }, suggested_prompts: null }])
+    const ps = []
+    for (let i = 0; i < active; i++) ps.push({ id: 100 + i, client_id: 1, text: `existing prompt ${i}`, is_active: true, position: i + 1 })
+    db.seed('prompts', ps)
+    return db
+  }
+  const gen = (calls, out = ['best widget shop near me', 'how to pick a widget', 'widget price comparison', 'existing prompt 0']) =>
+    async (a) => { calls.push(a); return out }
+  const BANNED = /euro|eur\b|credit|budget|quota|billing|cost/i
+
+  await check('9c suggest: 401 and cross-client 403, below Growth teaser, unknown page 404, not connected 409', async () => {
+    const db = suggestDb()
+    const body = { action: 'suggest', client_id: 1, page_norm: 'example.com/a' }
+    assert.strictEqual((await report._run(ev(null, body), { db })).statusCode, 401)
+    assert.strictEqual((await report._run(ev('tok-viewerA', { ...body, client_id: 2 }), { db })).statusCode, 403)
+    assert.deepStrictEqual(bodyOf(await report._run(ev('tok-admin', { ...body, client_id: 3 }), { db })), { allowed: false, min_plan: 'growth' })
+    assert.strictEqual((await report._run(ev('tok-viewerA', { ...body, page_norm: 'example.com/zzz' }), { db, now: () => NOW, generate: gen([]) })).statusCode, 404)
+    assert.strictEqual((await report._run(ev('tok-admin', { ...body, client_id: 2 }), { db, now: () => NOW, generate: gen([]) })).statusCode, 409)
+    assert.strictEqual((await report._run(ev('tok-viewerA', { action: 'nope', client_id: 1 }), { db })).statusCode, 400)
+  })
+
+  await check('9c suggest: generates once, drops tracked prompts, caches for the week, regenerates after', async () => {
+    const db = suggestDb({ active: 1 })
+    const calls = []
+    const body = { action: 'suggest', client_id: 1, page_norm: 'example.com/a' }
+    const r1 = bodyOf(await report._run(ev('tok-viewerA', body), { db, now: () => NOW, generate: gen(calls) }))
+    assert.deepStrictEqual(r1.suggestions, ['best widget shop near me', 'how to pick a widget', 'widget price comparison'])
+    assert.strictEqual(r1.cached, false)
+    assert.strictEqual(calls.length, 1)
+    assert.ok(db.tables.gsc_page_quadrants[0].suggested_prompts.items.length === 3)
+    assert.strictEqual(db.tables.assistant_events.length, 1)
+    // Inside the week: reused, no second model call.
+    const later = new Date(NOW.getTime() + 6 * 24 * 3600 * 1000)
+    const r2 = bodyOf(await report._run(ev('tok-viewerA', body), { db, now: () => later, generate: gen(calls) }))
+    assert.strictEqual(r2.cached, true)
+    assert.deepStrictEqual(r2.suggestions, r1.suggestions)
+    assert.strictEqual(calls.length, 1)
+    // The report shows the cached list as plain texts while fresh, null after.
+    const rep = bodyOf(await report._run(ev('tok-viewerA', { client_id: 1 }), { db, now: () => later }))
+    assert.deepStrictEqual(rep.quadrants.pages[0].suggested_prompts, r1.suggestions)
+    // After seven days: generated again.
+    const expired = new Date(NOW.getTime() + 8 * 24 * 3600 * 1000)
+    const rep2 = bodyOf(await report._run(ev('tok-viewerA', { client_id: 1 }), { db, now: () => expired }))
+    assert.strictEqual(rep2.quadrants.pages[0].suggested_prompts, null)
+    const r3 = bodyOf(await report._run(ev('tok-viewerA', body), { db, now: () => expired, generate: gen(calls) }))
+    assert.strictEqual(r3.cached, false)
+    assert.strictEqual(calls.length, 2)
+  })
+
+  await check('9c suggest: a failed generation is logged and answered without money wording', async () => {
+    const db = suggestDb()
+    const errs = []
+    const orig = console.error; console.error = (...a) => errs.push(a.join(' '))
+    let r
+    try { r = await report._run(ev('tok-viewerA', { action: 'suggest', client_id: 1, page_norm: 'example.com/a' }), { db, now: () => NOW, generate: async () => { throw new Error('upstream down') } }) }
+    finally { console.error = orig }
+    assert.strictEqual(r.statusCode, 502)
+    assert.ok(!BANNED.test(r.body), r.body)
+    assert.ok(errs.some((e) => /suggest failed client=1/.test(e)))
+    assert.strictEqual(db.tables.gsc_page_quadrants[0].suggested_prompts, null)
+  })
+
+  async function primed(opts, token = 'tok-viewerA') {
+    const db = suggestDb(opts)
+    await report._run(ev(token, { action: 'suggest', client_id: 1, page_norm: 'example.com/a' }), { db, now: () => NOW, generate: gen([], ['q one for widgets', 'q two for widgets', 'q three for widgets']) })
+    return db
+  }
+  const add = (db, prompts, token = 'tok-viewerA') =>
+    report._run(ev(token, { action: 'add_suggested', client_id: 1, page_norm: 'example.com/a', prompts }), { db, now: () => NOW })
+
+  await check('9c add_suggested: adds under the cap, maps rows as suggested, only offered texts', async () => {
+    const db = await primed({ cap: 5, active: 1 })
+    assert.strictEqual((await add(db, ['something I made up'])).statusCode, 400)
+    const b = bodyOf(await add(db, ['q one for widgets', 'Q TWO for widgets']))
+    assert.deepStrictEqual([b.added, b.refused, b.mapped], [2, null, true])
+    const mine = db.tables.prompts.filter((p) => p.client_id === 1)
+    assert.strictEqual(mine.length, 3)
+    assert.ok(mine.slice(1).every((p) => p.category === 'general' && p.location_id === undefined && p.position > 1))
+    assert.strictEqual(db.tables.prompt_pages.length, 2)
+    assert.ok(db.tables.prompt_pages.every((m) => m.source === 'suggested' && m.page_norm === 'example.com/a' && m.client_id === 1))
+    // Adding the same text again adds nothing and says it is tracked.
+    const again = bodyOf(await add(db, ['q one for widgets']))
+    assert.deepStrictEqual([again.added, again.already_tracked, again.refused], [0, 1, null])
+  })
+
+  await check('9c add_suggested: the plan prompt cap refuses, in full or in part, with no money wording', async () => {
+    const full = await primed({ cap: 3, active: 3 })
+    const r = await add(full, ['q one for widgets'])
+    assert.deepStrictEqual([bodyOf(r).added, bodyOf(r).refused], [0, 'prompt_cap'])
+    assert.ok(!BANNED.test(r.body), r.body)
+    assert.strictEqual(full.tables.prompts.length, 3)
+    assert.strictEqual((full.tables.prompt_pages || []).length, 0)
+    const part = await primed({ cap: 4, active: 3 })
+    const p = bodyOf(await add(part, ['q one for widgets', 'q two for widgets']))
+    assert.deepStrictEqual([p.added, p.refused], [1, 'prompt_cap'])
+    assert.strictEqual(part.tables.prompts.length, 4)
+    // An admin may exceed the cap, as the trigger allows.
+    const adm = await primed({ cap: 3, active: 3 }, 'tok-admin')
+    assert.strictEqual(bodyOf(await add(adm, ['q one for widgets'], 'tok-admin')).added, 1)
+    // A cap that is unreadable falls back to the free cap, never to unlimited.
+    const nocap = await primed({ cap: 3, active: 5 })
+    nocap.tables.plan_prompt_caps = []
+    assert.strictEqual(bodyOf(await add(nocap, ['q one for widgets'])).refused, 'prompt_cap')
+  })
+
+  await check('9c add_suggested: a stale cache offers nothing; a racing add that lands over the cap is rolled back', async () => {
+    const db = await primed({ cap: 5, active: 0 })
+    const expired = new Date(NOW.getTime() + 8 * 24 * 3600 * 1000)
+    const r = await report._run(ev('tok-viewerA', { action: 'add_suggested', client_id: 1, page_norm: 'example.com/a', prompts: ['q one for widgets'] }), { db, now: () => expired })
+    assert.strictEqual(r.statusCode, 400)
+    const racing = await primed({ cap: 2, active: 1 })
+    // Another request lands a prompt between our count and our write.
+    const realFrom = racing.from.bind(racing)
+    racing.from = (t) => {
+      const q = realFrom(t)
+      if (t === 'prompts') {
+        const ins = q.insert.bind(q)
+        q.insert = (rows) => { racing.tables.prompts.push({ id: 900, client_id: 1, text: 'racer', is_active: true, position: 9 }); return ins(rows) }
+      }
+      return q
+    }
+    const b = bodyOf(await add(racing, ['q one for widgets']))
+    assert.deepStrictEqual([b.added, b.refused], [0, 'prompt_cap'])
+    assert.strictEqual(racing.tables.prompts.filter((p) => p.text === 'q one for widgets').length, 0)
+  })
+
   // ── review fixes ──
 
   await check('F3: the report pages the snapshot past 1,000 rows; counts cover every page', async () => {

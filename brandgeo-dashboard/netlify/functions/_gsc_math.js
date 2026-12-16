@@ -168,12 +168,31 @@ function kpis(propertyRows, { from, to }) {
   const prevFrom = addDays(prevTo, -(len - 1))
   const current = kpiBlock(windowRows(propertyRows, from, to))
   const previous = kpiBlock(windowRows(propertyRows, prevFrom, prevTo))
+  const enough = current.synced_dates >= MIN_HISTORY_DATES && previous.synced_dates >= MIN_HISTORY_DATES
   return {
     window: { from, to, prev_from: prevFrom, prev_to: prevTo },
     current,
     previous,
-    enough_history: current.synced_dates >= MIN_HISTORY_DATES && previous.synced_dates >= MIN_HISTORY_DATES,
+    enough_history: enough,
+    delta: enough ? kpiDeltas(current, previous) : null,
   }
+}
+
+/**
+ * One delta per KPI tile figure: abs = current - previous (in the figure's own
+ * unit: clicks, or a 0 to 1 share or CTR gap, so the client formats points),
+ * pct = abs / previous, null when previous is 0 (no base to divide by).
+ * Only built when enough_history is true; the client does no arithmetic.
+ */
+const DELTA_FIELDS = Object.freeze(['ai_clicks', 'overall_clicks', 'ai_share_of_organic', 'ai_ctr_delta', 'multimodal_discover_share'])
+function kpiDeltas(current, previous) {
+  const out = {}
+  for (const f of DELTA_FIELDS) {
+    const cur = Number(current[f]) || 0
+    const prev = Number(previous[f]) || 0
+    out[f] = { abs: cur - prev, pct: prev !== 0 ? (cur - prev) / Math.abs(prev) : null }
+  }
+  return out
 }
 
 /** Daily series for the trend chart: one point per date, per type and all. */

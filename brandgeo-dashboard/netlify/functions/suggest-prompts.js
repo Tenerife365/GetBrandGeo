@@ -73,6 +73,44 @@ Respond with ONLY a valid JSON array, no markdown and no commentary:
   )
 }
 
+/**
+ * generateSuggestions({ apiKey, brand, website, userMessage, fetchImpl })
+ * -> string[]  (prompt texts, brand name excluded)
+ * Same system prompt, model and token ceiling as the handler below, for server
+ * callers (gsc-report 'suggest'). Throws on a failed call; the caller logs it.
+ */
+async function generateSuggestions({ apiKey, brand, website, userMessage, fetchImpl }) {
+  const f = fetchImpl || fetch
+  const res = await f('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+    body: JSON.stringify({
+      model: MODEL,
+      max_tokens: 600,
+      messages: [
+        { role: 'system', content: systemPrompt(String(brand || '').slice(0, 200), String(website || '').slice(0, 200)) },
+        { role: 'user', content: String(userMessage || '').slice(0, MAX_TURN_CHARS) },
+      ],
+    }),
+    // gsc-report runs inside a 26 s function; leave room to answer.
+    signal: AbortSignal.timeout(15000),
+  })
+  if (!res.ok) throw new Error(`suggester_status_${res.status}`)
+  const data = await res.json()
+  const content = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content
+  let arr
+  try { arr = JSON.parse(String(content || '').replace(/^```(?:json)?\s*|\s*```$/g, '')) } catch (_) { throw new Error('suggester_parse_failed') }
+  if (!Array.isArray(arr)) throw new Error('suggester_parse_failed')
+  const brandLc = String(brand || '').trim().toLowerCase()
+  return arr
+    .map((x) => (x && typeof x.text === 'string' ? x.text.replace(/\s+/g, ' ').trim() : ''))
+    .filter((t) => t.length >= 5 && t.length <= 500 && !(brandLc && t.toLowerCase().includes(brandLc)))
+}
+
+exports.systemPrompt = systemPrompt
+exports.generateSuggestions = generateSuggestions
+exports.DAILY_CALL_CAP = DAILY_CALL_CAP
+
 exports.handler = async (event) => {
   const auth = await requireAuth(event)
   if (auth.response) return auth.response
