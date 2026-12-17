@@ -109,6 +109,7 @@ async function main() {
     assert.deepStrictEqual(sent, [7], 'the Essentials client is not synced (D1)')
     const jr = db.tables.job_runs[0]
     assert.deepStrictEqual([jr.job, jr.ok, jr.detail.due, jr.detail.triggered], ['gsc-sync', true, 1, true])
+    assert.ok(!('error' in jr.detail), 'a clean run carries no error key: the watchdog reads detail ? \'error\' as a failure')
   })
 
   await check('N2: the daily trigger starts one worker per batch of 50, covering every due connection', async () => {

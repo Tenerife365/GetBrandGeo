@@ -64,7 +64,9 @@ async function run(event, deps = {}) {
   }
   const triggered = batches > 0
   const triggerError = failedBatches ? 'trigger_failed' : null
-  await recordJobRun(db, 'gsc-sync', !triggerError, { due: ids.length, triggered, batches, failed_batches: failedBatches, error: triggerError })
+  // The watchdog reads any `error` key as a failure (detail ? 'error'), so the
+  // key is written only when there is one.
+  await recordJobRun(db, 'gsc-sync', !triggerError, { due: ids.length, triggered, batches, failed_batches: failedBatches, ...(triggerError ? { error: triggerError } : {}) })
   return { statusCode: 200, body: JSON.stringify({ due: ids.length, triggered, batches }) }
 }
 
