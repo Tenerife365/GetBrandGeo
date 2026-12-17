@@ -232,6 +232,26 @@ Watch rows, both left DISABLED on purpose, read from ops.watchdog_findings():
 Next: stage 8, the backfill. Either the cron walks it from tomorrow, or
 gsc-schedule is started once by hand now with the same net.http_post.
 
+Stage 8 backfill DONE 2026-12-17. The 06:55Z cron had already started it
+before Constantin's "Start it now", so nothing was started by hand. Three
+chained worker runs (07:08, 07:21, 07:32Z: 76, 76 and 66 dates, all ok, 0
+subset violations), the first quadrant snapshot written by the first.
+synced_through 2026-12-13 (Los Angeles today minus 3), status active, no
+error, 630 `gsc_property_daily` rows (210 days by 3 types). Totals for 7 to 13
+Dec, web: 0 clicks, 340 impressions, AI 0 clicks and 13 impressions;
+discover and webMultimodal all 0. OWED: Constantin compares that week with
+Search Console by hand.
+
+Watch row `gsc-sync`: enabled on his "Turn it on", then disabled again at
+07:13Z the same minute, because ops.watchdog_findings() counts
+`detail ? 'error'` as a failure and gsc-schedule wrote `error: null` on a
+clean run (job_failed on an ok row). Fixed in `7206f2b` (the key is written
+only on a failed trigger, test pinned), pushed on his "Push it now" with
+BATCH_PUSH=1 as `3970aa0..7206f2b`; health answered commit 7206f2b, built_at
+07:38:51Z; gsc-schedule answers 401 without the cron key. Re-enable the row
+after the next clean daily row (2026-12-18 06:55Z), on his go. Other
+job_runs writers carrying a null `error` key would trip the same rule.
+
 ### Stage 2. Migration
 
 | | |
