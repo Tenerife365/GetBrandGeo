@@ -20,7 +20,10 @@ empty Overview. Now the Overview asks `first-run.js` once; it saves 5 buyer ques
 - `collectionContext.followRun` watches a run the server queued. The hero has no edit link during a run, because
   each queued job holds its own copy of the question.
 - Review: `docs/qa/first-run-auto-seed-review-2026-12-18.md`. The fixes for R1 to R5 were tested, not re-reviewed.
-- Open: no real signup watched yet. Accounts created by a Stripe checkout have no website, so they still start empty.
+- Proven 18 Dec on a real signup by Constantin: client created 10:25:36 UTC, 5 questions saved, run 255 (5 Gemini jobs) done
+  10:25:54, 18 s in all. The questions were the free check's own, reused. The 0 is real: no answer named the brand.
+- Open: the free check writes English questions even for a national domain (a .ro site here), and those are reused.
+- Open: accounts created by a Stripe checkout have no website, so they still start empty.
   New strings are marked `copy: pending bg-copy`.
 
 **Google AI page, `b3592d3`.** `gsc-report.js` selected `clients.brand_name`, which does not exist, so the page
