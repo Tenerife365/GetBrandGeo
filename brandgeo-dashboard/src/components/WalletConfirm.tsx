@@ -57,6 +57,7 @@ export default function WalletConfirm({ quote, onAnswer }: { quote: WalletQuote;
         </div>
         <div className="mt-5 flex flex-wrap justify-end gap-2">
           <Button variant="ghost" onClick={() => onAnswer(false)}>{short ? 'Close' : 'Cancel'}</Button>
+          {short && <Button variant="primary" onClick={() => { onAnswer(false); window.location.assign('/account') }}>Go to balance</Button>}
           {!short && <Button variant="primary" onClick={() => onAnswer(true)}>{`Run ${checksLabel(quote.checks)} · ${formatCents(quote.cents)}`}</Button>}
         </div>
       </div>

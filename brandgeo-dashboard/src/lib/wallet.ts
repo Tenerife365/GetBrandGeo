@@ -97,6 +97,23 @@ export async function fetchWalletQuote(
   return body.checks > 0 ? { quote: body as WalletQuote } : { reason: body.reason ?? 'nothing_to_check' }
 }
 
+export interface TopUpInfo {
+  open: boolean
+  can_top_up: boolean
+  terms_url: string
+  terms_version: string
+  packs: { id: string; paid_cents: number; bonus_cents: number }[]
+}
+
+/** wallet-checkout.js. Never throws; `error` is the server's own customer wording. */
+export async function walletCheckout<T>(clientId: number, body: Record<string, unknown>): Promise<{ ok: true; data: T; error?: undefined } | { ok: false; error?: string }> {
+  const res = await fetch('/.netlify/functions/wallet-checkout', {
+    method: 'POST', headers: await authHeaders(), body: JSON.stringify({ client_id: clientId, ...body }),
+  }).catch(() => null)
+  const data = res ? await res.json().catch(() => null) : null
+  return res?.ok && data ? { ok: true, data: data as T } : { ok: false, error: typeof data?.error === 'string' ? data.error : undefined }
+}
+
 /**
  * Customer wording for the wallet's refusals, shared by every page that shows a
  * refused run. Null for a reason that is not the wallet's.

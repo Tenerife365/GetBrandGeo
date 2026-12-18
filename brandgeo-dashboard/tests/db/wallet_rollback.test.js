@@ -10,7 +10,7 @@ const { ROOT, SHAPE, shapeBefore, psql, q, account, setup, teardown } = require(
 const sql = fs.readFileSync(path.join(ROOT, 'db', 'supabase-wallet-2026-12-18-rollback.sql'), 'utf8')
 
 async function main() {
-  await setup()
+  await setup({ topups: false })
   assert.notStrictEqual(await q(SHAPE), shapeBefore(), 'the migration changed something')
   const a = await account({ open: false })
   await q(sql)

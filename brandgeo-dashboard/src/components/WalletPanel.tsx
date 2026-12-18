@@ -3,10 +3,12 @@
  * row level security, so it stays empty for anyone outside the account.
  * copy: pending bg-copy (every string below)
  */
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Button } from './ui'
+import WalletTopUp from './WalletTopUp'
 import { supabase } from '../lib/supabase'
 import { useCollection } from '../lib/collectionContext'
+import { useClient } from '../lib/clientContext'
 import { formatDate } from '../lib/format'
 import { formatCents, transactionLabel, type WalletTransaction } from '../lib/wallet'
 
@@ -14,7 +16,10 @@ const PAGE = 20
 
 export default function WalletPanel({ clientId }: { clientId: number }) {
   const { lastCompletedAt } = useCollection()
+  const { refreshClients } = useClient()
   const [limit, setLimit] = useState(PAGE)
+  const [version, setVersion] = useState(0)
+  const onCredited = useCallback(() => { setVersion(v => v + 1); void refreshClients(clientId) }, [clientId, refreshClients])
   const [state, setState] = useState<{ clientId: number; failed: boolean; wallet: { balance_cents: number; unit_price_cents: number } | null; rows: WalletTransaction[] } | null>(null)
 
   useEffect(() => { setLimit(PAGE) }, [clientId])
@@ -32,7 +37,7 @@ export default function WalletPanel({ clientId }: { clientId: number }) {
       setState({ clientId, failed: !!(cErr || w?.error || t?.error), wallet: w?.data ?? null, rows: (t?.data ?? []) as WalletTransaction[] })
     })()
     return () => { cancelled = true }
-  }, [clientId, limit, lastCompletedAt])
+  }, [clientId, limit, lastCompletedAt, version])
 
   const s = state?.clientId === clientId ? state : null
   if (!s) return <p className="text-body text-ink-3" role="status">Loading your balance...</p>
@@ -50,6 +55,7 @@ export default function WalletPanel({ clientId }: { clientId: number }) {
           {`Enough for ${Math.max(0, Math.floor(s.wallet.balance_cents / s.wallet.unit_price_cents))} checks at ${formatCents(s.wallet.unit_price_cents)} each. One check is one prompt on one AI engine.`}
         </p>
       </div>
+      <WalletTopUp clientId={clientId} unitPriceCents={s.wallet.unit_price_cents} onCredited={onCredited} />
       <h3 className="m-0 mt-5 text-body font-semibold text-ink">History</h3>
       {s.rows.length === 0 ? <p className="m-0 mt-2 text-body text-ink-3">Nothing yet.</p> : (
         <ul className="m-0 mt-2 list-none divide-y divide-line p-0">

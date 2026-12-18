@@ -52,7 +52,7 @@ const { activeEnginesFor, MONTHLY_CAPPED_ENGINES, MONTHLY_CAP_DAYS, PLAN_COLLECT
 // readers (explee-import-background.js, tests/markets_data.test.js) keep working.
 const { COUNTRY_NAMES } = require('./_country_names')
 const { isWalletPlan } = require('./_plans')
-const { pausedEngines } = require('./_wallet')
+const { pausedEngines, googlePaused } = require('./_wallet')
 const { geoForPrompt, loadLocationsByIds } = require('./_locations')
 
 function monthStartIso() {
@@ -298,6 +298,7 @@ async function runFromWallet(supabase, { client, clientConfig, engines, prompts,
   const only = onlyPromptIds ? new Set(onlyPromptIds.map(Number)) : null
   const chosen = only ? prompts.filter(p => only.has(p.id)) : prompts
   const paused = [...await pausedEngines(supabase, engines)]
+  paused.push(...await googlePaused(supabase, engines.filter(e => !paused.includes(e)), chosen.length))
   const asking = engines.filter(e => !paused.includes(e))
   if (chosen.length === 0 || asking.length === 0) return skip('nothing_to_check', { paused })
   const checks = chosen.length * asking.length

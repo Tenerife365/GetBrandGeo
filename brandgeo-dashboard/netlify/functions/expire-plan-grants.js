@@ -34,6 +34,7 @@ const { sendBrandedEmail, APP_URL } = require('./_email');
 const { recordAdminEvent } = require('./_admin_notify');
 const { requireCronAuth } = require('./_cron_auth');
 const { readBrandAccount } = require('./_auth');
+const { planAfterEnd } = require('./_wallet');
 
 // Second copy of the default that lives in _admin_notify.js. Kept in sync by
 // hand, which is exactly how it drifted: the first copy moved to support@ and
@@ -200,14 +201,17 @@ exports.handler = async (event) => {
     // entitled to it, bounded only by the EUR 0.30 free budget, and would look
     // like a product fault rather than an expiry. Cadence is derived from the
     // plan being written (free), never from the plan being left.
+    // An account with a wallet goes back to it, not to Free (docs/arch/wallet.md 9).
+    const back = await planAfterEnd(supabase, c.id);
+    const backLabel = back === 'free' ? 'the Free plan' : 'pay as you go, with your balance as it was';
     const { error: ue } = await supabase.from('clients').update({
-      plan: 'free', plan_source: 'expired', plan_grant_until: null, plan_grant_note: null,
-      refresh_cadence: refreshCadenceFor('free', c.category),
+      plan: back, plan_source: back === 'free' ? 'expired' : 'wallet', plan_grant_until: null, plan_grant_note: null,
+      refresh_cadence: refreshCadenceFor(back, c.category),
     }).eq('id', c.id);
     if (ue) { console.error(`[expire-plan-grants] update ${c.id} failed:`, ue.message); continue; }
 
     await supabase.from('client_events').insert({
-      client_id: c.id, actor: null, type: 'trial_expired', from_plan: fromPlan, to_plan: 'free',
+      client_id: c.id, actor: null, type: 'trial_expired', from_plan: fromPlan, to_plan: back,
       meta: { was: c.plan_source, ended: c.plan_grant_until },
     });
 
@@ -234,8 +238,8 @@ exports.handler = async (event) => {
         ? `Your ${planLabel} package has ended`
         : `Your complimentary ${planLabel} plan has ended`,
       body: wasPaid
-        ? `Your BrandGEO workspace has returned to the Free plan. To continue on ${planLabel}, reach out and we'll set up your next period.`
-        : `Your BrandGEO workspace has returned to the Free plan. To keep the ${planLabel} features, reach out and we'll help you continue.`,
+        ? `Your BrandGEO workspace has returned to ${backLabel}. To continue on ${planLabel}, reach out and we'll set up your next period.`
+        : `Your BrandGEO workspace has returned to ${backLabel}. To keep the ${planLabel} features, reach out and we'll help you continue.`,
       meta: { from_plan: fromPlan, was: c.plan_source }, cta_label: 'View plans', cta_url: `${APP_URL}/account`,
     });
 
@@ -246,7 +250,7 @@ exports.handler = async (event) => {
     await recordAdminEvent(supabase, {
       type: 'trial_expired', client_id: c.id, email: false,
       title: `${wasPaid ? 'Package' : 'Trial'} expired: ${c.name || `client ${c.id}`}`,
-      body: `Reverted from ${planLabel} to Free.`,
+      body: `Reverted from ${planLabel} to ${PLAN_LABELS[back]}.`,
       meta: { from_plan: fromPlan, was: c.plan_source, customer_notified: customerNotice },
     });
 

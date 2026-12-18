@@ -56,6 +56,7 @@ const { createClient } = require('@supabase/supabase-js')
 const { recordAdminEvent, clientLabel } = require('./_admin_notify')
 const { PLAN_LABELS } = require('./_plans')
 const { refreshCadenceFor, DEFAULT_CLIENT_CATEGORY } = require('./_cost')
+const { planAfterEnd } = require('./_wallet')
 const {
   SELF_SERVE_PLANS,
   PACKAGE_PLAN_SOURCE,
@@ -129,6 +130,22 @@ exports.handler = async (event) => {
   const evtId = stripeEvent.id
   const type = stripeEvent.type
   const log = (...a) => console.log(`[stripe-webhook/${evtId}]`, ...a)
+
+  // Wallet top-ups (docs/arch/wallet.md 8) are finished here, before the
+  // duplicate check below: a function killed between recording an event and
+  // handling it would lose the customer's money, and crediting twice is
+  // impossible anyway. A failure answers 500, so Stripe sends the event again.
+  try {
+    const { handleWalletEvent } = require('./_wallet_stripe')
+    const done = await handleWalletEvent({ db: supabase, stripe, type, object: stripeEvent.data.object, log })
+    if (done) {
+      if (done === 'affiliate') await handleAffiliateEvent(supabase, type, stripeEvent.data.object, log)
+      return { statusCode: 200, body: JSON.stringify({ received: true, wallet: true }) }
+    }
+  } catch (err) {
+    log('wallet event failed, Stripe will send it again:', err.message)
+    return { statusCode: 500, body: JSON.stringify({ error: 'wallet event failed' }) }
+  }
 
   // Event types we don't handle: return 200 immediately so Stripe stops
   // retrying them (a 4xx/5xx here would trigger endless retries).
@@ -1002,9 +1019,11 @@ async function handleSubscriptionDeleted(sub, log) {
     // plan — spend on someone who has stopped paying, capped only by the EUR 0.30
     // free budget, which would then read as a product fault rather than a
     // cancellation.
+    // An account with a wallet goes back to it, not to Free (docs/arch/wallet.md 9).
+    const back = holdsLivePackage ? null : await planAfterEnd(supabase, row.id)
     const update = holdsLivePackage
       ? { stripe_subscription_id: null }
-      : { plan: 'free', stripe_subscription_id: null, refresh_cadence: refreshCadenceFor('free', row.category) }
+      : { plan: back, stripe_subscription_id: null, refresh_cadence: refreshCadenceFor(back, row.category), ...(back === 'free' ? {} : { plan_source: 'wallet' }) }
 
     const { error: updErr } = await supabase.from('clients').update(update).eq('id', row.id)
     if (updErr) throw new Error(`clients downgrade failed: ${updErr.message}`)
@@ -1022,7 +1041,7 @@ async function handleSubscriptionDeleted(sub, log) {
       continue
     }
 
-    log(`subscription.deleted: client ${row.id} downgraded to free`)
+    log(`subscription.deleted: client ${row.id} downgraded to ${back}`)
     // from_plan comes off the row selected BEFORE the update at the top of this
     // handler, not from the update's result. A cancellation is the change most
     // likely to be queried later ("what were they paying for before they left"),
@@ -1031,7 +1050,7 @@ async function handleSubscriptionDeleted(sub, log) {
       client_id: row.id,
       type: 'stripe_change',
       from_plan: row.plan ?? null,
-      to_plan: 'free',
+      to_plan: back,
       meta: {
         reason: 'subscription_deleted',
         stripe_customer_id: custId,
@@ -1044,7 +1063,7 @@ async function handleSubscriptionDeleted(sub, log) {
     await recordAdminEvent(supabase, {
       type: 'subscription_canceled', client_id: row.id,
       title: `Subscription canceled: ${clientLabel(row)}`,
-      body: `${clientLabel(row)} canceled and was downgraded to Free.`,
+      body: `${clientLabel(row)} canceled and was downgraded to ${PLAN_LABELS[back]}.`,
       meta: { cust: custId, downgraded: true, client_name: row.name || null },
     })
   }

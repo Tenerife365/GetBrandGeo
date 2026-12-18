@@ -6,63 +6,15 @@
  *   node tests/db/wallet_flow.test.js
  */
 const assert = require('assert')
-const http = require('http')
 const path = require('path')
-const Module = require('module')
-const { createHmac, randomUUID } = require('crypto')
-const { execFileSync } = require('child_process')
-const { DB, q, check, runChecks, account, setup, teardown, count } = require('./harness')
-
-const FN = path.join(__dirname, '..', '..', 'netlify', 'functions')
-const SECRET = 'local_test_only_secret_of_32_characters_or_more'
-const PGRST_PORT = 55440, PROXY_PORT = 55441, PGRST = 'wallet-test-rest'
-const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url')
-function token(claims) {
-  const body = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ exp: Math.floor(Date.now() / 1000) + 3600, ...claims })}`
-  return `${body}.${createHmac('sha256', SECRET).update(body).digest('base64url')}`
-}
-function stub(name, over) {
-  const file = path.join(FN, name)
-  const real = require(file)
-  const m = new Module(file, null); m.filename = file; m.loaded = true; m.exports = { ...real, ...over }
-  require.cache[file] = m
-}
-
-let proxy
-async function startRest() {
-  execFileSync('docker', ['exec', '-e', 'PGPASSWORD=local_test_only', 'wallet-test-pg', 'psql', '-h', '127.0.0.1', '-U', 'supabase_admin', '-d', 'postgres', '-qc', "alter role authenticator with login password 'local_test_only'"])
-  execFileSync('docker', ['run', '-d', '--rm', '--name', PGRST, '--network', 'container:wallet-test-pg', '-e', `PGRST_DB_URI=postgres://authenticator:local_test_only@127.0.0.1:5432/${DB}`,
-    '-e', 'PGRST_DB_SCHEMAS=public', '-e', 'PGRST_DB_ANON_ROLE=anon', '-e', `PGRST_JWT_SECRET=${SECRET}`, '-e', 'PGRST_SERVER_PORT=3999', 'public.ecr.aws/supabase/postgrest:v16.7'])
-  // supabase-js speaks to <url>/rest/v1. The container shares the database's
-  // network and publishes no port, so each request goes in through docker exec.
-  proxy = http.createServer((req, res) => {
-    const chunks = []
-    req.on('data', (c) => chunks.push(c)).on('end', () => {
-      const args = ['exec', '-i', 'wallet-test-pg', 'curl', '-s', '-i', '-X', req.method, '--data-binary', '@-']
-      for (const h of ['authorization', 'content-type', 'prefer', 'accept']) if (req.headers[h]) args.push('-H', `${h}: ${req.headers[h]}`)
-      args.push(`http://127.0.0.1:3999${req.url.replace('/rest/v1', '')}`)
-      const p = require('child_process').spawn('docker', args); const out = []
-      p.stdout.on('data', (d) => out.push(d))
-      p.on('close', () => {
-        const raw = Buffer.concat(out).toString('utf8'); const cut = raw.indexOf('\r\n\r\n')
-        const [status, ...hs] = raw.slice(0, cut).split('\r\n')
-        for (const h of hs) { const i = h.indexOf(':'); if (/^(content-type|content-range)$/i.test(h.slice(0, i))) res.setHeader(h.slice(0, i), h.slice(i + 1).trim()) }
-        res.statusCode = Number(status.split(' ')[1]) || 502; res.end(raw.slice(cut + 4))
-      })
-      p.stdin.end(Buffer.concat(chunks))
-    })
-  }).listen(PROXY_PORT)
-}
+const { randomUUID } = require('crypto')
+const { q, check, runChecks, account, setup, teardown, count } = require('./harness')
+const { FN, stub, startRest, stopRest } = require('./rest')
 
 async function main() {
   await setup()
-  await startRest()
-  process.env.SUPABASE_URL = `http://127.0.0.1:${PROXY_PORT}`
-  process.env.SUPABASE_SERVICE_KEY = token({ role: 'service_role' })
+  const db = await startRest()
   process.env.INTERNAL_AUDIT_KEY = 'k'
-  const { createClient } = require('@supabase/supabase-js')
-  const db = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY, { auth: { persistSession: false } })
-  for (let i = 0; i < 40 && (await db.from('wallets').select('account_id').limit(1)).error; i++) await new Promise((r) => setTimeout(r, 500))
 
   // Fakes: who is signed in, what each engine answers, and the worker's kick.
   const users = new Map()
@@ -240,8 +192,4 @@ async function main() {
 }
 
 main().catch((e) => { console.error('FAIL', e.message || e); process.exitCode = 1 })
-  .finally(async () => {
-    if (proxy) { proxy.close(); proxy.closeAllConnections() }
-    try { execFileSync('docker', ['stop', '-t', '1', PGRST], { stdio: 'ignore' }) } catch { /* not started */ }
-    await teardown()
-  })
+  .finally(async () => { stopRest(); await teardown() })

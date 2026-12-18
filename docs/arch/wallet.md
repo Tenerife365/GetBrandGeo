@@ -304,3 +304,21 @@ Covering the tools he listed (about EUR 305) takes about 1,300 checks. Covering 
 - **Before top-ups open (step B):** the shared Google pool check of section 7, the alert on an engine's 7 day average cost, the admin list showing a
   topped-up account as paying.
 - A guest of an agency can read `charged_cents` of a run. Accepted: it is the public price times the number of checks.
+
+## Step B as built (2026-12-18, not live)
+
+- Database: `db/supabase-wallet-topup-2026-12-18.sql`. Table `wallet_topups`, one row per paid session, and `wallet_credit_topup`,
+  `wallet_refund_topup`, `wallet_dispute`, `wallet_fallback_plan`. It also extends `wallet_apply_plan` (a brand that tops up moves from
+  category `free` to `active`) and `wallet_sweep` (an engine above EUR 0.145 per answer over 7 days makes the job fail, so the watchdog tells).
+- Server: `_wallet_stripe.js` holds the packs and all handling. `stripe-webhook.js`, `wallet-checkout.js` (return from Stripe) and the
+  daily `wallet-reconcile.js` use the same functions, so whoever comes first credits and the others change nothing.
+- A refund that arrives before its payment credits first, then takes back. A dispute asks Stripe for the present state, so the order of events does not matter.
+- Payment methods are not listed in code: Stripe shows those switched on in the Dashboard. Keep SEPA direct debit off.
+- Google engines: `googlePaused()` in `_wallet.js` reads the SerpApi credits left, minus queued work, minus 500 kept for old plans. Unreadable means left out.
+- `_cost.js` is unchanged: correcting its Google price would loosen the budgets of old plans, so that is a decision of its own.
+- Switch: `WALLET_TOPUPS=open` in Netlify. Without it only an admin can pay, which is how the first real EUR 15 is tested.
+
+**To open, in this order:** accountant and lawyer answer; terms page updated and `TERMS_VERSION` with it; Stripe Tax set up in the Dashboard;
+the migration; the push; three webhook events switched on (`checkout.session.async_payment_succeeded`, `charge.dispute.created`,
+`charge.dispute.closed`); one real EUR 15 by an admin, credited and then refunded; the `wallet-reconcile` job and its watch row; the switch.
+Stripe has not seen this request yet: every Stripe test so far used a stand-in, with the real signature check.
