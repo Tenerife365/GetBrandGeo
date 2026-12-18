@@ -98,6 +98,7 @@ installModule(require.resolve(path.join(FN, '_enqueue.js')), {
     if (!enqueueJobs) return { skipped: true, reason: 'no_active_prompts' }
     return { runId: 900 + clientId, totalJobs: enqueueJobs, skipped: false }
   },
+  async claimManualRun() { return { ok: true, release: async () => {} } },
   async checkCollectionCooldown() { return { blocked: false } },
   COUNTRY_NAMES: {},
 })

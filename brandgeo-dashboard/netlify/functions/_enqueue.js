@@ -327,4 +327,28 @@ async function checkCollectionCooldown(supabase, clientId) {
   }
 }
 
-module.exports = { enqueueClientCollection, triggerWorker, checkCollectionCooldown, COUNTRY_NAMES }
+/**
+ * claimManualRun(supabase, clientId) -> { ok: true, release } | { ok: false, error? }
+ *
+ * The cooldown and the budget are read first and the run is written later, so
+ * requests sent at the same moment would all pass. One update decides who goes
+ * first; the others are told a run is starting. A claim left by a crash ends
+ * after CLAIM_MS, which is longer than the function may live.
+ */
+const CLAIM_MS = 60 * 1000
+async function claimManualRun(supabase, clientId) {
+  const at = new Date().toISOString()
+  const { data, error } = await supabase.from('clients').update({ manual_run_claimed_at: at }).eq('id', clientId)
+    .or(`manual_run_claimed_at.is.null,manual_run_claimed_at.lt.${new Date(Date.now() - CLAIM_MS).toISOString()}`).select('id')
+  if (error) return { ok: false, error: error.message }
+  if (!data || data.length === 0) return { ok: false }
+  return {
+    ok: true,
+    release: async () => {
+      const { error: rErr } = await supabase.from('clients').update({ manual_run_claimed_at: null }).eq('id', clientId).eq('manual_run_claimed_at', at)
+      if (rErr) console.warn(`[Enqueue] client ${clientId}: claim not released, it ends by itself: ${rErr.message}`)
+    },
+  }
+}
+
+module.exports = { enqueueClientCollection, triggerWorker, claimManualRun, checkCollectionCooldown, COUNTRY_NAMES }
