@@ -311,7 +311,7 @@ async function main() {
   function suggestDb({ plan = 'growth', cap = 5, active = 0 } = {}) {
     const db = baseDb()
     db.tables.clients[0].plan = plan
-    db.tables.clients[0].brand_name = 'Acme'
+    db.tables.clients[0].name = 'Acme'
     db.seed('plan_prompt_caps', [{ plan: 'free', prompt_cap: 5 }, { plan: 'growth', prompt_cap: cap }])
     db.seed('gsc_connections', [{ id: 7, client_id: 1, property: 'sc-domain:example.com', auth_method: 'service_account', status: 'active', synced_through: '2026-12-12' }])
     db.seed('gsc_page_quadrants', [{ connection_id: 7, client_id: 1, as_of: '2026-12-12', page_norm: 'example.com/a', quadrant: 'hidden_ai_demand', metrics: { gen_impressions: 90 }, suggested_prompts: null }])

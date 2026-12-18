@@ -156,7 +156,7 @@ async function suggest({ db, client, body, headers, now, deps }) {
         userMessage: `Suggest prompts that people ask AI assistants and that the page "${args.page_norm}" on this business's website could answer.`,
       })
     })
-    texts = await generate({ brand: client.brand_name, website: client.brand_website, page_norm: pageNorm })
+    texts = await generate({ brand: client.name, website: client.brand_website, page_norm: pageNorm })
   } catch (e) {
     console.error(`[gsc-report] suggest failed client=${client.id} page=${pageNorm.slice(0, 120)}: ${String(e && e.message).slice(0, 200)}`)
     return reply(headers, 502, { error: 'suggestions_unavailable' })
@@ -302,7 +302,7 @@ async function run(event, deps = {}) {
   const now = deps.now ? deps.now() : new Date()
 
   const { data: client, error: cErr } = await db.from('clients')
-    .select('id, plan, brand_name, brand_website').eq('id', clientId).maybeSingle()
+    .select('id, plan, name, brand_website').eq('id', clientId).maybeSingle()
   if (cErr) return reply(headers, 500, { error: 'client_read_failed' })
   if (!client) return reply(headers, 404, { error: 'client_not_found' })
   if (!gscAllowedFor(client.plan)) return reply(headers, 200, { allowed: false, min_plan: GSC_MIN_PLAN })
