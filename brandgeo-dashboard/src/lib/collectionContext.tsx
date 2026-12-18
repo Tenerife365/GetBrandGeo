@@ -144,6 +144,8 @@ export function CollectionProvider({ children }: { children: React.ReactNode }) 
   paysPerCheck.current = (clientId) => !isRealAdmin && isWalletPlan(clients.find(c => c.id === clientId)?.plan)
   const [asking, setAsking] = useState<{ quote: WalletQuote; answer: (yes: boolean) => void } | null>(null)
   const askingRef = useRef(false)
+  // Per brand, the key of a paid request whose answer never came.
+  const unconfirmedRef = useRef(new Map<number, string>())
   const abortRef = useRef(false)
   // The pending poll promise's resolver, so Stop can end the wait directly.
   const resolveRef = useRef<(() => void) | null>(null)
@@ -253,10 +255,15 @@ export function CollectionProvider({ children }: { children: React.ReactNode }) 
         }),
       }).catch(() => null)
       let res = existing ? null : await send()
-      // A paid run whose answer was lost may have started. The same request key
-      // gives that same run back, so asking once more can never charge twice.
-      if (payment && (!res || res.status >= 500)) res = await send()
-      const resp = existing ?? (res ? await res.json().catch(() => null) : null)
+      let resp = existing ?? (res ? await res.json().catch(() => null) : null)
+      // A paid run whose answer was lost, or arrived cut off, may have started.
+      // The same request key gives that run back, so it is never paid for twice.
+      const unsure = () => !!payment && (!res || res.status >= 500 || !resp)
+      if (unsure()) { res = await send(); resp = res ? await res.json().catch(() => null) : null }
+      if (payment) {
+        if (unsure()) unconfirmedRef.current.set(clientId, payment.request_key)
+        else unconfirmedRef.current.delete(clientId)
+      }
 
       // Nothing to collect (all done this month), blocked by cooldown or
       // budget, or the request itself never got a usable answer (network
@@ -266,7 +273,7 @@ export function CollectionProvider({ children }: { children: React.ReactNode }) 
       // Cleared below the moment a real run starts.
       if ((!existing && (!res || !res.ok)) || !resp || resp.skipped || !resp.run_id) {
         const blockReason: CollectionBlockReason = {
-          reason:          resp?.reason ?? 'request_failed',
+          reason:          unsure() ? 'wallet_unconfirmed' : resp?.reason ?? 'request_failed',
           message:         resp?.error ?? resp?.message ?? undefined,
           retryAfterHours: resp?.retry_after_hours,
           nextAvailableAt: resp?.next_available_at,
@@ -361,7 +368,13 @@ export function CollectionProvider({ children }: { children: React.ReactNode }) 
     if (runningRef.current || askingRef.current) return { blocked: true, blockReason: { reason: 'already_running' } }
     askingRef.current = true
     try {
-      const q = await fetchWalletQuote(clientId, activeEngines, promptIds)
+      const key = unconfirmedRef.current.get(clientId)
+      const q = await fetchWalletQuote(clientId, activeEngines, promptIds, key)
+      if ('run' in q) {
+        // The earlier request did start: follow that run, ask for no money.
+        unconfirmedRef.current.delete(clientId)
+        return await execute(clientId, false, undefined, q.run)
+      }
       if ('reason' in q) {
         const blockReason = { reason: q.reason }
         setLastBlockReason(blockReason)
@@ -371,7 +384,7 @@ export function CollectionProvider({ children }: { children: React.ReactNode }) 
       setAsking(null)
       if (!yes) return { blocked: false, cancelled: true }
       return await execute(clientId, false, q.quote.engines, null,
-        { request_key: newRequestKey(), expected_cents: q.quote.cents, prompt_ids: promptIds })
+        { request_key: key ?? newRequestKey(), expected_cents: q.quote.cents, prompt_ids: promptIds })
     } finally {
       askingRef.current = false
     }

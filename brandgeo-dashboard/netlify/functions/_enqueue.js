@@ -108,6 +108,10 @@ async function enqueueClientCollection(supabase, {
     .eq('id', clientId)
     .single()
   if (!client) return { runId: null, totalJobs: 0, skipped: true, reason: 'client not found' }
+  // A caller that asked for a price, or means to pay, must never fall through to
+  // an ordinary run: that one would be free and without limits.
+  if (wallet && !wallet.uncharged && !isWalletPlan(client.plan))
+    return { runId: null, totalJobs: 0, skipped: true, reason: 'not_wallet_plan' }
 
   // 2. Engines - the browser passes its plan-active set, but re-gate server-side
   // against the plan's live engines so a stale/forged request can't run an engine

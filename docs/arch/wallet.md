@@ -296,3 +296,11 @@ Run 1 to 5 and 7 against a real Postgres, not the in-memory fake, which does not
 Same use, per month: Radar EUR 29 becomes 18, Essentials 99 becomes 68, Growth 299 becomes 186, Growth PRO 449 becomes 384.
 Covering the tools he listed (about EUR 305) takes about 1,300 checks. Covering also 3 hours a day of his time takes about
 58,000. The wallet opens the door; monthly auto top-up (item 5) and Managed have to carry the income.
+
+## Before each step opens (added after the build review, 2026-12-18)
+
+- **Before any wallet is opened:** the code is live, the `wallet-sweep` cron job runs, and its row is in `ops.watch_expectations`. After that the
+  site may not be rolled back to a version without the wallet: the old code would run those brands free.
+- **Before top-ups open (step B):** the shared Google pool check of section 7, the alert on an engine's 7 day average cost, the admin list showing a
+  topped-up account as paying.
+- A guest of an agency can read `charged_cents` of a run. Accepted: it is the public price times the number of checks.

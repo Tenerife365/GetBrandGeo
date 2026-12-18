@@ -164,6 +164,43 @@ async function main() {
     assert.strictEqual(await balance(agency.acc), 2550)
   })
 
+  check('money that arrives for an account after it joined an agency reaches the agency and opens its features', async () => {
+    const agency = await account({ cents: 50 })
+    await q(`select convert_to_agency(${agency.acc}, array['${agency.user}']::uuid[], '${ADMIN}')`)
+    const b = await account({ cents: 100 })
+    await q(`select account_attach_brand(${agency.acc}, ${b.id}, array['${b.user}']::uuid[], '${ADMIN}')`)
+    await q(`select wallet_post(${b.acc}, 'topup', 1500, 'topup:late-${b.acc}'); select wallet_apply_plan(${b.acc}, false, 'topup')`)
+    assert.deepStrictEqual([await balance(b.acc), await balance(agency.acc)], [0, 1650])
+    assert.strictEqual(await q(`select string_agg(plan, ',') from clients where account_id = ${agency.acc}`), 'wallet,wallet')
+  })
+
+  check('deleting a prompt, a run or a brand in the middle gives back what was not answered', async () => {
+    const a = await account({ cents: 1000, prompts: 3 })
+    const r = await json(runSql(a, await jobsOf(a, ['gemini', 'grok']), 174))
+    const [p1, p2, p3] = a.promptIds
+    await q(answer(r.run_id, p1, 'gemini'))
+    await q(`update collection_jobs set status = 'done' where prompt_id = ${p1}; select wallet_sweep()`)
+    assert.strictEqual(await balance(a.acc), 1000 - 174 + 29)
+    await q(`delete from prompts where id in (${p1}, ${p2})`)
+    assert.strictEqual(await balance(a.acc), 1000 - 174 + 29 + 58, 'the settled job gives nothing twice, the waiting one all of it')
+    await q(answer(r.run_id, p3, 'grok'))
+    await q(`delete from collection_runs where id = ${r.run_id}`)
+    assert.strictEqual(await balance(a.acc), 1000 - 58, 'one answer of the last job was kept')
+    const b = await account({ cents: 500, prompts: 2 })
+    await json(runSql(b, await jobsOf(b, ['gemini']), 58))
+    await q(`delete from user_profiles where client_id = ${b.id}; delete from clients where id = ${b.id}`)
+    assert.strictEqual(await balance(b.acc), 500)
+  })
+
+  check('ten free suggestions a day, counted before the work, also when all are asked for at once', async () => {
+    const a = await account()
+    const rs = await Promise.all(Array.from({ length: 14 }, () => q(`select wallet_take_free_work(${a.id}, 'suggestions')`)))
+    assert.strictEqual(rs.filter((x) => x === 't').length, 10)
+    assert.strictEqual(await q(`select wallet_take_free_work(${a.id}, 'audit')`), 't', 'audits have their own count')
+    await q(`update wallet_free_work set day = day - 1 where client_id = ${a.id}`)
+    assert.strictEqual(await q(`select wallet_take_free_work(${a.id}, 'suggestions')`), 't', 'a new day')
+  })
+
   check('attach still works and still cleans up for a brand with no wallet', async () => {
     const agency = await account({ plan: 'growth', open: false })
     await q(`select convert_to_agency(${agency.acc}, array['${agency.user}']::uuid[], '${ADMIN}')`)
@@ -200,7 +237,7 @@ async function main() {
   check('browser roles can call no wallet function and write no wallet table', async () => {
     assert.strictEqual(await q(`select count(*) from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'wallet\\_%'
       and (has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute'))`), '0')
-    assert.ok(Number(await q(`select count(*) from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'wallet\\_%' and has_function_privilege('service_role', p.oid, 'execute')`)) === 10)
+    assert.ok(Number(await q(`select count(*) from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'wallet\\_%' and has_function_privilege('service_role', p.oid, 'execute')`)) === 13)
     assert.strictEqual(await q(`select has_function_privilege('authenticated', 'public.account_attach_brand(integer,integer,uuid[],uuid)', 'execute')`), 'f', 'the patched functions keep their own limits')
     const a = await account({ cents: 500 })
     for (const role of ['anon', 'authenticated']) {

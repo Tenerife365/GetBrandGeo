@@ -418,6 +418,10 @@ export const FIRST_TOP_UP = 'your first top-up'
 export function unlockLabel(plan: string | null | undefined, engine: EngineId): string {
   return isWalletPlan(plan) ? FIRST_TOP_UP : PLAN_LABELS[ENGINE_UNLOCK_PLAN[engine]]
 }
+/** Tooltip of a locked engine. */
+export function lockedTitle(plan: string | null | undefined, engine: EngineId): string {
+  return isWalletPlan(plan) ? `${ENGINE_META[engine].label} opens with ${FIRST_TOP_UP}` : `${ENGINE_META[engine].label} is available on the ${PLAN_LABELS[ENGINE_UNLOCK_PLAN[engine]]} plan and above`
+}
 /** What an admin may hand out. A wallet plan needs a wallet, so only the database sets it. */
 export const ASSIGNABLE_PLANS: Plan[] = PLAN_ORDER.filter(p => !isWalletPlan(p))
 

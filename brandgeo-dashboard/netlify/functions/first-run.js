@@ -36,6 +36,7 @@ const { validatePrompts, deriveBrand } = require('./_explee_rules')
 const { languageOf } = require('./_prompt_language')
 const { isPlausibleDomain, normalizeDomain } = require('./_prospect_guard')
 const { safeFetch } = require('./_logo_detect')
+const { walletAccess } = require('./_wallet')
 
 const FIRST_RUN_PROMPTS = 5
 const MIN_PROMPTS = 3            // fewer usable questions than this is not a score
@@ -187,6 +188,8 @@ async function run(event, deps) {
   if (cErr) return unavailable('client read failed')
   // A topped-up wallet is paid money: never spent without a confirm.
   if (!client || client.category === 'research' || client.plan === 'wallet') return reply(200, { status: 'not_eligible' })
+  // An agency's guest can open the brand but may not spend the agency's credit.
+  if (client.plan === 'wallet_trial' && !(await walletAccess(db, auth, clientId)).ok) return reply(200, { status: 'not_eligible' })
 
   const last = await latestRun(db, clientId)
   if (last.error) return unavailable('run read failed')

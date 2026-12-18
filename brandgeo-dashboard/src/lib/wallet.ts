@@ -61,16 +61,21 @@ export function newRequestKey(): string {
 }
 
 /** The price of a run, or the reason there is none. Writes nothing on the server. */
-export async function fetchWalletQuote(clientId: number, engines?: EngineId[], promptIds?: number[]): Promise<{ quote: WalletQuote } | { reason: string }> {
+export async function fetchWalletQuote(
+  clientId: number, engines?: EngineId[], promptIds?: number[],
+  /** The key of a paid request that got no answer: its run comes back if it did start. */
+  requestKey?: string,
+): Promise<{ quote: WalletQuote } | { run: { run_id: number; total_jobs: number } } | { reason: string }> {
   const res = await fetch('/.netlify/functions/wallet-quote', {
     method: 'POST',
     headers: await authHeaders(),
-    body: JSON.stringify({ client_id: clientId, active_engines: engines, prompt_ids: promptIds }),
+    body: JSON.stringify({ client_id: clientId, active_engines: engines, prompt_ids: promptIds, request_key: requestKey }),
   }).catch(() => null)
   if (!res) return { reason: 'request_failed' }
   if (res.status === 403) return { reason: 'wallet_members_only' }
   const body = await res.json().catch(() => null)
   if (!res.ok || !body) return { reason: body?.reason ?? 'request_failed' }
+  if (body.run_id) return { run: { run_id: body.run_id, total_jobs: body.total_jobs } }
   return body.checks > 0 ? { quote: body as WalletQuote } : { reason: body.reason ?? 'nothing_to_check' }
 }
 
@@ -97,6 +102,8 @@ export function describeWalletBlock(reason: string): { title: string; body: stri
     case 'not_wallet_plan':
     case 'cost_ceiling':
       return { title: 'Checks are on hold', body: 'We could not start this run and nothing was charged. Write to support@getbrandgeo.com and we will sort it out.' }
+    case 'wallet_unconfirmed':
+      return { title: 'No answer yet', body: 'We could not confirm that your run started. Run it again: if it did start, we pick it up and you are not charged twice.' }
     case 'wallet_confirm_needed':
     case 'request_key_mismatch':
     case 'wallet_unavailable':

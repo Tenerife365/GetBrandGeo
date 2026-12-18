@@ -47,7 +47,7 @@ export default function WalletPanel({ clientId }: { clientId: number }) {
           <div className="text-title-sm tabular-nums text-ink">{formatCents(s.wallet.balance_cents)}</div>
         </div>
         <p className="m-0 text-body text-ink-2">
-          {`Enough for ${Math.floor(s.wallet.balance_cents / s.wallet.unit_price_cents)} checks at ${formatCents(s.wallet.unit_price_cents)} each. One check is one prompt on one AI engine.`}
+          {`Enough for ${Math.max(0, Math.floor(s.wallet.balance_cents / s.wallet.unit_price_cents))} checks at ${formatCents(s.wallet.unit_price_cents)} each. One check is one prompt on one AI engine.`}
         </p>
       </div>
       <h3 className="m-0 mt-5 text-body font-semibold text-ink">History</h3>
@@ -57,8 +57,8 @@ export default function WalletPanel({ clientId }: { clientId: number }) {
             <li key={t.id} className="flex items-baseline gap-3 py-2 text-body">
               <span className="w-20 shrink-0 text-meta text-ink-3">{formatDate(t.created_at)}</span>
               <span className="min-w-0 flex-1 text-ink-2">{transactionLabel(t)}</span>
-              <span className={`tabular-nums ${t.amount_cents > 0 ? 'text-pos' : 'text-ink'}`}>{`${t.amount_cents > 0 ? '+' : ''}${formatCents(t.amount_cents)}`}</span>
-              <span className="hidden w-20 text-right text-meta tabular-nums text-ink-3 sm:block">{formatCents(t.balance_after)}</span>
+              <span className={`tabular-nums ${t.amount_cents > 0 ? 'text-pos-ink' : 'text-ink'}`}>{`${t.amount_cents > 0 ? '+' : ''}${formatCents(t.amount_cents)}`}</span>
+              <span className="hidden w-20 text-right text-meta tabular-nums text-ink-3 sm:block"><span className="sr-only">Balance after: </span>{formatCents(t.balance_after)}</span>
             </li>
           ))}
         </ul>

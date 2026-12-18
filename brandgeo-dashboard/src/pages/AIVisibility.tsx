@@ -22,7 +22,7 @@ import type { Prompt, AIResult, LLMName, PromptCategory } from '../types'
 import { useI18n, fmt } from '../lib/i18nContext'
 import { useCollection, type CollectionBlockReason } from '../lib/collectionContext'
 import {
-  ENGINE_META, ALL_ENGINES, COMING_SOON_ENGINES, RETIRED_ENGINES, unlockLabel, isWalletPlan,
+  ENGINE_META, ALL_ENGINES, COMING_SOON_ENGINES, RETIRED_ENGINES, unlockLabel, lockedTitle, isWalletPlan,
   getPlanLimits, QUEUE_ONLY_ENGINES,
   type EngineId, type EngineState,
 } from '../lib/planConfig'
@@ -2317,7 +2317,7 @@ export default function AIVisibility() {
                       <Link
                         to="/account"
                         aria-label={lockedHeaderLabel(meta.label, planLabel)}
-                        title={`${meta.label}: available on ${planLabel}`}
+                        title={lockedTitle(activeClient?.plan, id)}
                         className="group w-full min-w-0 min-h-[148px] p-3.5 xl:px-3 rounded-xl bg-surface-2 border border-line hover:border-edge transition-colors flex flex-col justify-between gap-2"
                       >
                         <span className="flex items-center gap-1.5 min-w-0">
@@ -2881,7 +2881,7 @@ export default function AIVisibility() {
                                 key={id}
                                 to="/account"
                                 aria-label={lockedHeaderLabel(ENGINE_META[id].label, unlockLabel(activeClient?.plan, id))}
-                                title={`${ENGINE_META[id].label}: available on ${unlockLabel(activeClient?.plan, id)}`}
+                                title={lockedTitle(activeClient?.plan, id)}
                                 className="flex flex-col items-center justify-center gap-1 min-h-[44px] px-1 py-1.5 rounded-md hover:bg-surface-3 min-w-0"
                               >
                                 <span className="w-6 h-6 rounded-badge bg-surface ring-1 ring-inset ring-line flex items-center justify-center">

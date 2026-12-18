@@ -34,7 +34,7 @@
  */
 
 const { requireAuth, assertClientAccess } = require('./_auth')
-const { suggestionsLimitReached, FREE_WORK_MESSAGE } = require('./_wallet')
+const { takeFreeWork, FREE_WORK_MESSAGE } = require('./_wallet')
 
 const MODEL = 'claude-haiku-4-5-20251001'
 const VALID_PRIORITIES = ['critical', 'high', 'medium']
@@ -100,7 +100,7 @@ exports.handler = async (event) => {
   }
   if (profile.role !== 'admin') {
     try {
-      if (await suggestionsLimitReached(supabase, client_id)) return { statusCode: 429, headers, body: JSON.stringify({ error: FREE_WORK_MESSAGE }) }
+      if (!await takeFreeWork(supabase, client_id, 'suggestions')) return { statusCode: 429, headers, body: JSON.stringify({ error: FREE_WORK_MESSAGE }) }
     } catch (e) {
       console.error('[GenRec] daily limit check failed:', e.message)
       return { statusCode: 503, headers, body: JSON.stringify({ error: 'Could not start. Try again in a minute.' }) }

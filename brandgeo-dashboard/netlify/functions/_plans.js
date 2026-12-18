@@ -104,7 +104,7 @@ const PLAN_BLURB = {
   enterprise: 'Custom scale, dedicated support, and bespoke reporting for large brands and agencies.',
   // copy: pending bg-copy
   wallet_trial: 'Five live AI engines, paid per check from your balance.',
-  wallet: 'All seven live AI engines and every feature, paid per check from your balance.',
+  wallet: 'All seven live AI engines, Google AI Reality, site audits and MCP access, paid per check from your balance.',
 };
 
 function isValidPlan(p) {

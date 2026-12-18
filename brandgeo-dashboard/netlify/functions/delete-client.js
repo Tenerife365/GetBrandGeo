@@ -122,11 +122,18 @@ async function walletRefusal(supabase, client) {
   const { data: w, error } = await supabase
     .from('wallets').select('balance_cents, paid_cents').eq('account_id', client.account_id).maybeSingle();
   if (error) return /does not exist|could not find the table/i.test(error.message || '') ? {} : { error: `wallets read: ${errTag(error)}` };
-  if (!w || !(w.balance_cents > 0) || !(w.paid_cents > 0)) return {};
+  if (!w || !(w.paid_cents > 0)) return {};
+  // Money inside a run that is still going comes back when its jobs go.
+  const { data: open, error: je } = await supabase
+    .from('collection_jobs').select('id').eq('client_id', client.id).gt('charged_cents', 0).is('settled_at', null).limit(1);
+  if (je) return { error: `collection_jobs read: ${errTag(je)}` };
+  const running = !!(open && open.length);
+  if (!(w.balance_cents > 0) && !running) return {};
   const { data: others, error: oe } = await supabase
     .from('clients').select('id').eq('account_id', client.account_id).neq('id', client.id).limit(1);
   if (oe) return { error: `clients read: ${errTag(oe)}` };
   if (others && others.length) return {};
+  if (running) return { message: 'A paid run is still going on this account. Wait for it to finish, then try again.' };
   return { message: `This account still has EUR ${(w.balance_cents / 100).toFixed(2)} that the customer topped up. Refund it before deleting.` };
 }
 

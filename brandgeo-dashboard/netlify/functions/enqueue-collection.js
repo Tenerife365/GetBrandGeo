@@ -23,9 +23,7 @@ const { createClient } = require('@supabase/supabase-js')
 const { requireAuth, checkCollectionLimits, assertClientAccess } = require('./_auth')
 const { enqueueClientCollection, triggerWorker, checkCollectionCooldown } = require('./_enqueue')
 const { isWalletPlan } = require('./_plans')
-const { walletAccess, REFUSAL_STATUS } = require('./_wallet')
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const { walletAccess, findPaidRun, UUID_RE, REFUSAL_STATUS } = require('./_wallet')
 
 // Only an admin may run the destructive force path (delete, then recollect).
 // A non-admin's force flag is ignored, never honoured, and the response says so
@@ -92,6 +90,14 @@ exports.handler = async (event) => {
     if (!UUID_RE.test(String(body.request_key || '')) || !Number.isSafeInteger(body.expected_cents) || body.expected_cents <= 0)
       return { statusCode: 400, headers: auth.headers, body: JSON.stringify({ error: 'A confirmed price is needed', reason: 'wallet_confirm_needed' }) }
     wallet = { requestKey: body.request_key, expectedCents: body.expected_cents }
+    // A repeat of a request whose answer was lost gets its run back before any
+    // limit is looked at: it is paid for already.
+    const run = await findPaidRun(supabase, client_id, body.request_key)
+    if (run.error) return { statusCode: 503, headers: auth.headers, body: JSON.stringify({ error: 'Could not check your last run. Try again.' }) }
+    if (run.found) {
+      await triggerWorker()
+      return { statusCode: 200, headers: auth.headers, body: JSON.stringify({ ...run.found, skipped: false, replayed: true }) }
+    }
   }
 
   // PRICING-STRATEGY-2026-07 §6 — Run-Collection cooldown (per-plan frequency

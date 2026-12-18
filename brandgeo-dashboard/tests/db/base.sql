@@ -3,13 +3,14 @@
 create table public.clients (
   id serial primary key, name text not null, plan text default 'free', plan_source text, plan_grant_until date, plan_grant_note text,
   category text not null default 'active' check (category in ('active','free','test','research','archived')),
-  refresh_cadence text default 'manual', last_refresh_at timestamptz, brand_website text, engines_enabled jsonb, brand_aliases text[], known_competitors text[],
+  refresh_cadence text default 'manual', last_refresh_at timestamptz, brand_website text, first_run_at timestamptz, engines_enabled jsonb, brand_aliases text[], known_competitors text[],
   default_market_id text default 'WW', default_region_id text default 'ALL', stripe_customer_id text, stripe_subscription_id text,
   created_at timestamp default now());
 create table public.user_profiles (id uuid primary key, client_id integer references public.clients(id), role text, created_at timestamp default now());
 create table public.user_clients (user_id uuid not null, client_id integer not null references public.clients(id) on delete cascade,
   role text, created_at timestamptz default now(), primary key (user_id, client_id));
-create table public.prompts (id serial primary key, client_id integer references public.clients(id) on delete cascade, text text not null, is_active boolean default true, position integer, location_id bigint);
+create table public.prompts (id serial primary key, client_id integer references public.clients(id) on delete cascade, text text not null, is_active boolean default true, position integer, location_id bigint,
+  category text, created_at timestamp default now());
 create table public.client_locations (id bigserial primary key, client_id integer not null, market_id text, region_id text, is_primary boolean, archived_at timestamptz);
 create table public.collection_runs (id bigserial primary key, client_id integer not null references public.clients(id) on delete cascade,
   trigger text not null default 'manual', force boolean not null default false, total_jobs integer not null default 0, created_by uuid, created_at timestamptz not null default now());
@@ -38,5 +39,3 @@ create function public.claim_collection_jobs(batch_size integer) returns setof p
   update public.collection_jobs j set status = 'running', claimed_at = now(), attempts = attempts + 1
    where j.id in (select id from public.collection_jobs where status = 'pending' and scheduled_for <= now() order by scheduled_for limit batch_size for update skip locked)
   returning j.* $$;
-create table public.recommendation_runs (id bigserial primary key, client_id integer not null, generated_at timestamptz not null default now());
-create table public.seo_pages (id bigserial primary key, client_id integer not null, url text, audit jsonb);

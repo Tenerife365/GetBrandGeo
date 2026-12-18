@@ -13,7 +13,8 @@ export default function WalletConfirm({ quote, onAnswer }: { quote: WalletQuote;
   const panelRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null
-    panelRef.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus()
+    // On the dialog, not on the button that pays: a second Enter must not spend.
+    panelRef.current?.focus()
     return () => { if (before && document.contains(before)) before.focus() }
   }, [])
 
@@ -22,7 +23,7 @@ export default function WalletConfirm({ quote, onAnswer }: { quote: WalletQuote;
     if (e.key !== 'Tab') return
     const nodes = Array.from(panelRef.current?.querySelectorAll<HTMLElement>('button:not([disabled])') ?? [])
     const first = nodes[0], last = nodes[nodes.length - 1]
-    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus() }
+    if (e.shiftKey && (document.activeElement === first || document.activeElement === panelRef.current)) { e.preventDefault(); last?.focus() }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus() }
   }
 
@@ -33,9 +34,10 @@ export default function WalletConfirm({ quote, onAnswer }: { quote: WalletQuote;
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center" onKeyDown={onKeyDown}>
       <div className="scrim absolute inset-0" onClick={() => onAnswer(false)} aria-hidden="true" />
-      <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby="wallet-confirm-title"
-        className="relative w-full max-w-sm rounded-card border border-line bg-surface-2 p-5 shadow-raised">
+      <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby="wallet-confirm-title" aria-describedby="wallet-confirm-text" tabIndex={-1}
+        className="relative outline-none w-full max-w-sm rounded-card border border-line bg-surface-2 p-5 shadow-raised">
         <h2 id="wallet-confirm-title" className="m-0 text-heading text-ink">{`Run ${checksLabel(quote.checks)}?`}</h2>
+        <div id="wallet-confirm-text">
         <p className="m-0 mt-2 text-body text-ink-2">
           {`${quote.prompts ?? 0} prompt${quote.prompts === 1 ? '' : 's'} on ${names(quote.engines)}.`}
         </p>
@@ -52,9 +54,10 @@ export default function WalletConfirm({ quote, onAnswer }: { quote: WalletQuote;
             ? `You need ${formatCents(quote.cents - quote.balance_cents)} more for this run. Pick fewer engines, or add to your balance in Account.`
             : 'A check that gets no answer is given back to your balance.'}
         </p>
+        </div>
         <div className="mt-5 flex flex-wrap justify-end gap-2">
-          <Button variant="ghost" onClick={() => onAnswer(false)} data-autofocus={short || undefined}>{short ? 'Close' : 'Cancel'}</Button>
-          {!short && <Button variant="primary" onClick={() => onAnswer(true)} data-autofocus>{`Run ${checksLabel(quote.checks)} · ${formatCents(quote.cents)}`}</Button>}
+          <Button variant="ghost" onClick={() => onAnswer(false)}>{short ? 'Close' : 'Cancel'}</Button>
+          {!short && <Button variant="primary" onClick={() => onAnswer(true)}>{`Run ${checksLabel(quote.checks)} · ${formatCents(quote.cents)}`}</Button>}
         </div>
       </div>
     </div>,

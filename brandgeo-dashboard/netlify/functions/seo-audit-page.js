@@ -7,7 +7,7 @@
 //   -> { error } (HTTP 200) on any failure -- the row stays 'crawled'.
 // ============================================================================
 const { requireAuth, assertClientAccess } = require('./_auth');
-const { auditsLimitReached, recentRuns, FREE_WORK_MESSAGE } = require('./_wallet');
+const { takeFreeWork, FREE_WORK_MESSAGE } = require('./_wallet');
 
 const HAIKU = 'claude-haiku-4-5-20251001';
 const TIMEOUT_MS = 20000;
@@ -112,10 +112,10 @@ exports.handler = async (event) => {
 
   try {
     const { data: page } = await supabase
-      .from('seo_pages').select('id, client_id, url, title, content_md, audit')
+      .from('seo_pages').select('id, client_id, url, title, content_md')
       .eq('id', page_id).eq('client_id', client_id).single();
     if (!page) return { statusCode: 200, headers, body: JSON.stringify({ error: 'Page not found for this client.' }) };
-    if (profile.role !== 'admin' && await auditsLimitReached(supabase, client_id)) {
+    if (profile.role !== 'admin' && !await takeFreeWork(supabase, client_id, 'audit')) {
       return { statusCode: 200, headers, body: JSON.stringify({ error: FREE_WORK_MESSAGE, reason: 'daily_limit' }) };
     }
 
@@ -150,7 +150,6 @@ exports.handler = async (event) => {
 
     const clampScore = (n) => { const v = Math.round(Number(n)); return Number.isFinite(v) ? Math.max(0, Math.min(100, v)) : null; };
     const audit = {
-      runs: [...recentRuns(page.audit), Date.now()],
       summary: typeof parsed.summary === 'string' ? deDash(parsed.summary).slice(0, 400) : '',
       issues: Array.isArray(parsed.issues) ? parsed.issues.slice(0, 10).map((i) => ({
         severity: ['high', 'med', 'low'].includes(i?.severity) ? i.severity : 'low',

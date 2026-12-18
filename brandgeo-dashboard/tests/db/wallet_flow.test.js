@@ -66,8 +66,11 @@ async function main() {
 
   // Fakes: who is signed in, what each engine answers, and the worker's kick.
   const users = new Map()
+  let blocked = false
+  const realAuth = require(path.join(FN, '_auth.js'))
   stub('_auth.js', {
     requireAuth: async (e) => ({ user: { id: e.headers.who }, profile: users.get(e.headers.who), headers: {}, supabase: db }),
+    checkCollectionLimits: async (...args) => (blocked ? { blocked: true, reason: 'hourly_ceiling', message: 'x' } : realAuth.checkCollectionLimits(...args)),
     assertClientAccess: async (auth, id) => (auth.profile.role === 'admin' || auth.profile.client_id === id ? { ok: true } : { ok: false, response: { statusCode: 403, headers: {}, body: '{}' } }),
   })
   let asked = []
@@ -81,6 +84,7 @@ async function main() {
   const enqueueMod = require(path.join(FN, '_enqueue.js'))
   stub('_enqueue.js', { triggerWorker: async () => {} })
   const enqueue = require(path.join(FN, 'enqueue-collection.js')).handler
+  const firstRun = require(path.join(FN, 'first-run.js'))._run
   const quote = require(path.join(FN, 'wallet-quote.js')).handler
   const worker = require(path.join(FN, 'collection-worker-background.js')).handler
   const call = async (fn, who, body) => {
@@ -171,18 +175,54 @@ async function main() {
     assert.strictEqual((await call(quote, a.user, { client_id: a.id })).reason, 'wallet_missing')
   })
 
-  check('ten free suggestions and ten free audits a day on a wallet; no new limit on the old plans', async () => {
+  check('ten free audits a day on a wallet; no new limit on the old plans', async () => {
     const W = require(path.join(FN, '_wallet.js'))
     const a = await account({ cents: 500 }); const old = await account({ plan: 'growth', open: false })
-    for (const c of [a, old]) {
-      await q(`insert into recommendation_runs (client_id) select ${c.id} from generate_series(1, 9);
-        insert into recommendation_runs (client_id, generated_at) values (${c.id}, now() - interval '2 days');
-        insert into seo_pages (client_id, url, audit) values (${c.id}, 'a', '${JSON.stringify({ runs: [Date.now() - 2 * 86400000, ...Array(9).fill(Date.now() - 1000)] })}'), (${c.id}, 'b', '{}'), (${c.id}, 'c', null)`)
-    }
-    assert.deepStrictEqual([await W.suggestionsLimitReached(db, a.id), await W.auditsLimitReached(db, a.id)], [false, false])
-    for (const c of [a, old]) await q(`insert into recommendation_runs (client_id) values (${c.id}); update seo_pages set audit = '{"runs": [${Date.now()}]}' where client_id = ${c.id} and url = 'b'`)
-    assert.deepStrictEqual([await W.suggestionsLimitReached(db, a.id), await W.auditsLimitReached(db, a.id)], [true, true])
-    assert.deepStrictEqual([await W.suggestionsLimitReached(db, old.id), await W.auditsLimitReached(db, old.id)], [false, false])
+    const take = async (c) => { const r = []; for (let i = 0; i < 11; i++) r.push(await W.takeFreeWork(db, c.id, 'audit')); return r.filter(Boolean).length }
+    assert.deepStrictEqual([await take(a), await take(old)], [10, 11])
+  })
+
+  check('a price request never starts a run, whatever the plan of the brand', async () => {
+    const a = login(await account({ cents: 1000, prompts: 2 }))
+    await q(`update clients set plan = 'growth' where id = ${a.id}`)
+    const r = await call(quote, a.user, { client_id: a.id })
+    assert.deepStrictEqual([r.code, r.reason], [409, 'not_wallet_plan'])
+    const e = await enqueueMod.enqueueClientCollection(db, { clientId: a.id, wallet: { requestKey: randomUUID(), expectedCents: 58 } })
+    assert.deepStrictEqual([e.skipped, e.reason], [true, 'not_wallet_plan'])
+    assert.strictEqual(await q(`select count(*) from collection_runs where client_id = ${a.id}`), '0')
+  })
+
+  check('a repeat after a lost answer gets its run back before any limit, and the quote finds it too', async () => {
+    const a = login(await account({ cents: 1000, prompts: 2 }))
+    const body = { client_id: a.id, active_engines: ['gemini'], request_key: randomUUID(), expected_cents: 58 }
+    const none = await call(quote, a.user, { client_id: a.id, active_engines: ['gemini', 'gemini'], request_key: body.request_key })
+    assert.deepStrictEqual([none.run_id, none.checks], [undefined, 2], 'no such run yet, and a repeated engine counts once')
+    const r = await call(enqueue, a.user, body)
+    blocked = true
+    const again = await call(enqueue, a.user, body)
+    assert.deepStrictEqual([again.code, again.run_id, again.total_jobs], [200, r.run_id, 2])
+    assert.strictEqual((await call(enqueue, a.user, { ...body, request_key: randomUUID() })).code, 429)
+    blocked = false
+    const found = await call(quote, a.user, { client_id: a.id, request_key: body.request_key })
+    assert.deepStrictEqual([found.run_id, found.total_jobs], [r.run_id, 2])
+    assert.strictEqual(await balance(a), 942)
+    const other = login(await account({ cents: 1000, prompts: 2 }))
+    assert.strictEqual((await call(quote, other.user, { client_id: other.id, request_key: body.request_key })).run_id, undefined, 'never another brand\'s run')
+  })
+
+  check('the first run spends free credit for a member, never for a guest', async () => {
+    const a = login(await account({ cents: 500, prompts: 0 }))
+    await q(`update clients set brand_website = 'example.com' where id = ${a.id}`)
+    const guest = login({ user: randomUUID(), id: a.id })
+    const run = (who) => firstRun({ httpMethod: 'POST', headers: { who }, body: JSON.stringify({ client_id: a.id }) }, {
+      db: () => db, now: () => Date.now(), enqueue: enqueueMod.enqueueClientCollection, kick: async () => {},
+      readHomepage: async () => null, writePrompts: async () => ({ prompts: ['what is the best bakery in town', 'which bakery delivers fresh bread daily', 'where can I order a birthday cake online', 'who makes good sourdough bread nearby', 'what bakery is open on sunday morning'] }),
+    })
+    assert.strictEqual(JSON.parse((await run(guest.user)).body).status, 'not_eligible')
+    assert.strictEqual(await balance(a), 500)
+    const r = JSON.parse((await run(a.user)).body)
+    assert.strictEqual(r.status, 'started')
+    assert.strictEqual(await balance(a), 500 - 2 * 29 * r.total_jobs)
   })
 
   await runChecks(1)

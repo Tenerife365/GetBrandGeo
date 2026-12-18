@@ -66,33 +66,28 @@ async function settleJob(db, job) {
   } catch (e) { console.error(`[Wallet] settle job ${job.id} threw, left to the sweep: ${e.message}`) }
 }
 
-/**
- * Daily limit on AI work a wallet account gets without paying per use: fix
- * suggestions and page audits. Each kind has its own count, over 24 hours.
- * The old plans have no such limit and this does not add one for them.
- */
-const FREE_WORK_PER_DAY = 10
-const FREE_WORK_MESSAGE = `You can do this ${FREE_WORK_PER_DAY} times a day. Try again tomorrow.`
-const dayAgo = () => Date.now() - 86400000
-async function onWalletPlan(db, clientId) {
-  const { data, error } = await db.from('clients').select('plan').eq('id', clientId).maybeSingle()
-  if (error) throw new Error(`plan read failed: ${error.message}`)
-  return !!data && isWalletPlan(data.plan)
-}
-async function suggestionsLimitReached(db, clientId) {
-  if (!await onWalletPlan(db, clientId)) return false
-  const { count, error } = await db.from('recommendation_runs').select('id', { count: 'exact', head: true })
-    .eq('client_id', clientId).gte('generated_at', new Date(dayAgo()).toISOString())
-  if (error) throw new Error(`suggestion count failed: ${error.message}`)
-  return (count || 0) >= FREE_WORK_PER_DAY
-}
-/** Audits overwrite their page's row, so each row keeps the times of its own (audit.runs). */
-const recentRuns = (audit) => (audit && Array.isArray(audit.runs) ? audit.runs.filter((t) => t > dayAgo()) : [])
-async function auditsLimitReached(db, clientId) {
-  if (!await onWalletPlan(db, clientId)) return false
-  const { data, error } = await db.from('seo_pages').select('audit').eq('client_id', clientId).not('audit', 'is', null)
-  if (error) throw new Error(`audit count failed: ${error.message}`)
-  return (data || []).reduce((n, p) => n + recentRuns(p.audit).length, 0) >= FREE_WORK_PER_DAY
+/** The run a request key already started for this brand: { found: { run_id, total_jobs } | null } or { error }. */
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+async function findPaidRun(db, clientId, requestKey) {
+  if (!UUID_RE.test(String(requestKey || ''))) return { found: null }
+  const { data, error } = await db.from('collection_runs').select('id, total_jobs').eq('request_key', requestKey).eq('client_id', clientId).maybeSingle()
+  return error ? { error } : { found: data ? { run_id: data.id, total_jobs: data.total_jobs } : null }
 }
 
-module.exports = { FREE_WORK_PER_DAY, FREE_WORK_MESSAGE, recentRuns, suggestionsLimitReached, auditsLimitReached, REFUSAL_STATUS, walletAccess, readWallet, pausedEngines, settleJob }
+/**
+ * takeFreeWork(db, clientId, kind) -> true when one more is allowed today.
+ * A wallet account gets AI work without paying per use: fix suggestions and page
+ * audits, ten of each a day. Counted before the work starts, in a table only the
+ * server can write. The old plans have no such limit and this adds none.
+ */
+const FREE_WORK_MESSAGE = 'You can do this 10 times a day. Try again tomorrow.'
+async function takeFreeWork(db, clientId, kind) {
+  const { data: client, error } = await db.from('clients').select('plan').eq('id', clientId).maybeSingle()
+  if (error) throw new Error(`plan read failed: ${error.message}`)
+  if (!client || !isWalletPlan(client.plan)) return true
+  const { data, error: tErr } = await db.rpc('wallet_take_free_work', { p_client_id: clientId, p_kind: kind })
+  if (tErr) throw new Error(`daily count failed: ${tErr.message}`)
+  return data === true
+}
+
+module.exports = { FREE_WORK_MESSAGE, takeFreeWork, UUID_RE, findPaidRun, REFUSAL_STATUS, walletAccess, readWallet, pausedEngines, settleJob }

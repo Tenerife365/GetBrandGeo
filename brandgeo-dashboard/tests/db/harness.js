@@ -57,6 +57,15 @@ async function account({ plan = 'free', prompts = 5, cents = 0, open = true } = 
   const promptIds = (await q(`select id from prompts where client_id = ${id} order by position`)).split('\n').map(Number)
   return { id, acc, user, promptIds }
 }
+/** Everything the wallet migration touches, to compare before and after. */
+const SHAPE = `select jsonb_build_object(
+  'functions', (select jsonb_object_agg(p.oid::regprocedure::text, md5(replace(pg_get_functiondef(p.oid), E'\\r', ''))) from pg_proc p where p.pronamespace = 'public'::regnamespace),
+  'columns', (select jsonb_agg(c.table_name || '.' || c.column_name order by 1) from information_schema.columns c where c.table_schema = 'public'),
+  'indexes', (select jsonb_agg(i.indexname order by 1) from pg_indexes i where i.schemaname = 'public'),
+  'triggers', (select jsonb_agg(t.tgrelid::regclass::text || '.' || t.tgname order by 1) from pg_trigger t where not t.tgisinternal),
+  'caps', (select jsonb_agg(plan order by plan) from public.plan_prompt_caps))`
+let shapeBefore
+
 async function setup() {
   await q(`create database ${DB} template template0`, { db: 'postgres', user: 'supabase_admin' })
   // A new database has no auth schema and none of the project's default grants.
@@ -69,9 +78,10 @@ async function setup() {
     alter default privileges for role postgres in schema public grant all on sequences to anon, authenticated, service_role;`, { user: 'supabase_admin' })
   await q(fs.readFileSync(path.join(__dirname, 'base.sql'), 'utf8'))
   await q(fs.readFileSync(path.join(ROOT, 'db', 'supabase-agency-accounts-2026-11-16.sql'), 'utf8'))
+  shapeBefore = await q(SHAPE)
   await q(fs.readFileSync(path.join(ROOT, 'db', 'supabase-wallet-2026-12-18.sql'), 'utf8'))
   await q(`insert into auth.users (id, email) values ('${ADMIN}', 'admin@example.com')`)
 }
 const teardown = () => psql(`drop database if exists ${DB} with (force)`, { db: 'postgres', user: 'supabase_admin' })
 
-module.exports = { DB, ROOT, ADMIN, psql, q, json, lit, check, runChecks, account, setup, teardown, count: () => passed }
+module.exports = { DB, ROOT, ADMIN, psql, q, json, lit, check, runChecks, account, setup, teardown, count: () => passed, SHAPE, shapeBefore: () => shapeBefore }

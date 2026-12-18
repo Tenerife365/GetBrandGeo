@@ -24,11 +24,12 @@ const { ensureSocialProfile, requireBoundProfile, mediaUrlsFrom, rollupPostStatu
 // INCLUDED set (LinkedIn/GBP/Facebook). Instagram/TikTok are a Growth PRO add-on
 // and are not yet purchasable, so self-serve is limited to the included set;
 // Managed+ get every channel. Posts/channel/month cap on top.
-const PLAN_RANK = { free: 0, essentials: 1, growth: 2, growth_pro: 3, managed: 4, pro: 5, enterprise: 6 };
+// Posting is not sold from the wallet yet, so both wallet plans get 0.
+const PLAN_RANK = { free: 0, wallet_trial: 0, wallet: 0, essentials: 1, growth: 2, growth_pro: 3, managed: 4, pro: 5, enterprise: 6 };
 const AI_SOCIAL_MIN_RANK = PLAN_RANK.growth;
 const INCLUDED_CHANNELS = ['linkedin', 'gbp', 'facebook'];
-const PLAN_SOCIAL_CHANNEL_LIMIT = { free: 0, essentials: 0, growth: 1, growth_pro: 3, managed: 13, pro: 13, enterprise: 13 };
-const PLAN_SOCIAL_POSTS_PER_CHANNEL_MONTH = { free: 0, essentials: 0, growth: 12, growth_pro: 30, managed: 100, pro: 100, enterprise: 100 };
+const PLAN_SOCIAL_CHANNEL_LIMIT = { free: 0, wallet_trial: 0, wallet: 0, essentials: 0, growth: 1, growth_pro: 3, managed: 13, pro: 13, enterprise: 13 };
+const PLAN_SOCIAL_POSTS_PER_CHANNEL_MONTH = { free: 0, wallet_trial: 0, wallet: 0, essentials: 0, growth: 12, growth_pro: 30, managed: 100, pro: 100, enterprise: 100 };
 
 /** Mirror of socialChannelLimit() in src/lib/planConfig.ts. A per-client
  *  override on clients.social_channel_limit wins; NULL means "no override",

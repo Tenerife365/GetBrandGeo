@@ -14,10 +14,12 @@
 -- default. The REVOKE block near the end is what keeps the money functions out
 -- of the browser's reach. Test: tests/db/wallet.test.js.
 --
--- Rollback at the foot of the file.
+-- Rollback: db/supabase-wallet-2026-12-18-rollback.sql.
 -- ============================================================================
 
 begin;
+-- Better to stop and try again than to queue every reader behind a waiting lock.
+set local lock_timeout = '3s';
 
 -- ── Tables ──────────────────────────────────────────────────────────────────
 
@@ -105,11 +107,17 @@ create function public.wallet_post(
 returns bigint language plpgsql security definer set search_path to '' as $$
 declare
   v_balance bigint;
+  v_next    integer;
 begin
-  select w.balance_cents into v_balance from public.wallets w where w.account_id = p_account_id for update;
-  if not found then
-    raise exception using errcode = 'P0001', message = 'wallet_missing', detail = 'This account has no wallet.';
-  end if;
+  -- The brand may have joined an agency since: follow the money.
+  loop
+    select w.balance_cents, w.merged_into into v_balance, v_next from public.wallets w where w.account_id = p_account_id for update;
+    if not found then
+      raise exception using errcode = 'P0001', message = 'wallet_missing', detail = 'This account has no wallet.';
+    end if;
+    exit when v_next is null;
+    p_account_id := v_next;
+  end loop;
   if exists (select 1 from public.wallet_transactions t where t.idempotency_key = p_key) then
     return null;
   end if;
@@ -126,6 +134,17 @@ begin
   return v_balance;
 end $$;
 
+-- The account that holds this one's money now: itself, or the agency it joined.
+create function public.wallet_holder(p_account_id integer)
+returns integer language sql stable security definer set search_path to '' as $$
+  with recursive h(id, next) as (
+    select w.account_id, w.merged_into from public.wallets w where w.account_id = p_account_id
+    union
+    select w.account_id, w.merged_into from h join public.wallets w on w.account_id = h.next
+  )
+  select coalesce((select h.id from h where h.next is null), p_account_id)
+$$;
+
 -- ── Which wallet plan an account is on ──────────────────────────────────────
 
 create function public.wallet_plan_for(p_account_id integer)
@@ -139,13 +158,15 @@ $$;
 create function public.wallet_apply_plan(p_account_id integer, p_from_free boolean, p_reason text, p_actor uuid default null)
 returns integer language plpgsql security definer set search_path to '' as $$
 declare
-  v_plan text := public.wallet_plan_for(p_account_id);
+  v_plan text;
   v_n    integer;
 begin
+  p_account_id := public.wallet_holder(p_account_id);
+  v_plan := public.wallet_plan_for(p_account_id);
   with target as (
     select c.id, c.plan from public.clients c
      where c.account_id = p_account_id
-       and c.category in ('active', 'free')
+       and c.category in ('active', 'free', 'test')
        and c.plan <> v_plan
        and (c.plan in ('wallet', 'wallet_trial') or (p_from_free and c.plan = 'free'))
        for update
@@ -306,7 +327,6 @@ declare
   v_job    public.collection_jobs%rowtype;
   v_unit   integer;
   v_acc    integer;
-  v_next   integer;
   v_missed integer;
 begin
   select * into v_job from public.collection_jobs j where j.id = p_job_id for update;
@@ -322,12 +342,6 @@ begin
                       where a.run_id = v_job.run_id and a.prompt_id = v_job.prompt_id and a.llm = e
                         and a.status = 'ok' and coalesce(a.response_text, '') not like '[no\_ai\_overview]%');
   if v_missed > 0 then
-    -- The brand may have joined an agency since: follow the money.
-    loop
-      select w.merged_into into v_next from public.wallets w where w.account_id = v_acc for update;
-      exit when v_next is null;
-      v_acc := v_next;
-    end loop;
     perform public.wallet_post(v_acc, 'unanswered', v_missed::bigint * v_unit, 'unanswered:' || p_job_id::text,
                                p_client_id => v_job.client_id, p_run_id => v_job.run_id, p_job_id => p_job_id, p_checks => v_missed);
   end if;
@@ -335,33 +349,79 @@ begin
   return v_missed;
 end $$;
 
+-- Deleting a prompt, a run or a brand deletes its jobs. What a deleted job took
+-- and did not answer is given back first. The run's own row may be gone by then,
+-- so the account comes from the ledger, which keeps it.
+create function public.wallet_job_deleted()
+returns trigger language plpgsql security definer set search_path to '' as $$
+declare
+  v_acc    integer;
+  v_missed integer;
+begin
+  select t.account_id into v_acc from public.wallet_transactions t where t.run_id = old.run_id and t.kind = 'checks';
+  select count(*) into v_missed
+    from unnest(old.engines) e
+   where not exists (select 1 from public.ai_results a
+                      where a.run_id = old.run_id and a.prompt_id = old.prompt_id and a.llm = e
+                        and a.status = 'ok' and coalesce(a.response_text, '') not like '[no\_ai\_overview]%');
+  if v_acc is not null and v_missed > 0 then
+    perform public.wallet_post(v_acc, 'unanswered', v_missed::bigint * (old.charged_cents / cardinality(old.engines)), 'unanswered:' || old.id::text,
+                               p_client_id => old.client_id, p_run_id => old.run_id, p_job_id => old.id, p_checks => v_missed);
+  end if;
+  return old;
+end $$;
+create trigger trg_collection_jobs_give_back
+  before delete on public.collection_jobs for each row
+  when (old.charged_cents > 0 and old.settled_at is null)
+  execute function public.wallet_job_deleted();
+
 -- Hourly: settle what the worker did not, and check that every balance equals
 -- the sum of its ledger. Writes one job_runs row; ok = false needs a person.
 create function public.wallet_sweep()
 returns jsonb language plpgsql security definer set search_path to '' as $$
 declare
-  v_job      record;
-  v_settled  integer := 0;
+  v_ids      bigint[];
   v_stuck    integer;
   v_wrong    integer;
   v_result   jsonb;
 begin
-  for v_job in
+  -- All jobs are locked before any wallet, and busy ones are left to the worker
+  -- that has them, so the two can never wait for each other.
+  select coalesce(array_agg(due.id), '{}') into v_ids from (
     select j.id from public.collection_jobs j
      where j.charged_cents > 0 and j.settled_at is null and j.status in ('done', 'failed')
-     order by j.id limit 500
-  loop
-    perform public.wallet_settle_job(v_job.id);
-    v_settled := v_settled + 1;
-  end loop;
+     order by j.id limit 500 for update skip locked) due;
+  perform public.wallet_settle_job(i) from unnest(v_ids) i;
   select count(*) into v_stuck from public.collection_jobs j
    where j.charged_cents > 0 and j.settled_at is null and j.created_at < now() - interval '6 hours';
   select count(*) into v_wrong from public.wallets w
    where w.balance_cents <> (select coalesce(sum(t.amount_cents), 0) from public.wallet_transactions t where t.account_id = w.account_id);
-  v_result := jsonb_build_object('settled', v_settled, 'unsettled_over_6h', v_stuck, 'balances_wrong', v_wrong);
+  v_result := jsonb_build_object('settled', cardinality(v_ids), 'unsettled_over_6h', v_stuck, 'balances_wrong', v_wrong);
   insert into public.job_runs (job, ok, detail) values ('wallet-sweep', v_stuck = 0 and v_wrong = 0, v_result);
   return v_result;
 end $$;
+
+-- ── AI work that is not paid per use: ten a day of each kind ────────────────
+
+create table public.wallet_free_work (
+  client_id integer not null references public.clients(id) on delete cascade,
+  kind      text    not null check (kind in ('suggestions', 'audit')),
+  day       date    not null default (now() at time zone 'UTC')::date,
+  n         integer not null default 1,
+  primary key (client_id, kind, day)
+);
+alter table public.wallet_free_work enable row level security;
+revoke all on public.wallet_free_work from public, anon, authenticated;
+
+-- True when one more is allowed today, and counts it.
+create function public.wallet_take_free_work(p_client_id integer, p_kind text)
+returns boolean language sql security definer set search_path to '' as $$
+  with t as (
+    insert into public.wallet_free_work as f (client_id, kind) values (p_client_id, p_kind)
+    on conflict (client_id, kind, day) do update set n = f.n + 1 where f.n < 10
+    returning 1)
+  select exists (select 1 from t)
+$$;
 
 -- ── Brands that move between accounts ───────────────────────────────────────
 
@@ -453,14 +513,15 @@ end $grants$;
 
 commit;
 
--- After the push, in its own step:
+-- After the push and before any wallet is opened, in its own step. It gives back
+-- what a crashed worker left, and the watchdog reports it when it stops:
 -- select cron.schedule('wallet-sweep', '35 * * * *', $$ select public.wallet_sweep(); $$);
+-- insert into ops.watch_expectations (job, source, max_silence, consecutive, enabled, note)
+-- values ('wallet-sweep', 'job_runs', interval '3 hours', 1, true, 'gives back unanswered wallet checks, compares balances with the ledger');
 
 -- Read back:
 -- select p.proname, has_function_privilege('anon', p.oid, 'execute') anon, has_function_privilege('authenticated', p.oid, 'execute') auth
 --   from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'wallet\_%';   -- all false
 -- select count(*) from public.wallets;                                                              -- 0
 
--- Rollback, only while public.wallets is empty:
---   restore account_attach_brand, account_detach_brand and cleanup_empty_account from pg_get_functiondef taken before applying;
---   drop the wallet_* functions, wallet_transactions, wallets, the new columns and indexes, and the two plan_prompt_caps rows.
+-- Rollback: db/supabase-wallet-2026-12-18-rollback.sql, only while no wallet exists.
