@@ -11,7 +11,31 @@
  * maxRows caps every select and rpc answer the way PostgREST's db-max-rows
  * does, so a read that forgets to page loses rows here as it would live.
  * or() understands the 'col.is.null' and 'col.lt.value' terms only.
+ *
+ * A select that names a column production does not have answers 42703, as
+ * Postgres would. COLUMNS was read from information_schema on 2026-12-18; a
+ * table that is not listed is not checked.
  */
+
+const COLUMNS = {
+  clients: 'id,name,slug,brand_aliases,brand_website,created_at,known_competitors,engines_enabled,plan,default_market_id,default_region_id,stripe_customer_id,stripe_subscription_id,refresh_cadence,last_refresh_at,category,profile_urls,type,subscription_started_at,paid_until,plan_source,plan_grant_until,plan_grant_note,onboarding_complete,social_channel_limit,account_id,logo_url,logo_source,logo_checked_at',
+  prompts: 'id,text,category,is_active,position,created_at,client_id,location_id',
+  ai_results: 'id,prompt_id,llm,response_snippet,brand_mentioned,brand_position,sentiment,checked_at,created_at,competitors_mentioned,client_id,status,error_code,response_text,cost_eur,run_id,citations,model,location_id,asked_market_id,asked_region_id',
+  prompt_pages: 'prompt_id,client_id,page_norm,source,created_at',
+  plan_prompt_caps: 'plan,prompt_cap,updated_at,site_allowance',
+  assistant_events: 'id,ip_hash,kind,meta,created_at',
+  gsc_connections: 'id,client_id,property,site_host,auth_method,oauth_secret_id,google_account,status,last_error,backfill_from,synced_through,last_sync_at,created_at,created_by',
+  gsc_property_daily: 'connection_id,client_id,date,search_type,overall_clicks,overall_impressions,overall_position,gen_clicks,gen_impressions,fetched_at',
+  gsc_page_daily: 'connection_id,client_id,date,search_type,page_raw,page_norm,overall_clicks,overall_impressions,overall_position,gen_clicks,gen_impressions',
+  gsc_page_quadrants: 'connection_id,client_id,as_of,window_days,page_norm,quadrant,metrics,suggested_prompts,computed_at',
+}
+
+function unknownColumn(table, cols) {
+  if (!COLUMNS[table] || !cols || cols === '*') return null
+  const known = new Set(COLUMNS[table].split(','))
+  const bad = String(cols).split(',').map((c) => c.trim()).find((c) => c && !known.has(c))
+  return bad ? { code: '42703', message: `column ${table}.${bad} does not exist` } : null
+}
 
 function clone(v) { return v === undefined ? undefined : JSON.parse(JSON.stringify(v)) }
 
@@ -70,6 +94,8 @@ class Query {
     const match = (r) => this.filters.every((f) => f(r))
 
     if (this.op === 'select') {
+      const missing = unknownColumn(this.table, this.cols)
+      if (missing) return { data: null, error: missing }
       let rows = t.filter(match)
       for (const [c, asc] of [...this.orders].reverse()) rows = rows.slice().sort((a, b) => (asc ? 1 : -1) * cmp(a[c], b[c]))
       if (this.rng) rows = rows.slice(this.rng[0], this.rng[1] + 1)
