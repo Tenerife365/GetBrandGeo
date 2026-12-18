@@ -11,7 +11,7 @@ Pushed on Constantin's own "Ship the wallet", typed in BG-Master. Migration `wal
   The 8 old plans keep the same gates, engines, cooldown and schedule: `tests/wallet_plans.test.js` compares them with a recording made before.
 - **How it charges:** price shown and confirmed, the whole run charged first, unanswered checks given back. All money moves in the
   database functions of `db/supabase-wallet-2026-12-18.sql`. An admin's run is on us. Automatic runs are never charged.
-- **Before any wallet is opened:** schedule `wallet-sweep` and add its `ops.watch_expectations` row (both at the foot of the migration file).
+- `wallet-sweep` runs hourly at :35 and the watchdog watches it, started on his "Start it" on 18 Dec. It must keep running while any wallet is open.
   After the first wallet, never roll the site back to a version without this code: it would run those brands free.
 - **Before top-ups open (step B):** accountant's VAT answer, lawyer's terms, the guard on the shared Google pool, the Stripe part.
 - Design `docs/arch/wallet.md`, reviews `docs/qa/wallet-design-review-2026-12-18.md` and `docs/qa/wallet-build-review-2026-12-18.md`.
