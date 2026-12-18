@@ -11,7 +11,7 @@ Found by the wallet build review, older than the wallet. Production showed no si
 - One customer request per brand at a time decides on a run: `claimManualRun` in `_enqueue.js` holds
   `clients.manual_run_claimed_at` (`db/supabase-client-run-claim-2026-12-18.sql`) while cooldown, limits and the insert run.
   Others get 429 `already_running`. A claim left by a crash ends after 60 seconds. Admins need no claim.
-- Checked live: health reports the commit, and the database API accepts the column. Not yet seen: a customer's own run.
+- Checked live: health reports the commit, and the database API accepts the column. A customer login pressed Run at 12:24 UTC: claim taken, every check passed, claim released, nothing new to collect this month.
 - The wallet (roadmap item 2, step A) is on `feat/wallet-ledger`, reviewed twice, not live: `docs/arch/wallet.md`,
   `docs/qa/wallet-build-review-2026-12-18.md`.
 
