@@ -172,6 +172,8 @@ function describeCollectionBlock(block: CollectionBlockReason): { title: string;
     // hides the euro meter from non-admins for the same reason). Admins can
     // still see the real number in that same allowance meter, so nothing is
     // lost, only kept off this notice.
+    case 'already_running':
+      return { title: 'Already starting', body: 'A check is already starting for this brand. Give it a moment, then reload the page.' }
     case 'hourly_ceiling':
       return { title: 'Rate limit reached', body: 'Too many checks ran in the last hour. Wait a bit, then try again.' }
     case 'monthly_budget':
