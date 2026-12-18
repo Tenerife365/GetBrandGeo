@@ -15,7 +15,7 @@ const DISPUTE_DAYS = 120     // a bank may take months to decide
 
 async function reconcile(db, stripe, log, now = Date.now()) {
   const gte = Math.floor(now / 1000) - DAYS * 86400
-  const out = { topups: 0, late_credits: 0, unmatched: 0, refunds: 0, late_refunds: 0, disputes: 0 }
+  const out = { topups: 0, late_credits: 0, unmatched: 0, refunds: 0, late_refunds: 0, disputes: 0, late_disputes: 0 }
   for await (const s of stripe.checkout.sessions.list({ created: { gte }, limit: 100 })) {
     if (!isTopup(s) || s.payment_status !== 'paid') continue
     out.topups++
@@ -30,9 +30,16 @@ async function reconcile(db, stripe, log, now = Date.now()) {
     if (!isTopup(charge) || seen.has(idOf(charge))) continue
     seen.add(idOf(charge)); out.refunds++
     const r = await refundCharge(db, charge, log)
-    if (r.found && r.taken_back > 0) { out.late_refunds++; await handleStripeEvent(db, 'charge.refunded', charge, log) }
+    const late = r.found && r.taken_back > 0
+    if (late) out.late_refunds++
+    // The partner side of a full refund may have failed while ours went through. Asking twice changes nothing.
+    if (late || (r.found && charge.amount_refunded >= charge.amount)) await handleStripeEvent(db, 'charge.refunded', charge, log)
   }
-  for await (const d of stripe.disputes.list({ created: { gte: gte - (DISPUTE_DAYS - DAYS) * 86400 }, limit: 100 })) if (await handleDispute(db, stripe, d, log)) out.disputes++
+  for await (const d of stripe.disputes.list({ created: { gte: gte - (DISPUTE_DAYS - DAYS) * 86400 }, limit: 100 })) {
+    const r = await handleDispute(db, stripe, d, log)
+    if (r) out.disputes++
+    if (r === 'changed') out.late_disputes++
+  }
   return out
 }
 
@@ -43,7 +50,7 @@ exports.handler = async (event) => {
   let ok = false, detail
   try {
     detail = await reconcile(db, require('stripe')(process.env.STRIPE_SECRET_KEY), (...a) => console.log('[wallet-reconcile]', ...a))
-    ok = detail.late_credits + detail.late_refunds + detail.unmatched === 0
+    ok = detail.late_credits + detail.late_refunds + detail.late_disputes + detail.unmatched === 0
   } catch (e) { detail = { error: String(e.message).slice(0, 300) } }
   const { error } = await db.from('job_runs').insert({ job: 'wallet-reconcile', ok, detail })
   if (error) console.error('[wallet-reconcile] job_runs write failed:', error.message)

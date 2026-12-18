@@ -117,6 +117,14 @@ async function main() {
     await q(`update wallets set frozen_at = null where account_id = ${b.acc}`)
     await send('charge.dispute.created', { id: 'dp_unreadable', payment_intent: u.payment_intent, status: 'needs_response' })
     assert.strictEqual(await stopped(), 'f', 'a repeat does not undo what a person decided')
+    // The wallet is stopped but the notice fails: the next try still tells a person.
+    const c = await account(); const n = session(c, 'p15', 1500); await send('checkout.session.completed', n)
+    const e = { id: 'dp_2', payment_intent: n.payment_intent, status: 'needs_response' }; store.disputes.set(e.id, e)
+    const from = db.from; db.from = (table) => { if (table === 'clients') { db.from = from; throw new Error('gone') } return from.call(db, table) }
+    const { handleDispute } = require(path.join(FN, '_wallet_stripe.js'))
+    await assert.rejects(handleDispute(db, fake(), e, () => {})); db.from = from
+    assert.deepStrictEqual([await q(`select frozen_at is not null from wallets where account_id = ${c.acc}`), await notices('dp_2:open')], ['t', 0])
+    assert.strictEqual(await send('charge.dispute.created', e), 200); assert.strictEqual(await notices('dp_2:open'), 1)
     await send('refund.failed', { id: 're_1', payment_intent: u.payment_intent }); await send('refund.failed', { id: 're_1', payment_intent: u.payment_intent })
     assert.strictEqual(await notices('re_1'), 1)
   })
@@ -133,10 +141,10 @@ async function main() {
     const c = await account(); const lost = session(c, 'p15', 1500); await send('checkout.session.completed', lost)
     store.disputes.set('dp_missed', { id: 'dp_missed', payment_intent: lost.payment_intent, status: 'needs_response' })
     const first = await run()
-    assert.deepStrictEqual([first.late_credits, first.late_refunds, first.unmatched], [1, 1, 0], 'the daily job finds both')
+    assert.deepStrictEqual([first.late_credits, first.late_refunds, first.late_disputes, first.unmatched], [1, 1, 1, 0], 'the daily job finds all three')
     assert.strictEqual(await q(`select frozen_at is not null from wallets where account_id = ${c.acc}`), 't', 'and a dispute we never heard of')
     assert.strictEqual(await balance(a), 1500)
-    const second = await run(); assert.deepStrictEqual([second.late_credits, second.late_refunds], [0, 0])
+    const second = await run(); assert.deepStrictEqual([second.late_credits, second.late_refunds, second.late_disputes], [0, 0, 0])
     assert.strictEqual(await q(`select string_agg(ok::text, ',' order by id) from job_runs where job = 'wallet-reconcile'`), 'false,true')
     assert.strictEqual((await reconcile({ httpMethod: 'POST', headers: {} })).statusCode, 401)
   })

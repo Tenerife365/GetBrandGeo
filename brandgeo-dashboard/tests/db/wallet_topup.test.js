@@ -101,9 +101,14 @@ async function main() {
       await q(`select convert_to_agency(${agency.acc}, array['${agency.user}']::uuid[], '${ADMIN}')`)
       await q([credit(c, v, 1500), credit(c, w, 1500)].join(';'))
       const attach = `select account_attach_brand(${agency.acc}, ${c.id}, array['${c.user}']::uuid[], '${ADMIN}')`
-      if (i === 0) await overlap(attach, dispute(v, 'open'))
-      else await Promise.all([q(attach), q(refund(w, 1, 1)), q(dispute(v, 'open'))])
-      assert.match(await state(agency), i === 0 ? /^3010 3000 true / : /^1510 1500 true /, 'the stop and the money are on the agency')
+      if (i === 0) { await overlap(attach, dispute(v, 'open')); assert.match(await state(agency), /^3010 3000 true /); continue }
+      const [joined] = await Promise.all([psql(attach), q(refund(w, 1, 1)), q(dispute(v, 'open'))])
+      // A stopped wallet may not join, so either order is right. Never half of it.
+      if (joined.code === 0) assert.match(await state(agency), /^1510 1500 true /, 'the stop and the money are on the agency')
+      else {
+        assert.match(joined.err, /wallet_frozen/)
+        assert.match(await state(agency), /^10 0 false /); assert.match(await state(c), /^1500 1500 true /, 'all of it stayed')
+      }
     }
   })
 
@@ -113,6 +118,23 @@ async function main() {
     await q(credit(a, t, 1500)); assert.strictEqual(await state(a), '1500 1500 false wallet/active')
     await q(`update wallets set frozen_at = now() where account_id = ${a.acc}`)
     await q(`select wallet_dispute('pi_${t}', 'won')`); assert.match(await state(a), / true /)
+    await q(`select wallet_dispute('pi_${t}', 'open')`); await q(`select wallet_dispute('pi_${t}', 'won')`)
+    assert.match(await state(a), / true /, 'set before the dispute')
+    await q(`select wallet_dispute('pi_${t}', 'open')`); await q(`select wallet_dispute('pi_${t}', 'lost')`); await q(`select wallet_dispute('pi_${t}', 'won')`)
+    assert.match(await state(a), / true /, 'not even after a lost one')
+  })
+
+  check('a lost dispute that a person settled does not come back; one nobody settled keeps the stop', async () => {
+    const a = await account(); const [t, u, v] = [id(), id(), id()]
+    const d = (x, s) => q(`select wallet_dispute('pi_${x}', '${s}')`)
+    await q([t, u, v].map((x) => credit(a, x, 1500)).join(';'))
+    await d(t, 'open'); await d(t, 'lost')
+    await q(`update wallets set frozen_at = null where account_id = ${a.acc}`)
+    await d(t, 'lost'); assert.match(await state(a), /^3000 3000 false /, 'lost told again')
+    await d(u, 'open'); assert.match(await state(a), / true /)
+    await d(u, 'won'); assert.match(await state(a), / false /, 'only the settled one is left')
+    await d(u, 'open'); await d(v, 'open'); await d(v, 'lost'); await d(u, 'won')
+    assert.match(await state(a), /^1500 1500 true /, 'the lost one still waits for a person')
   })
 
   await runChecks()

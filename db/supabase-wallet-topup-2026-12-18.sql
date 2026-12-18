@@ -27,6 +27,7 @@ create table public.wallet_topups (
   refunded_paid_cents  bigint      not null default 0,
   refunded_bonus_cents bigint      not null default 0,
   disputed_at          timestamptz,
+  dispute_lost_at      timestamptz,
   created_by           uuid,
   created_at           timestamptz not null default now(),
   check (refunded_paid_cents between 0 and paid_cents),
@@ -122,6 +123,8 @@ end $$;
 -- ── A payment the customer disputes ─────────────────────────────────────────
 -- 'open' stops the wallet. 'won' starts it again when no other dispute is open.
 -- 'lost' takes the money back and leaves it stopped, for a person to decide.
+-- A stop made here has wallets.frozen_at equal to disputed_at of the dispute that
+-- holds it. Any other frozen_at was set by a person, and no dispute changes it.
 
 create function public.wallet_dispute(p_payment_intent_id text, p_state text)
 returns jsonb language plpgsql security definer set search_path to '' as $$
@@ -137,15 +140,23 @@ begin
   v_holder := public.wallet_lock_holder(v_t.account_id);
   select * into v_t from public.wallet_topups t where t.payment_intent_id = p_payment_intent_id for update;
   if p_state = 'won' then
-    update public.wallet_topups t set disputed_at = null where t.session_id = v_t.session_id;
-    -- A stop that did not come from this dispute stays.
-    update public.wallets w set frozen_at = null, updated_at = now()
-     where w.account_id = v_holder and v_t.disputed_at is not null
-       and not exists (select 1 from public.wallet_topups t where t.disputed_at is not null and public.wallet_holder(t.account_id) = v_holder);
-  else
-    update public.wallet_topups t set disputed_at = coalesce(t.disputed_at, now()) where t.session_id = v_t.session_id;
+    update public.wallet_topups t set disputed_at = null, dispute_lost_at = null where t.session_id = v_t.session_id;
+    -- The next open dispute takes the stop over. Without one the wallet starts again.
+    update public.wallets w
+       set frozen_at = (select min(t.disputed_at) from public.wallet_topups t
+                         where t.disputed_at is not null and t.dispute_lost_at is null and public.wallet_holder(t.account_id) = v_holder),
+           updated_at = now()
+     where w.account_id = v_holder and w.frozen_at = v_t.disputed_at;
+  elsif p_state = 'open' and v_t.disputed_at is null then
+    update public.wallet_topups t set disputed_at = now() where t.session_id = v_t.session_id;
     update public.wallets w set frozen_at = coalesce(w.frozen_at, now()), updated_at = now() where w.account_id = v_holder;
-    if p_state = 'lost' then perform public.wallet_refund_topup(p_payment_intent_id, 1, 1); end if;
+  elsif p_state = 'lost' and v_t.dispute_lost_at is null then
+    -- It takes the stop over from any other dispute, so winning that one does not lift it.
+    update public.wallets w set frozen_at = now(), updated_at = now()
+     where w.account_id = v_holder
+       and (w.frozen_at is null or exists (select 1 from public.wallet_topups t where t.disputed_at = w.frozen_at and public.wallet_holder(t.account_id) = v_holder));
+    update public.wallet_topups t set disputed_at = now(), dispute_lost_at = now() where t.session_id = v_t.session_id;
+    perform public.wallet_refund_topup(p_payment_intent_id, 1, 1);
   end if;
   return jsonb_build_object('found', true, 'account_id', v_holder);
 end $$;

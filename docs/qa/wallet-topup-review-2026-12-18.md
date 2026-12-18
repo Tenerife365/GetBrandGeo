@@ -145,3 +145,17 @@ It also affects the subscription checkout if that uses the same payment method c
 
 M1, M2 and L1 to L8 are fixed, each in the way proposed here, with tests except L6 to L8. Two choices: a failed refund (L2) tells a person and
 changes no balance, and the daily job also looks at disputes of the last 120 days (L3). The fixes were tested, not reviewed again.
+
+## Second review, of the fixes in 54980d4 (2026-12-18, bg-verify)
+
+GO to deploy closed, migration first. No double credit or double commission; 0 deadlocks in 8 rounds of mixed load. Found, and what was done:
+
+| # | Finding | Done |
+|---|---|---|
+| 1 | MEDIUM: when the notice fails after the wallet was stopped, Stripe's retry returned early and nobody was told | The notice is checked on every event. Tested |
+| 2 | LOW: a refund and the deletion of a brand can deadlock (6 of 16 forced tries) | Accepted: one side rolls back whole, Stripe or the admin tries again |
+| 3 | LOW: a flaky test, a stopped wallet may refuse to join an agency | Both orders are checked. Passes 4 of 4 |
+| 4 | LOW: winning a dispute lifted a stop that a person set before it | A dispute only lifts its own stop. Tested |
+| 5 | LOW: a lost dispute kept a later, won one from lifting its stop | New column `dispute_lost_at`. Tested |
+| 6 | LOW: the partner side of a refund could fail unseen | The daily job asks again for full refunds. No test of its own |
+| 7 | LOW: the daily job did not report a dispute whose webhook was lost | `late_disputes`, makes the job fail. Tested |

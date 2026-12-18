@@ -123,25 +123,26 @@ async function refundCharge(db, charge, log) {
 }
 
 const CLOSED_FOR_US = new Set(['won', 'warning_closed', 'prevented'])
+/** -> false: not about a top-up. 'seen': nothing left to do. 'changed': the wallet was stopped, started or charged now. */
 async function handleDispute(db, stripe, object, log) {
-  const { data: ours, error } = await db.from('wallet_topups').select('paid_cents, refunded_paid_cents, disputed_at').eq('payment_intent_id', idOf(object.payment_intent) || '').maybeSingle()
+  const { data: ours, error } = await db.from('wallet_topups').select('account_id, disputed_at, dispute_lost_at').eq('payment_intent_id', idOf(object.payment_intent) || '').maybeSingle()
   if (error) throw new Error(`top-up lookup failed: ${error.message}`)
   if (!ours) { log(`dispute ${object.id} is not about a top-up`); return false }
   // Events can arrive in the wrong order, so ask Stripe how it stands now.
   const d = await stripe.disputes.retrieve(object.id).catch((e) => { log(`dispute ${object.id} unreadable, using the event: ${e.message}`); return object })
   const state = CLOSED_FOR_US.has(d.status) ? 'won' : d.status === 'lost' ? 'lost' : 'open'
   // Done before: then a stop that a person lifted since must stay lifted.
-  const done = state === 'won' ? !ours.disputed_at : !!ours.disputed_at && (state === 'open' || ours.refunded_paid_cents >= ours.paid_cents)
-  if (done) return true
-  const r = await rpc(db, 'wallet_dispute', { p_payment_intent_id: idOf(d.payment_intent), p_state: state })
-  const [b] = await brandsOf(db, r.account_id)
+  const done = state === 'won' ? !ours.disputed_at : state === 'lost' ? !!ours.dispute_lost_at : !!ours.disputed_at
+  const { account_id: holder } = done ? ours : await rpc(db, 'wallet_dispute', { p_payment_intent_id: idOf(d.payment_intent), p_state: state })
+  // Also when it was done before: the first try may have failed right here.
+  const [b] = await brandsOf(db, holder)
   await tellOnce(db, {
     type: 'wallet_dispute', key: `${d.id}:${state}`, client_id: b ? b.id : null, title: `Payment dispute ${state}: ${clientLabel(b)}`,
     body: state === 'won' ? 'The wallet works again, unless another dispute is open.'
       : state === 'lost' ? 'The money was taken back from the balance. The wallet stays stopped until you decide.'
         : 'The wallet is stopped until the dispute is decided. Answer it in Stripe before its deadline.',
   })
-  return true
+  return done ? 'seen' : 'changed'
 }
 
 /** The bank sent a refund back to us. Rare, and the customer must be asked how to pay them, so a person decides. */
@@ -179,7 +180,7 @@ async function handleWalletEvent({ db, stripe, type, object, log }) {
   }
   if (type === 'refund.failed') return refundFailed(db, object)
   if (type === 'charge.dispute.created' || type === 'charge.dispute.closed') {
-    return handleDispute(db, stripe, object, log)
+    return !!(await handleDispute(db, stripe, object, log))
   }
   return false
 }
