@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'motion/react'
+import { describeWalletBlock } from '../lib/wallet'
 import {
   RefreshCw, RotateCcw, TrendingUp, AlertTriangle, Target, ChevronDown, ChevronUp,
   Play, Loader2, Copy, CheckCheck, Zap, Settings, X, Lock, Clock, Info,
@@ -21,7 +22,7 @@ import type { Prompt, AIResult, LLMName, PromptCategory } from '../types'
 import { useI18n, fmt } from '../lib/i18nContext'
 import { useCollection, type CollectionBlockReason } from '../lib/collectionContext'
 import {
-  ENGINE_META, ALL_ENGINES, COMING_SOON_ENGINES, RETIRED_ENGINES, ENGINE_UNLOCK_PLAN, PLAN_LABELS,
+  ENGINE_META, ALL_ENGINES, COMING_SOON_ENGINES, RETIRED_ENGINES, unlockLabel, isWalletPlan,
   getPlanLimits, QUEUE_ONLY_ENGINES,
   type EngineId, type EngineState,
 } from '../lib/planConfig'
@@ -56,7 +57,7 @@ import {
 } from '../lib/promptPerformance'
 import {
   AIV_COPY, promptCount, headlineRecommended, headlineNotYet, headlineUncheckedReason,
-  joinEngineLabels, ratioNoneChip, enginesNamed, namedByEngines, lockedHeaderLabel,
+  joinEngineLabels, ratioNoneChip, enginesNamed, namedByEngines, lockedHeaderLabel, lockedAction,
   staleExplainer, staleNoResultExplainer, stalePartialExplainer, staleCellLabel, staleAdminCode,
   FIX_COPY, fixDoneWaiting, fixDoneWaitingData, fixVerifiedLine, fixReopenedLine, fixDismissedLine,
   fixCheckNowWaiting, fixMarkedOn, fixMovedAnnouncement, fixByAgent, fixByApp,
@@ -149,6 +150,8 @@ type BlockAction =
 // (see the default case below). block.message is only trusted for 'cooldown',
 // whose text is written for customers in _enqueue.js.
 function describeCollectionBlock(block: CollectionBlockReason): { title: string; body: string; action?: BlockAction } {
+  const wallet = describeWalletBlock(block.reason)
+  if (wallet) return wallet
   switch (block.reason) {
     case 'cooldown': {
       const hrs = block.retryAfterHours
@@ -2302,7 +2305,7 @@ export default function AIVisibility() {
                     the plan page. */}
                 {lockedStripEngines.map((id, lockedIndex) => {
                   const meta      = ENGINE_META[id]
-                  const planLabel = PLAN_LABELS[ENGINE_UNLOCK_PLAN[id]]
+                  const planLabel = unlockLabel(activeClient?.plan, id)
                   return (
                     <motion.div
                       key={id}
@@ -2314,7 +2317,7 @@ export default function AIVisibility() {
                       <Link
                         to="/account"
                         aria-label={lockedHeaderLabel(meta.label, planLabel)}
-                        title={`${meta.label} is available on the ${planLabel} plan and above`}
+                        title={`${meta.label}: available on ${planLabel}`}
                         className="group w-full min-w-0 min-h-[148px] p-3.5 xl:px-3 rounded-xl bg-surface-2 border border-line hover:border-edge transition-colors flex flex-col justify-between gap-2"
                       >
                         <span className="flex items-center gap-1.5 min-w-0">
@@ -2325,7 +2328,7 @@ export default function AIVisibility() {
                             the row of cards is as tall as the status cards anyway. */}
                         <span className="flex items-start gap-1 min-w-0 text-meta text-ink-3">
                           <Lock size={11} aria-hidden="true" className="shrink-0 mt-[3px]" />
-                          <span className="min-w-0 leading-tight break-words">{`Upgrade to ${planLabel}`}</span>
+                          <span className="min-w-0 leading-tight break-words">{lockedAction(planLabel)}</span>
                         </span>
                       </Link>
                     </motion.div>
@@ -2877,8 +2880,8 @@ export default function AIVisibility() {
                               <Link
                                 key={id}
                                 to="/account"
-                                aria-label={lockedHeaderLabel(ENGINE_META[id].label, PLAN_LABELS[ENGINE_UNLOCK_PLAN[id]])}
-                                title={`${ENGINE_META[id].label}: available on ${PLAN_LABELS[ENGINE_UNLOCK_PLAN[id]]}`}
+                                aria-label={lockedHeaderLabel(ENGINE_META[id].label, unlockLabel(activeClient?.plan, id))}
+                                title={`${ENGINE_META[id].label}: available on ${unlockLabel(activeClient?.plan, id)}`}
                                 className="flex flex-col items-center justify-center gap-1 min-h-[44px] px-1 py-1.5 rounded-md hover:bg-surface-3 min-w-0"
                               >
                                 <span className="w-6 h-6 rounded-badge bg-surface ring-1 ring-inset ring-line flex items-center justify-center">
@@ -2888,7 +2891,7 @@ export default function AIVisibility() {
                                 <span className="inline-flex max-w-full items-center justify-center gap-1 text-meta leading-tight text-ink-3">
                                   <Lock size={10} aria-hidden="true" className="shrink-0" />
                                   {/* Column is 5.5rem at most, so only the verb is shown; the plan sits in the title (ruling F2). */}
-                                  <span className="min-w-0 text-center">Upgrade</span>
+                                  <span className="min-w-0 text-center">{isWalletPlan(activeClient?.plan) ? 'Top up' : 'Upgrade'}</span>
                                 </span>
                               </Link>
                             ))}

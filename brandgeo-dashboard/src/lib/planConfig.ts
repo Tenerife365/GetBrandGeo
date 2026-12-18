@@ -412,6 +412,12 @@ export const WALLET_PLANS: ReadonlyArray<Plan> = ['wallet_trial', 'wallet']
 export function isWalletPlan(plan: string | null | undefined): boolean {
   return WALLET_PLANS.includes(plan as Plan)
 }
+/** What opens an engine this plan lacks. A pay-per-check account has no plan to
+ *  upgrade: everything opens with its first top-up. copy: pending bg-copy */
+export const FIRST_TOP_UP = 'your first top-up'
+export function unlockLabel(plan: string | null | undefined, engine: EngineId): string {
+  return isWalletPlan(plan) ? FIRST_TOP_UP : PLAN_LABELS[ENGINE_UNLOCK_PLAN[engine]]
+}
 /** What an admin may hand out. A wallet plan needs a wallet, so only the database sets it. */
 export const ASSIGNABLE_PLANS: Plan[] = PLAN_ORDER.filter(p => !isWalletPlan(p))
 

@@ -5,6 +5,7 @@
  * db/supabase-wallet-2026-12-18.sql. Nothing here writes a balance.
  */
 const { FREE_ERROR_CODES } = require('./_cost')
+const { isWalletPlan } = require('./_plans')
 
 /** Refusals of wallet_enqueue_run() and the status the browser gets. */
 const REFUSAL_STATUS = {
@@ -65,4 +66,33 @@ async function settleJob(db, job) {
   } catch (e) { console.error(`[Wallet] settle job ${job.id} threw, left to the sweep: ${e.message}`) }
 }
 
-module.exports = { REFUSAL_STATUS, walletAccess, readWallet, pausedEngines, settleJob }
+/**
+ * Daily limit on AI work a wallet account gets without paying per use: fix
+ * suggestions and page audits. Each kind has its own count, over 24 hours.
+ * The old plans have no such limit and this does not add one for them.
+ */
+const FREE_WORK_PER_DAY = 10
+const FREE_WORK_MESSAGE = `You can do this ${FREE_WORK_PER_DAY} times a day. Try again tomorrow.`
+const dayAgo = () => Date.now() - 86400000
+async function onWalletPlan(db, clientId) {
+  const { data, error } = await db.from('clients').select('plan').eq('id', clientId).maybeSingle()
+  if (error) throw new Error(`plan read failed: ${error.message}`)
+  return !!data && isWalletPlan(data.plan)
+}
+async function suggestionsLimitReached(db, clientId) {
+  if (!await onWalletPlan(db, clientId)) return false
+  const { count, error } = await db.from('recommendation_runs').select('id', { count: 'exact', head: true })
+    .eq('client_id', clientId).gte('generated_at', new Date(dayAgo()).toISOString())
+  if (error) throw new Error(`suggestion count failed: ${error.message}`)
+  return (count || 0) >= FREE_WORK_PER_DAY
+}
+/** Audits overwrite their page's row, so each row keeps the times of its own (audit.runs). */
+const recentRuns = (audit) => (audit && Array.isArray(audit.runs) ? audit.runs.filter((t) => t > dayAgo()) : [])
+async function auditsLimitReached(db, clientId) {
+  if (!await onWalletPlan(db, clientId)) return false
+  const { data, error } = await db.from('seo_pages').select('audit').eq('client_id', clientId).not('audit', 'is', null)
+  if (error) throw new Error(`audit count failed: ${error.message}`)
+  return (data || []).reduce((n, p) => n + recentRuns(p.audit).length, 0) >= FREE_WORK_PER_DAY
+}
+
+module.exports = { FREE_WORK_PER_DAY, FREE_WORK_MESSAGE, recentRuns, suggestionsLimitReached, auditsLimitReached, REFUSAL_STATUS, walletAccess, readWallet, pausedEngines, settleJob }

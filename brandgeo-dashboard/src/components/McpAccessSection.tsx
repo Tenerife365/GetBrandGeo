@@ -70,7 +70,7 @@ import {
 } from 'lucide-react'
 import { supabase, isDemoMode } from '../lib/supabase'
 import { copyText } from '../lib/affiliateApi'
-import { hasFeature, featureUnlockPlan, PLAN_LABELS } from '../lib/planConfig'
+import { hasFeature, featureUnlockPlan, isWalletPlan, PLAN_LABELS } from '../lib/planConfig'
 import { APPS } from '../lib/mcpOauthCopy'
 import Skeleton from './Skeleton'
 
@@ -726,11 +726,11 @@ export default function McpAccessSection({
         <div className="bg-dark-800 rounded-xl p-6 mb-6">
           {Header}
           <p className="text-xs text-ink-2 mt-2">
-            MCP access is included from the {PLAN_LABELS[unlockPlan ?? 'radar']} plan.
+            {isWalletPlan(plan) ? 'MCP access opens with your first top-up.' : `MCP access is included from the ${PLAN_LABELS[unlockPlan ?? 'radar']} plan.`}
           </p>
-          <button onClick={onUpgrade} className={`${primaryBtn} mt-3`}>
+          {!isWalletPlan(plan) && <button onClick={onUpgrade} className={`${primaryBtn} mt-3`}>
             <Sparkles size={15} /> Upgrade to Radar
-          </button>
+          </button>}
           {keys.length > 0 && (
             <>
               <p className="text-meta text-ink-3 mt-4">

@@ -17,7 +17,10 @@ import { createContext, useContext, useRef, useState, useCallback, useEffect } f
 import { supabase } from './supabase'
 import type { MarketSelection } from './marketContext'
 import type { EngineId } from './planConfig'
-import { COLLECT_PROMPT_ENGINES, LIVE_ENGINES } from './planConfig'
+import { COLLECT_PROMPT_ENGINES, LIVE_ENGINES, isWalletPlan } from './planConfig'
+import { useClient } from './clientContext'
+import { fetchWalletQuote, newRequestKey, type WalletQuote } from './wallet'
+import WalletConfirm from '../components/WalletConfirm'
 
 interface Progress {
   done: number
@@ -58,6 +61,8 @@ export interface CollectionCallResult {
 export interface RunCollectionResult {
   blocked: boolean
   blockReason?: CollectionBlockReason
+  /** The price was shown and the person said no. Nothing ran and nothing failed. */
+  cancelled?: boolean
 }
 
 export interface RunSinglePromptResult {
@@ -133,6 +138,12 @@ export function CollectionProvider({ children }: { children: React.ReactNode }) 
   const [lastCompletedAt, setLastCompletedAt] = useState(0)
   const [lastBlockReason, setLastBlockReason] = useState<CollectionBlockReason | null>(null)
   const [lastRunOutcome, setLastRunOutcome] = useState<RunOutcome | null>(null)
+  const { clients, isRealAdmin } = useClient()
+  // Read through a ref so the callbacks below keep their identity.
+  const paysPerCheck = useRef<(clientId: number) => boolean>(() => false)
+  paysPerCheck.current = (clientId) => !isRealAdmin && isWalletPlan(clients.find(c => c.id === clientId)?.plan)
+  const [asking, setAsking] = useState<{ quote: WalletQuote; answer: (yes: boolean) => void } | null>(null)
+  const askingRef = useRef(false)
   const abortRef = useRef(false)
   // The pending poll promise's resolver, so Stop can end the wait directly.
   const resolveRef = useRef<(() => void) | null>(null)
@@ -201,6 +212,7 @@ export function CollectionProvider({ children }: { children: React.ReactNode }) 
     force: boolean,
     activeEngines: EngineId[] | undefined,
     existing: { run_id: number; total_jobs: number } | null,
+    payment?: { request_key: string; expected_cents: number; prompt_ids?: number[] },
   ): Promise<RunCollectionResult> => {
     if (runningRef.current) {
       return { blocked: true, blockReason: { reason: 'already_running' } }
@@ -230,15 +242,20 @@ export function CollectionProvider({ children }: { children: React.ReactNode }) 
       if (token) headers['Authorization'] = `Bearer ${token}`
 
       // 1. Enqueue the run — the server creates collection_jobs and kicks the worker.
-      const res = existing ? null : await fetch('/.netlify/functions/enqueue-collection', {
+      const send = () => fetch('/.netlify/functions/enqueue-collection', {
         method: 'POST',
         headers,
         body: JSON.stringify({
           client_id:      clientId,
           force,
           active_engines: activeEngines,
+          ...payment,
         }),
       }).catch(() => null)
+      let res = existing ? null : await send()
+      // A paid run whose answer was lost may have started. The same request key
+      // gives that same run back, so asking once more can never charge twice.
+      if (payment && (!res || res.status >= 500)) res = await send()
       const resp = existing ?? (res ? await res.json().catch(() => null) : null)
 
       // Nothing to collect (all done this month), blocked by cooldown or
@@ -339,6 +356,27 @@ export function CollectionProvider({ children }: { children: React.ReactNode }) 
     }
   }, [bumpNow, bumpThrottled])
 
+  // A pay-per-check brand: show the price, and start only on a yes.
+  const runPaid = useCallback(async (clientId: number, activeEngines?: EngineId[], promptIds?: number[]): Promise<RunCollectionResult> => {
+    if (runningRef.current || askingRef.current) return { blocked: true, blockReason: { reason: 'already_running' } }
+    askingRef.current = true
+    try {
+      const q = await fetchWalletQuote(clientId, activeEngines, promptIds)
+      if ('reason' in q) {
+        const blockReason = { reason: q.reason }
+        setLastBlockReason(blockReason)
+        return { blocked: true, blockReason }
+      }
+      const yes = await new Promise<boolean>(answer => setAsking({ quote: q.quote, answer }))
+      setAsking(null)
+      if (!yes) return { blocked: false, cancelled: true }
+      return await execute(clientId, false, q.quote.engines, null,
+        { request_key: newRequestKey(), expected_cents: q.quote.cents, prompt_ids: promptIds })
+    } finally {
+      askingRef.current = false
+    }
+  }, [execute])
+
   const runCollection = useCallback((
     clientId: number,
     force = false,
@@ -346,7 +384,7 @@ export function CollectionProvider({ children }: { children: React.ReactNode }) 
     // server resolves it from each prompt's location_id (one country per prompt).
     _markets?: MarketSelection[],
     activeEngines?: EngineId[],
-  ) => execute(clientId, force, activeEngines, null), [execute])
+  ) => (paysPerCheck.current(clientId) ? runPaid(clientId, activeEngines) : execute(clientId, force, activeEngines, null)), [execute, runPaid])
 
   const followRun = useCallback(async (clientId: number, runId: number, total: number) => {
     while (watchRef.current) {
@@ -374,6 +412,10 @@ export function CollectionProvider({ children }: { children: React.ReactNode }) 
     // filtered them out, and no row of any kind was written. The fallback was
     // stale in the same way and omitted both plus meta.
     const engines = activeEngines ?? LIVE_ENGINES
+    if (paysPerCheck.current(clientId)) {
+      const r = await runPaid(clientId, engines, [promptId])
+      return { ok: !r.blocked, calls: [] }
+    }
     const runChatgpt    = engines.includes('chatgpt')
     const runClaude     = engines.includes('claude')
     const promptEngines = engines.filter(e => COLLECT_PROMPT_ENGINES.includes(e))
@@ -477,11 +519,12 @@ export function CollectionProvider({ children }: { children: React.ReactNode }) 
     // requested engine matched none of the three collect endpoints) counts
     // as rejected too, same as every call failing outright.
     return { ok: calls.length > 0 && calls.some(c => c.ok), calls }
-  }, [])
+  }, [runPaid])
 
   return (
     <CollectionContext.Provider value={{ collecting, progress, lastCompletedAt, lastBlockReason, lastRunOutcome, clearBlockReason, runCollection, followRun, runSinglePrompt, stopCollection }}>
       {children}
+      {asking && <WalletConfirm quote={asking.quote} onAnswer={asking.answer} />}
     </CollectionContext.Provider>
   )
 }

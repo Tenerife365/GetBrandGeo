@@ -38,3 +38,5 @@ create function public.claim_collection_jobs(batch_size integer) returns setof p
   update public.collection_jobs j set status = 'running', claimed_at = now(), attempts = attempts + 1
    where j.id in (select id from public.collection_jobs where status = 'pending' and scheduled_for <= now() order by scheduled_for limit batch_size for update skip locked)
   returning j.* $$;
+create table public.recommendation_runs (id bigserial primary key, client_id integer not null, generated_at timestamptz not null default now());
+create table public.seo_pages (id bigserial primary key, client_id integer not null, url text, audit jsonb);

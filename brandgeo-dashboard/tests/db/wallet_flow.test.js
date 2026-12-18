@@ -171,6 +171,20 @@ async function main() {
     assert.strictEqual((await call(quote, a.user, { client_id: a.id })).reason, 'wallet_missing')
   })
 
+  check('ten free suggestions and ten free audits a day on a wallet; no new limit on the old plans', async () => {
+    const W = require(path.join(FN, '_wallet.js'))
+    const a = await account({ cents: 500 }); const old = await account({ plan: 'growth', open: false })
+    for (const c of [a, old]) {
+      await q(`insert into recommendation_runs (client_id) select ${c.id} from generate_series(1, 9);
+        insert into recommendation_runs (client_id, generated_at) values (${c.id}, now() - interval '2 days');
+        insert into seo_pages (client_id, url, audit) values (${c.id}, 'a', '${JSON.stringify({ runs: [Date.now() - 2 * 86400000, ...Array(9).fill(Date.now() - 1000)] })}'), (${c.id}, 'b', '{}'), (${c.id}, 'c', null)`)
+    }
+    assert.deepStrictEqual([await W.suggestionsLimitReached(db, a.id), await W.auditsLimitReached(db, a.id)], [false, false])
+    for (const c of [a, old]) await q(`insert into recommendation_runs (client_id) values (${c.id}); update seo_pages set audit = '{"runs": [${Date.now()}]}' where client_id = ${c.id} and url = 'b'`)
+    assert.deepStrictEqual([await W.suggestionsLimitReached(db, a.id), await W.auditsLimitReached(db, a.id)], [true, true])
+    assert.deepStrictEqual([await W.suggestionsLimitReached(db, old.id), await W.auditsLimitReached(db, old.id)], [false, false])
+  })
+
   await runChecks(1)
   console.log(`\n${count()} checks passed`)
 }

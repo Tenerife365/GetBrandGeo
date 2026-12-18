@@ -9,12 +9,15 @@
  * copy: pending bg-copy (every string below)
  */
 import type { CollectionBlockReason } from '../../lib/collectionContext'
+import { describeWalletBlock } from '../../lib/wallet'
 
 export type BlockAction =
   | { kind: 'link'; to: string; label: string }
   | { kind: 'mailto'; href: string; label: string }
 
 export function describeBlock(block: CollectionBlockReason): { title: string; body: string; action?: BlockAction } {
+  const wallet = describeWalletBlock(block.reason)
+  if (wallet) return wallet
   switch (block.reason) {
     case 'cooldown': {
       const hrs = block.retryAfterHours
