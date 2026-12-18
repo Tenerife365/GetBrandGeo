@@ -49,7 +49,7 @@ function Pill({ delta }: { delta: FormattedDelta }) {
     <span className={`inline-flex items-center gap-0.5 rounded-badge px-2 py-0.5 text-meta font-semibold tabular-nums ${tone}`}>
       <Icon size={12} aria-hidden="true" />
       {delta.text}
-      <span className="sr-only">{`, ${word} than the previous period`}</span>
+      <span className="sr-only">{`, ${word} ${word === 'unchanged' ? 'from' : 'than'} the previous period`}</span>
     </span>
   )
 }
