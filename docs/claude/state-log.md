@@ -22,7 +22,9 @@ empty Overview. Now the Overview asks `first-run.js` once; it saves 5 buyer ques
 - Review: `docs/qa/first-run-auto-seed-review-2026-12-18.md`. The fixes for R1 to R5 were tested, not re-reviewed.
 - Proven 18 Dec on a real signup by Constantin: client created 10:25:36 UTC, 5 questions saved, run 255 (5 Gemini jobs) done
   10:25:54, 18 s in all. The questions were the free check's own, reused. The 0 is real: no answer named the brand.
-- Open: the free check writes English questions even for a national domain (a .ro site here), and those are reused.
+- Language (his "Yes, local language", 18 Dec): `_prompt_language.js` maps a national domain to its language for the free check
+  and the signup questions. English for .com, generic endings, and countries with several languages (.ch, .be, .ca).
+- Open: a domain checked before the language change keeps its stored English questions.
 - Open: accounts created by a Stripe checkout have no website, so they still start empty.
   New strings are marked `copy: pending bg-copy`.
 

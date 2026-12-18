@@ -32,6 +32,7 @@ const { requireAuth, assertClientAccess, parseClientId, checkCollectionLimits } 
 const { enqueueClientCollection, triggerWorker, COUNTRY_NAMES } = require('./_enqueue')
 const { fetchHomepageSignalAbortable, generateClientPrompts, sanitizeRecoveredBrandName } = require('./_prospect_prompts')
 const { validatePrompts, deriveBrand } = require('./_explee_rules')
+const { languageOf } = require('./_prompt_language')
 const { isPlausibleDomain, normalizeDomain } = require('./_prospect_guard')
 const { safeFetch } = require('./_logo_detect')
 
@@ -55,8 +56,8 @@ const PLATFORM_HOSTS = [
 const BUILDER_HOSTS = new Set(['wordpress.com', 'blogspot.com', 'wixsite.com', 'medium.com', 'substack.com', 'carrd.co', 'notion.site', 'webflow.io', 'myshopify.com'])
 const isPlatformHost = (d) => BUILDER_HOSTS.has(d) || PLATFORM_HOSTS.some((h) => d === h || d.endsWith(`.${h}`))
 
-// The country of a site on a national domain, so its questions are written in
-// the language its buyers use. Two-letter endings sold as generic names
+// The country of a site on a national domain, so its questions are about buyers
+// there (_prompt_language.js picks the language). Two-letter endings sold as generic names
 // (.io, .ai, .co) are not in this list.
 const GENERIC_CC = new Set(['io', 'ai', 'co', 'me', 'tv', 'ly', 'gg', 'fm', 'so', 'to', 'sh', 'ws', 'cc', 'am', 'ag', 'gl', 'is'])
 function countryOf(domain) {
@@ -128,7 +129,7 @@ async function choosePrompts({ db, client, domain, deps }) {
   const homepage = await within(deps.readHomepage(domain, HOMEPAGE_MS), Math.min(HOMEPAGE_MS, left()))
   const ms = Math.min(12000, left())
   const gen = ms > 2000
-    ? await deps.writePrompts(domain, { count: FIRST_RUN_PROMPTS, countryName: countryOf(domain), companyName: client.name, homepage, timeoutMs: ms })
+    ? await deps.writePrompts(domain, { count: FIRST_RUN_PROMPTS, countryName: countryOf(domain), language: languageOf(domain), companyName: client.name, homepage, timeoutMs: ms })
     : { error: 'no_time' }
   const llmName = (gen && gen.brandName) || audit.brandName || null
   const site = homepage && homepage.ogSiteName
