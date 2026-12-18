@@ -88,7 +88,8 @@ This is not every ruling: search the log for your topic first.
 - Google AI page (Search Console): live, its 500 error fixed in `b3592d3`. Only client 2 is connected. Open: the
   gsc-sync watch row, and `29f0946`, not on origin.
 - Roadmap: item 1 (a new account gets its first score by itself) live and proven on a real signup 18 Dec.
-  The rest, wallet included, is parked until the weekly reset and his go.
+  Item 2, the wallet: step A (charging) is live and dark, no wallet open. Before opening one, read its entry in the state log.
+  Step B waits on the accountant, the lawyer and a Google pool guard. Items 3 and 5 to 10 wait for his go.
 - Waiting on CST-GSC: rolling out tickets 03, 13, 15 and 17; ticket 20; new city or industry pages (`scripts/batch-gate.json`).
 - Ticket 21 (cache headers) not before 22 Dec. Comparison pages need a re-check by mid January.
 - Founder decisions open: b, c, d, i, k, r, the industry pages, and re-running the July city data.
