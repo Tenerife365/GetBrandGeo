@@ -28,8 +28,10 @@ import KpiCard, { type KpiDelta } from '../components/overview/KpiCard'
 import EngineFilter from '../components/overview/EngineFilter'
 import RunLiveCheck, { RunBlockNotice } from '../components/overview/RunLiveCheck'
 import EngineMatrix from '../components/overview/EngineMatrix'
+import FirstRunHero from '../components/overview/FirstRunHero'
 import LatestAnswers from '../components/overview/LatestAnswers'
 import InspectorDrawer, { type DrawerTarget } from '../components/overview/InspectorDrawer'
+import { useFirstRun } from '../lib/useFirstRun'
 import { useLocations } from '../lib/locationsContext'
 import { locationScopeLine } from '../lib/locations'
 
@@ -63,7 +65,7 @@ interface TopRec {
 }
 
 export default function Dashboard() {
-  const { activeClientId, activeClient, activeEngines } = useClient()
+  const { activeClientId, activeClient, activeEngines, isRealAdmin } = useClient()
   // clientContext rebuilds this array on every render, so memo deps use a
   // stable string key instead of the array identity.
   const activeEnginesKey = activeEngines.join(',')
@@ -190,6 +192,14 @@ export default function Dashboard() {
     : undefined
   const checkedCount = view?.mention.checked ?? 0
 
+  // A new account gets its first questions and first check without a click.
+  const firstRun = useFirstRun({
+    clientId: activeClientId,
+    wanted: !isDemoMode && !isRealAdmin && !!snapshot && snapshot.allRows.length === 0,
+    hasPrompts: (snapshot?.prompts.length ?? 0) > 0,
+    refresh: () => reload({ quiet: true }),
+  })
+
   const promptText = useCallback(
     (id: number) => snapshot?.prompts.find(p => p.id === id)?.text ?? null,
     [snapshot],
@@ -263,7 +273,7 @@ export default function Dashboard() {
         actions={
           <div className="flex flex-col sm:flex-row sm:items-start gap-2">
             {refreshButton}
-            <RunLiveCheck onRun={runLiveCheck} disabled={activeEngines.length === 0} />
+            <RunLiveCheck onRun={runLiveCheck} disabled={activeEngines.length === 0 || firstRun === 'asking' || firstRun === 'preparing'} />
           </div>
         }
       />
@@ -279,7 +289,16 @@ export default function Dashboard() {
 
         {/* Zero-data first run: never render a zero as though it were a
             measurement. No score, no label, no 0%. */}
-        {!view.hasAnyMeasurement && (
+        {!view.hasAnyMeasurement && firstRun === 'asking' && <HeroAnswer loading answer="" />}
+        {!view.hasAnyMeasurement && (firstRun === 'preparing' || firstRun === 'checking') && (
+          <FirstRunHero
+            phase={firstRun}
+            engines={joinEngineNames(activeEngines)}
+            site={activeClient?.brand_website || null}
+            prompts={snapshot.allActivePrompts}
+          />
+        )}
+        {!view.hasAnyMeasurement && (firstRun === 'idle' || firstRun === 'done') && (
           <div className="reveal" style={rv(0)}>
           <HeroAnswer
             empty={{
@@ -295,6 +314,14 @@ export default function Dashboard() {
             answer=""
           />
           </div>
+        )}
+
+        {view.hasAnyMeasurement && firstRun === 'done' && (
+          <p className="m-0 text-body text-ink-2">
+            {/* copy: pending bg-copy */}
+            We picked these questions from your website.{' '}
+            <Link to="/prompts" className="text-accent-ink underline underline-offset-2">Change them any time</Link>
+          </p>
         )}
 
         {view.hasAnyMeasurement && scoreData && (

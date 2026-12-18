@@ -89,6 +89,9 @@ interface CollectionCtx {
   // client-change effect, never from inside a request path.
   clearBlockReason: () => void
   runCollection:    (clientId: number, force?: boolean, markets?: MarketSelection[], activeEngines?: EngineId[]) => Promise<RunCollectionResult>
+  // Watches a run another function already queued (first-run.js), with the same
+  // progress, reload signal and end-of-run outcome as a run started here.
+  followRun:        (clientId: number, runId: number, total: number) => Promise<void>
   runSinglePrompt:  (clientId: number, promptId: number, promptText: string, markets?: MarketSelection[], activeEngines?: EngineId[]) => Promise<RunSinglePromptResult>
   stopCollection:   () => void
 }
@@ -101,6 +104,7 @@ const CollectionContext = createContext<CollectionCtx>({
   lastRunOutcome:  null,
   clearBlockReason: () => {},
   runCollection:   async () => ({ blocked: false }),
+  followRun:       async () => {},
   runSinglePrompt: async () => ({ ok: true, calls: [] }),
   stopCollection:  () => {},
 })
@@ -187,13 +191,12 @@ export function CollectionProvider({ children }: { children: React.ReactNode }) 
     setLastBlockReason(null)
   }, [])
 
-  const runCollection = useCallback(async (
+  // Starts a run, or with `existing` only watches one that is already queued.
+  const execute = useCallback(async (
     clientId: number,
-    force = false,
-    // Kept so existing callers still compile. Geography is no longer sent: the
-    // server resolves it from each prompt's location_id (one country per prompt).
-    _markets?: MarketSelection[],
-    activeEngines?: EngineId[],
+    force: boolean,
+    activeEngines: EngineId[] | undefined,
+    existing: { run_id: number; total_jobs: number } | null,
   ): Promise<RunCollectionResult> => {
     if (runningRef.current) {
       return { blocked: true, blockReason: { reason: 'already_running' } }
@@ -220,7 +223,7 @@ export function CollectionProvider({ children }: { children: React.ReactNode }) 
       if (token) headers['Authorization'] = `Bearer ${token}`
 
       // 1. Enqueue the run — the server creates collection_jobs and kicks the worker.
-      const res = await fetch('/.netlify/functions/enqueue-collection', {
+      const res = existing ? null : await fetch('/.netlify/functions/enqueue-collection', {
         method: 'POST',
         headers,
         body: JSON.stringify({
@@ -229,7 +232,7 @@ export function CollectionProvider({ children }: { children: React.ReactNode }) 
           active_engines: activeEngines,
         }),
       }).catch(() => null)
-      const resp = res ? await res.json().catch(() => null) : null
+      const resp = existing ?? (res ? await res.json().catch(() => null) : null)
 
       // Nothing to collect (all done this month), blocked by cooldown or
       // budget, or the request itself never got a usable answer (network
@@ -237,7 +240,7 @@ export function CollectionProvider({ children }: { children: React.ReactNode }) 
       // way there is no run to watch. The reason goes into state, not just
       // the console, so the caller (AIVisibility) can actually show it.
       // Cleared below the moment a real run starts.
-      if (!res || !res.ok || !resp || resp.skipped || !resp.run_id) {
+      if ((!existing && (!res || !res.ok)) || !resp || resp.skipped || !resp.run_id) {
         const blockReason: CollectionBlockReason = {
           reason:          resp?.reason ?? 'request_failed',
           message:         resp?.error ?? resp?.message ?? undefined,
@@ -325,6 +328,19 @@ export function CollectionProvider({ children }: { children: React.ReactNode }) 
       bumpNow()   // run over (completed, stopped, failed or refused): flush now, drop any trailing bump
     }
   }, [bumpNow, bumpThrottled])
+
+  const runCollection = useCallback((
+    clientId: number,
+    force = false,
+    // Kept so existing callers still compile. Geography is no longer sent: the
+    // server resolves it from each prompt's location_id (one country per prompt).
+    _markets?: MarketSelection[],
+    activeEngines?: EngineId[],
+  ) => execute(clientId, force, activeEngines, null), [execute])
+
+  const followRun = useCallback(async (clientId: number, runId: number, total: number) => {
+    await execute(clientId, false, undefined, { run_id: runId, total_jobs: total })
+  }, [execute])
 
   // Manual "Refresh this prompt" — unchanged: hits the 3 HTTP endpoints directly
   // for an immediate single-prompt re-collect (force). These endpoints are thin
@@ -449,7 +465,7 @@ export function CollectionProvider({ children }: { children: React.ReactNode }) 
   }, [])
 
   return (
-    <CollectionContext.Provider value={{ collecting, progress, lastCompletedAt, lastBlockReason, lastRunOutcome, clearBlockReason, runCollection, runSinglePrompt, stopCollection }}>
+    <CollectionContext.Provider value={{ collecting, progress, lastCompletedAt, lastBlockReason, lastRunOutcome, clearBlockReason, runCollection, followRun, runSinglePrompt, stopCollection }}>
       {children}
     </CollectionContext.Provider>
   )

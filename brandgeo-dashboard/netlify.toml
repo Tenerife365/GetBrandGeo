@@ -293,6 +293,11 @@
 [functions."enqueue-collection"]
   timeout = 15
 
+# First prompts and first collection for a new account (first-run.js): reads the
+# homepage, one gpt-4o-mini call, then the queue. Its own work budget is 18 s.
+[functions."first-run"]
+  timeout = 26
+
 # collection-worker-background is a Netlify Background Function (the `-background`
 # filename suffix gives it up to 15 minutes automatically) — like
 # run-full-audit-background, it does NOT take a `timeout` setting.
