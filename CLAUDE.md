@@ -57,7 +57,9 @@ the code and the newest state-log entry win.
 - No mock data in production paths. No `as any`. Shared types go in `src/types/index.ts`.
 - Tailwind only, violet as the brand color, never teal.
 - The plan ladder's source of truth is `src/lib/planConfig.ts`. `_cost.js` enforces entitlement and
-  budget, `_plans.js` is a mirror: change all three together. The order of `PLAN_ORDER` drives every feature gate.
+  budget, `_plans.js` is a mirror: the three must match. The order of `PLAN_ORDER` drives every feature gate.
+- **Do not touch without his own word:** `PLAN_ORDER`, `_plans.js`, `_cost.js`, `stripe-webhook.js`, `accept-terms.js`,
+  `_terms_gate.js`, `expire-plan-grants.js`, `_affiliate_stripe.js`.
 - Nothing deletes `ai_results` on a refresh since 2026-12-15 (`7085121`). History keeps the newest
   answer per prompt, engine and UTC day. Older text that says force refresh deletes rows is wrong.
 
@@ -73,14 +75,20 @@ the code and the newest state-log entry win.
 | The homepage hero shows real, anonymised client data: never call it a sample, never name the client | 2026-08-07 |
 | `index.html` keeps `id="free-audit"`; 90 plus pages link to it | 2026-08-02 |
 | Articles come from the generator scripts, never from a hand-copied page (consent bug) | 2026-08-02 |
-| Cold email never goes out from `getbrandgeo.com` | 2026-07-31 (S8) |
+| Cold email from `getbrandgeo.com` was allowed on 2026-08-14 and used on 2026-08-16. Which domain sends at volume is still open: ask him first | 2026-08-16 |
+| Viewer copy for a paused engine never names credits, quota, billing or errors | 2026-11-30 |
 | Stripe CLI defaults to test mode; `--live` on every live command | 2026-08-02 |
 
 This is not every ruling: search the log for your topic first.
 
-## Open now (from the 2026-12-15 entry)
+## Open now (2026-12-18)
 
-- Owed: one single-cell refresh on a client 2 prompt, then confirm its rows grew past 271.
+- Owed: one manual single-cell refresh on a client 2 prompt, then confirm no old row is gone. On 18 Dec it had
+  346 rows with all 271 old ones kept, but only a scheduled run had happened.
+- Google AI page (Search Console): live, its 500 error fixed in `b3592d3`. Only client 2 is connected. Open: the
+  gsc-sync watch row, and `29f0946`, not on origin.
+- Roadmap: item 1 (a new account gets its first score by itself) pushed 18 Dec; owed: one real signup watched end to end.
+  The rest, wallet included, is parked until the weekly reset and his go.
 - Waiting on CST-GSC: rolling out tickets 03, 13, 15 and 17; ticket 20; new city or industry pages (`scripts/batch-gate.json`).
 - Ticket 21 (cache headers) not before 22 Dec. Comparison pages need a re-check by mid January.
 - Founder decisions open: b, c, d, i, k, r, the industry pages, and re-running the July city data.

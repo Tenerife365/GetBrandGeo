@@ -2,6 +2,30 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-18: a new account gets its first questions and first score by itself (roadmap item 1); Google AI page fix (b3592d3)
+
+Pushed on Constantin's own "Yes", typed in BG-Master, after the migration was applied and read back.
+
+**First run.** `provision-account.js` creates a client with no prompts, so a new customer landed on an
+empty Overview. Now the Overview asks `first-run.js` once; it saves 5 buyer questions and queues the first collection.
+- Questions: the free check's own for that domain first (`prospect_audits.generated_prompts`), then written
+  from the homepage. All pass `validatePrompts`. Fewer than 3 usable ones saves nothing.
+- Never for: admins, research workspaces, accounts with their own prompts or any earlier run, no website,
+  or a profile or mail host as the website.
+- Spend: one claim per client in `clients.first_run_at` (`db/supabase-client-first-run-2026-12-18.sql`), a retry
+  at most every 10 minutes, `checkCollectionLimits` first. About EUR 0.16 for a free account by our own rates.
+- The run is recorded as `scheduled` on purpose, so it does not use the customer's monthly manual check.
+- Saved prompts carry the claim's exact time in `created_at`. A retry may queue only those, never a customer's own.
+- A name is added to `brand_aliases` only when it spells the domain, or when the site itself declares it.
+- `collectionContext.followRun` watches a run the server queued. The hero has no edit link during a run, because
+  each queued job holds its own copy of the question.
+- Review: `docs/qa/first-run-auto-seed-review-2026-12-18.md`. The fixes for R1 to R5 were tested, not re-reviewed.
+- Open: no real signup watched yet. Accounts created by a Stripe checkout have no website, so they still start empty.
+  New strings are marked `copy: pending bg-copy`.
+
+**Google AI page, `b3592d3`.** `gsc-report.js` selected `clients.brand_name`, which does not exist, so the page
+answered 500 for every client. Now `name`. The fake database in the tests refuses columns production lacks.
+
 <!-- moved verbatim from CLAUDE.md (dec84e5) on 2026-12-18; nothing below this line was edited -->
 ## CURRENT STATE (newest entry 2026-12-15)
 
