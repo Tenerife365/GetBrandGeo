@@ -305,7 +305,7 @@ Covering the tools he listed (about EUR 305) takes about 1,300 checks. Covering 
   topped-up account as paying.
 - A guest of an agency can read `charged_cents` of a run. Accepted: it is the public price times the number of checks.
 
-## Step B as built (2026-12-18, not live)
+## Step B as built (2026-12-18, live but closed)
 
 - Database: `db/supabase-wallet-topup-2026-12-18.sql`. Table `wallet_topups`, one row per paid session, and `wallet_credit_topup`,
   `wallet_refund_topup`, `wallet_dispute`, `wallet_fallback_plan`. It also extends `wallet_apply_plan` (a brand that tops up moves from
