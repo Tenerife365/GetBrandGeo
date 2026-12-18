@@ -34,7 +34,7 @@ const { requireAuth, assertClientAccess } = require('./_auth');
 // Essentials is EUR 99). The "landing page" part is delivered by _seo_crawl.js,
 // which now seeds the crawl queue with the homepage; a bare cap of 1 would
 // otherwise audit whatever the client's sitemap lists first.
-const CRAWL_PAGE_CAP = { free: 0, radar: 1, essentials: 1, growth: 10, growth_pro: 30, managed: 100, pro: 100, enterprise: 500 };
+const CRAWL_PAGE_CAP = { free: 0, radar: 1, essentials: 1, growth: 10, growth_pro: 30, wallet_trial: 0, wallet: 10, managed: 100, pro: 100, enterprise: 500 };
 // One crawl/audit cycle per week per client (the "max 1 audit / week" cap).
 const CRAWL_COOLDOWN_DAYS = 7;
 

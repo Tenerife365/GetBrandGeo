@@ -27,6 +27,7 @@
  * The client's website is customer input. It is read through safeFetch, which
  * refuses private addresses on every redirect hop.
  */
+const { randomUUID } = require('crypto')
 const { createClient } = require('@supabase/supabase-js')
 const { requireAuth, assertClientAccess, parseClientId, checkCollectionLimits } = require('./_auth')
 const { enqueueClientCollection, triggerWorker, COUNTRY_NAMES } = require('./_enqueue')
@@ -144,6 +145,11 @@ async function choosePrompts({ db, client, domain, deps }) {
   }
 }
 
+/** An account on free credit spends it on the two engines most buyers use. */
+const WALLET_FIRST_ENGINES = ['chatgpt', 'gemini']
+const walletRun = (client) => (client.plan === 'wallet_trial'
+  ? { wallet: { requestKey: randomUUID(), expectedCents: null }, activeEngines: WALLET_FIRST_ENGINES } : {})
+
 /** The promise's value, or null when it fails or outlives ms. */
 async function within(promise, ms) {
   let timer
@@ -177,9 +183,10 @@ async function run(event, deps) {
   const unavailable = (why) => { console.warn(`[first-run] client=${clientId} unavailable: ${why}`); return reply(200, { status: 'unavailable' }) }
 
   const { data: client, error: cErr } = await db.from('clients')
-    .select('id, name, category, brand_website, brand_aliases, first_run_at').eq('id', clientId).maybeSingle()
+    .select('id, name, plan, category, brand_website, brand_aliases, first_run_at').eq('id', clientId).maybeSingle()
   if (cErr) return unavailable('client read failed')
-  if (!client || client.category === 'research') return reply(200, { status: 'not_eligible' })
+  // A topped-up wallet is paid money: never spent without a confirm.
+  if (!client || client.category === 'research' || client.plan === 'wallet') return reply(200, { status: 'not_eligible' })
 
   const last = await latestRun(db, clientId)
   if (last.error) return unavailable('run read failed')
@@ -257,7 +264,7 @@ async function run(event, deps) {
     }
   }
 
-  const queued = await deps.enqueue(db, { clientId, force: false, trigger: 'scheduled', createdBy: auth.user.id })
+  const queued = await deps.enqueue(db, { clientId, force: false, trigger: 'scheduled', createdBy: auth.user.id, ...walletRun(client) })
   if (queued.skipped) {
     // The claim must keep matching the saved questions, or no retry would know
     // them. Queueing again costs nothing, so a retry may come at the next visit.

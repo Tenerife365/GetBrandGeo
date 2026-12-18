@@ -27,12 +27,19 @@ const { activeEnginesFor } = require('./_cost');
 // Free (see planUnlocks below). That is the defect class this file has already
 // shipped once, so verify against planConfig.ts rather than assuming.
 // `radar` inserted at position 1, 2026-07-31 (ruling decision 1).
-const PLAN_ORDER = ['free', 'radar', 'essentials', 'growth', 'growth_pro', 'managed', 'pro', 'enterprise'];
+// The wallet (docs/arch/wallet.md): pay per check, no plan price. 'wallet_trial' is an
+// account that has never topped up, 'wallet' one that has. Their places in the order
+// decide the gates: after free and before radar (paid features closed), after
+// growth_pro and before managed (open). wallet_apply_plan() in the database sets them.
+const PLAN_ORDER = ['free', 'wallet_trial', 'radar', 'essentials', 'growth', 'growth_pro', 'wallet', 'managed', 'pro', 'enterprise'];
+const WALLET_PLANS = ['wallet_trial', 'wallet'];
+const isWalletPlan = (p) => WALLET_PLANS.includes(p);
 
 // Mirror of planConfig.ts PLAN_LABELS.
 const PLAN_LABELS = {
   free: 'Free', radar: 'Radar', essentials: 'Essentials', growth: 'Growth',
   growth_pro: 'Growth PRO', managed: 'Managed', pro: 'Pro', enterprise: 'Enterprise',
+  wallet_trial: 'Pay as you go', wallet: 'Pay as you go',
 };
 
 // Engine id -> human label, for the congrats email + banner. Display only; the
@@ -95,6 +102,9 @@ const PLAN_BLURB = {
   managed:    'A done-for-you service across all seven live AI engines, with our team running your visibility and acting on the findings.',
   pro:        'Everything in Managed at higher volume, more markets, and priority support, with the next wave of engines unlocking automatically.',
   enterprise: 'Custom scale, dedicated support, and bespoke reporting for large brands and agencies.',
+  // copy: pending bg-copy
+  wallet_trial: 'Five live AI engines, paid per check from your balance.',
+  wallet: 'All seven live AI engines and every feature, paid per check from your balance.',
 };
 
 function isValidPlan(p) {
@@ -134,6 +144,7 @@ function planUnlocks(plan) {
 
 module.exports = {
   PLAN_ORDER, PLAN_LABELS, ENGINE_LABELS, PLAN_BLURB,
+  WALLET_PLANS, isWalletPlan,
   isValidPlan, planRank, planUnlocks,
   MCP_MIN_PLAN, mcpAllowedFor,
 };

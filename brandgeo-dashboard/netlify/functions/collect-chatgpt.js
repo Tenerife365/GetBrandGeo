@@ -38,6 +38,7 @@ const { requireAuth, checkCollectionLimits, assertClientAccess } = require('./_a
 const { collectEngines } = require('./_collect')
 const { withObservability, captureException } = require('./_observability')
 const { activeEnginesFor } = require('./_cost')
+const { isWalletPlan } = require('./_plans')
 const { loadLocationRow, resolveLocation, fallbackGeo } = require('./_locations')
 
 const ENGINE = 'chatgpt'
@@ -216,6 +217,10 @@ exports.handler = withObservability('collect-chatgpt', async (event) => {
   }
   if (!clientRow) {
     return { statusCode: 404, headers: auth.headers, body: JSON.stringify({ error: 'Client not found' }) }
+  }
+  // A wallet brand is charged by the queue only. An answer written here would be free.
+  if (isWalletPlan(clientRow.plan) && auth.profile.role !== 'admin') {
+    return { statusCode: 409, headers: auth.headers, body: JSON.stringify({ error: 'Run this check from your balance', llm: ENGINE, reason: 'wallet_use_queue', ...forceFlag }) }
   }
   if (!engineAllowed(clientRow.plan, clientRow.engines_enabled)) {
     console.log(`[ChatGPT/${invId}] client_id:${client_id} plan:${clientRow.plan} does not include chatgpt, refused`)

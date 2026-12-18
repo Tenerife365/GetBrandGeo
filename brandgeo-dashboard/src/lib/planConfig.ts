@@ -43,7 +43,7 @@ export type EngineId =
 // when written, stale since 2026-07-31: that gate is now 'radar' by ruling, so
 // AI SEO is the one feature Radar's index deliberately does NOT exclude. The
 // point about the index still stands for every other gate.
-export type Plan = 'free' | 'radar' | 'essentials' | 'growth' | 'growth_pro' | 'managed' | 'pro' | 'enterprise'
+export type Plan = 'free' | 'wallet_trial' | 'radar' | 'essentials' | 'growth' | 'growth_pro' | 'wallet' | 'managed' | 'pro' | 'enterprise'
 
 export type EngineState = 'active' | 'coming_soon' | 'locked'
 
@@ -95,6 +95,9 @@ export const PLAN_ENGINES: Record<Plan, EngineId[]> = {
   // people. Measuring only one of them would miss the surface most customers
   // are actually seen (or not seen) on. Mirror in _cost.js PLAN_LIVE_ENGINES.
   growth_pro: ['chatgpt', 'gemini', 'claude', 'perplexity', 'google_ai', 'grok', 'ai_overview'],
+  // No Google engine before the first top-up: they draw on a small shared SerpApi pool.
+  wallet_trial: ['chatgpt', 'gemini', 'claude', 'perplexity', 'grok'],
+  wallet:     ['chatgpt', 'gemini', 'claude', 'perplexity', 'google_ai', 'grok', 'ai_overview'],
   managed:    ['chatgpt', 'gemini', 'claude', 'perplexity', 'google_ai', 'grok', 'ai_overview'],
   pro:        ['chatgpt', 'gemini', 'claude', 'perplexity', 'google_ai', 'grok', 'ai_overview', 'copilot', 'deepseek'],
   enterprise: ['chatgpt', 'gemini', 'claude', 'perplexity', 'google_ai', 'grok', 'ai_overview', 'copilot', 'deepseek'],
@@ -387,6 +390,9 @@ export const PLAN_MONTHLY_API_BUDGET_EUR: Record<Plan, number> = {
   essentials:  14.85,   // 15% of €99
   growth:      44.85,   // 15% of €299
   growth_pro:  67.35,   // 15% of €449
+  // Not enforced here: the wallet's own cost ceiling is in wallet_enqueue_run().
+  wallet_trial: 3.00,
+  wallet:     225.00,
   managed:    225.00,   // 15% of €1,500 floor
   pro:        225.00,   // legacy (treated as Managed)
   enterprise: 1500.00,  // 15% of the €10,000 pricing floor
@@ -396,7 +402,18 @@ export const PLAN_MONTHLY_API_BUDGET_EUR: Record<Plan, number> = {
 // is the definition of "higher plan", not a display list. Mirror in _plans.js,
 // which is the copy that decides whether a plan change is announced to the
 // customer as an upgrade or a downgrade.
-export const PLAN_ORDER: Plan[] = ['free', 'radar', 'essentials', 'growth', 'growth_pro', 'managed', 'pro', 'enterprise']
+// The wallet (docs/arch/wallet.md): pay per check, no plan price. 'wallet_trial' is an
+// account that has never topped up, 'wallet' one that has. Their places in the order
+// decide the gates: after free and before radar (paid features closed), after
+// growth_pro and before managed (open). wallet_apply_plan() in the database sets them.
+export const PLAN_ORDER: Plan[] = ['free', 'wallet_trial', 'radar', 'essentials', 'growth', 'growth_pro', 'wallet', 'managed', 'pro', 'enterprise']
+
+export const WALLET_PLANS: ReadonlyArray<Plan> = ['wallet_trial', 'wallet']
+export function isWalletPlan(plan: string | null | undefined): boolean {
+  return WALLET_PLANS.includes(plan as Plan)
+}
+/** What an admin may hand out. A wallet plan needs a wallet, so only the database sets it. */
+export const ASSIGNABLE_PLANS: Plan[] = PLAN_ORDER.filter(p => !isWalletPlan(p))
 
 export const PLAN_LABELS: Record<Plan, string> = {
   free:       'Free',
@@ -404,6 +421,8 @@ export const PLAN_LABELS: Record<Plan, string> = {
   essentials: 'Essentials',
   growth:     'Growth',
   growth_pro: 'Growth PRO',
+  wallet_trial: 'Pay as you go',
+  wallet:     'Pay as you go',
   managed:    'Managed',
   pro:        'Pro',
   enterprise: 'Enterprise',
@@ -560,7 +579,7 @@ export const FEATURE_META: Record<FeatureId, { label: string; blurb: string }> =
  *  at 5 prompts instead of 7. Migration: db/supabase-plan-caps-2026-07-31-migration.sql.
  */
 export const PLAN_PROMPTS: Record<Plan, number> = {
-  free: 5, radar: 7, essentials: 18, growth: 35, growth_pro: 56,
+  free: 5, wallet_trial: 10, radar: 7, essentials: 18, growth: 35, growth_pro: 56, wallet: 200,
   managed: 200, pro: 200, enterprise: 100000,
 }
 
@@ -568,7 +587,7 @@ export const PLAN_PROMPTS: Record<Plan, number> = {
  *  only: netlify/functions/_locations.js decides, and tests/locations_view.test.js
  *  fails when the two disagree. An unknown plan gets 1, as on the server. */
 export const PLAN_LOCATION_LIMIT: Record<Plan, number> = {
-  free: 1, radar: 3, essentials: 5, growth: 5, growth_pro: 8,
+  free: 1, wallet_trial: 1, radar: 3, essentials: 5, growth: 5, growth_pro: 8, wallet: 8,
   managed: 25, pro: 25, enterprise: 100,
 }
 
@@ -593,7 +612,7 @@ export function locationLimitFor(plan: string | null | undefined): number {
 // by 45% permanently and no Essentials number could fix it. Weekly puts Radar at
 // 7.17 per site, safely under. Ruling decision 1.
 export const PLAN_COLLECTION_COOLDOWN_HOURS: Record<Plan, number> = {
-  free: 720, radar: 168, essentials: 168, growth: 168, growth_pro: 168,
+  free: 720, wallet_trial: 0, radar: 168, essentials: 168, growth: 168, growth_pro: 168, wallet: 0,
   managed: 168, pro: 168, enterprise: 0,
 }
 
@@ -702,6 +721,8 @@ export const PLAN_REFRESH_CADENCE: Record<Plan, RefreshCadence> = {
   essentials: 'weekly',
   growth: 'weekly',
   growth_pro: 'weekly',
+  wallet_trial: 'manual',   // nobody is charged for a run they did not ask for
+  wallet: 'manual',
   managed: 'weekly',
   pro: 'weekly',
   enterprise: 'weekly',
@@ -769,7 +790,7 @@ export function refreshCadenceFor(plan: string, category?: string | null): Refre
 // the client's sitemap", which is not the landing page and is not stable
 // between runs. Do not raise or lower this without re-reading that seed.
 export const PLAN_SEO_PAGE_CAP: Record<Plan, number> = {
-  free: 0, radar: 1, essentials: 1, growth: 10, growth_pro: 30,
+  free: 0, wallet_trial: 0, radar: 1, essentials: 1, growth: 10, growth_pro: 30, wallet: 10,
   managed: 100, pro: 100, enterprise: 500,
 }
 
@@ -779,25 +800,25 @@ export const PLAN_SEO_PAGE_CAP: Record<Plan, number> = {
 // the entitlement is decorative. seo-crawl.js enforces the weekly interval with
 // its own CRAWL_COOLDOWN_DAYS = 7, which agrees with 1 per week.
 export const PLAN_SEO_AUDITS_PER_WEEK: Record<Plan, number> = {
-  free: 0, radar: 1, essentials: 1, growth: 1, growth_pro: 1,
+  free: 0, wallet_trial: 0, radar: 1, essentials: 1, growth: 1, growth_pro: 1, wallet: 1,
   managed: 3, pro: 3, enterprise: 7,
 }
 
 /** AI SEO — max content drafts generated per month. */
 export const PLAN_SEO_DRAFTS_PER_MONTH: Record<Plan, number> = {
-  free: 0, radar: 0, essentials: 0, growth: 10, growth_pro: 30,
+  free: 0, wallet_trial: 0, radar: 0, essentials: 0, growth: 10, growth_pro: 30, wallet: 0,   // drafts are not sold from the wallet yet
   managed: 60, pro: 60, enterprise: 200,
 }
 
 /** AI Social — number of channels the client may connect/target (0 = locked). */
 export const PLAN_SOCIAL_CHANNEL_LIMIT: Record<Plan, number> = {
-  free: 0, radar: 0, essentials: 0, growth: 1, growth_pro: 3,
+  free: 0, wallet_trial: 0, radar: 0, essentials: 0, growth: 1, growth_pro: 3, wallet: 0,
   managed: 13, pro: 13, enterprise: 13,
 }
 
 /** AI Social — max posts per channel per month (composer + scheduling). */
 export const PLAN_SOCIAL_POSTS_PER_CHANNEL_MONTH: Record<Plan, number> = {
-  free: 0, radar: 0, essentials: 0, growth: 12, growth_pro: 30,
+  free: 0, wallet_trial: 0, radar: 0, essentials: 0, growth: 12, growth_pro: 30, wallet: 0,
   managed: 100, pro: 100, enterprise: 100,
 }
 

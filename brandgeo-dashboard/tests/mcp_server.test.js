@@ -593,7 +593,7 @@ async function main() {
     assert.strictEqual(plans.mcpAllowedFor(p), pc.hasFeature(p, 'mcp_access'), `disagree on ${p}`)
   }
   assert.strictEqual(pc.featureUnlockPlan('mcp_access'), plans.MCP_MIN_PLAN)
-  assert.deepStrictEqual(pc.PLAN_ORDER.filter((p) => plans.mcpAllowedFor(p)), ['radar', 'essentials', 'growth', 'growth_pro', 'managed', 'pro', 'enterprise'])
+  assert.deepStrictEqual(pc.PLAN_ORDER.filter((p) => plans.mcpAllowedFor(p)), ['radar', 'essentials', 'growth', 'growth_pro', 'wallet', 'managed', 'pro', 'enterprise'])
   ok('mcpAllowedFor(p) === hasFeature(p, "mcp_access") for all eight plans and an unknown string; PLAN_ORDER arrays equal; unlock plan radar')
 
   section('15. legacy signal pin (protocol version 2026-07-28, packet 028)')

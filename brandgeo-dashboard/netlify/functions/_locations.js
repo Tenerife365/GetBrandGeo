@@ -31,6 +31,8 @@ const PLAN_LOCATION_LIMIT = Object.freeze({
   essentials: 5,
   growth:     5,
   growth_pro: 8,
+  wallet_trial: 1,
+  wallet:     8,
   managed:    25,
   pro:        25,
   enterprise: 100,

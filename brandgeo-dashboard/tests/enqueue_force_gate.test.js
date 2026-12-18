@@ -15,9 +15,9 @@
  *
  * The handler is exercised end to end with _auth.js and _enqueue.js replaced
  * in require.cache BEFORE the handler is loaded, so nothing touches the
- * network: no Supabase read, no worker trigger, no engine call. The real
- * createClient is called with a placeholder URL, which builds a client object
- * and makes no request.
+ * network: no worker trigger, no engine call. createClient is replaced too: the
+ * handler's one read is the brand's plan, and here every brand is on Growth. The
+ * wallet path is tested against a real database in tests/db/wallet_flow.test.js.
  */
 const assert = require('assert')
 const path = require('path')
@@ -50,6 +50,11 @@ function installModule(file, exportsObj) {
   m.exports = exportsObj
   require.cache[p] = m
 }
+
+const sb = require.resolve('@supabase/supabase-js')
+require(sb)
+const planRow = { select: () => planRow, eq: () => planRow, maybeSingle: async () => ({ data: { plan: 'growth' }, error: null }) }
+require.cache[sb].exports = { createClient: () => ({ from: () => planRow }) }
 
 // Scripted identity per bearer token.
 const PROFILES = {

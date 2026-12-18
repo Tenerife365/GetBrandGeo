@@ -338,6 +338,8 @@ const CHATGPT_MODEL_BY_PLAN = {
   essentials: 'gpt-4o-mini',
   growth:     'gpt-5.5',
   growth_pro: 'gpt-5.5',
+  wallet_trial: 'gpt-5.5',
+  wallet:     'gpt-5.5',
   managed:    'gpt-5.5',
   pro:        'gpt-5.5',
   enterprise: 'gpt-5.5',

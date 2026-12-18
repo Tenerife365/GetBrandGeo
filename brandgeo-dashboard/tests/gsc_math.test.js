@@ -206,7 +206,7 @@ check('quadrants: collapsed variants mark impressions as an upper bound', () => 
 
 check('D1: Growth and up get the module', () => {
   assert.strictEqual(GSC_MIN_PLAN, 'growth')
-  for (const p of ['growth', 'growth_pro', 'managed', 'pro', 'enterprise']) assert.strictEqual(gscAllowedFor(p), true, p)
+  for (const p of ['growth', 'growth_pro', 'wallet', 'managed', 'pro', 'enterprise']) assert.strictEqual(gscAllowedFor(p), true, p)
   for (const p of ['free', 'radar', 'essentials', 'nonsense', null, 'toString']) assert.strictEqual(gscAllowedFor(p), false, String(p))
 })
 

@@ -13,7 +13,7 @@ import {
 } from 'lucide-react'
 import { supabase, isDemoMode } from '../lib/supabase'
 import { useClient, type Client } from '../lib/clientContext'
-import { PLAN_LABELS, PLAN_ORDER, featureUnlockPlan, type Plan, isInternalResearch, INTERNAL_RESEARCH_LABEL, INTERNAL_RESEARCH_PLAN_SOURCE, RESEARCH_CATEGORY } from '../lib/planConfig'
+import { PLAN_LABELS, ASSIGNABLE_PLANS, isWalletPlan, featureUnlockPlan, type Plan, isInternalResearch, INTERNAL_RESEARCH_LABEL, INTERNAL_RESEARCH_PLAN_SOURCE, RESEARCH_CATEGORY } from '../lib/planConfig'
 import { PageTitle } from '../components/Typography'
 import {
   buttonClasses, Card, SectionHeader, Badge, Button, IconButton, Combobox, MultiCombobox, SkeletonBlock,
@@ -958,7 +958,7 @@ export default function Account() {
             <label className="block">
               <span className="block text-[10px] uppercase tracking-wide text-slate-500 mb-1">Plan</span>
               <select value={planInput} onChange={e => setPlanInput(e.target.value as Plan)} className={inputCls}>
-                {PLAN_ORDER.map(p => <option key={p} value={p}>{PLAN_LABELS[p]}</option>)}
+                {(isWalletPlan(planInput) ? [planInput, ...ASSIGNABLE_PLANS] : ASSIGNABLE_PLANS).map(p => <option key={p} value={p}>{PLAN_LABELS[p]}</option>)}
               </select>
             </label>
             <label className="block">

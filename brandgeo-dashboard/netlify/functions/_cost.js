@@ -445,6 +445,9 @@ const PLAN_LIVE_ENGINES = {
   // searchers. A brand can be cited in one and absent from the other, and only
   // measuring them separately shows that. Growth and below are unchanged at 5.
   growth_pro: ['chatgpt', 'gemini', 'claude', 'perplexity', 'google_ai', 'grok', 'ai_overview'],
+  // No Google engine before the first top-up: they draw on a small shared SerpApi pool.
+  wallet_trial: ['chatgpt', 'gemini', 'claude', 'perplexity', 'grok'],
+  wallet:     ['chatgpt', 'gemini', 'claude', 'perplexity', 'google_ai', 'grok', 'ai_overview'],
   managed:    ['chatgpt', 'gemini', 'claude', 'perplexity', 'google_ai', 'grok', 'ai_overview'],
   pro:        ['chatgpt', 'gemini', 'claude', 'perplexity', 'google_ai', 'grok', 'ai_overview'],
   enterprise: ['chatgpt', 'gemini', 'claude', 'perplexity', 'google_ai', 'grok', 'ai_overview'],
@@ -543,6 +546,9 @@ const PLAN_MONTHLY_API_BUDGET_EUR = {
   essentials:  14.85,  // 15% of €99
   growth:      44.85,  // 15% of €299
   growth_pro:  67.35,  // 15% of €449
+  // Not enforced here: the wallet's own cost ceiling is in wallet_enqueue_run().
+  wallet_trial: 3.00,
+  wallet:     225.00,
   managed:    225.00,  // 15% of €1,500 floor
   pro:        225.00,  // legacy (treated as Managed)
   enterprise: 1500.00, // 15% of the €10,000 pricing floor
@@ -564,7 +570,7 @@ const PLAN_MONTHLY_API_BUDGET_EUR = {
 // its one website against Essentials' hard ceiling of 9.90 per site, so the
 // cheaper tier would out-deliver the dearer one per site permanently.
 const PLAN_COLLECTION_COOLDOWN_HOURS = {
-  free: 720, radar: 168, essentials: 168, growth: 168, growth_pro: 168,
+  free: 720, wallet_trial: 0, radar: 168, essentials: 168, growth: 168, growth_pro: 168, wallet: 0,
   managed: 168, pro: 168, enterprise: 0,
 }
 
@@ -609,6 +615,8 @@ const PLAN_REFRESH_CADENCE = {
   essentials: 'weekly',
   growth: 'weekly',
   growth_pro: 'weekly',
+  wallet_trial: 'manual',   // nobody is charged for a run they did not ask for
+  wallet: 'manual',
   managed: 'weekly',
   pro: 'weekly',
   enterprise: 'weekly',

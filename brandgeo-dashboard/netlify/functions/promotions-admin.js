@@ -36,6 +36,7 @@
 const { createClient } = require('@supabase/supabase-js')
 const { requireAuth } = require('./_auth')
 const { PLAN_LIVE_ENGINES } = require('./_cost')
+const { isWalletPlan } = require('./_plans')
 
 // Validate plans against _cost.js, NOT _plans.js. _cost.js is the current mirror
 // of planConfig.ts and is the copy that enforces entitlement; _plans.js has
@@ -43,7 +44,7 @@ const { PLAN_LIVE_ENGINES } = require('./_cost')
 // Validating against the drifted copy would reject a promo targeting the €449
 // tier -- the same defect as C1, one layer down. _auth.js:28 derives its plan
 // list from _cost.js for this reason.
-const VALID_PLANS = new Set(Object.keys(PLAN_LIVE_ENGINES))
+const VALID_PLANS = new Set(Object.keys(PLAN_LIVE_ENGINES).filter((p) => !isWalletPlan(p)))
 
 const CODE_RE = /^[A-Z0-9][A-Z0-9_-]{2,31}$/
 const MAX_LABEL = 120

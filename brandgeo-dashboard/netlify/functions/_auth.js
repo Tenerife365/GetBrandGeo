@@ -20,6 +20,7 @@
 
 const { createClient } = require('@supabase/supabase-js')
 const { PLAN_LIVE_ENGINE_COUNT, PLAN_MONTHLY_API_BUDGET_EUR } = require('./_cost')
+const { isWalletPlan } = require('./_plans')
 
 const ALLOWED_ORIGINS = [
   'https://app.getbrandgeo.com',
@@ -378,8 +379,10 @@ async function checkCollectionLimits(supabase, clientId, { platformSpent: suppli
   }
 
   // ── 2. Per-client monthly EUR budget ──
+  // Not for a wallet account: wallet_enqueue_run() checks its balance and its own
+  // cost ceiling. The hourly and platform ceilings still apply to it.
   const monthStart = monthStartIso()
-  const clientSum = await sumCostEur(supabase, { since: monthStart, clientId })
+  const clientSum = isWalletPlan(plan) ? { ok: true, sum: 0 } : await sumCostEur(supabase, { since: monthStart, clientId })
   if (!clientSum.ok) return budgetUnverifiable('client', clientId, clientSum)
 
   const clientSpent = clientSum.sum

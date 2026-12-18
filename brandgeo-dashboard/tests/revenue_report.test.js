@@ -816,7 +816,7 @@ section('12. plan ladder and opportunity value (contract §9)')
 
   // The ladder order must match planConfig.ts's PLAN_ORDER export.
   assert.deepStrictEqual(PLAN_LADDER.map((p) => p.plan),
-    ['free', 'radar', 'essentials', 'growth', 'growth_pro', 'managed', 'pro', 'enterprise'])
+    ['free', 'wallet_trial', 'radar', 'essentials', 'growth', 'growth_pro', 'wallet', 'managed', 'pro', 'enterprise'])
   ok('PLAN_LADDER order matches planConfig.ts PLAN_ORDER')
 }
 

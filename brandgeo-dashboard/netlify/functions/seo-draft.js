@@ -31,7 +31,7 @@ const TIMEOUT_MS = 22000;
 // free LLM drafts a month that the plan does not sell. radar is spelled out for
 // the same reason rather than left to the `?? 0` fallback below.
 const DRAFT_MONTHLY_CAP = {
-  free: 0, radar: 0, essentials: 0, growth: 10, growth_pro: 30, managed: 60, pro: 60, enterprise: 200,
+  free: 0, radar: 0, essentials: 0, growth: 10, growth_pro: 30, wallet_trial: 0, wallet: 0, managed: 60, pro: 60, enterprise: 200,
 };
 
 function monthStartIso() {
