@@ -16,7 +16,10 @@ import { useCollection } from './collectionContext'
 
 export type FirstRunPhase = 'idle' | 'asking' | 'preparing' | 'checking' | 'done'
 
-interface FirstRunReply { status?: string; run_id?: number; total_jobs?: number }
+/** Where the questions came from, when this visit saw them being chosen. */
+export type FirstRunPicked = 'site' | 'guess' | null
+
+interface FirstRunReply { status?: string; run_id?: number; total_jobs?: number; picked?: 'site' | 'guess' }
 
 const PREPARING_AFTER_MS = 1200   // a "no" comes back faster than this
 const ASK_AGAIN_MS = 4000
@@ -30,9 +33,9 @@ export function useFirstRun({ clientId, wanted, hasPrompts, refresh }: {
   hasPrompts: boolean
   /** Re-reads the page's data: once when the questions exist, once at the end. */
   refresh: () => Promise<unknown>
-}): FirstRunPhase {
+}): { phase: FirstRunPhase; picked: FirstRunPicked } {
   const { followRun } = useCollection()
-  const [state, setState] = useState<{ clientId: number; phase: FirstRunPhase }>({ clientId, phase: 'idle' })
+  const [state, setState] = useState<{ clientId: number | null; phase: FirstRunPhase; picked: FirstRunPicked }>({ clientId: null, phase: 'idle', picked: null })
   const askedFor = useRef<number | null>(null)
   const current = useRef(clientId)
   useEffect(() => { current.current = clientId }, [clientId])
@@ -43,7 +46,7 @@ export function useFirstRun({ clientId, wanted, hasPrompts, refresh }: {
 
   const ask = useCallback(async (id: number, quiet: boolean) => {
     const live = () => alive.current && current.current === id
-    const show = (phase: FirstRunPhase) => { if (live()) setState({ clientId: id, phase }) }
+    const show = (phase: FirstRunPhase, picked: FirstRunPicked = null) => { if (live()) setState({ clientId: id, phase, picked }) }
     // An account that already has prompts keeps its normal page until the
     // server says a run is in progress.
     if (!quiet) show('asking')
@@ -60,12 +63,13 @@ export function useFirstRun({ clientId, wanted, hasPrompts, refresh }: {
         if (reply?.status === 'in_progress') { await wait(ASK_AGAIN_MS); continue }
         if ((reply?.status === 'started' || reply?.status === 'running') && reply.run_id && live()) {
           clearTimeout(slow)
-          show('checking')
+          const picked = reply.picked ?? null
+          show('checking', picked)
           void reread.current()
           await followRun(id, reply.run_id, reply.total_jobs ?? 0)
           // The answers must be on screen before the hero steps aside.
           if (live()) await reread.current()
-          show('done')
+          show('done', picked)
           return
         }
         break
@@ -82,5 +86,7 @@ export function useFirstRun({ clientId, wanted, hasPrompts, refresh }: {
     void ask(clientId, hasPrompts)
   }, [wanted, clientId, hasPrompts, ask])
 
-  return state.clientId === clientId ? state.phase : 'idle'
+  if (state.clientId === clientId) return { phase: state.phase, picked: state.picked }
+  // Not asked yet: hold the skeleton, so the empty card does not flash first.
+  return { phase: wanted && !hasPrompts ? 'asking' : 'idle', picked: null }
 }

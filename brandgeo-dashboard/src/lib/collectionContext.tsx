@@ -91,6 +91,8 @@ interface CollectionCtx {
   runCollection:    (clientId: number, force?: boolean, markets?: MarketSelection[], activeEngines?: EngineId[]) => Promise<RunCollectionResult>
   // Watches a run another function already queued (first-run.js), with the same
   // progress, reload signal and end-of-run outcome as a run started here.
+  // Resolves when that run has ended: joins it when it is already watched, and
+  // waits its turn when a different run is.
   followRun:        (clientId: number, runId: number, total: number) => Promise<void>
   runSinglePrompt:  (clientId: number, promptId: number, promptText: string, markets?: MarketSelection[], activeEngines?: EngineId[]) => Promise<RunSinglePromptResult>
   stopCollection:   () => void
@@ -136,6 +138,8 @@ export function CollectionProvider({ children }: { children: React.ReactNode }) 
   const resolveRef = useRef<(() => void) | null>(null)
   // Track whether a collection is in flight (avoids stale closure on `collecting`)
   const runningRef = useRef(false)
+  // The run being watched and a promise for its end, so followRun can join it.
+  const watchRef = useRef<{ runId: number | null; ended: Promise<void> } | null>(null)
   const pollRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   // Incremented per run. A tick whose count query was in flight when Stop
   // landed can resolve after the next run has already reset the abort flag;
@@ -202,6 +206,9 @@ export function CollectionProvider({ children }: { children: React.ReactNode }) 
       return { blocked: true, blockReason: { reason: 'already_running' } }
     }
     runningRef.current = true
+    let markEnded = () => {}
+    const watch = { runId: existing?.run_id ?? null, ended: new Promise<void>(resolve => { markEnded = resolve }) }
+    watchRef.current = watch
     abortRef.current   = false
     const myRun = ++runSeqRef.current
     setCollecting(true)
@@ -257,6 +264,7 @@ export function CollectionProvider({ children }: { children: React.ReactNode }) 
 
       lastBumpAtRef.current = 0   // a new run's first change may bump at once
       const runId = resp.run_id as number
+      watch.runId = runId
       const total = (resp.total_jobs as number) ?? 0
       console.log(`[Collection] run ${runId} enqueued, ${total} jobs. Worker is running server-side; you can close this tab.`)
       setProgress({ done: 0, total, clientId, clientName })
@@ -326,6 +334,8 @@ export function CollectionProvider({ children }: { children: React.ReactNode }) 
       setCollecting(false)
       setProgress(null)
       bumpNow()   // run over (completed, stopped, failed or refused): flush now, drop any trailing bump
+      watchRef.current = null
+      markEnded()
     }
   }, [bumpNow, bumpThrottled])
 
@@ -339,6 +349,11 @@ export function CollectionProvider({ children }: { children: React.ReactNode }) 
   ) => execute(clientId, force, activeEngines, null), [execute])
 
   const followRun = useCallback(async (clientId: number, runId: number, total: number) => {
+    while (watchRef.current) {
+      const watched = watchRef.current
+      await watched.ended
+      if (watched.runId === runId) return
+    }
     await execute(clientId, false, undefined, { run_id: runId, total_jobs: total })
   }, [execute])
 

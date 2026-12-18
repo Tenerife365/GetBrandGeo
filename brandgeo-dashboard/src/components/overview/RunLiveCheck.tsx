@@ -9,10 +9,12 @@ import { describeBlock } from './blockCopy'
  * context has no per-engine progress, so none is shown.
  */
 export default function RunLiveCheck({
-  onRun, disabled,
+  onRun, disabled, hideProgress,
 }: {
   onRun: () => void
   disabled?: boolean
+  /** The first-run hero shows the same progress. */
+  hideProgress?: boolean
 }) {
   const { collecting, progress } = useCollection()
   const pct = progress && progress.total > 0 ? Math.min(100, Math.round((100 * progress.done) / progress.total)) : 0
@@ -29,7 +31,7 @@ export default function RunLiveCheck({
         {/* copy: pending bg-copy */}
         {collecting ? 'Checking' : 'Run live check'}
       </button>
-      {collecting && progress && (
+      {collecting && progress && !hideProgress && (
         <div className="w-full sm:w-64">
           <div
             role="progressbar"

@@ -42,7 +42,7 @@ installModule(path.join(FN, '_auth.js'), {
   checkCollectionLimits: async () => limits,
 })
 const firstRun = require(path.join(FN, 'first-run.js'))
-const { CLAIM_MS, RETRY_AFTER_MS, countryOf, isPlatformHost } = firstRun._test
+const { CLAIM_MS, RETRY_AFTER_MS, HOMEPAGE_MS, countryOf, isPlatformHost, ownNames } = firstRun._test
 
 const NOW = Date.parse('2026-12-18T10:00:00Z')
 const GOOD = [
@@ -77,7 +77,7 @@ function setup({ client = {}, now = NOW } = {}) {
     const r = await firstRun._run({ httpMethod: 'POST', headers: { who }, body: JSON.stringify(body) }, deps)
     return { code: r.statusCode, ...JSON.parse(r.body) }
   }
-  return { db, calls, state, ask }
+  return { db, calls, state, deps, ask }
 }
 
 async function main() {
@@ -92,7 +92,7 @@ async function main() {
 
   await check('a new account gets 5 questions and one queued run', async () => {
     const s = setup()
-    assert.deepStrictEqual(await s.ask(), { code: 200, status: 'started', run_id: 77, total_jobs: 5 })
+    assert.deepStrictEqual(await s.ask(), { code: 200, status: 'started', run_id: 77, total_jobs: 5, picked: 'site' })
     const ps = s.db.tables.prompts
     assert.deepStrictEqual(ps.map((p) => p.text), GOOD.slice(0, 5))
     assert.deepStrictEqual(ps.map((p) => p.position), [1, 2, 3, 4, 5])
@@ -155,7 +155,7 @@ async function main() {
     s.state.gen = { error: 'http_error' }
     assert.strictEqual((await s.ask()).status, 'unavailable')
     assert.strictEqual(s.db.tables.prompts.length, 0)
-    assert.strictEqual((await s.ask()).status, 'in_progress')
+    assert.strictEqual((await s.ask()).status, 'unavailable', 'nothing is in progress after a failure')
     s.state.now += CLAIM_MS
     assert.strictEqual((await s.ask()).status, 'unavailable')
     assert.strictEqual(s.calls.write.length, 1)
@@ -172,9 +172,32 @@ async function main() {
     assert.strictEqual(s.db.tables.prompts.length, 5)
     s.state.now += RETRY_AFTER_MS
     s.state.queue = { runId: 78, totalJobs: 5, skipped: false }
-    assert.strictEqual((await s.ask()).status, 'started')
+    const r = await s.ask()
+    assert.deepStrictEqual([r.status, r.picked], ['started', undefined])
     assert.strictEqual(s.db.tables.prompts.length, 5)
     assert.strictEqual(s.calls.write.length, 1)
+  })
+
+  await check('after a failed attempt, a prompt the customer adds is not run for them', async () => {
+    for (const later of [5 * 1000, 5 * 60 * 1000]) {
+      const s = setup()
+      s.state.gen = { error: 'http_error' }
+      await s.ask()
+      s.db.tables.prompts.push({ id: 9, client_id: 1, text: 'mine', is_active: true, created_at: new Date(NOW + CLAIM_MS + later).toISOString() })
+      s.state.now += 2 * RETRY_AFTER_MS
+      assert.strictEqual((await s.ask()).status, 'not_eligible')
+      assert.strictEqual(s.calls.enqueue.length, 0)
+    }
+  })
+
+  await check('a homepage that never answers is dropped in time and the questions are marked as a guess', async () => {
+    const s = setup()
+    s.deps.readHomepage = () => new Promise(() => {})
+    const t0 = Date.now()
+    const r = await s.ask()
+    assert.deepStrictEqual([r.status, r.picked], ['started', 'guess'])
+    assert.ok(Date.now() - t0 < HOMEPAGE_MS + 1500)
+    assert.strictEqual(s.calls.write[0].homepage, null)
   })
 
   await check('questions that name the brand are dropped; fewer than 3 left saves nothing', async () => {
@@ -193,6 +216,7 @@ async function main() {
     s.db.tables.prospect_audits.push({ id: 5, domain: 'northwindbooks.example.com', brand_name: null, generated_prompts: GOOD.map((text, id) => ({ id, text })) })
     assert.strictEqual((await s.ask()).status, 'started')
     assert.deepStrictEqual([s.calls.homepage, s.calls.write.length], [0, 0])
+    s.db.tables.prospect_audits = []
     assert.deepStrictEqual(s.db.tables.prompts.map((p) => p.text), GOOD.slice(0, 5))
     s = setup()
     s.db.tables.prospect_audits.push({ id: 5, domain: 'northwindbooks.example.com', brand_name: null, generated_prompts: [{ text: 'best companies like northwindbooks' }, { text: GOOD[5] }] })
@@ -200,13 +224,28 @@ async function main() {
     assert.deepStrictEqual(s.db.tables.prompts.map((p) => p.text), [GOOD[5], ...GOOD.slice(0, 4)])
   })
 
-  await check('the name the site uses is added to the aliases, none is removed', async () => {
-    const s = setup({ client: { name: 'Nwbooks', brand_website: 'nwbooks.example.com', brand_aliases: ['Nwbooks', 'nwbooks'] } })
+  await check('an older audit without questions does not hide a newer one that has them', async () => {
+    const s = setup()
+    s.db.tables.prospect_audits.push({ id: 4, domain: 'northwindbooks.example.com', brand_name: null, generated_prompts: null }, { id: 5, domain: 'northwindbooks.example.com', brand_name: null, generated_prompts: GOOD.map((text, id) => ({ id, text })) })
+    await s.ask()
+    assert.strictEqual(s.calls.write.length, 0)
+  })
+
+  await check('only a name the site declares or its domain spells out is stored', async () => {
+    const client = { name: 'Nwbooks', brand_website: 'nwbooks.example.com', brand_aliases: ['Nwbooks', 'nwbooks'] }
+    let s = setup({ client })
+    s.state.gen = { prompts: GOOD, brandName: 'Zenith Hardware Group' }
+    await s.ask()
+    assert.deepStrictEqual(s.db.tables.clients[0].brand_aliases, ['Nwbooks', 'nwbooks'], 'a guess is not stored')
+    s = setup({ client })
+    s.deps.readHomepage = async () => { s.db.tables.clients[0].brand_aliases = ['Nwbooks', 'Edited']; return { signal: 'Books', ogSiteName: 'Northwind Books' } }
     s.state.gen = { prompts: GOOD, brandName: 'Northwind Books' }
     await s.ask()
-    const a = s.db.tables.clients[0].brand_aliases
-    assert.deepStrictEqual(a.slice(0, 2), ['Nwbooks', 'nwbooks'])
-    assert.ok(a.includes('Northwind Books'))
+    assert.deepStrictEqual(s.db.tables.clients[0].brand_aliases, ['Nwbooks', 'Edited', 'Northwind Books'], 'an edit made meanwhile survives')
+    assert.deepStrictEqual(ownNames({ domain: 'gokickball.com', modelName: 'Kickball' }), ['Kickball'])
+    assert.deepStrictEqual(ownNames({ domain: 'northwind-books.com', modelName: 'Northwind Books' }), ['Northwind Books'])
+    assert.deepStrictEqual(ownNames({ domain: 'apextools.com', modelName: 'Zenith Hardware Group' }), [])
+    assert.deepStrictEqual(ownNames({ domain: 'apextools.com', modelName: 'Apex' }), [])
   })
 
   await check('a prompt added while the questions were written wins', async () => {
@@ -216,6 +255,7 @@ async function main() {
     assert.strictEqual((await s.ask()).status, 'not_eligible')
     assert.deepStrictEqual(s.db.tables.prompts.map((p) => p.text), ['mine'])
     assert.strictEqual(s.calls.enqueue.length, 0)
+    assert.strictEqual(s.db.tables.clients[0].first_run_at, null)
   })
 
   await check('national domains set the country, generic two-letter ones do not', async () => {
@@ -223,6 +263,7 @@ async function main() {
     assert.strictEqual(countryOf('shop.co.uk'), countryOf('shop.gb'))
     for (const d of ['tool.io', 'tool.ai', 'tool.co', 'tool.com']) assert.strictEqual(countryOf(d), null, d)
     assert.ok(isPlatformHost('uk.linkedin.com') && isPlatformHost('x.com') && !isPlatformHost('netflix.com') && !isPlatformHost('box.com'))
+    assert.ok(isPlatformHost('gmail.com') && isPlatformHost('wordpress.com') && !isPlatformHost('bakery.wordpress.com'))
   })
 
   await check('the Overview never asks for an admin or in demo, and its copy names no cost', async () => {

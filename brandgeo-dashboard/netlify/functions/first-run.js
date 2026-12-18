@@ -7,8 +7,10 @@
  * it picks FIRST_RUN_PROMPTS buyer questions for the client's own site, saves
  * them as normal prompts and starts the first collection.
  *
- * POST { client_id } -> 200 { status, run_id?, total_jobs?, prompts? }
- *   started      questions saved, collection queued; run_id and total_jobs set
+ * POST { client_id } -> 200 { status, run_id?, total_jobs?, picked? }
+ *   started      collection queued; run_id and total_jobs set. picked is set when
+ *                this call wrote the questions: 'site' from the customer's own
+ *                site, 'guess' when the site could not be read
  *   running      a collection is already in progress; follow run_id
  *   in_progress  another request is choosing the questions right now
  *   not_eligible nothing to do: the account has its own prompts or results, the
@@ -28,7 +30,7 @@
 const { createClient } = require('@supabase/supabase-js')
 const { requireAuth, assertClientAccess, parseClientId, checkCollectionLimits } = require('./_auth')
 const { enqueueClientCollection, triggerWorker, COUNTRY_NAMES } = require('./_enqueue')
-const { fetchHomepageSignalAbortable, generateClientPrompts } = require('./_prospect_prompts')
+const { fetchHomepageSignalAbortable, generateClientPrompts, sanitizeRecoveredBrandName } = require('./_prospect_prompts')
 const { validatePrompts, deriveBrand } = require('./_explee_rules')
 const { isPlausibleDomain, normalizeDomain } = require('./_prospect_guard')
 const { safeFetch } = require('./_logo_detect')
@@ -38,14 +40,20 @@ const MIN_PROMPTS = 3            // fewer usable questions than this is not a sc
 const CLAIM_MS = 40 * 1000       // longer than the 26 s function limit
 const RETRY_AFTER_MS = 10 * 60 * 1000
 const WORK_BUDGET_MS = 18 * 1000 // homepage plus question writing
+const HOMEPAGE_MS = 5 * 1000      // the whole read: DNS, redirects and body
 const MAX_ALIASES = 10
 
-// A profile page says what the platform does, not what this person does.
+// These pages say what the platform does, not what the customer does.
 const PLATFORM_HOSTS = [
   'linkedin.com', 'instagram.com', 'facebook.com', 'x.com', 'twitter.com', 'tiktok.com', 'youtube.com',
-  'threads.net', 'threads.com', 'pinterest.com', 'medium.com', 'substack.com', 'linktr.ee', 'github.com',
+  'threads.net', 'threads.com', 'pinterest.com', 'linktr.ee', 'github.com', 'behance.net', 'dribbble.com', 'about.me',
+  't.me', 'wa.me', 'bsky.app', 'google.com',
+  'gmail.com', 'googlemail.com', 'outlook.com', 'hotmail.com', 'live.com', 'yahoo.com', 'icloud.com', 'proton.me',
+  'protonmail.com', 'gmx.com', 'gmx.net', 'aol.com', 'mail.com',
 ]
-const isPlatformHost = (d) => PLATFORM_HOSTS.some((h) => d === h || d.endsWith(`.${h}`))
+// name.wordpress.com is a customer's site; wordpress.com itself is not.
+const BUILDER_HOSTS = new Set(['wordpress.com', 'blogspot.com', 'wixsite.com', 'medium.com', 'substack.com', 'carrd.co', 'notion.site', 'webflow.io', 'myshopify.com'])
+const isPlatformHost = (d) => BUILDER_HOSTS.has(d) || PLATFORM_HOSTS.some((h) => d === h || d.endsWith(`.${h}`))
 
 // The country of a site on a national domain, so its questions are written in
 // the language its buyers use. Two-letter endings sold as generic names
@@ -57,19 +65,36 @@ function countryOf(domain) {
   return COUNTRY_NAMES[tld === 'uk' ? 'GB' : tld.toUpperCase()] || null
 }
 
-/** Questions the free check already asked for this site, oldest audit first. */
+const bare = (s) => String(s || '').normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
+
+/**
+ * ownNames(...) -> names safe to store as the customer's own. A wrong one counts
+ * another company's mentions in their score, so a name the model gave is kept
+ * only when the site declares it too, or when it is the domain spelled out.
+ */
+function ownNames({ domain, modelName, siteName }) {
+  const declared = sanitizeRecoveredBrandName(siteName)
+  const root = bare(domain.split('.')[0])
+  const short = root.replace(/^(get|go|try|use|my|the|join)/, '')
+  const n = bare(modelName)
+  const agrees = n.length >= 3 && (n === bare(declared) || n === root || (n === short && short.length >= 4) || (root.length >= 4 && n.startsWith(root)))
+  return [declared, agrees ? String(modelName).trim() : null].filter(Boolean)
+}
+
+/** Questions the free check already asked for this site, oldest audit that has some. */
 async function auditPrompts(db, domain) {
   try {
     const { data, error } = await db.from('prospect_audits')
       .select('id, generated_prompts, brand_name').eq('domain', domain)
-      .order('id', { ascending: true }).limit(1)
-    if (error || !data || !data[0] || !Array.isArray(data[0].generated_prompts)) return { texts: [], brandName: null }
-    return { texts: data[0].generated_prompts.map((p) => p && p.text), brandName: data[0].brand_name || null }
+      .order('id', { ascending: true }).limit(10)
+    const row = error ? null : (data || []).find((r) => Array.isArray(r.generated_prompts) && r.generated_prompts.length > 0)
+    if (!row) return { texts: [], brandName: null }
+    return { texts: row.generated_prompts.map((p) => p && p.text), brandName: row.brand_name || null }
   } catch { return { texts: [], brandName: null } }
 }
 
 /**
- * choosePrompts(...) -> { prompts, aliases }
+ * choosePrompts(...) -> { prompts, names, picked }
  * The free check's questions come first, so the first score answers the ones
  * the visitor already saw; the rest are written from the homepage.
  */
@@ -81,9 +106,9 @@ async function choosePrompts({ db, client, domain, deps }) {
   const audit = await auditPrompts(db, domain)
   let brand = deriveBrand({ brandDomain: domain, companyName: null, llmBrandName: audit.brandName, ogSiteName: null })
   let v = validatePrompts(audit.texts, { brandTerms: [...known, ...brand.aliases], count: FIRST_RUN_PROMPTS })
-  if (v.ok) return { prompts: v.prompts, aliases: audit.brandName ? brand.aliases : [] }
+  if (v.ok) return { prompts: v.prompts, names: ownNames({ domain, modelName: audit.brandName }), picked: 'site' }
 
-  const homepage = await deps.readHomepage(domain, Math.min(4000, left()))
+  const homepage = await within(deps.readHomepage(domain, HOMEPAGE_MS), Math.min(HOMEPAGE_MS, left()))
   const ms = Math.min(12000, left())
   const gen = ms > 2000
     ? await deps.writePrompts(domain, { count: FIRST_RUN_PROMPTS, countryName: countryOf(domain), companyName: client.name, homepage, timeoutMs: ms })
@@ -94,7 +119,18 @@ async function choosePrompts({ db, client, domain, deps }) {
   if (gen.error) console.warn(`[first-run] question writing failed client=${client.id}: ${gen.error}`)
   v = validatePrompts([...audit.texts, ...(Array.isArray(gen.prompts) ? gen.prompts : [])],
     { brandTerms: [...known, ...brand.aliases], count: FIRST_RUN_PROMPTS })
-  return { prompts: v.prompts, aliases: llmName || site ? brand.aliases : [] }
+  return {
+    prompts: v.prompts,
+    names: ownNames({ domain, modelName: llmName, siteName: site }),
+    picked: homepage && homepage.signal ? 'site' : 'guess',
+  }
+}
+
+/** The promise's value, or null when it fails or outlives ms. */
+async function within(promise, ms) {
+  let timer
+  const late = new Promise((resolve) => { timer = setTimeout(() => resolve(null), Math.max(0, ms)) })
+  try { return await Promise.race([promise, late]) } catch { return null } finally { clearTimeout(timer) }
 }
 
 async function latestRun(db, clientId) {
@@ -139,11 +175,16 @@ async function run(event, deps) {
   }
 
   // Archived prompts count too: someone who removed theirs chose to.
-  const { data: own, error: pErr } = await db.from('prompts').select('id').eq('client_id', clientId).limit(1)
+  const { data: own, error: pErr } = await db.from('prompts').select('id, created_at').eq('client_id', clientId).limit(FIRST_RUN_PROMPTS + 1)
   if (pErr) return unavailable('prompt read failed')
   const hasPrompts = (own || []).length > 0
-  // Prompts the customer wrote before any first run are theirs to start.
-  if (hasPrompts && !client.first_run_at) return reply(200, { status: 'not_eligible' })
+  // Prompts the customer wrote are theirs to start. Only a set this function
+  // saved itself, seconds after its claim, may be queued by a retry.
+  if (hasPrompts) {
+    const claimed = client.first_run_at ? Date.parse(client.first_run_at) : NaN
+    const ours = own.every((p) => { const t = Date.parse(p.created_at) - claimed; return t >= 0 && t <= 2 * CLAIM_MS })
+    if (!ours) return reply(200, { status: 'not_eligible' })
+  }
 
   const domain = normalizeDomain(client.brand_website || '')
   if (!hasPrompts && (!isPlausibleDomain(domain) || isPlatformHost(domain))) return reply(200, { status: 'not_eligible' })
@@ -155,43 +196,55 @@ async function run(event, deps) {
   const limits = await checkCollectionLimits(db, clientId)
   if (limits.blocked) return unavailable(`limit ${limits.reason}`)
 
-  let claim = db.from('clients').update({ first_run_at: new Date(deps.now()).toISOString() }).eq('id', clientId)
+  const claimedAt = new Date(deps.now()).toISOString()
+  let claim = db.from('clients').update({ first_run_at: claimedAt }).eq('id', clientId)
   claim = client.first_run_at ? claim.eq('first_run_at', client.first_run_at) : claim.is('first_run_at', null)
   const { data: won, error: wErr } = await claim.select('id')
   if (wErr) return unavailable('claim failed')
   if (!won || won.length === 0) return reply(200, { status: 'in_progress' })
+  // Ends the claim early, so nobody is told work is going on when it is not.
+  const setClaim = async (value) => {
+    const { error } = await db.from('clients').update({ first_run_at: value }).eq('id', clientId).eq('first_run_at', claimedAt)
+    if (error) console.warn(`[first-run] claim update failed client=${clientId}: ${String(error.message).slice(0, 160)}`)
+  }
+  const giveUp = async (why) => { await setClaim(new Date(Date.parse(claimedAt) - CLAIM_MS).toISOString()); return unavailable(why) }
 
   // hasPrompts here means an earlier attempt saved the questions and then
   // failed to queue them: only the queue step is left.
+  let picked
   if (!hasPrompts) {
     let chosen
-    try { chosen = await choosePrompts({ db, client, domain, deps }) } catch (e) { return unavailable(`choosing threw: ${e && e.message}`) }
-    if (chosen.prompts.length < MIN_PROMPTS) return unavailable(`${chosen.prompts.length} usable questions`)
+    try { chosen = await choosePrompts({ db, client, domain, deps }) } catch (e) { return giveUp(`choosing threw: ${e && e.message}`) }
+    if (chosen.prompts.length < MIN_PROMPTS) return giveUp(`${chosen.prompts.length} usable questions`)
 
     // The customer may have added a prompt while the questions were written.
     const { data: since, error: sErr } = await db.from('prompts').select('id').eq('client_id', clientId).limit(1)
-    if (sErr) return unavailable('prompt re-read failed')
-    if ((since || []).length > 0) return reply(200, { status: 'not_eligible' })
+    if (sErr) return giveUp('prompt re-read failed')
+    if ((since || []).length > 0) { await setClaim(null); return reply(200, { status: 'not_eligible' }) }
 
     const { error: iErr } = await db.from('prompts').insert(chosen.prompts.map((text, i) => (
-      { client_id: clientId, text, category: 'general', is_active: true, position: i + 1 })))
-    if (iErr) return unavailable(`prompt insert failed: ${String(iErr.message).slice(0, 160)}`)
+      { client_id: clientId, text, category: 'general', is_active: true, position: i + 1, created_at: new Date(deps.now()).toISOString() })))
+    if (iErr) return giveUp(`prompt insert failed: ${String(iErr.message).slice(0, 160)}`)
+
+    picked = chosen.picked
 
     // The site's own spelling of its name, so a real mention is not missed.
-    const have = (client.brand_aliases || []).map(String)
+    // Read again: the customer may have edited the list meanwhile.
+    const { data: fresh } = chosen.names.length ? await db.from('clients').select('brand_aliases').eq('id', clientId).maybeSingle() : { data: null }
+    const have = ((fresh && fresh.brand_aliases) || []).map(String)
     const lower = new Set(have.map((a) => a.toLowerCase()))
-    const extra = chosen.aliases.filter((a) => !lower.has(a.toLowerCase()))
-    if (extra.length > 0) {
+    const extra = chosen.names.filter((a, i) => !lower.has(a.toLowerCase()) && chosen.names.findIndex((b) => b.toLowerCase() === a.toLowerCase()) === i)
+    if (fresh && extra.length > 0) {
       const { error: aErr } = await db.from('clients').update({ brand_aliases: [...have, ...extra].slice(0, MAX_ALIASES) }).eq('id', clientId)
       if (aErr) console.warn(`[first-run] alias update failed client=${clientId}: ${String(aErr.message).slice(0, 160)}`)
     }
   }
 
   const queued = await deps.enqueue(db, { clientId, force: false, trigger: 'scheduled', createdBy: auth.user.id })
-  if (queued.skipped) return unavailable(`queue: ${queued.reason}`)
+  if (queued.skipped) return giveUp(`queue: ${queued.reason}`)
   await deps.kick()
   console.log(`[first-run] client=${clientId} run=${queued.runId} jobs=${queued.totalJobs}`)
-  return reply(200, { status: 'started', run_id: queued.runId, total_jobs: queued.totalJobs })
+  return reply(200, { status: 'started', run_id: queued.runId, total_jobs: queued.totalJobs, ...(picked ? { picked } : {}) })
 }
 
 // fetchHomepageSignalAbortable asks for https, then http; safeFetch answers
@@ -218,4 +271,4 @@ const LIVE = {
 
 exports.handler = (event) => run(event, LIVE)
 exports._run = (event, deps = {}) => run(event, { ...LIVE, ...deps })
-exports._test = { countryOf, isPlatformHost, CLAIM_MS, RETRY_AFTER_MS, FIRST_RUN_PROMPTS }
+exports._test = { countryOf, isPlatformHost, ownNames, HOMEPAGE_MS, CLAIM_MS, RETRY_AFTER_MS, FIRST_RUN_PROMPTS }

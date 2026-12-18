@@ -193,7 +193,7 @@ export default function Dashboard() {
   const checkedCount = view?.mention.checked ?? 0
 
   // A new account gets its first questions and first check without a click.
-  const firstRun = useFirstRun({
+  const { phase: firstRun, picked } = useFirstRun({
     clientId: activeClientId,
     wanted: !isDemoMode && !isRealAdmin && !!snapshot && snapshot.allRows.length === 0,
     hasPrompts: (snapshot?.prompts.length ?? 0) > 0,
@@ -273,7 +273,7 @@ export default function Dashboard() {
         actions={
           <div className="flex flex-col sm:flex-row sm:items-start gap-2">
             {refreshButton}
-            <RunLiveCheck onRun={runLiveCheck} disabled={activeEngines.length === 0 || firstRun === 'asking' || firstRun === 'preparing'} />
+            <RunLiveCheck onRun={runLiveCheck} disabled={activeEngines.length === 0 || firstRun === 'asking' || firstRun === 'preparing'} hideProgress={firstRun === 'checking' && !view.hasAnyMeasurement} />
           </div>
         }
       />
@@ -289,9 +289,17 @@ export default function Dashboard() {
 
         {/* Zero-data first run: never render a zero as though it were a
             measurement. No score, no label, no 0%. */}
+        {/* Always mounted, so a screen reader hears each change of text. */}
+        <p className="sr-only" role="status">
+          {/* copy: pending bg-copy */}
+          {firstRun === 'preparing' ? 'Choosing the questions your buyers ask.'
+            : firstRun === 'checking' ? 'Checking your first questions. Your score appears here when the answers are in.'
+              : firstRun === 'done' && view.hasAnyMeasurement ? 'Your first score is ready.' : ''}
+        </p>
         {!view.hasAnyMeasurement && firstRun === 'asking' && <HeroAnswer loading answer="" />}
         {!view.hasAnyMeasurement && (firstRun === 'preparing' || firstRun === 'checking') && (
           <FirstRunHero
+            clientId={activeClientId}
             phase={firstRun}
             engines={joinEngineNames(activeEngines)}
             site={activeClient?.brand_website || null}
@@ -316,10 +324,10 @@ export default function Dashboard() {
           </div>
         )}
 
-        {view.hasAnyMeasurement && firstRun === 'done' && (
+        {view.hasAnyMeasurement && firstRun === 'done' && picked && (
           <p className="m-0 text-body text-ink-2">
             {/* copy: pending bg-copy */}
-            We picked these questions from your website.{' '}
+            {picked === 'site' ? 'We picked these questions from your website.' : 'We picked these questions for you.'}{' '}
             <Link to="/prompts" className="text-accent-ink underline underline-offset-2">Change them any time</Link>
           </p>
         )}
