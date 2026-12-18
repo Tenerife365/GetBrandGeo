@@ -2,6 +2,19 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-18: two cost guards on "Run collection" (6772636)
+
+Pushed on Constantin's own "Live fixes today", typed in BG-Master. The column was added and read back first.
+Found by the wallet build review, older than the wallet. Production showed no sign that either gap was used.
+
+- An engine named more than once in a request is asked once, in `_enqueue.js` and again in `collectEngines`.
+- One customer request per brand at a time decides on a run: `claimManualRun` in `_enqueue.js` holds
+  `clients.manual_run_claimed_at` (`db/supabase-client-run-claim-2026-12-18.sql`) while cooldown, limits and the insert run.
+  Others get 429 `already_running`. A claim left by a crash ends after 60 seconds. Admins need no claim.
+- Checked live: health reports the commit, and the database API accepts the column. Not yet seen: a customer's own run.
+- The wallet (roadmap item 2, step A) is on `feat/wallet-ledger`, reviewed twice, not live: `docs/arch/wallet.md`,
+  `docs/qa/wallet-build-review-2026-12-18.md`.
+
 ### 2026-12-18: a new account gets its first questions and first score by itself (roadmap item 1); Google AI page fix (b3592d3)
 
 Pushed on Constantin's own "Yes", typed in BG-Master, after the migration was applied and read back.
