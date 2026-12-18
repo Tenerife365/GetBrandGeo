@@ -225,6 +225,17 @@ class Query {
   lte(c, v) { this.filters.push((r) => r[c] != null && cmp(r[c], v) <= 0); return this }
   gt(c, v) { this.filters.push((r) => r[c] != null && cmp(r[c], v) > 0); return this }
   lt(c, v) { this.filters.push((r) => r[c] != null && cmp(r[c], v) < 0); return this }
+  /** PostgREST's or('a.is.null,a.lt.<value>'): is.null, eq and lt only; anything else throws. */
+  or(expr) {
+    const tests = expr.split(',').map((part) => {
+      const m = part.match(/^(\w+)\.(is|eq|lt)\.(.*)$/)
+      if (!m || (m[2] === 'is' && m[3] !== 'null')) throw new Error(`fake or(): unsupported ${part}`)
+      const [, c, op, v] = m
+      return (r) => (op === 'is' ? r[c] == null : r[c] != null && (op === 'eq' ? String(r[c]) === v : cmp(r[c], v) < 0))
+    })
+    this.filters.push((r) => tests.some((t) => t(r)))
+    return this
+  }
   order(c, { ascending = true } = {}) { this.orders.push([c, ascending]); return this }
   limit(n) { this.lim = n; return this }
   single() { this.mode = 'single'; return this }
