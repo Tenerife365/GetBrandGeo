@@ -182,6 +182,16 @@ async function main() {
     assert.deepStrictEqual([await take(a), await take(old)], [10, 11])
   })
 
+  check('ten clicks at the same moment on an old plan start one run, and the claim is free again after', async () => {
+    const a = login(await account({ plan: 'growth', open: false, prompts: 2 }))
+    const rs = await Promise.all(Array.from({ length: 10 }, () => call(enqueue, a.user, { client_id: a.id, active_engines: ['gemini'] })))
+    assert.strictEqual(rs.filter((r) => r.code === 200).length, 1)
+    assert.ok(rs.every((r) => r.code === 200 || (r.code === 429 && ['already_running', 'cooldown'].includes(r.reason))))
+    assert.strictEqual(await q(`select count(*) || ' ' || (select manual_run_claimed_at is null from clients where id = ${a.id}) from collection_runs where client_id = ${a.id}`), '1 true')
+    await q(`delete from collection_runs where client_id = ${a.id}; update clients set manual_run_claimed_at = now() - interval '2 minutes' where id = ${a.id}`)
+    assert.strictEqual((await call(enqueue, a.user, { client_id: a.id, active_engines: ['gemini'] })).code, 200, 'a claim left by a crash ends by itself')
+  })
+
   check('a price request never starts a run, whatever the plan of the brand', async () => {
     const a = login(await account({ cents: 1000, prompts: 2 }))
     await q(`update clients set plan = 'growth' where id = ${a.id}`)

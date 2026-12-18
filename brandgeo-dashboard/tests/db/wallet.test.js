@@ -27,7 +27,8 @@ const balance = async (acc) => Number(await q(`select balance_cents from wallets
 const answer = (run, prompt, llm, { status = 'ok', text = 'fine', cost = 0.05 } = {}) =>
   `insert into ai_results (run_id, prompt_id, llm, status, response_text, cost_eur) values (${run}, ${prompt}, '${llm}', '${status}', ${lit(text)}, ${cost});`
 const finish = (run, status = 'done') => `update collection_jobs set status = '${status}', finished_at = now() where run_id = ${run};`
-const settleAll = (run) => `select coalesce(sum(wallet_settle_job(id)), 0) from collection_jobs where run_id = ${run}`
+// One transaction per job, as the worker does it; \gexec runs each line of the result.
+const settleAll = (run) => `select format('select wallet_settle_job(%s)', id) from collection_jobs where run_id = ${run} \\gexec\n`
 const asUser = (user, sql) => `set role authenticated; select set_config('request.jwt.claims', '{"sub":"${user}","role":"authenticated"}', false); ${sql}`
 
 async function main() {
@@ -96,7 +97,7 @@ async function main() {
     const a = await account({ cents: 1000, prompts: 2 })
     const r = await json(runSql(a, await jobsOf(a, ['gemini', 'ai_overview', 'grok']), 174))
     const [p1, p2] = a.promptIds
-    assert.strictEqual(await q(settleAll(r.run_id)), '0', 'a job still open is not settled')
+    assert.strictEqual(await q(settleAll(r.run_id)), '0\n0', 'a job still open is not settled')
     await q(answer(r.run_id, p1, 'gemini') + answer(r.run_id, p1, 'ai_overview', { text: '[no_ai_overview] No AI Overview block' })
       + answer(r.run_id, p1, 'grok', { status: 'error', text: 'timeout' }) + answer(r.run_id, p2, 'gemini') + answer(r.run_id, p2, 'grok'))
     await q(finish(r.run_id))

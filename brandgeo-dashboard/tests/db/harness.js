@@ -60,9 +60,9 @@ async function account({ plan = 'free', prompts = 5, cents = 0, open = true } = 
 /** Everything the wallet migration touches, to compare before and after. */
 const SHAPE = `select jsonb_build_object(
   'functions', (select jsonb_object_agg(p.oid::regprocedure::text, md5(replace(pg_get_functiondef(p.oid), E'\\r', ''))) from pg_proc p where p.pronamespace = 'public'::regnamespace),
-  'columns', (select jsonb_agg(c.table_name || '.' || c.column_name order by 1) from information_schema.columns c where c.table_schema = 'public'),
-  'indexes', (select jsonb_agg(i.indexname order by 1) from pg_indexes i where i.schemaname = 'public'),
-  'triggers', (select jsonb_agg(t.tgrelid::regclass::text || '.' || t.tgname order by 1) from pg_trigger t where not t.tgisinternal),
+  'columns', (select jsonb_agg(c.table_name || '.' || c.column_name order by c.table_name, c.column_name) from information_schema.columns c where c.table_schema = 'public'),
+  'indexes', (select jsonb_agg(i.indexname order by i.indexname) from pg_indexes i where i.schemaname = 'public'),
+  'triggers', (select jsonb_agg(t.tgrelid::regclass::text || '.' || t.tgname order by t.tgrelid::regclass::text, t.tgname) from pg_trigger t where not t.tgisinternal),
   'caps', (select jsonb_agg(plan order by plan) from public.plan_prompt_caps))`
 let shapeBefore
 

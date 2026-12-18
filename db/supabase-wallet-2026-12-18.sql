@@ -358,7 +358,7 @@ declare
   v_acc    integer;
   v_missed integer;
 begin
-  select t.account_id into v_acc from public.wallet_transactions t where t.run_id = old.run_id and t.kind = 'checks';
+  select t.account_id into v_acc from public.wallet_transactions t where t.idempotency_key = 'run:' || old.run_id::text;
   select count(*) into v_missed
     from unnest(old.engines) e
    where not exists (select 1 from public.ai_results a

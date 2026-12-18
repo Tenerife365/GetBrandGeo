@@ -1,4 +1,4 @@
-BLOCK. One request runs checks without paying (W1). Two more findings change the migration file, so fix them before it is applied.
+PASS WITH FINDINGS after the second pass (foot of this file). First pass, below: BLOCK. One request ran checks without paying (W1).
 
 # Wallet build review, step A, 2026-12-18
 
@@ -231,3 +231,41 @@ Also not built: the alert when an engine's 7 day average cost passes half the pr
 | W11 | `test` brands move too. The `free` category after a top-up is for step B |
 | W12 | lock timeout added; the rollback is a script with its own test |
 | W13 | all six fixed |
+
+## Second pass (2026-12-18, `dfac96c..f313cf7`)
+
+| Step | Verdict |
+|---|---|
+| P1 alone (`908c420`) | GO. Cherry-pick it onto the live version: pushing the commit by its id takes the wallet commits under it along |
+| Migration | GO |
+| Push | GO, with no wallet open. S1 and S2 are tests; fix them first if they must guard the next change |
+
+W1, W2, W3, W4 (server), W6, W7, W9 to W13 are fixed: checked in the code, and the money ones run again. W5 waits for step B. W8 is accepted.
+
+### Open
+
+| # | Severity | What | Reproduced |
+|---|---|---|---|
+| P2 | PRE-EXISTING, live | A second old cost exposure, reported privately like P1. Not made by this branch and not closed by P1 | yes |
+| S1 | Medium (test) | `wallet_rollback.test.js` fails every time (4 of 4). `order by 1` inside `jsonb_agg` is a constant, not a position, so the lists come in any order. The rollback itself is right: compared as sets, everything and the grants are equal | yes |
+| S2 | Medium (test) | `wallet.test.js` fails 2 of 5 runs with a deadlock: its `settleAll` settles many jobs in one transaction while another check runs the sweep. Production settles one job per transaction | yes |
+| S3 | Low | Deleting several waiting paid jobs in one transaction can deadlock with the worker or the sweep (job, wallet, next job against job, wallet). Postgres stops one side, here the delete. A second try works and the balance is right | yes |
+| S4 | Low | The unconfirmed key lives only in memory. After a lost answer and a page reload, the next confirmed run has a new key, so a run that did start is paid for twice. `sessionStorage` closes it. A 401 or 403 on the resend also drops the key | by reading |
+| S5 | Low | In production the answers of a deleted prompt go before its jobs, so an answered job that was not settled yet is given back in full (1,000 instead of 942). Only admins can delete, and the customer gains. `base.sql` has the opposite order, so the test does not show it | yes |
+| S6 | Low | `wallet_job_deleted` finds the ledger line by `run_id`, which has no index. Use `idempotency_key = 'run:' || run_id`, which has one | by reading |
+
+### Tried, held
+
+- The trigger: prompt, run and brand cascades; an admin's delete from the browser role gives back; a customer's delete removes nothing; 20,000 ordinary jobs deleted in 0.25 s.
+- 15 rounds of settles, two sweeps, three deletes and two charges at once on one wallet: no wrong balance, no double give-back, nothing above the charge, nothing left open.
+- `wallet_merge` calls `wallet_post` before `merged_into` is set, so the transfer out still hits the old wallet. A chain of merges ends at the holder.
+- The browser key: a late first request and a resend give one run. A key used again for another request can follow the earlier, smaller run, but never charges twice.
+- P1: applied alone to `f8242c3`, its tests pass (24). No other function passes the caller's engine list on with repeats.
+- `wallet_flow.test.js` 6 passed, `tsc` clean, full suite only the three known failures. The `ops.watch_expectations` row in the notes fits the live table.
+
+Not checked in this pass: the dialog in a browser, and the S4 sequence run in one.
+
+### After the second pass
+
+P2 fixed in its own commit, with its own migration. S1, S2, S4 and S6 fixed. S3 and S5 accepted: only an admin deletes prompts, a stopped delete works on
+the second try, and the customer never loses money. `base.sql` now has production's order for S5.

@@ -60,6 +60,24 @@ export function newRequestKey(): string {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`
 }
 
+/**
+ * The key of a paid request, kept from before it is sent until its answer is
+ * read. It survives a reload, so a run that did start is found, not paid again.
+ * In memory as well, for a browser that blocks storage.
+ */
+const unconfirmed = new Map<number, string>()
+const storageKey = (clientId: number) => `wallet-unconfirmed:${clientId}`
+export function rememberPaidRequest(clientId: number, key: string | null): void {
+  if (key) unconfirmed.set(clientId, key); else unconfirmed.delete(clientId)
+  try {
+    if (key) sessionStorage.setItem(storageKey(clientId), key); else sessionStorage.removeItem(storageKey(clientId))
+  } catch { /* storage blocked */ }
+}
+export function unconfirmedRequest(clientId: number): string | undefined {
+  if (unconfirmed.has(clientId)) return unconfirmed.get(clientId)
+  try { return sessionStorage.getItem(storageKey(clientId)) ?? undefined } catch { return undefined }
+}
+
 /** The price of a run, or the reason there is none. Writes nothing on the server. */
 export async function fetchWalletQuote(
   clientId: number, engines?: EngineId[], promptIds?: number[],

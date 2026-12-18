@@ -3,7 +3,7 @@
 create table public.clients (
   id serial primary key, name text not null, plan text default 'free', plan_source text, plan_grant_until date, plan_grant_note text,
   category text not null default 'active' check (category in ('active','free','test','research','archived')),
-  refresh_cadence text default 'manual', last_refresh_at timestamptz, brand_website text, first_run_at timestamptz, engines_enabled jsonb, brand_aliases text[], known_competitors text[],
+  refresh_cadence text default 'manual', last_refresh_at timestamptz, brand_website text, first_run_at timestamptz, manual_run_claimed_at timestamptz, engines_enabled jsonb, brand_aliases text[], known_competitors text[],
   default_market_id text default 'WW', default_region_id text default 'ALL', stripe_customer_id text, stripe_subscription_id text,
   created_at timestamp default now());
 create table public.user_profiles (id uuid primary key, client_id integer references public.clients(id), role text, created_at timestamp default now());
@@ -12,6 +12,10 @@ create table public.user_clients (user_id uuid not null, client_id integer not n
 create table public.prompts (id serial primary key, client_id integer references public.clients(id) on delete cascade, text text not null, is_active boolean default true, position integer, location_id bigint,
   category text, created_at timestamp default now());
 create table public.client_locations (id bigserial primary key, client_id integer not null, market_id text, region_id text, is_primary boolean, archived_at timestamptz);
+-- Before the jobs, as in production: a deleted prompt loses its answers first.
+create table public.ai_results (id serial primary key, prompt_id integer references public.prompts(id) on delete cascade, llm text not null,
+  checked_at timestamp default now(), client_id integer references public.clients(id), status text not null default 'ok', error_code text,
+  response_text text, cost_eur numeric, run_id bigint, model text, brand_mentioned boolean, location_id bigint, asked_market_id text, asked_region_id text);
 create table public.collection_runs (id bigserial primary key, client_id integer not null references public.clients(id) on delete cascade,
   trigger text not null default 'manual', force boolean not null default false, total_jobs integer not null default 0, created_by uuid, created_at timestamptz not null default now());
 create table public.collection_jobs (id bigserial primary key, run_id bigint not null references public.collection_runs(id) on delete cascade,
@@ -19,9 +23,6 @@ create table public.collection_jobs (id bigserial primary key, run_id bigint not
   prompt_text text not null, client_config jsonb not null, market_id text, market_label text, region_label text, engines text[] not null,
   status text not null default 'pending', attempts integer not null default 0, scheduled_for timestamptz not null default now(),
   claimed_at timestamptz, finished_at timestamptz, error text, created_at timestamptz not null default now(), location_id bigint, region_id text);
-create table public.ai_results (id serial primary key, prompt_id integer references public.prompts(id) on delete cascade, llm text not null,
-  checked_at timestamp default now(), client_id integer references public.clients(id), status text not null default 'ok', error_code text,
-  response_text text, cost_eur numeric, run_id bigint, model text, brand_mentioned boolean, location_id bigint, asked_market_id text, asked_region_id text);
 create unique index uq_ai_results_run_prompt_llm on public.ai_results (run_id, prompt_id, llm);
 create table public.client_events (id bigserial primary key, client_id integer not null, actor uuid, type text not null, from_plan text, to_plan text,
   meta jsonb not null default '{}', created_at timestamptz not null default now());
