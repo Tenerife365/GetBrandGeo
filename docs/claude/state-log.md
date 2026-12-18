@@ -2,6 +2,22 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-18: the wallet, step A: charging per check, dark (roadmap item 2)
+
+Pushed on Constantin's own "Ship the wallet", typed in BG-Master. Migration `wallet_step_a` was applied and read back first:
+13 function bodies equal the tested file by hash, none callable from a browser, 0 wallets.
+
+- **Nobody sees it.** It acts only for a brand on plan `wallet_trial` or `wallet`, and only `wallet_open()` puts one there.
+  The 8 old plans keep the same gates, engines, cooldown and schedule: `tests/wallet_plans.test.js` compares them with a recording made before.
+- **How it charges:** price shown and confirmed, the whole run charged first, unanswered checks given back. All money moves in the
+  database functions of `db/supabase-wallet-2026-12-18.sql`. An admin's run is on us. Automatic runs are never charged.
+- **Before any wallet is opened:** schedule `wallet-sweep` and add its `ops.watch_expectations` row (both at the foot of the migration file).
+  After the first wallet, never roll the site back to a version without this code: it would run those brands free.
+- **Before top-ups open (step B):** accountant's VAT answer, lawyer's terms, the guard on the shared Google pool, the Stripe part.
+- Design `docs/arch/wallet.md`, reviews `docs/qa/wallet-design-review-2026-12-18.md` and `docs/qa/wallet-build-review-2026-12-18.md`.
+  Money tests run on a local Postgres: `tests/db/*.test.js`, start-up line in `wallet.test.js`.
+- The fixes made after the second review pass were tested, not reviewed again.
+
 ### 2026-12-18: two cost guards on "Run collection" (6772636)
 
 Pushed on Constantin's own "Live fixes today", typed in BG-Master. The column was added and read back first.
@@ -12,8 +28,6 @@ Found by the wallet build review, older than the wallet. Production showed no si
   `clients.manual_run_claimed_at` (`db/supabase-client-run-claim-2026-12-18.sql`) while cooldown, limits and the insert run.
   Others get 429 `already_running`. A claim left by a crash ends after 60 seconds. Admins need no claim.
 - Checked live: health reports the commit, and the database API accepts the column. A customer login pressed Run at 12:24 UTC: claim taken, every check passed, claim released, nothing new to collect this month.
-- The wallet (roadmap item 2, step A) is on `feat/wallet-ledger`, reviewed twice, not live: `docs/arch/wallet.md`,
-  `docs/qa/wallet-build-review-2026-12-18.md`.
 
 ### 2026-12-18: a new account gets its first questions and first score by itself (roadmap item 1); Google AI page fix (b3592d3)
 
