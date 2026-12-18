@@ -44,16 +44,27 @@ export default function WalletTopUp({ clientId, unitPriceCents, onCredited }: { 
     let cancelled = false
     void (async () => {
       setNote({ tone: 'info', text: 'Confirming your payment...' })
+      let waiting = false
       for (let i = 0; i < 6 && !cancelled; i++) {
-        const r = await walletCheckout<{ credited?: boolean }>(clientId, { action: 'confirm', session_id: session })
+        const r = await walletCheckout<{ credited?: boolean; reason?: string }>(clientId, { action: 'confirm', session_id: session })
         if (cancelled) return
         if (r.ok && r.data.credited) { returned.current = null; setNote({ tone: 'ok', text: 'Payment received. Your balance is updated.' }); onCredited(); return }
+        waiting = r.ok && r.data.reason === 'not_paid_yet'
         await new Promise(done => setTimeout(done, 2500))
       }
-      if (!cancelled) setNote({ tone: 'info', text: 'Your payment is still being confirmed by your bank. Your balance updates by itself once it is.' })
+      if (!cancelled) setNote(waiting
+        ? { tone: 'info', text: 'Your payment is still being confirmed by your bank. Your balance updates by itself once it is.' }
+        : { tone: 'bad', text: 'We could not show your payment here yet. If you paid, it is safe and your balance updates by itself. Not there in an hour? Write to support@getbrandgeo.com.' })
     })()
     return () => { cancelled = true }
   }, [clientId, onCredited])
+
+  // Back from Stripe's page with the browser's Back button: the form works again.
+  useEffect(() => {
+    const unlock = (e: PageTransitionEvent) => { if (e.persisted) setBusy(false) }
+    window.addEventListener('pageshow', unlock)
+    return () => window.removeEventListener('pageshow', unlock)
+  }, [])
 
   const pay = async () => {
     if (!info) return

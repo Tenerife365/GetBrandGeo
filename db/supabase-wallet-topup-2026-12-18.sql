@@ -36,6 +36,23 @@ create index wallet_topups_account_idx on public.wallet_topups (account_id, crea
 alter table public.wallet_topups enable row level security;
 revoke all on public.wallet_topups from public, anon, authenticated;
 
+-- ── One change at a time per account ────────────────────────────────────────
+-- Locks the account that holds the money now and returns it. It asks again after
+-- waiting, because the account may have joined an agency meanwhile.
+
+create function public.wallet_lock_holder(p_account_id integer)
+returns integer language plpgsql security definer set search_path to '' as $$
+declare
+  v_holder integer;
+begin
+  loop
+    v_holder := public.wallet_holder(p_account_id);
+    perform pg_advisory_xact_lock(hashtextextended('account:' || v_holder::text, 0));
+    exit when public.wallet_holder(p_account_id) = v_holder;
+  end loop;
+  return v_holder;
+end $$;
+
 -- ── A paid top-up ───────────────────────────────────────────────────────────
 -- The payment and its bonus are two ledger lines. The first one opens the paid features.
 
@@ -44,10 +61,9 @@ create function public.wallet_credit_topup(
   p_paid_cents bigint, p_bonus_cents bigint, p_tax_cents bigint, p_actor uuid default null)
 returns jsonb language plpgsql security definer set search_path to '' as $$
 declare
-  v_holder integer := public.wallet_holder(p_account_id);
+  v_holder integer := public.wallet_lock_holder(p_account_id);
   v_first  boolean;
 begin
-  perform pg_advisory_xact_lock(hashtextextended('account:' || v_holder::text, 0));
   insert into public.wallet_topups (session_id, account_id, payment_intent_id, invoice_id, pack, paid_cents, bonus_cents, tax_cents, created_by)
   values (p_session_id, p_account_id, p_payment_intent_id, p_invoice_id, p_pack, p_paid_cents, p_bonus_cents, p_tax_cents, p_actor)
   on conflict (session_id) do nothing;
@@ -59,7 +75,7 @@ begin
   if p_bonus_cents > 0 then
     perform public.wallet_post(v_holder, 'bonus', p_bonus_cents, 'bonus:' || p_session_id, p_stripe_ref => p_payment_intent_id, p_actor => p_actor);
   end if;
-  perform public.wallet_apply_plan(v_holder, false, 'topup', p_actor);
+  perform public.wallet_apply_plan(v_holder, true, 'topup', p_actor);
   return jsonb_build_object('credited', true, 'first', v_first, 'account_id', v_holder);
 end $$;
 
@@ -79,8 +95,10 @@ begin
   if p_charged_cents is null or p_charged_cents <= 0 or p_refunded_cents is null or p_refunded_cents < 0 then
     raise exception using errcode = 'P0001', message = 'bad_amount', detail = 'A refund needs the charged and the refunded amount.';
   end if;
-  select * into v_t from public.wallet_topups t where t.payment_intent_id = p_payment_intent_id for update;
+  select * into v_t from public.wallet_topups t where t.payment_intent_id = p_payment_intent_id;
   if not found then return jsonb_build_object('found', false); end if;
+  perform public.wallet_lock_holder(v_t.account_id);
+  select * into v_t from public.wallet_topups t where t.payment_intent_id = p_payment_intent_id for update;
   v_share := least(p_refunded_cents::numeric / p_charged_cents, 1);
   v_paid  := round(v_t.paid_cents * v_share) - v_t.refunded_paid_cents;
   v_bonus := round(v_t.bonus_cents * v_share) - v_t.refunded_bonus_cents;
@@ -114,13 +132,15 @@ begin
   if p_state not in ('open', 'won', 'lost') then
     raise exception using errcode = 'P0001', message = 'bad_state', detail = 'open, won or lost.';
   end if;
-  select * into v_t from public.wallet_topups t where t.payment_intent_id = p_payment_intent_id for update;
+  select * into v_t from public.wallet_topups t where t.payment_intent_id = p_payment_intent_id;
   if not found then return jsonb_build_object('found', false); end if;
-  v_holder := public.wallet_holder(v_t.account_id);
+  v_holder := public.wallet_lock_holder(v_t.account_id);
+  select * into v_t from public.wallet_topups t where t.payment_intent_id = p_payment_intent_id for update;
   if p_state = 'won' then
     update public.wallet_topups t set disputed_at = null where t.session_id = v_t.session_id;
+    -- A stop that did not come from this dispute stays.
     update public.wallets w set frozen_at = null, updated_at = now()
-     where w.account_id = v_holder
+     where w.account_id = v_holder and v_t.disputed_at is not null
        and not exists (select 1 from public.wallet_topups t where t.disputed_at is not null and public.wallet_holder(t.account_id) = v_holder);
   else
     update public.wallet_topups t set disputed_at = coalesce(t.disputed_at, now()) where t.session_id = v_t.session_id;
@@ -230,6 +250,6 @@ commit;
 -- insert into ops.watch_expectations (job, source, max_silence, consecutive, enabled, note)
 -- values ('wallet-reconcile', 'job_runs', interval '26 hours', 1, true, 'compares paid Stripe top-ups and refunds with the ledger');
 
--- Rollback, only while public.wallet_topups is empty: drop the functions wallet_credit_topup,
+-- Rollback, only while public.wallet_topups is empty: drop the functions wallet_lock_holder, wallet_credit_topup,
 -- wallet_refund_topup, wallet_dispute and wallet_fallback_plan, drop the table, and run the
 -- wallet_apply_plan and wallet_sweep definitions of supabase-wallet-2026-12-18.sql as "create or replace".

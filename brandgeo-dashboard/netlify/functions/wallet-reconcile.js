@@ -1,5 +1,5 @@
 /**
- * wallet-reconcile.js - daily: every paid top-up and every refund of the last
+ * wallet-reconcile.js - daily: every paid top-up, refund and dispute of the last
  * days is in the ledger. It puts in what is missing, by the same functions as
  * the webhook, and says so, because then a webhook was lost.
  *
@@ -7,13 +7,15 @@
  */
 const { createClient } = require('@supabase/supabase-js')
 const { requireCronAuth } = require('./_cron_auth')
-const { isTopup, idOf, creditSession, refundCharge } = require('./_wallet_stripe')
+const { isTopup, idOf, creditSession, refundCharge, refundFailed, handleDispute } = require('./_wallet_stripe')
+const { handleStripeEvent } = require('./_affiliate_stripe')
 
 const DAYS = 4
+const DISPUTE_DAYS = 120     // a bank may take months to decide
 
 async function reconcile(db, stripe, log, now = Date.now()) {
   const gte = Math.floor(now / 1000) - DAYS * 86400
-  const out = { topups: 0, late_credits: 0, unmatched: 0, refunds: 0, late_refunds: 0 }
+  const out = { topups: 0, late_credits: 0, unmatched: 0, refunds: 0, late_refunds: 0, disputes: 0 }
   for await (const s of stripe.checkout.sessions.list({ created: { gte }, limit: 100 })) {
     if (!isTopup(s) || s.payment_status !== 'paid') continue
     out.topups++
@@ -24,11 +26,13 @@ async function reconcile(db, stripe, log, now = Date.now()) {
   const seen = new Set()
   for await (const refund of stripe.refunds.list({ created: { gte }, limit: 100, expand: ['data.charge'] })) {
     const charge = refund.charge
+    if (refund.status === 'failed') await refundFailed(db, refund)
     if (!isTopup(charge) || seen.has(idOf(charge))) continue
     seen.add(idOf(charge)); out.refunds++
     const r = await refundCharge(db, charge, log)
-    if (r.found && r.taken_back > 0) out.late_refunds++
+    if (r.found && r.taken_back > 0) { out.late_refunds++; await handleStripeEvent(db, 'charge.refunded', charge, log) }
   }
+  for await (const d of stripe.disputes.list({ created: { gte: gte - (DISPUTE_DAYS - DAYS) * 86400 }, limit: 100 })) if (await handleDispute(db, stripe, d, log)) out.disputes++
   return out
 }
 

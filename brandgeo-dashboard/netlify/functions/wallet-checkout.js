@@ -16,6 +16,7 @@ const { requireAuth, assertClientAccess, parseClientId } = require('./_auth')
 const { hashIp } = require('./_prospect_guard')
 const { TERMS_VERSION, TERMS_URL } = require('./_terms_gate')
 const { walletAccess } = require('./_wallet')
+const { isWalletPlan } = require('./_plans')
 const { KIND, PACKS, idOf, isTopup, creditSession } = require('./_wallet_stripe')
 
 const RETURN_URL = 'https://app.getbrandgeo.com/account'
@@ -74,6 +75,10 @@ async function run(event, deps) {
   if (!wallet) return reply(409, { error: 'This account has no wallet', reason: 'wallet_missing' })
   if (wallet.frozen_at) return reply(403, { error: 'This balance is on hold. Write to support@getbrandgeo.com.', reason: 'wallet_frozen' })
 
+  const { data: brands, error: bErr } = await db.from('clients').select('plan').eq('account_id', accountId)
+  if (bErr) return reply(503, { error: 'Could not read your account. Try again.' })
+  if (!brands.some((b) => isWalletPlan(b.plan))) return reply(409, { error: 'Your brand is on a plan, so it does not use a balance.', reason: 'not_wallet_plan' })
+
   const reference = randomUUID()
   const { error: tErr } = await db.from('terms_acceptances').insert([{
     reference, terms_version: TERMS_VERSION, plan: 'wallet', period: body.pack, email: auth.user.email || null,
@@ -84,7 +89,7 @@ async function run(event, deps) {
   const metadata = { kind: KIND, account_id: String(accountId), pack: body.pack, user_id: auth.user.id }
   try {
     const stripe = deps.stripe()
-    const customer = await customerFor(db, stripe, { accountId, wallet, clientId, email: auth.user.email })
+    const customer = await customerFor(db, stripe, { accountId, wallet, clientId, email: isAdmin ? null : auth.user.email })
     const session = await stripe.checkout.sessions.create({
       mode: 'payment', customer, client_reference_id: reference, metadata,
       line_items: [{ quantity: 1, price_data: { currency: 'eur', unit_amount: pack.paid, tax_behavior: 'exclusive',

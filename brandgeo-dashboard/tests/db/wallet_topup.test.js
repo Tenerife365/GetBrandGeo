@@ -83,6 +83,38 @@ async function main() {
     assert.deepStrictEqual([await back(none), await back(trial), await back(paid)], ['free', 'wallet_trial', 'wallet'])
   })
 
+  check('disputes and refunds wait for each other and for a brand that joins an agency', async () => {
+    const dispute = (x, s) => `select wallet_dispute('pi_${x}', '${s}')`
+    for (let i = 0; i < 12; i++) {
+      const a = await account(); const t = id(), u = id()
+      await q([credit(a, t, 1500), credit(a, u, 1500), dispute(t, 'open'), dispute(u, 'open')].join(';'))
+      await Promise.all([q(dispute(t, 'won')), q(dispute(u, 'won'))])
+      assert.match(await state(a), / false /, 'both won: it runs again')
+    }
+    // The first transaction stays open while the second one starts.
+    const overlap = (one, two) => Promise.all([q(`begin; ${one}; select pg_sleep(0.6); commit`), new Promise((r) => setTimeout(r, 300)).then(() => q(two))])
+    const b = await account(); const t = id(), u = id()
+    await q([credit(b, t, 1500), credit(b, u, 1500), dispute(t, 'open')].join(';'))
+    await overlap(dispute(u, 'open'), dispute(t, 'won')); assert.match(await state(b), / true /, 'one is still open')
+    for (let i = 0; i < 4; i++) {
+      const agency = await account({ cents: 10 }); const c = await account(); const v = id(), w = id()
+      await q(`select convert_to_agency(${agency.acc}, array['${agency.user}']::uuid[], '${ADMIN}')`)
+      await q([credit(c, v, 1500), credit(c, w, 1500)].join(';'))
+      const attach = `select account_attach_brand(${agency.acc}, ${c.id}, array['${c.user}']::uuid[], '${ADMIN}')`
+      if (i === 0) await overlap(attach, dispute(v, 'open'))
+      else await Promise.all([q(attach), q(refund(w, 1, 1)), q(dispute(v, 'open'))])
+      assert.match(await state(agency), i === 0 ? /^3010 3000 true / : /^1510 1500 true /, 'the stop and the money are on the agency')
+    }
+  })
+
+  check('winning a dispute does not lift a stop that a person set; a top-up takes Free brands along', async () => {
+    const a = await account(); const t = id()
+    await q(`update clients set plan = 'free' where id = ${a.id}`)
+    await q(credit(a, t, 1500)); assert.strictEqual(await state(a), '1500 1500 false wallet/active')
+    await q(`update wallets set frozen_at = now() where account_id = ${a.acc}`)
+    await q(`select wallet_dispute('pi_${t}', 'won')`); assert.match(await state(a), / true /)
+  })
+
   await runChecks()
 
   check('the sweep names an engine that costs more than half the price', async () => {

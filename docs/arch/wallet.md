@@ -319,6 +319,6 @@ Covering the tools he listed (about EUR 305) takes about 1,300 checks. Covering 
 - Switch: `WALLET_TOPUPS=open` in Netlify. Without it only an admin can pay, which is how the first real EUR 15 is tested.
 
 **To open, in this order:** accountant and lawyer answer; terms page updated and `TERMS_VERSION` with it; Stripe Tax set up in the Dashboard;
-the migration; the push; three webhook events switched on (`checkout.session.async_payment_succeeded`, `charge.dispute.created`,
-`charge.dispute.closed`); one real EUR 15 by an admin, credited and then refunded; the `wallet-reconcile` job and its watch row; the switch.
+the migration; the push; four webhook events switched on (`checkout.session.async_payment_succeeded`, `charge.dispute.created`,
+`charge.dispute.closed`, `refund.failed`), and the Stripe key must be allowed to read disputes and refunds; one real EUR 15 by an admin on an internal account, credited and then refunded; the `wallet-reconcile` job and its watch row; the switch.
 Stripe has not seen this request yet: every Stripe test so far used a stand-in, with the real signature check.

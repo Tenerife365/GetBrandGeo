@@ -227,7 +227,7 @@ async function main() {
   const topup = (n, account, day) => ({ id: `cs_w${n}`, payment_status: 'paid', currency: 'eur', amount_total: 6050, total_details: { amount_tax: 1050 }, customer: 'cus_w', customer_details: { email: 'wallet@customer-w.example.com' },
     invoice: `in_w${n}`, payment_intent: `pi_w${n}`, created: T0 + day * 86400, metadata: { kind: 'wallet_topup', account_id: String(account), pack: 'p50' } })
   const had = convs().length
-  for (const s of [topup(1, 77, 1), topup(1, 77, 1), topup(2, 77, 30), topup(3, 77, 400), topup(4, 78, 1)]) assert.strictEqual((await creditSession(db, s, quiet)).ok, true)
+  for (const s of [{ ...topup(1, 77, 1), invoice: null }, topup(1, 77, 1), topup(2, 77, 30), topup(3, 77, 400), topup(4, 78, 1)]) assert.strictEqual((await creditSession(db, s, quiet)).ok, true)
   const mine = convs().slice(had)
   const earned = (id) => { const c = comms().find((k) => k.conversion_id === id); return c ? c.amount_cents : 0 }
   assert.deepStrictEqual(mine.map((c) => [c.conversion_type, c.amount_cents, earned(c.id)]), [['sale', 5000, 1000], ['recurring', 5000, 1000], ['recurring', 5000, 0]])

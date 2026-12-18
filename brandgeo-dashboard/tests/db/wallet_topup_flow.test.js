@@ -34,7 +34,7 @@ async function main() {
       list: ({ payment_intent: pi }) => listOf([...store.sessions.values()].filter((s) => !pi || s.payment_intent === pi)),
     } },
     refunds: { list: () => listOf(store.refunds) },
-    disputes: { retrieve: async (id) => store.disputes.get(id) },
+    disputes: { retrieve: async (id) => { if (!store.disputes.has(id)) throw new Error('refused'); return store.disputes.get(id) }, list: () => listOf([...store.disputes.values()]) },
   })
   require.cache[stripeFile].exports = fake
   const users = new Map()
@@ -110,6 +110,15 @@ async function main() {
     await send('charge.dispute.closed', d); assert.strictEqual(await frozen(), 'f')
     await send('charge.dispute.created', { ...d, status: 'needs_response' }); assert.strictEqual(await frozen(), 'f', 'the first event again, late')
     assert.strictEqual(await send('charge.dispute.created', { id: 'dp_other', payment_intent: 'pi_subscription' }), 200, 'not ours: Stripe is not even asked')
+    const b = await account(); const u = session(b, 'p15', 1500); await send('checkout.session.completed', u)
+    const stopped = () => q(`select frozen_at is not null from wallets where account_id = ${b.acc}`)
+    assert.strictEqual(await send('charge.dispute.created', { id: 'dp_unreadable', payment_intent: u.payment_intent, status: 'needs_response' }), 200)
+    assert.strictEqual(await stopped(), 't', 'a dispute Stripe will not show us still stops the wallet')
+    await q(`update wallets set frozen_at = null where account_id = ${b.acc}`)
+    await send('charge.dispute.created', { id: 'dp_unreadable', payment_intent: u.payment_intent, status: 'needs_response' })
+    assert.strictEqual(await stopped(), 'f', 'a repeat does not undo what a person decided')
+    await send('refund.failed', { id: 're_1', payment_intent: u.payment_intent }); await send('refund.failed', { id: 're_1', payment_intent: u.payment_intent })
+    assert.strictEqual(await notices('re_1'), 1)
   })
 
   check('a database that does not answer makes Stripe send the event again', async () => {
@@ -121,8 +130,11 @@ async function main() {
     const run = async () => JSON.parse((await reconcile({ httpMethod: 'POST', headers: { 'x-cron-key': 'c' } })).body)
     const other = session(await account(), 'p50', 5000); await send('checkout.session.completed', other)
     store.refunds.push({ charge: chargeOf(other, 6050) })
+    const c = await account(); const lost = session(c, 'p15', 1500); await send('checkout.session.completed', lost)
+    store.disputes.set('dp_missed', { id: 'dp_missed', payment_intent: lost.payment_intent, status: 'needs_response' })
     const first = await run()
     assert.deepStrictEqual([first.late_credits, first.late_refunds, first.unmatched], [1, 1, 0], 'the daily job finds both')
+    assert.strictEqual(await q(`select frozen_at is not null from wallets where account_id = ${c.acc}`), 't', 'and a dispute we never heard of')
     assert.strictEqual(await balance(a), 1500)
     const second = await run(); assert.deepStrictEqual([second.late_credits, second.late_refunds], [0, 0])
     assert.strictEqual(await q(`select string_agg(ok::text, ',' order by id) from job_runs where job = 'wallet-reconcile'`), 'false,true')
@@ -155,6 +167,8 @@ async function main() {
     assert.strictEqual(await q(`select period || ' ' || (reference = '${o.client_reference_id}') from terms_acceptances order by id desc limit 1`), 'p50 true')
     await q(`update wallets set frozen_at = now() where account_id = ${a.acc}`)
     assert.strictEqual((await call(a.user, body)).reason, 'wallet_frozen')
+    const planned = await account(); users.set(planned.user, { role: 'viewer' }); await q(`update clients set plan = 'growth' where id = ${planned.id}`)
+    assert.strictEqual((await call(planned.user, { ...body, client_id: planned.id })).reason, 'not_wallet_plan')
   })
 
   check('Google engines are sold only while the shared pool covers them', async () => {

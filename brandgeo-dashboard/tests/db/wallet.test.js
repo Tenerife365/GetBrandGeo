@@ -238,7 +238,7 @@ async function main() {
   check('browser roles can call no wallet function and write no wallet table', async () => {
     assert.strictEqual(await q(`select count(*) from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'wallet\\_%'
       and (has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute'))`), '0')
-    assert.ok(Number(await q(`select count(*) from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'wallet\\_%' and has_function_privilege('service_role', p.oid, 'execute')`)) === 17)
+    assert.ok(Number(await q(`select count(*) from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'wallet\\_%' and has_function_privilege('service_role', p.oid, 'execute')`)) === 18)
     assert.strictEqual(await q(`select has_function_privilege('authenticated', 'public.account_attach_brand(integer,integer,uuid[],uuid)', 'execute')`), 'f', 'the patched functions keep their own limits')
     const a = await account({ cents: 500 })
     for (const role of ['anon', 'authenticated']) {

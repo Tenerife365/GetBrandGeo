@@ -2,6 +2,16 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-18: the wallet, step B: top-ups with Stripe, BUILT, NOT LIVE (roadmap item 3)
+
+Branch `feat/wallet-topup`. Migration `db/supabase-wallet-topup-2026-12-18.sql` is not applied, nothing is pushed.
+
+- Four packs, refunds, disputes, a daily comparison with Stripe, the guard on the shared Google pool, the top-up form on Account.
+  Closed until `WALLET_TOPUPS=open` in Netlify; before that only an admin can pay.
+- Independent review `docs/qa/wallet-topup-review-2026-12-18.md`: GO to deploy closed, no high finding. All findings fixed and tested, not reviewed again.
+- Stripe itself has not been asked yet: the tests use a stand-in, because Windows refuses to start the Stripe CLI on this PC.
+- What must happen before it opens, in order: `docs/arch/wallet.md`, "Step B as built".
+
 ### 2026-12-18: the wallet, step A: charging per check, dark (roadmap item 2)
 
 Pushed on Constantin's own "Ship the wallet", typed in BG-Master. Migration `wallet_step_a` was applied and read back first:

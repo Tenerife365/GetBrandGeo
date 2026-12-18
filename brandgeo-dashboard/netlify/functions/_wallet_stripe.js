@@ -103,8 +103,9 @@ async function commission(db, { session, net, brands, log }) {
     const r = await service.recordConversion(db, {
       program, membershipId: a.membership_id, source: a.source, actor: { type: 'stripe', label: 'wallet top-up' },
       input: {
-        idempotency_key: invoiceId ? `stripe_invoice:${invoiceId}` : `stripe_session:${session.id}`,
-        conversion_type: a.first_sale_at ? 'recurring' : 'sale', external_id: invoiceId || session.id,
+        // Never the invoice id: it may be missing the first time we see a payment.
+        idempotency_key: `stripe_session:${session.id}`,
+        conversion_type: a.first_sale_at ? 'recurring' : 'sale', external_id: session.id,
         external_customer_id: a.external_customer_id, customer_email: email, amount_cents: net, currency: 'EUR', status: 'confirmed',
         occurred_at: new Date((session.created || Date.now() / 1000) * 1000).toISOString(), metadata: { via: 'wallet' },
       },
@@ -123,12 +124,15 @@ async function refundCharge(db, charge, log) {
 
 const CLOSED_FOR_US = new Set(['won', 'warning_closed', 'prevented'])
 async function handleDispute(db, stripe, object, log) {
-  const { data: ours, error } = await db.from('wallet_topups').select('session_id').eq('payment_intent_id', idOf(object.payment_intent) || '').maybeSingle()
+  const { data: ours, error } = await db.from('wallet_topups').select('paid_cents, refunded_paid_cents, disputed_at').eq('payment_intent_id', idOf(object.payment_intent) || '').maybeSingle()
   if (error) throw new Error(`top-up lookup failed: ${error.message}`)
   if (!ours) { log(`dispute ${object.id} is not about a top-up`); return false }
   // Events can arrive in the wrong order, so ask Stripe how it stands now.
-  const d = await stripe.disputes.retrieve(object.id)
+  const d = await stripe.disputes.retrieve(object.id).catch((e) => { log(`dispute ${object.id} unreadable, using the event: ${e.message}`); return object })
   const state = CLOSED_FOR_US.has(d.status) ? 'won' : d.status === 'lost' ? 'lost' : 'open'
+  // Done before: then a stop that a person lifted since must stay lifted.
+  const done = state === 'won' ? !ours.disputed_at : !!ours.disputed_at && (state === 'open' || ours.refunded_paid_cents >= ours.paid_cents)
+  if (done) return true
   const r = await rpc(db, 'wallet_dispute', { p_payment_intent_id: idOf(d.payment_intent), p_state: state })
   const [b] = await brandsOf(db, r.account_id)
   await tellOnce(db, {
@@ -137,6 +141,16 @@ async function handleDispute(db, stripe, object, log) {
       : state === 'lost' ? 'The money was taken back from the balance. The wallet stays stopped until you decide.'
         : 'The wallet is stopped until the dispute is decided. Answer it in Stripe before its deadline.',
   })
+  return true
+}
+
+/** The bank sent a refund back to us. Rare, and the customer must be asked how to pay them, so a person decides. */
+async function refundFailed(db, refund) {
+  const { data: ours, error } = await db.from('wallet_topups').select('account_id').eq('payment_intent_id', idOf(refund.payment_intent) || '').maybeSingle()
+  if (error) throw new Error(`top-up lookup failed: ${error.message}`)
+  if (!ours) return false
+  await tellOnce(db, { type: 'wallet_refund_failed', key: refund.id, title: 'A wallet refund did not reach the customer',
+    body: `Refund ${refund.id} of account ${ours.account_id} failed at the bank. The balance was already taken back. Refund another way, or put the credit back by hand.` })
   return true
 }
 
@@ -163,10 +177,11 @@ async function handleWalletEvent({ db, stripe, type, object, log }) {
     }
     return 'affiliate'
   }
+  if (type === 'refund.failed') return refundFailed(db, object)
   if (type === 'charge.dispute.created' || type === 'charge.dispute.closed') {
     return handleDispute(db, stripe, object, log)
   }
   return false
 }
 
-module.exports = { KIND, PACKS, idOf, isTopup, creditSession, refundCharge, handleWalletEvent }
+module.exports = { KIND, PACKS, idOf, isTopup, creditSession, refundCharge, refundFailed, handleDispute, handleWalletEvent }
