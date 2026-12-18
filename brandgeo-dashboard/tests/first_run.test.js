@@ -42,7 +42,7 @@ installModule(path.join(FN, '_auth.js'), {
   checkCollectionLimits: async () => limits,
 })
 const firstRun = require(path.join(FN, 'first-run.js'))
-const { CLAIM_MS, RETRY_AFTER_MS, HOMEPAGE_MS, countryOf, isPlatformHost, ownNames } = firstRun._test
+const { CLAIM_MS, RETRY_AFTER_MS, HOMEPAGE_MS, countryOf, isPlatformHost, ownNames, safeHomepage } = firstRun._test
 
 const NOW = Date.parse('2026-12-18T10:00:00Z')
 const GOOD = [
@@ -171,6 +171,10 @@ async function main() {
     assert.strictEqual((await s.ask()).status, 'unavailable')
     assert.strictEqual(s.db.tables.prompts.length, 5)
     s.state.now += RETRY_AFTER_MS
+    // Production returns created_at without a zone.
+    for (const p of s.db.tables.prompts) p.created_at = p.created_at.replace('Z', '')
+    assert.strictEqual((await s.ask()).status, 'unavailable', 'a second queue failure')
+    s.state.now += RETRY_AFTER_MS
     s.state.queue = { runId: 78, totalJobs: 5, skipped: false }
     const r = await s.ask()
     assert.deepStrictEqual([r.status, r.picked], ['started', undefined])
@@ -179,11 +183,11 @@ async function main() {
   })
 
   await check('after a failed attempt, a prompt the customer adds is not run for them', async () => {
-    for (const later of [5 * 1000, 5 * 60 * 1000]) {
+    for (const later of [-CLAIM_MS, 0, 30 * 1000 - CLAIM_MS, 5 * 1000, 5 * 60 * 1000]) {
       const s = setup()
       s.state.gen = { error: 'http_error' }
       await s.ask()
-      s.db.tables.prompts.push({ id: 9, client_id: 1, text: 'mine', is_active: true, created_at: new Date(NOW + CLAIM_MS + later).toISOString() })
+      s.db.tables.prompts.push({ id: 9, client_id: 1, text: 'mine', is_active: true, created_at: new Date(NOW + CLAIM_MS + later + 7).toISOString() })
       s.state.now += 2 * RETRY_AFTER_MS
       assert.strictEqual((await s.ask()).status, 'not_eligible')
       assert.strictEqual(s.calls.enqueue.length, 0)
@@ -246,6 +250,19 @@ async function main() {
     assert.deepStrictEqual(ownNames({ domain: 'northwind-books.com', modelName: 'Northwind Books' }), ['Northwind Books'])
     assert.deepStrictEqual(ownNames({ domain: 'apextools.com', modelName: 'Zenith Hardware Group' }), [])
     assert.deepStrictEqual(ownNames({ domain: 'apextools.com', modelName: 'Apex' }), [])
+    for (const [domain, modelName] of [['book.com', 'Booking.com'], ['face.com', 'Facebook']]) assert.deepStrictEqual(ownNames({ domain, modelName }), [], modelName)
+    for (const siteName of ['Blog', 'Shop', 'Linktree', 'Online Shop', 'My Blog']) assert.deepStrictEqual(ownNames({ domain: 'nwbooks.com', siteName }), [], siteName)
+    assert.deepStrictEqual(ownNames({ domain: 'nwbooks.com', siteName: 'NW Books' }), ['NW Books'])
+  })
+
+  await check('a site that forwards elsewhere does not lend its name', async () => {
+    const page = (url) => async () => ({ ok: true, url, buf: Buffer.from('<title>Books and more</title><meta name="description" content="Accounting for small shops"><meta property="og:site_name" content="Other Firm">') })
+    assert.strictEqual((await safeHomepage('nwbooks.com', 1000, page('https://www.nwbooks.com/'))).ogSiteName, 'Other Firm')
+    assert.strictEqual((await safeHomepage('nwbooks.com', 1000, page('https://nwbooks.ro/'))).ogSiteName, 'Other Firm')
+    const moved = await safeHomepage('nwbooks.com', 1000, page('https://otherfirm.com/'))
+    assert.ok(moved.signal && moved.ogSiteName === null)
+    const profile = await safeHomepage('nwbooks.com', 1000, page('https://linktr.ee/nwbooks'))
+    assert.ok(!profile || !profile.signal)
   })
 
   await check('a prompt added while the questions were written wins', async () => {

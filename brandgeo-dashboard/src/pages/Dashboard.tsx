@@ -280,6 +280,14 @@ export default function Dashboard() {
 
       {loadError && <LoadErrorCard message="Couldn't refresh these results. What you see may be out of date." onRetry={() => reload({ quiet: true })} />}
 
+      {/* Always mounted, so a screen reader hears each change of text. */}
+      <p className="sr-only" role="status">
+        {/* copy: pending bg-copy */}
+        {firstRun === 'preparing' ? 'Choosing the questions your buyers ask.'
+          : firstRun === 'checking' ? 'Checking your first questions. Your score appears here when the answers are in.'
+            : firstRun === 'done' && view.hasAnyMeasurement ? 'Your first score is ready.' : ''}
+      </p>
+
       <div className="space-y-4 md:space-y-6">
         <RunBlockNotice />
 
@@ -289,13 +297,6 @@ export default function Dashboard() {
 
         {/* Zero-data first run: never render a zero as though it were a
             measurement. No score, no label, no 0%. */}
-        {/* Always mounted, so a screen reader hears each change of text. */}
-        <p className="sr-only" role="status">
-          {/* copy: pending bg-copy */}
-          {firstRun === 'preparing' ? 'Choosing the questions your buyers ask.'
-            : firstRun === 'checking' ? 'Checking your first questions. Your score appears here when the answers are in.'
-              : firstRun === 'done' && view.hasAnyMeasurement ? 'Your first score is ready.' : ''}
-        </p>
         {!view.hasAnyMeasurement && firstRun === 'asking' && <HeroAnswer loading answer="" />}
         {!view.hasAnyMeasurement && (firstRun === 'preparing' || firstRun === 'checking') && (
           <FirstRunHero

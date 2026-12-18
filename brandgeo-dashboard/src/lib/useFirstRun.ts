@@ -1,7 +1,7 @@
 /**
  * useFirstRun: asks first-run.js to give a new account its first questions and
  * first collection, then follows that run. The server decides whether the
- * account is eligible; this hook only asks once per client and page visit.
+ * account is eligible; this hook asks once each time the page opens a client.
  *
  * phase
  *   idle       nothing to show; the page renders its normal state
@@ -34,18 +34,25 @@ export function useFirstRun({ clientId, wanted, hasPrompts, refresh }: {
   /** Re-reads the page's data: once when the questions exist, once at the end. */
   refresh: () => Promise<unknown>
 }): { phase: FirstRunPhase; picked: FirstRunPicked } {
-  const { followRun } = useCollection()
+  const { followRun, progress } = useCollection()
   const [state, setState] = useState<{ clientId: number | null; phase: FirstRunPhase; picked: FirstRunPicked }>({ clientId: null, phase: 'idle', picked: null })
   const askedFor = useRef<number | null>(null)
-  const current = useRef(clientId)
-  useEffect(() => { current.current = clientId }, [clientId])
+  // Each change of client ends the question in flight, so coming back to a
+  // client asks again instead of waiting for an answer that was dropped.
+  const turn = useRef(0)
+  useEffect(() => {
+    turn.current++
+    askedFor.current = null
+    setState({ clientId: null, phase: 'idle', picked: null })
+  }, [clientId])
   const reread = useRef(refresh)
   useEffect(() => { reread.current = refresh })
   const alive = useRef(true)
   useEffect(() => { alive.current = true; return () => { alive.current = false } }, [])
 
   const ask = useCallback(async (id: number, quiet: boolean) => {
-    const live = () => alive.current && current.current === id
+    const mine = turn.current
+    const live = () => alive.current && turn.current === mine
     const show = (phase: FirstRunPhase, picked: FirstRunPicked = null) => { if (live()) setState({ clientId: id, phase, picked }) }
     // An account that already has prompts keeps its normal page until the
     // server says a run is in progress.
@@ -75,6 +82,8 @@ export function useFirstRun({ clientId, wanted, hasPrompts, refresh }: {
         break
       }
       show('idle')
+    } catch {
+      show('idle')
     } finally {
       clearTimeout(slow)
     }
@@ -86,6 +95,10 @@ export function useFirstRun({ clientId, wanted, hasPrompts, refresh }: {
     void ask(clientId, hasPrompts)
   }, [wanted, clientId, hasPrompts, ask])
 
+  // Back on the page while this client's run is already being watched.
+  if (wanted && progress?.clientId === clientId && (state.clientId !== clientId || state.phase === 'idle' || state.phase === 'asking')) {
+    return { phase: 'checking', picked: null }
+  }
   if (state.clientId === clientId) return { phase: state.phase, picked: state.picked }
   // Not asked yet: hold the skeleton, so the empty card does not flash first.
   return { phase: wanted && !hasPrompts ? 'asking' : 'idle', picked: null }

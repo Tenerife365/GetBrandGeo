@@ -1,4 +1,4 @@
-BLOCK
+PASS WITH FINDINGS (re-check of 9a321e5; the first review of 3bb2875 was BLOCK)
 
 # First-run auto seed: independent review, 2026-12-18
 
@@ -209,3 +209,95 @@ INFO: an account created by a Stripe checkout has no website, so it is
   with the code that already writes these tables.
 - The full test suite and the build, by instruction. New strings are still
   marked `copy: pending bg-copy`.
+
+## 7. Re-check of `9a321e5`
+
+Same read-only limits. `first_run.test.js` 18 of 18, `tsc --noEmit` exit 0,
+0 dashes in added lines. Sections 1 to 6 above describe `3bb2875`; the line
+numbers below are for `9a321e5`.
+
+Verdict: PASS WITH FINDINGS. No major item is open. R1 and R2 are worth fixing
+before the push; both are small.
+
+### F1 to F9
+
+| # | Status | Where |
+|---|---|---|
+| F1 | Fixed | `src/lib/collectionContext.tsx:351-358`. The same run is joined, another run is waited for. Code trace; no test covers it. |
+| F2 | Partly | `first-run.js:75-82`. The unrelated guess is refused and the bare first word is gone. See R1. |
+| F3 | Fixed | `first-run.js:122-126,247`, `Dashboard.tsx:327-333`. The line shows only when this visit saw the questions chosen, and a guess has its own wording. |
+| F4 | Fixed | `first-run.js:43,111,129-134`. One 5 s deadline, then at most 12 s for the model call. |
+| F5 | Fixed | `FirstRunHero.tsx`: no edit link during the run. Editing from the Prompts page mid-run is the older behaviour. |
+| F6 | Partly | `first-run.js:183-187`. See R3. |
+| F7 | Fixed | Audit lookup `:87-92`, hosts `:47-56`, aliases re-read `:231-240`. |
+| F8 | Partly | `useFirstRun.ts:89-91` and `giveUp` `:210`. Fixed for an account with no prompts. With prompts already saved (a reload or a return mid-run) the "Run the first collection" card still shows until the server answers. |
+| F9 | Fixed | One status line, one progress bar. See R5. |
+
+### New or still open
+
+**R1. MEDIUM. A declared site name is stored without checking whose it is.**
+`first-run.js:76,81`. `safeFetch` follows redirects to other domains, and the
+declared name is accepted on its own. Reproduced: a personal domain whose page
+declares "Linktree" ends with the alias Linktree. The same happens with
+Instagram, YouTube and GitHub, and with "Blog" and "Shop", which would match
+ordinary words in answers. Also accepted through the prefix rule at `:80`:
+"Booking.com" for the root `book` and "Facebook" for the root `face`.
+Fix: ignore the homepage when the final host is another domain or a platform
+host; refuse generic one-word names; in the prefix rule require that whole
+leading words of the name spell the root. False rejects look acceptable:
+accents and hyphens are handled, and an abbreviation is stored only when the
+site declares the name.
+
+**R2. MEDIUM. The hero can stick on "Choosing the questions".**
+`useFirstRun.ts:49,55,64,77,84`. Already in `3bb2875`; the first review missed
+it. Two paths:
+- A login with several brands opens an empty brand, switches to a brand that
+  has results before the reply lands, then switches back. The reply was dropped
+  because the page was not on that brand, the state is still `preparing`, and
+  `askedFor` still holds that brand, so it is never asked again. Run live check
+  is disabled too, and nothing follows the run. Refresh helps only once answers
+  exist; if the server said `unavailable`, only a page reload does.
+- `getSession()` at `:56`, or inside `followRun`, rejects. There is a `finally`
+  but no `catch`, so the phase stays `asking`, `preparing` or `checking`.
+Fix: clear `askedFor` when the client changes, and add a `catch` that shows
+`idle`. The new initial `asking` value does not hang by itself.
+
+**R3. LOW. The "ours" check has two edges.** `first-run.js:183-187,210`.
+- `giveUp` moves the claim back by 40 s, so a prompt the customer adds within
+  40 s of the failed claim reads as ours. Reproduced at 30 s: `started`.
+  The new test starts at 45 s. Fix: when giving up before anything was saved,
+  move the claim back by more than the 80 s window.
+- If the queue step fails on the retry as well, the claim is then newer than
+  the prompts, so the account is `not_eligible` for good. Reproduced. The
+  customer can still start the run by hand.
+
+**R4. LOW. The check depends on the server clock zone.** `prompts.created_at`
+is `timestamp without time zone` in production, so it comes back with no zone
+and `Date.parse` reads it as local time. Reproduced with no zone in the value:
+`started` in UTC, `not_eligible` in Madrid and New York time. Netlify runs in UTC, so this works there and fails only
+elsewhere. The fake database keeps the zone, so the test cannot see it.
+Fix: add the Z when the value has none.
+
+**R5. LOW. The status line moves the page.** `Dashboard.tsx:283-298`. It sits
+inside the `space-y-4 md:space-y-6` list. On a plan with one engine it becomes
+the first child, so the hero gains a top margin of 16 or 24 px for every
+customer, not only new ones. By class reading, not rendered. Fix: move the line
+above that container.
+
+**R6. INFO. Stop while another run waits.** `collectionContext.tsx:352-357`.
+If brand B waits behind brand A, Stop ends A and the watch of B starts at once,
+so progress returns after a Stop. A page that was left keeps its wait and later
+watches the run in the background. Both are harmless, and several waiters for
+the same run join one watch.
+
+### Checked with no defect
+
+- `finally` order: `runningRef` is cleared before `watchRef` and `markEnded`,
+  all in one synchronous block, so a waiter never meets `already_running`.
+- `watched.runId` is read after the wait, so a run started by hand, whose id
+  arrives late, is matched correctly.
+- `setClaim` changes the claim only while it is still its own.
+- The homepage read left running by `within` cannot reject unhandled and holds
+  no lock.
+
+Not checked: a browser, a real run, a screen reader, the build, the full suite.

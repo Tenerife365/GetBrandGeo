@@ -67,19 +67,36 @@ function countryOf(domain) {
 
 const bare = (s) => String(s || '').normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
 
+/** True when the name, or its leading whole words, spell the domain's own label. */
+function spellsDomain(name, domain) {
+  const root = bare(domain.split('.')[0])
+  const short = root.replace(/^(get|go|try|use|my|the|join)/, '')
+  const targets = [root, short].filter((t) => t.length >= 3)
+  let joined = ''
+  for (const w of String(name || '').split(/[^\p{L}\p{N}\p{M}]+/u)) {
+    joined += bare(w)
+    if (targets.includes(joined)) return true
+  }
+  return false
+}
+
+const GENERIC_WORDS = new Set(['blog', 'shop', 'store', 'online', 'website', 'web', 'site', 'home', 'homepage', 'page', 'welcome', 'official', 'my', 'our', 'the', 'new', 'untitled', 'company', 'business', 'portfolio', 'magazin'])
+
 /**
  * ownNames(...) -> names safe to store as the customer's own. A wrong one counts
- * another company's mentions in their score, so a name the model gave is kept
- * only when the site declares it too, or when it is the domain spelled out.
+ * another company's mentions in their score. A name from the model is kept only
+ * when it spells the domain; one the site declares may differ from the domain,
+ * but then it needs two words and more than generic ones.
  */
 function ownNames({ domain, modelName, siteName }) {
   const declared = sanitizeRecoveredBrandName(siteName)
-  const root = bare(domain.split('.')[0])
-  const short = root.replace(/^(get|go|try|use|my|the|join)/, '')
-  const n = bare(modelName)
-  const agrees = n.length >= 3 && (n === bare(declared) || n === root || (n === short && short.length >= 4) || (root.length >= 4 && n.startsWith(root)))
-  return [declared, agrees ? String(modelName).trim() : null].filter(Boolean)
+  const words = String(declared || '').toLowerCase().split(/\s+/).filter(Boolean)
+  const declaredOk = !!declared && (spellsDomain(declared, domain) || (words.length > 1 && words.some((w) => !GENERIC_WORDS.has(w))))
+  return [declaredOk ? declared : null, spellsDomain(modelName, domain) ? String(modelName).trim() : null].filter(Boolean)
 }
+
+/** created_at has no time zone in production; it is UTC. */
+const utcMs = (v) => Date.parse(/(Z|[+-]\d\d(:?\d\d)?)$/i.test(String(v)) ? String(v) : `${v}Z`)
 
 /** Questions the free check already asked for this site, oldest audit that has some. */
 async function auditPrompts(db, domain) {
@@ -179,11 +196,10 @@ async function run(event, deps) {
   if (pErr) return unavailable('prompt read failed')
   const hasPrompts = (own || []).length > 0
   // Prompts the customer wrote are theirs to start. Only a set this function
-  // saved itself, seconds after its claim, may be queued by a retry.
+  // saved itself, which carries the claim's exact time, may be queued by a retry.
   if (hasPrompts) {
     const claimed = client.first_run_at ? Date.parse(client.first_run_at) : NaN
-    const ours = own.every((p) => { const t = Date.parse(p.created_at) - claimed; return t >= 0 && t <= 2 * CLAIM_MS })
-    if (!ours) return reply(200, { status: 'not_eligible' })
+    if (!own.every((p) => utcMs(p.created_at) === claimed)) return reply(200, { status: 'not_eligible' })
   }
 
   const domain = normalizeDomain(client.brand_website || '')
@@ -223,7 +239,7 @@ async function run(event, deps) {
     if ((since || []).length > 0) { await setClaim(null); return reply(200, { status: 'not_eligible' }) }
 
     const { error: iErr } = await db.from('prompts').insert(chosen.prompts.map((text, i) => (
-      { client_id: clientId, text, category: 'general', is_active: true, position: i + 1, created_at: new Date(deps.now()).toISOString() })))
+      { client_id: clientId, text, category: 'general', is_active: true, position: i + 1, created_at: claimedAt })))
     if (iErr) return giveUp(`prompt insert failed: ${String(iErr.message).slice(0, 160)}`)
 
     picked = chosen.picked
@@ -241,7 +257,12 @@ async function run(event, deps) {
   }
 
   const queued = await deps.enqueue(db, { clientId, force: false, trigger: 'scheduled', createdBy: auth.user.id })
-  if (queued.skipped) return giveUp(`queue: ${queued.reason}`)
+  if (queued.skipped) {
+    // The claim must keep matching the saved questions, or no retry would know
+    // them. Queueing again costs nothing, so a retry may come at the next visit.
+    if (hasPrompts) await setClaim(client.first_run_at)
+    return unavailable(`queue: ${queued.reason}`)
+  }
   await deps.kick()
   console.log(`[first-run] client=${clientId} run=${queued.runId} jobs=${queued.totalJobs}`)
   return reply(200, { status: 'started', run_id: queued.runId, total_jobs: queued.totalJobs, ...(picked ? { picked } : {}) })
@@ -249,13 +270,21 @@ async function run(event, deps) {
 
 // fetchHomepageSignalAbortable asks for https, then http; safeFetch answers
 // only https and never throws, so a refusal reads as "not ok".
-const safeHomepage = (domain, ms) => fetchHomepageSignalAbortable(domain, {
-  fetchImpl: async (url) => {
-    if (!url.startsWith('https://') || ms <= 0) return { ok: false, text: async () => '' }
-    const r = await safeFetch(url, { timeoutMs: ms, maxBytes: 500000, truncate: true, accept: 'text/html' })
-    return { ok: !!r.ok, text: async () => (r.buf ? r.buf.toString('utf8') : '') }
-  },
-})
+// A site that forwards to a profile page is not read, and one that forwards to
+// another domain may describe the business but not name it.
+async function safeHomepage(domain, ms, fetchPage = safeFetch) {
+  let landed = domain
+  const homepage = await fetchHomepageSignalAbortable(domain, {
+    fetchImpl: async (url) => {
+      if (!url.startsWith('https://') || ms <= 0) return { ok: false, text: async () => '' }
+      const r = await fetchPage(url, { timeoutMs: ms, maxBytes: 500000, truncate: true, accept: 'text/html' })
+      landed = normalizeDomain(r.url || url)
+      return { ok: !!r.ok && !isPlatformHost(landed), text: async () => (r.buf ? r.buf.toString('utf8') : '') }
+    },
+  })
+  const same = landed === domain || landed.endsWith(`.${domain}`) || landed.split('.')[0] === domain.split('.')[0]
+  return homepage && !same ? { ...homepage, ogSiteName: null } : homepage
+}
 const writePrompts = (domain, { timeoutMs, ...opts }) => generateClientPrompts(domain, {
   ...opts, fetchImpl: (url, init) => fetch(url, { ...init, signal: AbortSignal.timeout(timeoutMs) }),
 })
@@ -271,4 +300,4 @@ const LIVE = {
 
 exports.handler = (event) => run(event, LIVE)
 exports._run = (event, deps = {}) => run(event, { ...LIVE, ...deps })
-exports._test = { countryOf, isPlatformHost, ownNames, HOMEPAGE_MS, CLAIM_MS, RETRY_AFTER_MS, FIRST_RUN_PROMPTS }
+exports._test = { countryOf, isPlatformHost, ownNames, safeHomepage, HOMEPAGE_MS, CLAIM_MS, RETRY_AFTER_MS, FIRST_RUN_PROMPTS }
