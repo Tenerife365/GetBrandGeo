@@ -285,8 +285,9 @@ Run 1 to 5 and 7 against a real Postgres, not the in-memory fake, which does not
 
 | Question | Who | Default until answered |
 |---|---|---|
-| VAT: due at top-up or at use, and how bonus credit is treated | accountant | due at top-up; top-ups stay closed until answered |
-| Terms for prepaid credit: refunds, expiry, unused balance | lawyer | paid credit does not expire |
+| VAT: due at top-up or at use | accountant | answered by Constantin 2026-12-18: due at top-up, as built |
+| How bonus credit is treated for tax | accountant | open |
+| Terms for prepaid credit: refunds, expiry, unused balance | lawyer | Constantin 2026-12-18: "Standard credit terms for token acquisition". Drafted so on `feat/wallet-terms`: 12 months, non-refundable, not transferable |
 | Price of an AI SEO article draft, since each one costs us money | Constantin | not sold from the wallet in step C |
 | Moving the 27 free accounts ends their free monthly check | Constantin, before step C | they stay on Free until he says yes |
 | Affiliate commission on every top-up or only the first | Constantin | every top-up, inside the program's present time limit |
@@ -317,6 +318,15 @@ Covering the tools he listed (about EUR 305) takes about 1,300 checks. Covering 
 - Google engines: `googlePaused()` in `_wallet.js` reads the SerpApi credits left, minus queued work, minus 500 kept for old plans. Unreadable means left out.
 - `_cost.js` is unchanged: correcting its Google price would loosen the budgets of old plans, so that is a decision of its own.
 - Switch: `WALLET_TOPUPS=open` in Netlify. Without it only an admin can pay, which is how the first real EUR 15 is tested.
+
+**Expiry is in the drafted terms and not in the code.** Nothing can expire before 12 months after the first top-up, but the expiry date in the
+dashboard, the 30-day email and the expiry itself have to be built before then, oldest credit first.
+
+**Tax:** the public terms charge only IGIC 7%, only to customers in the Canary Islands. In Stripe Tax that is a Canary Islands IGIC registration,
+separate from a Spanish VAT one. For the accountant: whether that also holds for private consumers in other EU countries.
+
+**The terms date lives in three places** and changes in one commit: `terms.html`, `site.js` and `_terms_gate.js` (his own word needed). On 2026-12-18
+the page says 1 December 2026 and the code still records `2026-07-13`.
 
 **To open, in this order:** accountant and lawyer answer; terms page updated and `TERMS_VERSION` with it; Stripe Tax set up in the Dashboard;
 the migration; the push; four webhook events switched on (`checkout.session.async_payment_succeeded`, `charge.dispute.created`,

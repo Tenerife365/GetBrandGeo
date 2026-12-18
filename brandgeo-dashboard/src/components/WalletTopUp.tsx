@@ -94,7 +94,7 @@ export default function WalletTopUp({ clientId, unitPriceCents, onCredited }: { 
           </div>
           {chosen && (
             <p className="m-0 mt-2 text-meta text-ink-3">
-              {`You get ${formatCents(chosen.paid_cents + chosen.bonus_cents)} of balance, ${Math.floor((chosen.paid_cents + chosen.bonus_cents) / unitPriceCents)} checks. VAT is added on the payment page.`}
+              {`You get ${formatCents(chosen.paid_cents + chosen.bonus_cents)} of balance, ${Math.floor((chosen.paid_cents + chosen.bonus_cents) / unitPriceCents)} checks. Tax, where it applies, is added on the payment page.`}
             </p>
           )}
           <label className="mt-3 flex items-start gap-2 text-body text-ink-2">
@@ -102,7 +102,7 @@ export default function WalletTopUp({ clientId, unitPriceCents, onCredited }: { 
             <span>I accept the <a href={info.terms_url} target="_blank" rel="noopener noreferrer" className="text-accent-ink underline underline-offset-2">terms</a>.</span>
           </label>
           <Button variant="primary" className="mt-3" loading={busy} disabled={!accepted || !chosen} onClick={() => { void pay() }}>
-            {chosen ? `Pay ${formatCents(chosen.paid_cents).replace('.00', '')} plus VAT` : 'Pay'}
+            Continue to payment
           </Button>
         </fieldset>
       )}
