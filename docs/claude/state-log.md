@@ -2,6 +2,20 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-18: terms with prepaid balance, one date everywhere
+
+Pushed on Constantin's own "publish now", typed in BG-Master. The seventh dashboard build of 18 Dec, on his own word.
+
+- `terms.html` sections 5 and 6: prepaid balance. Credit lasts 12 months, is not refundable except where the law requires, is not
+  transferable, and EU consumers may withdraw within 14 days. He approved it with "Terms are OK". Top-ups stay closed.
+- The terms date was 1 December on the page and 13 July in the code, with no acceptance recorded in between. Now 18 December 2026 in
+  `terms.html`, `site.js` and `_terms_gate.js`. The homepage's `site.js?v=` tag changes with it. `scripts/check-contract-gate.sh` checks the three dates.
+- His ruling: tax is charged when the customer tops up. Still open with the accountant: VAT for private customers in other EU
+  countries, and the tax on bonus credit.
+- Not built: credit expiry, its date in the dashboard and the 30-day email. Needed before the first credit is 12 months old.
+- Step C moves free accounts to the wallet: clause 10 promises active clients 14 days' email notice of material changes.
+- Seen, not touched: `scripts/check-funnel-accept-path.sh` fails on two styling rules, and did before this.
+
 ### 2026-12-18: the wallet, step B: top-ups with Stripe, live but closed (roadmap item 3)
 
 Pushed on Constantin's own "Ship it now", typed in BG-Master. Migration `wallet_topup` was applied and read back first:

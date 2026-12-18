@@ -55,7 +55,7 @@
 // A mismatch is a hard refusal rather than a warning: an open tab from before an
 // update would otherwise let someone accept terms that no longer exist, and the
 // stored evidence would be wrong in the one way that matters.
-const TERMS_VERSION = '2026-12-19';
+const TERMS_VERSION = '2026-12-18';
 
 const TERMS_URL = 'https://getbrandgeo.com/terms.html';
 

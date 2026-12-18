@@ -327,7 +327,7 @@ separate from a Spanish VAT one. For the accountant: whether that also holds for
 
 **The terms date lives in three places** and changes in one commit: `terms.html`, `site.js` and `_terms_gate.js` (his own word needed), plus
 the `site.js?v=` tag in `index.html`, or a returning buyer keeps the old script and is refused. Run `scripts/check-contract-gate.sh` after it.
-He approved the prepaid terms on 2026-12-18 ("Terms are OK"). All are set to 19 December 2026, the planned release day: change them if it slips.
+He approved the prepaid terms on 2026-12-18 ("Terms are OK"). All are set to 18 December 2026, the day they were published.
 Clause 10 promises active clients 14 days' notice of material changes. The prepaid rules reach no current account, so this matters for step C.
 
 **To open, in this order:** accountant and lawyer answer; terms page updated and `TERMS_VERSION` with it; Stripe Tax set up in the Dashboard;
