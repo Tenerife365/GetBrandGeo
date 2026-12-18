@@ -1097,6 +1097,7 @@ async function collectEngines(engines, {
   // buildResultRow. Absent means rows are built exactly as before 2026-11-13.
   asked = null,
 }) {
+  engines = [...new Set(engines)]   // one call per engine, whatever the caller sent
   const ctx  = buildSystemContext(client_config, market_label, region_label)
   // Context-aware timeouts (CLAUDE.md §12.6): the worker gets generous budgets
   // (15-min window); the HTTP endpoints keep the tight 26s-wall values.

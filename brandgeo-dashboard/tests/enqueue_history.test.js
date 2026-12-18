@@ -443,6 +443,33 @@ console.log('\n8. every job carries the geo of its prompt\'s location (2026-11-1
   ok('both jobs: location 501, RO, Romania, country level')
 }
 
+console.log('\n9. an engine named twice in a request is asked once (2026-12-18)')
+{
+  const db = makeDb({ clients: [CLIENT], prompts: PROMPTS, ai_results: [] })
+  await (enqueueClientCollection(db, { clientId: 1, trigger: 'manual', createdBy: null, activeEngines: ['gemini', 'gemini', 'gemini'] }))
+  for (const j of db.state.collection_jobs) assert.deepStrictEqual(j.engines, ['gemini'])
+  ok('the job names gemini once')
+
+  const { collectEngines } = require(path.join(FN_DIR, '_collect'))
+  const realFetch = global.fetch
+  const realKey = process.env.OPENROUTER_API_KEY
+  let calls = 0
+  process.env.OPENROUTER_API_KEY = 'test'
+  global.fetch = async () => { calls++; return new Response(JSON.stringify({ choices: [{ message: { content: 'An answer.' } }] }), { status: 200 }) }
+  const ask = (engines) => collectEngines(engines, { prompt_id: 1, prompt_text: 'q', client_id: 1, client_config: {}, market_label: null, region_label: null, market_id: null })
+  try {
+    await ask(['perplexity'])
+    const once = calls
+    const { rows } = await ask(Array(5).fill('perplexity'))
+    assert.ok(once > 0)
+    assert.deepStrictEqual([calls, rows.length], [once * 2, 1])
+  } finally {
+    global.fetch = realFetch
+    if (realKey === undefined) delete process.env.OPENROUTER_API_KEY; else process.env.OPENROUTER_API_KEY = realKey
+  }
+  ok('collectEngines calls the engine once for five repeats')
+}
+
 console.log(`\nPASS: ${passed} assertions\n`)
 }
 

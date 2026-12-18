@@ -116,7 +116,7 @@ async function enqueueClientCollection(supabase, {
   const requested = Array.isArray(activeEngines) && activeEngines.length > 0
     ? activeEngines
     : [...allowed]
-  const engines = requested.filter(e => allowed.has(e))
+  const engines = [...new Set(requested)].filter(e => allowed.has(e))
   if (!engines || engines.length === 0)
     return { runId: null, totalJobs: 0, skipped: true, reason: 'no active engines' }
 
