@@ -944,7 +944,7 @@
   // that does not. That refusal is deliberate: it is what stops a tab opened
   // before a contract update from accepting terms nobody was shown. When
   // terms.html's effective date changes, all three change together.
-  var TERMS_VERSION = '2026-07-13';
+  var TERMS_VERSION = '2026-12-19';
 
   // Display names only. No prices: those live in the pricing cards and in
   // Stripe, and a third copy here would be a fourth place for them to drift.

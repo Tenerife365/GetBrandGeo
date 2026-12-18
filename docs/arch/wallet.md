@@ -325,8 +325,10 @@ dashboard, the 30-day email and the expiry itself have to be built before then, 
 **Tax:** the public terms charge only IGIC 7%, only to customers in the Canary Islands. In Stripe Tax that is a Canary Islands IGIC registration,
 separate from a Spanish VAT one. For the accountant: whether that also holds for private consumers in other EU countries.
 
-**The terms date lives in three places** and changes in one commit: `terms.html`, `site.js` and `_terms_gate.js` (his own word needed). On 2026-12-18
-the page says 1 December 2026 and the code still records `2026-07-13`.
+**The terms date lives in three places** and changes in one commit: `terms.html`, `site.js` and `_terms_gate.js` (his own word needed), plus
+the `site.js?v=` tag in `index.html`, or a returning buyer keeps the old script and is refused. Run `scripts/check-contract-gate.sh` after it.
+He approved the prepaid terms on 2026-12-18 ("Terms are OK"). All are set to 19 December 2026, the planned release day: change them if it slips.
+Clause 10 promises active clients 14 days' notice of material changes. The prepaid rules reach no current account, so this matters for step C.
 
 **To open, in this order:** accountant and lawyer answer; terms page updated and `TERMS_VERSION` with it; Stripe Tax set up in the Dashboard;
 the migration; the push; four webhook events switched on (`checkout.session.async_payment_succeeded`, `charge.dispute.created`,
