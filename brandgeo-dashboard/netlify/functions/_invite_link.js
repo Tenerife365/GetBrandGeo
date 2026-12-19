@@ -135,17 +135,44 @@ const MESSAGES = {
 const failure = (code) => ({ ok: false, code, message: MESSAGES[code] })
 
 /**
- * Revoke the user's active row ('superseded'). -> { ok, error? }
+ * Revoke the user's active row ('superseded'). -> { ok, error?, ids? }
+ * expiredOnly leaves a link that still works alone; wantIds returns what was closed.
  */
-async function supersedeActive(supabase, userId, nowFn) {
+async function supersedeActive(supabase, userId, nowFn, { expiredOnly = false, wantIds = false } = {}) {
   try {
-    const { error } = await supabase.from(TABLE)
-      .update({ revoked_at: nowFn().toISOString(), revoked_reason: 'superseded' })
+    const at = nowFn().toISOString()
+    let q = supabase.from(TABLE)
+      .update({ revoked_at: at, revoked_reason: 'superseded' })
       .eq('user_id', userId).is('revoked_at', null).is('accepted_at', null)
-    return error ? { ok: false, error } : { ok: true }
-  } catch (e) {
-    return { ok: false, error: { code: 'threw' } }
-  }
+    if (expiredOnly) q = q.lte('expires_at', at)
+    if (wantIds) q = q.select('id')
+    const { data, error } = await q
+    return error ? { ok: false, error } : { ok: true, ids: wantIds ? (data || []).map((r) => r.id) : [] }
+  } catch (e) { return { ok: false, error: { code: 'threw' } } }
+}
+
+/** Reopen links this call closed, when the link that replaced them reached nobody. */
+async function restoreSuperseded(supabase, userId, ids) {
+  if (!ids.length) return
+  let error = null
+  try {
+    ({ error } = await supabase.from(TABLE)
+      .update({ revoked_at: null, revoked_reason: null })
+      .in('id', ids).eq('revoked_reason', 'superseded').is('accepted_at', null))
+  } catch (e) { error = { code: 'threw' } }
+  if (error) console.error(`[invite-link] user ${userId}: earlier link not reopened (${errTag(error)})`)
+}
+
+/** Close a link whose email was refused. False when someone else closed it first. */
+async function closeUnsent(supabase, rowId, nowFn) {
+  try {
+    const { data, error } = await supabase.from(TABLE)
+      .update({ revoked_at: nowFn().toISOString(), revoked_reason: 'send_failed' })
+      .eq('id', rowId).is('revoked_at', null).select('id')
+    if (!error) return (data || []).length > 0
+    console.error(`[invite-link] link ${rowId}: send_failed not saved (${errTag(error)})`)
+  } catch (e) { console.error(`[invite-link] link ${rowId}: send_failed not saved (threw)`) }
+  return false
 }
 
 /** Insert one row; created_at and expires_at come from one clock read. */
@@ -271,6 +298,10 @@ async function fallbackInvite(supabase, user, nowFn) {
 /**
  * Send (or, for 'copy', return) an invite for one login. The order is the
  * spec's (6.1 steps 1 to 7) and is load-bearing; see the step comments.
+ *
+ * replaceLive: false       never closes a link that still works; answers 'busy'.
+ * restoreOnFailure: true   reopens the earlier link when the new one was not sent.
+ * Both are for links nobody on the team asked for. Every other caller omits them.
  */
 async function deliverInvite(supabase, args) {
   const a = args || {}
@@ -291,21 +322,27 @@ async function deliverInvite(supabase, args) {
   if (!channelEnabled() || (!copy && !resendKeyPresent())) {
     if (copy) return failure('link_unavailable')
     // A forwarded 7 day link is still cut off while the channel is off.
-    const sup = await supersedeActive(supabase, user.id, nowFn)
+    const sup = await supersedeActive(supabase, user.id, nowFn, { wantIds: a.restoreOnFailure === true })
     if (!sup.ok) console.error(`[invite-link] user ${user.id}: best effort supersede failed (${errTag(sup.error)})`)
-    return fallbackInvite(supabase, user, nowFn)
+    const res = await fallbackInvite(supabase, user, nowFn)
+    if (sup.ok && !res.ok) await restoreSuperseded(supabase, user.id, sup.ids)
+    return res
   }
 
   // Steps 2 and 3, with one retry of both on a unique violation.
   let row = null
   let token = null
+  let closed = [] // the newest closed link only: one link per person may be open
+  const options = { expiredOnly: a.replaceLive === false, wantIds: a.restoreOnFailure === true }
   for (let attempt = 1; attempt <= 2 && !row; attempt++) {
-    const sup = await supersedeActive(supabase, user.id, nowFn)
+    const sup = await supersedeActive(supabase, user.id, nowFn, options)
     if (!sup.ok) {
       console.error(`[invite-link] user ${user.id}: supersede failed (${errTag(sup.error)})`)
+      await restoreSuperseded(supabase, user.id, closed)
       if (copy) return failure('link_unavailable')
       return fallbackInvite(supabase, user, nowFn)
     }
+    if (sup.ids.length) closed = sup.ids
     token = generateInviteToken()
     const ins = await insertRow(supabase, a, hashInviteToken(token), nowFn)
     if (ins.ok) { row = ins; break }
@@ -315,6 +352,7 @@ async function deliverInvite(supabase, args) {
       continue
     }
     console.error(`[invite-link] user ${user.id}: link insert failed (${errTag(ins.error)})`)
+    await restoreSuperseded(supabase, user.id, closed)
     if (copy) return failure('link_unavailable')
     return fallbackInvite(supabase, user, nowFn)
   }
@@ -359,7 +397,12 @@ async function deliverInvite(supabase, args) {
   console.error(`[invite-link] link ${row.id} user ${user.id}: email not sent (${sent.category}, status ${sent.status}); using the Supabase invite`)
   // If this write fails the row stays active and the panel shows a 7 day
   // link nobody received (accepted, re-read INFO); the fallback still runs.
-  await patchRow(supabase, row.id, { revoked_at: nowFn().toISOString(), revoked_reason: 'send_failed' }, 'send_failed')
+  if (a.restoreOnFailure === true) {
+    // Access may have been withdrawn during the send: then nothing reopens.
+    if (await closeUnsent(supabase, row.id, nowFn)) await restoreSuperseded(supabase, user.id, closed)
+  } else {
+    await patchRow(supabase, row.id, { revoked_at: nowFn().toISOString(), revoked_reason: 'send_failed' }, 'send_failed')
+  }
   // Step 7. No rotation by us on this path: a successful fallback rotates
   // the token itself, a failed one leaves the person's earlier link alive.
   return fallbackInvite(supabase, user, nowFn)

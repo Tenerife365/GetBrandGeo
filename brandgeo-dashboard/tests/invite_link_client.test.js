@@ -264,11 +264,16 @@ check('the panel never touches storage, the console or cookies', () => {
   assert.ok(!/document\.cookie/.test(code), 'touches cookies')
 })
 
-check('the invite page makes no function call outside the redeem handler', () => {
+check('the invite page makes no function call outside its two click handlers', () => {
   const code = stripComments(fs.readFileSync(FILES.page, 'utf8'))
   const fetches = code.match(/\bfetch\s*\(/g) || []
-  assert.strictEqual(fetches.length, 1, 'expected exactly one fetch, found ' + fetches.length)
+  assert.strictEqual(fetches.length, 2, 'expected exactly two fetches, found ' + fetches.length)
   assert.ok(/invite-redeem/.test(code))
+  // "Email me a new link": the fetch sits in handleRenew, and only a click runs it.
+  const renew = code.split('const handleRenew = async () => {')[1] || ''
+  assert.ok(/fetch\(RENEW_URL/.test(renew), 'the renew call is not in handleRenew')
+  assert.strictEqual((code.match(/handleRenew/g) || []).length, 2)
+  assert.ok(/onClick=\{\(\) => \{ void handleRenew\(\) \}\}/.test(code), 'handleRenew is not a click handler')
 })
 
 check('the panel no longer derives link expiry from a time to live', () => {

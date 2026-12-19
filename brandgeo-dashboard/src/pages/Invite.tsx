@@ -22,6 +22,7 @@ import BrandGeoMark from '../components/BrandGeoLogo'
 import { parseInviteToken } from '../lib/inviteLink'
 
 const REDEEM_URL = '/.netlify/functions/invite-redeem'
+const RENEW_URL = '/.netlify/functions/invite-renew'
 
 // Unauthenticated shell, same reasoning as ResetPassword.tsx: "/" is gated, so
 // the wordmark links to the marketing site.
@@ -39,11 +40,11 @@ const DEAD_END: Record<'invalid' | 'expired' | 'replaced' | 'used' | 'error', { 
   },
   expired: {
     heading: 'This invite has expired',
-    body: 'Invite links work for 7 days. Ask the person who invited you to send a new one.',
+    body: 'Invite links work for 7 days. We can email you a new one now.',
   },
   replaced: {
     heading: 'A newer invite was sent',
-    body: 'Please use the link in the most recent invite email.',
+    body: 'Please use the link in the most recent invite email, or ask for a new one here.',
   },
   used: {
     heading: 'This invite was already used',
@@ -59,6 +60,10 @@ const DEAD_END: Record<'invalid' | 'expired' | 'replaced' | 'used' | 'error', { 
 
 const MSG_RATE_LIMITED = 'Too many attempts. Please wait a few minutes and try again.'
 const MSG_GENERIC = 'This did not work. Try again. If it still fails, ask the person who invited you to send a new invite.'
+
+type Renew = 'idle' | 'sending' | 'sent' | 'active'
+const RENEW_LIMITED = 'We already sent you new links today. Please check your inbox and spam folder, or try again tomorrow.'
+const RENEW_FAILED = 'We could not send a new link. Please try again in a minute.'
 
 // Removes the query and fragment so a reload or a shared screenshot never
 // carries the token again.
@@ -82,6 +87,7 @@ export default function Invite() {
   const [token] = useState<string | null>(() => parseInviteToken(window.location.href))
   const [stage, setStage] = useState<Stage>(() => (token || isDemoMode ? 'ready' : 'invalid'))
   const [error, setError] = useState('')
+  const [renew, setRenew] = useState<Renew>('idle')
 
   const mountedRef = useRef(true)
   const busyRef = useRef(false)
@@ -203,6 +209,38 @@ export default function Invite() {
     fail('ready', MSG_GENERIC)
   }
 
+  // Expired and replaced links: ask for a new one. It goes to the invited address
+  // we already hold, so there is nothing to type here.
+  const handleRenew = async () => {
+    if (busyRef.current || !token) return
+    busyRef.current = true
+    setError('')
+    setRenew('sending')
+    let status = 0
+    let result: { ok?: unknown; sent?: unknown; code?: unknown } | null = null
+    try {
+      const res = await fetch(RENEW_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token }),
+      })
+      status = res.status
+      result = await res.json()
+    } catch {
+      result = null
+    }
+    busyRef.current = false
+    if (!mountedRef.current) return
+    if (status === 200 && result?.ok === true) {
+      setRenew(result.sent === true ? 'sent' : 'active')
+      return
+    }
+    setRenew('idle')
+    if (status === 410 && result?.code === 'used') { setStage('used'); return }
+    if (status === 400 || status === 404) { setStage('invalid'); return }
+    setError(status === 429 ? RENEW_LIMITED : RENEW_FAILED)
+  }
+
   const h1Class = 'text-lg font-semibold text-white mb-1 outline-none'
   const primaryBtn = 'w-full bg-accent-strong hover:bg-accent-strong-hover disabled:opacity-60 disabled:cursor-not-allowed text-on-accent font-medium py-2.5 max-md:min-h-[44px] rounded-lg text-sm transition-colors flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400'
   const textLink = 'inline-flex items-center max-md:min-h-[44px] text-brand-400 hover:text-brand-300 underline underline-offset-2 transition-colors'
@@ -241,6 +279,26 @@ export default function Invite() {
       <div>
         <h1 ref={headingRef} tabIndex={-1} className={h1Class}>{copy.heading}</h1>
         <p className="text-sm text-slate-400 mb-6">{copy.body}</p>
+        {(stage === 'expired' || stage === 'replaced') && (
+          <>
+            {error && (
+              <div role="alert" className="flex items-center gap-2 text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2 mb-4">
+                <AlertCircle size={14} className="shrink-0" aria-hidden="true" /> {error}
+              </div>
+            )}
+            <p role="status" className={renew === 'sent' || renew === 'active' ? 'text-sm text-slate-200' : 'sr-only'}>
+              {renew === 'sending' && 'Sending...'}
+              {renew === 'sent' && 'We sent a new link to the address you were invited with. It can take a few minutes. Check your spam folder too.'}
+              {renew === 'active' && 'This link works again. Open it once more from your email.'}
+            </p>
+            {(renew === 'idle' || renew === 'sending') && (
+              <button type="button" onClick={() => { void handleRenew() }} disabled={renew === 'sending'} aria-busy={renew === 'sending' || undefined} className={primaryBtn}>
+                {renew === 'sending' && <Loader2 size={16} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />}
+                {renew === 'sending' ? 'Sending...' : 'Email me a new link'}
+              </button>
+            )}
+          </>
+        )}
         {stage === 'used' && (
           <Link to="/login" className={primaryBtn}>Sign in</Link>
         )}

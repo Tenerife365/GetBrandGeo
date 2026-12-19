@@ -14,6 +14,7 @@ import Layout from './components/Layout'
 import Login from './pages/Login'
 import RouteSkeleton from './components/RouteSkeleton'
 import { peekOauthNext } from './lib/oauthNext'
+import { useLastSeen } from './lib/useLastSeen'
 
 const ResetPassword = lazy(() => import('./pages/ResetPassword'))
 const Invite = lazy(() => import('./pages/Invite'))
@@ -175,6 +176,7 @@ function RouteView({ children }: { children: React.ReactNode }) {
 
 function PrivateRoute({ children }: { children: React.ReactNode }) {
   const [authed, setAuthed] = useState<boolean | null>(null)
+  useLastSeen(authed === true && !isDemoMode)
 
   useEffect(() => {
     if (isDemoMode) {

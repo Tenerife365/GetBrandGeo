@@ -2,6 +2,23 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-19: invite links that can be renewed, and four activation emails (roadmap item 6, BUILT, NOT LIVE)
+
+On branch `feat/activation-emails`. Migration not applied, nothing pushed, nothing sent. Change this heading when it ships.
+
+- **Measured on 19 Dec:** 38 viewer logins, 21 never signed in, all 21 with an expired link. 22 seven-day links issued 14 to 25 Nov,
+  1 pressed. 20 of the 21 have results waiting. Most are imported sales leads, not people who signed up.
+- **Invite page:** an expired or replaced link now has "Email me a new link". It goes only to the stored address, never shown.
+  Withdrawn access cannot be renewed.
+- **Four emails, daily, at most one per person per run:** invite expired, setup not finished, first results ready, away for a week.
+  Each has a one-click unsubscribe. Off until `ACTIVATION_EMAILS_FROM` (a date) is set in Netlify; the date decides how far back it reaches.
+  On 19 Dec, before the last rule changes: 2026-11-01 would reach 28 people, 2026-12-19 none.
+- **Review:** two independent passes, no high finding left. Accepted: if Resend times out but did deliver, the person can get
+  two emails and the first link is dead (as before this change).
+- **Order to ship, each with his go:** 1. `db/supabase-activation-emails-2026-12-19.sql`, read back. 2. Dashboard push.
+  3. An admin opt-out row for client 25 (an account on a competitor's domain). 4. `ACTIVATION_EMAILS_FROM`.
+  5. The cron and watch row at the end of the SQL file. Code before migration breaks the renew button (new link sources).
+
 ### 2026-12-18: terms with prepaid balance, one date everywhere
 
 Pushed on Constantin's own "publish now", typed in BG-Master. The seventh dashboard build of 18 Dec, on his own word.
