@@ -2,6 +2,14 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-20 (ninth): roadmap branding section, footer cleanup (committed `1188e55`, not pushed)
+
+Started on "Start the next item on the roadmap": items 1 to 10 are done, so this is the Branding, logo and social section.
+- Done on the branch: 161 dead YouTube, TikTok and Threads footer links removed from 80 pages; `twitter:site` @GetBrandGEO added to 198 pages. Website only, no Netlify build. Push waits for his go.
+- Already done before: `logo.png` is the new mark (`e827fa0`, same file on site and app); the homepage sharing image is `images/og-home-2026-12.png`; every page has its own og image with the new mark. P0 items need no work.
+- Left as is: `index-new.html` (unlinked draft, still lists YouTube and TikTok in sameAs); `docs/growth/social-icons/inject_social.py` would add the dead links again if re-run. Meta AI and Copilot mentions are past research data, kept.
+- Manual for him: LinkedIn About, GitBook and Substack text; handle alignment.
+
 ### 2026-12-20 (eighth): known competitors are matched by full name (live 21:05 UTC, `7e80f11`)
 
 Built on Constantin's "Start the fix", typed in BG-Master. Published on his "Publish now" as the sixth dashboard build of 20 Dec.
