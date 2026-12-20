@@ -4,7 +4,7 @@ Newest first. Read one entry at a time. Add new entries right below this header,
 
 ### 2026-12-20 (fourth): the dashboard stops showing unfinished features (roadmap item 8)
 
-Built on Constantin's "Start it". On branch `feat/finish-signals`, NOT pushed: it needs his go and one Netlify build.
+Built on Constantin's "Start it", pushed on his "Better now, its Sunday", both typed in BG-Master. Third dashboard build of 20 Dec, on his word.
 
 - A customer's menu lists AI SEO on its own row. AI Social stays in the menu for admins only, and "Send to social" in AI SEO too.
   `/social` still opens for anyone who types it, with the same coming-soon page and the admin guard untouched.
