@@ -14,7 +14,7 @@ Built on Constantin's "Start the fix", typed in BG-Master. Published on his "Pub
 - Old rows keep their old lists until the correction runs. Prepared on his "Prepare the correction":
   `db/supabase-known-competitor-correction-2026-12-20.sql`. It only removes scan entries (pos 99) the new rule does not find,
   backs up each changed row to `ai_results_competitors_backup_20261220` first, and has a revert. Parity cases: 22 of 22 match
-  the JS. Dry run: client 1, 511 answers changed, 518 entries removed, 100 lists emptied; client 2, 3 answers. NOT RUN: needs his go.
+  the JS. Dry run: client 1, 511 answers changed, 518 entries removed, 100 lists emptied; client 2, 3 answers. RUN on his "Run it now" about 22:00 UTC: 514 answers backed up and corrected (511 and 3), read back.
 
 ### 2026-12-20 (seventh): homepage additions and corrected competitor figures
 
