@@ -2,6 +2,14 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-20 (second): Brand view can be picked on an admin page (part of roadmap item 9)
+
+Pushed on Constantin's own "Push the fix", typed in BG-Master. The second dashboard build of 20 Dec.
+
+- Admin pages forced the sidebar to Admin, so pressing Brand view did nothing. Now it shows the brand menu and the page stays open.
+  Opening an admin page again selects Admin, as before. `Layout.tsx` only.
+- Checked in headless Chrome on the old and the new build with a stand-in admin: the old one shows the bug, the new one does not.
+
 ### 2026-12-20: invite links that can be renewed, and four activation emails, shipped with the emails off (roadmap item 6)
 
 Pushed on Constantin's own "Ship it, emails off", typed in BG-Master. Migration `activation_emails` was applied and read back first:
