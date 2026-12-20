@@ -49,7 +49,7 @@ function Pill({ delta }: { delta: FormattedDelta }) {
     <span className={`inline-flex items-center gap-0.5 rounded-badge px-2 py-0.5 text-meta font-semibold tabular-nums ${tone}`}>
       <Icon size={12} aria-hidden="true" />
       {delta.text}
-      <span className="sr-only">{`, ${word} than the previous period`}</span>
+      <span className="sr-only">{`, ${word} ${delta.direction === 'better' || delta.direction === 'worse' ? 'than' : 'from'} the previous period`}</span>
     </span>
   )
 }
@@ -117,7 +117,8 @@ export default function AiRealityKpiStrip({ current, enoughHistory, windowDays, 
           <KpiCard
             icon={<Percent size={16} />}
             label="AI share of Google clicks"
-            value={hasBase ? fmtShare(current.ai_share_of_organic) : 'n/a'}
+            value={hasBase ? fmtShare(current.ai_share_of_organic) : null}
+            emptyLabel="No Google clicks yet"
             sub={tail(dShare, 'of all your clicks from Google')}
             delta={dShare}
           />
@@ -135,7 +136,8 @@ export default function AiRealityKpiStrip({ current, enoughHistory, windowDays, 
           <KpiCard
             icon={<ImageIcon size={16} />}
             label="Image and Discover share"
-            value={current.ai_clicks > 0 ? fmtShare(current.multimodal_discover_share) : 'n/a'}
+            value={current.ai_clicks > 0 ? fmtShare(current.multimodal_discover_share) : null}
+            emptyLabel="No AI clicks yet"
             sub={tail(dMm, 'of your AI clicks came from image search or Discover')}
             delta={dMm}
           />

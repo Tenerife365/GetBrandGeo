@@ -24,7 +24,7 @@ import {
   SkeletonHero, SkeletonReadout, SkeletonBlock, buttonClasses,
 } from '../components/ui'
 import OverviewHero from '../components/overview/OverviewHero'
-import KpiCard, { type KpiDelta } from '../components/overview/KpiCard'
+import KpiCard, { SPARK_MIN_POINTS, type KpiDelta } from '../components/overview/KpiCard'
 import EngineFilter from '../components/overview/EngineFilter'
 import RunLiveCheck, { RunBlockNotice } from '../components/overview/RunLiveCheck'
 import EngineMatrix from '../components/overview/EngineMatrix'
@@ -413,6 +413,9 @@ export default function Dashboard() {
                 spark={sparkNumbers(spark?.volume) ?? []}
               />
             </div>
+            {spark && (sparkNumbers(spark.volume) ?? []).length < SPARK_MIN_POINTS && (
+              <p className="m-0 mt-2 text-meta text-ink-3">Trend lines appear here once this period has more checks.</p>
+            )}
           </section>
         )}
 

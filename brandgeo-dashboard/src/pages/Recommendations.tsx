@@ -860,8 +860,9 @@ export default function Recommendations() {
           </section>
         )}
 
-        {/* AI analysis + advice history */}
-        {showBody && (
+        {/* AI analysis + advice history. Nothing measured and nothing saved: the
+            first-run block above already says what to do, so no dead button. */}
+        {showBody && !(firstRun && !canGenerate && runs.length === 0 && !historyError) && (
           <section className="reveal" style={rv(2)}>
             <SectionHeader
               title="AI analysis"

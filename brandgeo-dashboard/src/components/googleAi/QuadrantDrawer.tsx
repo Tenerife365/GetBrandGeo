@@ -263,7 +263,7 @@ export default function QuadrantDrawer({ page, clientId, activePrompts, onClose,
                 )}
               </div>
               {!suggestions ? (
-                <p className="m-0 mt-2 text-body text-ink-3">Suggestions for this page are prepared once a week. Check back soon.</p>
+                <p className="m-0 mt-2 text-body text-ink-3">Suggestions for this page appear here after the next weekly update.</p>
               ) : suggestions.length === 0 ? null : (
                 <>
                   <ul className="m-0 mt-2 list-none space-y-1 p-0">

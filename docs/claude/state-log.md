@@ -2,6 +2,19 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-20 (fourth): the dashboard stops showing unfinished features (roadmap item 8)
+
+Built on Constantin's "Start it". On branch `feat/finish-signals`, NOT pushed: it needs his go and one Netlify build.
+
+- A customer's menu lists AI SEO on its own row. AI Social stays in the menu for admins only, and "Send to social" in AI SEO too.
+  `/social` still opens for anyone who types it, with the same coming-soon page and the admin guard untouched.
+- AI Visibility no longer prints "Coming soon: DeepSeek and Copilot". An engine an admin turns off is now hidden from the client,
+  and the admin window says so. `planConfig.ts` is unchanged.
+- Empty-looking bits reworded: "n/a" and "-" for a missing rank read "not ranked", the brand's own row on Competitors links to
+  Mentions, one line replaces "Not enough history yet" on every Overview tile, and the Recommendations page drops a button that
+  could not work before the first check. "Check back soon" is gone from the MCP section (now a Retry) and the Google AI drawer.
+- Checked in headless Chrome as customer and admin, 1280 and 375 px, light and dark, demo data and an empty account.
+
 ### 2026-12-20 (third): homepage proof points and workspace preview (roadmap item 7, first part)
 
 Pushed on Constantin's own "Publish both", typed in BG-Master. Website only, no Netlify build.

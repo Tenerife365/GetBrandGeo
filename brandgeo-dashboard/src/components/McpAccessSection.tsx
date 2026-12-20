@@ -651,7 +651,10 @@ export default function McpAccessSection({
       <>
         <div className="bg-dark-800 rounded-xl p-6 mb-6">
           {Header}
-          <p className="text-xs text-ink-3 mt-3">MCP access isn't set up on our side yet. Check back soon, or contact support@getbrandgeo.com if this doesn't clear up.</p>
+          <div className="flex items-center gap-3 mt-3 flex-wrap">
+            <p className="m-0 text-xs text-ink-3">This section could not load right now. Try again, and if it keeps happening, contact support@getbrandgeo.com.</p>
+            <button onClick={load} className={ghostBtn}>Retry</button>
+          </div>
         </div>
         {revealDialog}
       </>

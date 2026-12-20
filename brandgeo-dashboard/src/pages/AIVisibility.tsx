@@ -236,7 +236,7 @@ function EngineToggleModal({
 
   // A retired engine is coming-soon on every plan since coming-soon is decided
   // before plan membership, so without this it would pass the filter and the
-  // admin modal would print "Coming Soon" for an engine that was withdrawn.
+  // admin modal would list an engine that was withdrawn.
   const planEngines = ALL_ENGINES.filter(e => engineStates[e] !== 'locked' && !RETIRED_ENGINES.has(e))
 
   const handleToggle = async (engine: EngineId, current: boolean) => {
@@ -284,10 +284,10 @@ function EngineToggleModal({
                     {meta.label}
                   </div>
                   {!isBuilt && (
-                    <div className="text-meta text-ink-3 mt-0.5">Coming Soon, not yet collecting data</div>
+                    <div className="text-meta text-ink-3 mt-0.5">Not collecting yet, hidden from the client</div>
                   )}
                   {isBuilt && !isEnabled && (
-                    <div className="text-meta text-warn mt-0.5">Disabled, shown as Coming Soon to client</div>
+                    <div className="text-meta text-warn mt-0.5">Disabled, hidden from the client</div>
                   )}
                 </div>
 
@@ -308,7 +308,7 @@ function EngineToggleModal({
                     }
                   </button>
                 ) : (
-                  <span className="text-meta text-ink-3 shrink-0 bg-surface-2 px-2 py-1 rounded">🔜 Soon</span>
+                  <span className="text-meta text-ink-3 shrink-0 bg-surface-2 px-2 py-1 rounded">Not built</span>
                 )}
               </div>
             )
@@ -316,7 +316,7 @@ function EngineToggleModal({
         </div>
 
         <div className="px-5 py-3 bg-surface-2 text-meta text-ink-3">
-          Disabled engines show as "Coming Soon" to clients. Locked engines require a plan upgrade.
+          Disabled engines are hidden from the client. Locked engines require a plan upgrade.
         </div>
       </div>
     </div>
@@ -822,10 +822,6 @@ export default function AIVisibility() {
     }
   })
 
-  // Coming-soon and locked engines for the status grid
-  // A retired engine reads as coming_soon from getEngineStates (so nothing
-  // treats it as active) but is not forthcoming, so it renders nowhere here.
-  const comingSoonEngines = ALL_ENGINES.filter(e => engineStates[e] === 'coming_soon' && !RETIRED_ENGINES.has(e))
 
   // ── Prompt performance (per-cell view model, sections, sort) ───────────────
   // All hooks here sit before the `if (loading)` early return (Rules of Hooks).
@@ -2138,17 +2134,11 @@ export default function AIVisibility() {
         )}
       </motion.div>
 
-      {/* ── Block 3: engines (status cards, coming soon and locked in one card) ── */}
-      {(engineStatusCards.length > 0 || comingSoonEngines.length > 0 || lockedStripEngines.length > 0) && (
+      {/* ── Block 3: engines (status cards and locked engines) ── */}
+      {(engineStatusCards.length > 0 || lockedStripEngines.length > 0) && (
         <motion.div className="mb-4" data-aiv-engines {...reveal(1)}>
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 mb-2">
             <h2 className="label-caps">AI engines</h2>
-            {comingSoonEngines.length > 0 && (
-              <span className="inline-flex items-center gap-1 text-meta text-ink-3">
-                <Clock size={11} aria-hidden="true" />
-                {`Coming soon: ${joinEngineLabels(comingSoonEngines.map(id => ENGINE_META[id].label))}`}
-              </span>
-            )}
           </div>
           {(engineStatusCards.length > 0 || lockedStripEngines.length > 0) && (
             // A grid, never a sideways scroller (clean-up pass 2026-11-17, the
@@ -2192,7 +2182,7 @@ export default function AIVisibility() {
                   const metaText = e.isUnavailable
                     ? 'No result to show yet'
                     : e.status === 'NOT_MEASURED'
-                      ? 'Not measured yet · run a collection to check this engine'
+                      ? 'Shows after the next check'
                       : `${e.mentioned} of ${e.checked} prompts${e.bestPos !== null ? `, best #${e.bestPos}` : ''}`
                   const ratePct = isMeasured ? Math.max(0, Math.min(100, e.pct)) : null
                   const shortLabel = ENGINE_SHORT_LABEL[e.id as EngineId] ?? e.label
@@ -2249,7 +2239,7 @@ export default function AIVisibility() {
                         {ratePct !== null && ratePct > 0 && <div className="h-full rounded-full bg-accent" style={{ width: `${ratePct}%` }} />}
                       </div>
 
-                      <div className={`mt-2 text-meta text-ink-3 truncate${dim}`} title={`${metaText}${lastOkTitle}`}>{metaText}</div>
+                      <div className={`mt-2 text-meta text-ink-3${dim}`} title={`${metaText}${lastOkTitle}`}>{metaText}</div>
 
                       {staleText !== null && (
                         <div className="relative mt-1 min-w-0" data-stale-pop={e.id}>
@@ -2269,7 +2259,7 @@ export default function AIVisibility() {
                             className="inline-flex items-center gap-1.5 max-w-full min-h-[24px] -ml-1 px-1 rounded-md text-meta text-ink-2 hover:text-ink hover:bg-surface-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent transition-colors"
                           >
                             <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${e.isPaused ? 'bg-ink-3' : 'bg-warn'}`} aria-hidden="true" />
-                            <span className="truncate">{e.isPaused ? AIV_COPY.pausedLabel : AIV_COPY.stalePill}</span>
+                            <span className="text-left leading-tight">{e.isPaused ? AIV_COPY.pausedLabel : AIV_COPY.stalePill}</span>
                           </button>
                           <div
                             id={stalePopId}

@@ -71,7 +71,8 @@ function BriefCard({
   drafting: boolean
   onDraft: (b: SeoBrief) => void
   onDismiss: (b: SeoBrief) => void
-  onSendToSocial: (b: SeoBrief) => void
+  /** Left out for customers: AI Social is admin-only until it opens. */
+  onSendToSocial?: (b: SeoBrief) => void
 }) {
   const [open, setOpen] = useState(false)
   const [copied, setCopied] = useState(false)
@@ -163,7 +164,7 @@ function BriefCard({
             ? <><Loader2 size={15} className="animate-spin" /> Drafting…</>
             : <><FileText size={15} /> {hasDraft ? 'Redraft' : 'Draft it'}</>}
         </button>
-        {hasDraft && (
+        {hasDraft && onSendToSocial && (
           <button onClick={() => onSendToSocial(brief)} className={secondaryBtn}>
             <Send size={15} /> Send to AI Social
           </button>
@@ -514,7 +515,7 @@ export default function SEO() {
                 <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
                   We read where {activeClient?.name ?? 'your brand'} is missing from AI answers, plus your open
                   recommendations and competitor pressure, and turn each into a content brief. Generate a full,
-                  GEO-scored draft for any of them, then send it to AI Social.
+                  GEO-scored draft for any of them{isAdmin ? ', then send it to AI Social' : ''}.
                 </p>
               </div>
               <div className="flex flex-col items-end gap-2">
@@ -557,7 +558,7 @@ export default function SEO() {
                   drafting={draftingId === b.id || b.status === 'drafting'}
                   onDraft={draftIt}
                   onDismiss={dismiss}
-                  onSendToSocial={sendToSocial}
+                  onSendToSocial={isAdmin ? sendToSocial : undefined}
                 />
               ))}
             </div>

@@ -430,7 +430,7 @@ export default function BrandSentiment() {
                                     <span className="block text-meta text-ink-3">pos</span>
                                   </>
                                 ) : (
-                                  <span className="block text-body text-ink-3 mt-1">-</span>
+                                  <span className="block text-meta leading-tight text-ink-3 mt-0.5" title="Named in the answer, without a place in a list">not ranked</span>
                                 )}
                               </span>
                               <span className="flex-1 min-w-0">
