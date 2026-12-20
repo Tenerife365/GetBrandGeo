@@ -2,9 +2,9 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
-### 2026-12-20 (sixth): top-up messages at the right moment (roadmap item 10), built, NOT published
+### 2026-12-20 (sixth): top-up messages at the right moment (roadmap item 10)
 
-Built on Constantin's "Start item 10", typed in BG-Master. On branch `feat/wallet-triggers`; the push waits for his go.
+Built on Constantin's "Start item 10", pushed on his "publish now", both typed in BG-Master. Fifth dashboard build of 20 Dec, on his word.
 
 - One message on the Overview, only for pay-per-check accounts, only for someone who can top up, and only while top-ups are open.
   Three moments: after the first score (what the first top-up opens), balance below a full run, balance used up. Rules and
