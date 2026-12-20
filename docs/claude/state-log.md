@@ -2,6 +2,19 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-20 (sixth): top-up messages at the right moment (roadmap item 10), built, NOT published
+
+Built on Constantin's "Start item 10", typed in BG-Master. On branch `feat/wallet-triggers`; the push waits for his go.
+
+- One message on the Overview, only for pay-per-check accounts, only for someone who can top up, and only while top-ups are open.
+  Three moments: after the first score (what the first top-up opens), balance below a full run, balance used up. Rules and
+  wording are in `src/lib/topUpMoments.ts`, the card is `src/components/overview/TopUpNudge.tsx`.
+- Closing it is remembered per account in that browser. The balance messages come back only after money was added.
+- Limit messages (prompts, locations, Google AI drawer) no longer tell a pay-per-check account to upgrade a plan. Wording on the
+  plans is unchanged, and those accounts never call the wallet functions for this.
+- Checked in headless Chrome with made-up wallet answers, 1280 and 375 px, light and dark. Not checked with a real wallet account:
+  none exists yet. The plan notice can show at the top of the same page; the two are not merged.
+
 ### 2026-12-20 (fifth): clear score labels and one plan notice (rest of roadmap item 9)
 
 Built on Constantin's "Start item 9", pushed on his "Yes do it now", both typed in BG-Master. Fourth dashboard build of 20 Dec, on his word.

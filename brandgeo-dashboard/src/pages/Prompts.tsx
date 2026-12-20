@@ -12,7 +12,8 @@ import EmptyState from '../components/EmptyState'
 import { Page, PageHeader, Button, IconButton, Badge, Chip, ChipGroup, Notice, Card, DataList, MultiCombobox } from '../components/ui'
 import type { ComboboxOption } from '../components/ui'
 import { removalMode, removalVerb, removalConfirm, removalFailure, removalWrite } from '../lib/promptRemoval'
-import { PLAN_PROMPTS, PLAN_LABELS, type Plan } from '../lib/planConfig'
+import { PLAN_PROMPTS, PLAN_LABELS, isWalletPlan, type Plan } from '../lib/planConfig'
+import { promptLimitWords } from '../lib/topUpMoments'
 import { useLocations, LocationFlag, LOCATION_CHIP_MAX } from '../lib/locationsContext'
 import { locationLabel, filterPromptsByLocation, promptLocationId, promptCountLabel } from '../lib/locations'
 
@@ -206,6 +207,8 @@ export default function Prompts() {
   // is correct: that mode exists to show what the customer sees.
   const capBlocks = atCap && !isAdmin
   const verb = removalVerb(removalMode(isAdmin))
+  const limitWords = (n: number) => promptLimitWords(activeClient?.plan, PLAN_LABELS[(activeClient?.plan ?? 'free') as Plan], n, verb)
+  const limitAction = limitWords(cap ?? used).action
   const remaining = cap === null ? Infinity : Math.max(0, cap - used)
   useEffect(() => { chatEndRef.current?.scrollIntoView({ behavior: 'smooth' }) }, [chatMessages, suggestions])
 
@@ -317,7 +320,9 @@ export default function Prompts() {
     // enforce_prompt_cap() trigger, which is why the insert error below is
     // handled rather than assumed away.
     if (!isAdmin && cap !== null && remaining < k) {
-      showNotice(`Your plan allows ${cap} active prompts and you have ${remaining} left. ${verb} a prompt to make room, or upgrade.`)
+      showNotice(isWalletPlan(activeClient?.plan)
+        ? `You have room for ${remaining} more. ${limitWords(cap).short}`
+        : `Your plan allows ${cap} active prompts and you have ${remaining} left. ${verb} a prompt to make room, or upgrade.`)
       return false
     }
     // Category is auto-assigned from the prompt text (general taxonomy), not
@@ -358,7 +363,7 @@ export default function Prompts() {
           !error.message.includes('prompt_cap_reached')
             ? `Could not add prompt: ${error.message}`
             : cap != null
-              ? `Your plan allows ${cap} active prompts. ${verb} one to add another, or upgrade.`
+              ? limitWords(cap).short
               : 'You have reached your plan\'s active prompt limit. ' + verb + ' one to add another, or upgrade.'
         )
         setSaving(false)
@@ -524,8 +529,8 @@ export default function Prompts() {
               variant="primary"
               icon={capBlocks ? Lock : Plus}
               aria-disabled={capBlocks}
-              title={capBlocks ? `Plan limit reached (${cap} prompts)` : undefined}
-              onClick={() => (capBlocks ? showNotice(`Your plan allows ${cap} active prompts. ${verb} one to add another, or upgrade.`) : openAdd())}
+              title={capBlocks ? `${isWalletPlan(activeClient?.plan) ? 'Prompt' : 'Plan'} limit reached (${cap} prompts)` : undefined}
+              onClick={() => (capBlocks ? showNotice(limitWords(cap ?? used).short) : openAdd())}
             >
               {t.pr_addPrompt}
             </Button>
@@ -546,11 +551,11 @@ export default function Prompts() {
         ) : atCap && (
           <Notice
             tone={capBlocks ? 'warn' : 'accent'}
-            title={capBlocks ? `You have used all ${cap} prompts on ${planLabel}. Archive one or upgrade to add more.` : `This client is at its plan limit (${used} of ${cap}).`}
-            action={capBlocks && activeBrandAccountKind === 'direct' ? <Button variant="tertiary" onClick={() => { window.location.assign('/account') }}>Upgrade</Button> : undefined}
+            title={capBlocks ? limitWords(cap ?? used).title : `This client is at its plan limit (${used} of ${cap}).`}
+            action={capBlocks && limitAction && activeBrandAccountKind === 'direct' ? <Button variant="tertiary" onClick={() => { window.location.assign('/account') }}>{limitAction}</Button> : undefined}
           >
             {capBlocks
-              ? `${verb} a prompt you no longer track to add a new one, or upgrade for more.`
+              ? limitWords(cap ?? used).body
               : 'You can add beyond it as an admin. The customer cannot.'}
           </Notice>
         )}

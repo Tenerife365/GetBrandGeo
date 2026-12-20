@@ -28,6 +28,7 @@ import KpiCard, { SPARK_MIN_POINTS, type KpiDelta } from '../components/overview
 import EngineFilter from '../components/overview/EngineFilter'
 import RunLiveCheck, { RunBlockNotice } from '../components/overview/RunLiveCheck'
 import EngineMatrix from '../components/overview/EngineMatrix'
+import TopUpNudge from '../components/overview/TopUpNudge'
 import FirstRunHero from '../components/overview/FirstRunHero'
 import LatestAnswers from '../components/overview/LatestAnswers'
 import InspectorDrawer, { type DrawerTarget } from '../components/overview/InspectorDrawer'
@@ -348,6 +349,10 @@ export default function Dashboard() {
               onPillar={(key, trigger) => openDrawer({ kind: 'pillar', key, value: scoreData.dimensions[key] }, trigger)}
             />
           </div>
+        )}
+
+        {firstRun !== 'asking' && firstRun !== 'preparing' && firstRun !== 'checking' && (
+          <TopUpNudge hasScore={view.hasAnyMeasurement} />
         )}
 
         {/* "What to do next": the SAME persisted advice /recommendations shows. */}

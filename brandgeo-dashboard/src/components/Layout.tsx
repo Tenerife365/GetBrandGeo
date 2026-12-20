@@ -11,7 +11,7 @@ import { MARKETS, type Market } from '../lib/marketContext'
 import { useLocations, LocationFlag, SIDEBAR_VISIBLE_LOCATIONS, LOCATION_CHIP_MAX } from '../lib/locationsContext'
 import { locationLabel, promptCountLabel } from '../lib/locations'
 import { useClient } from '../lib/clientContext'
-import { hasFeature, PLAN_LABELS, type Plan, isInternalResearch, INTERNAL_RESEARCH_LABEL } from '../lib/planConfig'
+import { hasFeature, PLAN_LABELS, PLAN_LOCATION_LIMIT, isWalletPlan, type Plan, isInternalResearch, INTERNAL_RESEARCH_LABEL } from '../lib/planConfig'
 import SupportWidget from './SupportWidget'
 import WorkspacePill from './WorkspacePill'
 import { isTypingTarget, type PaletteWorkspace, type PaletteRoute, type PaletteAction } from '../lib/commandPalette'
@@ -412,14 +412,16 @@ function LocationsBlock({ onNavigate }: { onNavigate: () => void }) {
               )}
               {viewerAtLimit ? (
                 <p className="px-1 text-meta text-ink-3">
-                  Location limit reached{' '}
+                  {activeClient?.plan === 'wallet_trial'
+                    ? `${PLAN_LOCATION_LIMIT.wallet} locations open with your first top-up.`
+                    : 'Location limit reached'}{' '}
                   {/* Plans live on the Account page, which only a direct brand may use for billing. */}
-                  {activeBrandAccountKind === 'direct' && (
+                  {activeBrandAccountKind === 'direct' && activeClient?.plan !== 'wallet' && (
                     <NavLink
                       to="/account"
                       onClick={onNavigate}
                       className="relative text-accent-ink hover:underline underline-offset-2 max-md:after:absolute max-md:after:content-[''] max-md:after:[inset:-14px_-6px]"
-                    >See plans</NavLink>
+                    >{isWalletPlan(activeClient?.plan) ? 'See your balance' : 'See plans'}</NavLink>
                   )}
                 </p>
               ) : pickMarket ? (

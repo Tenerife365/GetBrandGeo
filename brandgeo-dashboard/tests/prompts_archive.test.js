@@ -74,7 +74,11 @@ check('the control label and cap hints follow the role', () => {
   eq(/aria-label=\{`\$\{verb\} prompt: /.test(p), true)
   eq(/isAdmin \? <Trash2 size=\{14\} \/> : <Archive size=\{14\} \/>/.test(p), true)
   eq(/Delete one to add another/.test(p), false)
-  eq(/\$\{verb\} one to add another/.test(p), true)
+  // The wording lives in lib/topUpMoments.ts; the page hands it the verb for the role.
+  eq(/promptLimitWords\([^\n]*, n, verb\)/.test(p), true)
+  const words = src('lib/topUpMoments.ts')
+  eq(/Delete one to add another/.test(words), false)
+  eq(/\$\{verb\} one to add another/.test(words), true)
 })
 
 console.log(`prompts_archive: ${passed} passed, ${failed} failed`)
