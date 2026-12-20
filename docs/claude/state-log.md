@@ -2,6 +2,16 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-20 (third): homepage proof points and workspace preview (roadmap item 7, first part)
+
+Pushed on Constantin's own "Publish both", typed in BG-Master. Website only, no Netlify build.
+
+- `28ca2b7`: four method points and dated counts under "Published proof", and a new section "Inside the workspace" redrawn from one
+  anonymised client's stored answers (20 Nov to 19 Dec). No client name, city, sector or question is shown. Later sections renumbered.
+- The cost simulator is built but held on `feat/landing-simulator`: not before pay as you go opens for new signups (steps C and D
+  of `docs/arch/wallet.md`), because the site and the app must show the same prices.
+- Checked in headless Chrome at 375, 768 and 1440 px, dark and light.
+
 ### 2026-12-20 (second): Brand view can be picked on an admin page (part of roadmap item 9)
 
 Pushed on Constantin's own "Push the fix", typed in BG-Master. The second dashboard build of 20 Dec.
