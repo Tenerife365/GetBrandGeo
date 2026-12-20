@@ -4,7 +4,7 @@ Newest first. Read one entry at a time. Add new entries right below this header,
 
 ### 2026-12-20 (fifth): clear score labels and one plan notice (rest of roadmap item 9)
 
-Built on Constantin's "Start item 9", typed in BG-Master. On `feat/ux-bugs`, NOT published: the push waits for his go.
+Built on Constantin's "Start item 9", pushed on his "Yes do it now", both typed in BG-Master. Fourth dashboard build of 20 Dec, on his word.
 
 - Score words come from one file, `src/lib/scoreLabels.ts`. Overview and AI Visibility now use the same names, explanations and
   band. The dial reads "out of 100", not "%". The Overview chip "Fix" reads "Weakest signal". A signal that cannot be measured says why.
