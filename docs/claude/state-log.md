@@ -2,6 +2,19 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-20 (fifth): clear score labels and one plan notice (rest of roadmap item 9)
+
+Built on Constantin's "Start item 9", typed in BG-Master. On `feat/ux-bugs`, NOT published: the push waits for his go.
+
+- Score words come from one file, `src/lib/scoreLabels.ts`. Overview and AI Visibility now use the same names, explanations and
+  band. The dial reads "out of 100", not "%". The Overview chip "Fix" reads "Weakest signal". A signal that cannot be measured says why.
+- A brand never named reads "Not recommended yet" on both pages. The score calculation is unchanged.
+- Sentiment: "Needs Attention" reads "Leaning negative".
+- Plan notices (`ClientBanner.tsx`, rules in `src/lib/planNotices.ts`): only the newest shows, only on Overview and Account.
+  Closing it closes the older ones too. If saving fails, it comes back with a message. Notices used to stack on every page.
+- Checked in headless Chrome, 1280 and 375 px, light and dark, demo data, a brand with no mentions and stacked notices.
+  Not checked with a real customer login. Per-engine tiers in `Recommendations.tsx` keep their own scale.
+
 ### 2026-12-20 (fourth): the dashboard stops showing unfinished features (roadmap item 8)
 
 Built on Constantin's "Start it", pushed on his "Better now, its Sunday", both typed in BG-Master. Third dashboard build of 20 Dec, on his word.

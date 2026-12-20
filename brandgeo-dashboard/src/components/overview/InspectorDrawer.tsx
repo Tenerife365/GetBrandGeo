@@ -9,22 +9,13 @@ import { formatDate } from '../../lib/format'
 import { formatAvgPosition } from '../../lib/metrics'
 import { pillarDrivers, pillarMeasured, type EngineDetail, type PillarKey, type RecentEntry } from '../../lib/views/dashboardView'
 import type { AIResult } from '../../types'
+import { NOT_MEASURED_LABEL, PILLAR_LABELS } from '../../lib/scoreLabels'
 import { BAND_LABEL, BAND_TONE, PAUSED_LABEL, PAUSED_NOTE } from './blockCopy'
 
 export type DrawerTarget =
   | { kind: 'pillar'; key: PillarKey; value: number | null }
   | { kind: 'engine'; id: string }
   | { kind: 'answer'; entry: RecentEntry }
-
-// copy: pending bg-copy (every pillar line below)
-const PILLAR_COPY: Record<PillarKey, { title: string; what: string }> = {
-  recognition: { title: 'Recognition', what: 'How often an AI answer names your brand at all, across the latest answer to each prompt on each engine.' },
-  knowledge: { title: 'Knowledge', what: 'How high your brand sits when an answer names it. It needs at least one answer that gives a ranked position.' },
-  sentiment: { title: 'Sentiment', what: 'The tone of the answers that name your brand. It needs at least one answer that names you.' },
-  accuracy: { title: 'Accuracy', what: 'How well the answers that name your brand describe it. It needs at least one answer that names you.' },
-  reach: { title: 'Reach', what: 'How many of your active engines name your brand at least once.' },
-  consistency: { title: 'Consistency', what: 'How evenly your brand is named across prompts, rather than on a few only.' },
-}
 
 const DRIVER_HEAD: Record<PillarKey, string> = {
   recognition: 'Answers that did not name your brand',
@@ -96,20 +87,20 @@ export default function InspectorDrawer({
     else if (!e.shiftKey && active === last) { e.preventDefault(); first.focus() }
   }
 
-  const title = target?.kind === 'pillar' ? PILLAR_COPY[target.key].title
+  const title = target?.kind === 'pillar' ? PILLAR_LABELS[target.key].title
     : target?.kind === 'engine' ? (ENGINE_META[target.id as EngineId]?.label ?? target.id)
       : 'AI answer'
 
   const body = useMemo(() => {
     if (!target) return null
     if (target.kind === 'pillar') {
-      const copy = PILLAR_COPY[target.key]
+      const copy = PILLAR_LABELS[target.key]
       const measured = pillarMeasured(target.key, cells)
       const drivers = measured ? pillarDrivers(target.key, cells, 5) : []
       return (
         <>
           <p className="m-0 text-heading text-ink tabular-nums">
-            {measured && target.value !== null ? `${Math.round(target.value)}%` : 'Not measured yet'}
+            {measured && target.value !== null ? `${Math.round(target.value)}%` : NOT_MEASURED_LABEL}
           </p>
           <p className="m-0 mt-2 text-body text-ink-2">{copy.what}</p>
           <h3 className="m-0 mt-5 text-body font-semibold text-ink">{DRIVER_HEAD[target.key]}</h3>

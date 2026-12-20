@@ -13,6 +13,7 @@
  * (500 ms ease-out); reduced motion draws it at its value.
  */
 import { useEffect, useId, useState } from 'react'
+import { SCORE_UNIT } from '../lib/scoreLabels'
 
 export interface GlowScoreDialProps {
   score: number | null
@@ -34,7 +35,7 @@ export default function GlowScoreDial({ score, size = 'lg' }: GlowScoreDialProps
     return () => cancelAnimationFrame(id)
   }, [target])
 
-  const label = score === null ? 'Not measured yet' : `${Math.round(target)} out of 100`
+  const label = score === null ? 'Not measured yet' : `${Math.round(target)} ${SCORE_UNIT}`
 
   return (
     <div className="relative shrink-0" style={{ width: px, height: px }} role="img" aria-label={label}>
@@ -66,9 +67,9 @@ export default function GlowScoreDial({ score, size = 'lg' }: GlowScoreDialProps
         {score === null ? (
           <span className="text-body text-ink-2">Not measured yet</span>
         ) : (
-          <span className="flex items-baseline gap-0.5 tabular-nums">
-            <span className={size === 'lg' ? 'text-display text-ink' : 'text-display-sm text-ink'}>{Math.round(target)}</span>
-            <span className="text-meta text-ink-2">%</span>
+          <span className="flex flex-col items-center tabular-nums">
+            <span className={`${size === 'lg' ? 'text-display' : 'text-display-sm'} leading-none text-ink`}>{Math.round(target)}</span>
+            <span className="mt-1 text-meta text-ink-2">{SCORE_UNIT}</span>
           </span>
         )}
       </div>

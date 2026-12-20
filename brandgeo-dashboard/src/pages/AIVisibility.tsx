@@ -38,6 +38,8 @@ import LoadErrorCard from '../components/LoadErrorCard'
 import { useResults } from '../lib/resultsContext'
 import { shouldReportReloadFailure } from '../lib/resultsGuards'
 import type { EngineBand } from '../lib/metrics'
+import { PILLAR_ORDER, pillarMeasured } from '../lib/views/dashboardView'
+import { NOT_MEASURED_LABEL, PILLAR_LABELS, scoreBand } from '../lib/scoreLabels'
 import { buildAiVisibilityData, buildAiVisibilityCsvRows, aiVisibilityCsvHeader } from '../lib/views/aiVisibilityView'
 import { toCsv, csvFilename, downloadCsv } from '../lib/csv'
 import { promptCategoryLabel } from '../lib/promptCategories'
@@ -1265,20 +1267,10 @@ export default function AIVisibility() {
     </Page>
   )
 
-  // Zero mentions across everything that was answered. Three of the six
-  // dimensions (knowledge, sentiment, accuracy) are defined only when the brand
-  // was mentioned, so they read n/a here rather than a red 0%.
-  const zeroMention = totalChecked > 0 && llmStats.reduce((a, l) => a + l.mentioned, 0) === 0
-  const NEEDS_MENTION_DIMS = ['knowledge', 'sentiment', 'accuracy']
-
-  const dimConfig = [
-    { key: 'recognition', label: 'Recognition', value: dimensions.recognition, desc: 'Prompt coverage' },
-    { key: 'knowledge',   label: 'Knowledge',   value: dimensions.knowledge,   desc: 'Position quality' },
-    { key: 'sentiment',   label: 'Sentiment',   value: dimensions.sentiment,   desc: 'Tone when found' },
-    { key: 'accuracy',    label: 'Accuracy',    value: dimensions.accuracy,    desc: 'Top-3 placement' },
-    { key: 'reach',       label: 'Reach',       value: dimensions.reach,       desc: 'Engine coverage' },
-    { key: 'consistency', label: 'Consistency', value: dimensions.consistency, desc: 'Cross-prompt rate' },
-  ] as const
+  // Mentions across everything that was answered. A signal with nothing to
+  // measure yet (no mention, no ranked mention) reads n/a, never a failing 0%.
+  // pillarMeasured is the same rule the Overview tiles use.
+  const mentionedTotal = llmStats.reduce((a, l) => a + l.mentioned, 0)
 
   // The button's accessible name stays fixed, so the outcome is announced
   // through the hub's polite live region (fix-prompt review L4), and a
@@ -1751,12 +1743,7 @@ export default function AIVisibility() {
   })
 
   const firstRun = prompts.length > 0 && totalChecked === 0 && headline.variant === 'unchecked' && headline.errorEngines.length === 0
-  const heroBadge: { label: string; tone: 'neutral' | 'pos' | 'warn' | 'neg' } =
-    totalChecked === 0 ? { label: 'Not measured yet', tone: 'neutral' }
-    : zeroMention ? { label: AIV_COPY.bandNotRecommended, tone: 'neutral' }
-    : aiScore >= 60 ? { label: 'Strong', tone: 'pos' }
-    : aiScore >= 35 ? { label: 'Developing', tone: 'warn' }
-    : { label: 'Needs work', tone: 'neg' }
+  const heroBadge = scoreBand(aiScore, { checked: totalChecked, mentioned: mentionedTotal })
   const heroGlyph = heroBadge.tone === 'pos' || heroBadge.tone === 'warn' || heroBadge.tone === 'neg'
     ? <StatusGlyph kind={heroBadge.tone} size={12} />
     : undefined
@@ -2092,22 +2079,23 @@ export default function AIVisibility() {
             {/* Flat on the card surface: no tile, border or inset around a row
                 (clean-up pass 2026-11-17). */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-4">
-              {dimConfig.map(d => {
-                const notApplicable = zeroMention && NEEDS_MENTION_DIMS.includes(d.key)
+              {PILLAR_ORDER.map(key => {
+                const d = { key, value: dimensions[key], ...PILLAR_LABELS[key] }
+                const notApplicable = totalChecked > 0 && !pillarMeasured(key, data?.cells ?? [])
                 const barValue = totalChecked === 0 || notApplicable ? null : Math.max(0, Math.min(100, d.value))
                 return (
                   <div key={d.key}>
                     <div className="flex justify-between items-baseline gap-2 mb-1.5">
                       <div className="min-w-0">
-                        <span className="text-body font-medium text-ink">{d.label}</span>
+                        <span className="text-body font-medium text-ink">{d.title}</span>
                         {notApplicable
-                          ? <span className="ml-1.5 text-meta text-ink-2">{AIV_COPY.dimNeedsMention}</span>
-                          : <span className="ml-1.5 text-meta text-ink-3">{d.desc}</span>}
+                          ? <span className="ml-1.5 text-meta text-ink-2">{d.pending}</span>
+                          : <span className="ml-1.5 text-meta text-ink-3">{d.short}</span>}
                       </div>
                       {/* No 0% when nothing has been checked: a zero would read as a
                           measured failing grade, not "we have not looked" (§11 rule 1). */}
                       {totalChecked === 0 ? (
-                        <span className="shrink-0 text-meta text-ink-2">Not measured yet</span>
+                        <span className="shrink-0 text-meta text-ink-2">{NOT_MEASURED_LABEL}</span>
                       ) : notApplicable ? (
                         <span className="shrink-0 text-body text-ink-2">{AIV_COPY.dimNotApplicable}</span>
                       ) : (
@@ -2122,7 +2110,7 @@ export default function AIVisibility() {
                       aria-valuemin={barValue === null ? undefined : 0}
                       aria-valuemax={barValue === null ? undefined : 100}
                       aria-valuenow={barValue === null ? undefined : Math.round(barValue)}
-                      aria-label={d.label}
+                      aria-label={d.title}
                     >
                       {barValue !== null && <div className="h-full rounded-full bg-accent transition-[width] duration-[260ms] ease-out motion-reduce:transition-none" style={{ width: `${barValue}%` }} />}
                     </div>

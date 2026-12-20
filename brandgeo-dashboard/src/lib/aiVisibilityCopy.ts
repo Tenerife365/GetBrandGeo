@@ -81,9 +81,7 @@ export const AIV_COPY = {
   actionForceRefreshAria: 'Force refresh: wipes existing results and re-runs all engines',
 
   // Score card
-  bandNotRecommended: 'Not recommended yet',
   dimNotApplicable: 'n/a',
-  dimNeedsMention: 'measured once you are mentioned',
 
   // Errors
   promptsLoadError: 'Your results did not load. Your data is not affected.',
