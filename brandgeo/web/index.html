@@ -26,6 +26,7 @@
   <meta property="og:image" content="https://getbrandgeo.com/images/og-home.png">
   <meta property="og:site_name" content="BrandGEO">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@GetBrandGEO">
   <meta name="twitter:image" content="https://getbrandgeo.com/images/og-home.png">
   <!-- Structured Data: Organization, founder Person, WebSite and SoftwareApplication,
        each defined once here with a fixed @id; other pages refer to them by @id.
@@ -150,7 +151,7 @@
        Inter 400/500/600 is the interface between them. Inter 700/800/900 are
        dropped from the request; the page-wide weight cap is 600. -->
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/home.3eb92b30.css">
+  <link rel="stylesheet" href="/assets/home.6b635355.css">
   <script src="ga4-init.js?v=20260729d"></script>
 </head>
 <body>
@@ -441,16 +442,107 @@
         <a class="chip" href="/privacy.html">EU based &middot; GDPR</a>
       </div>
     </div>
+    <!-- Method points: each one is true of the collector today (_collect.js):
+         every engine call has web search available, every prompt carries its
+         country or region, and source links are stored only when an engine
+         returns them, so the copy says "where". Counts read from ai_results on
+         2026-12-20 (status ok, Meta excluded). 486 of 3,466 = 14.0%. -->
+    <div class="proof-facts">
+      <div><h3>Live engines, web search on</h3><p>Your buyers' questions go to the engines themselves. Each one can search the web before it answers.</p></div>
+      <div><h3>Asked like a local buyer</h3><p>Every question carries the country or city you choose, because engines answer differently from place to place.</p></div>
+      <div><h3>Answers you can check</h3><p>We keep the full answer with its date. Where an engine gives its sources, we keep the links too.</p></div>
+      <div><h3>Repeated, because answers move</h3><p>About 1 in 7 answers changed between two checks at most a week apart: the brand appeared, or it was gone.</p></div>
+    </div>
+    <p class="proof-note">7,997 answers collected, 7 July to 19 December 2026. The 1 in 7 is 486 of 3,466 pairs: same question, same engine, 11 brands.</p>
   </div>
 </section>
 
-<!-- THE SCORE. Interim section: the full workspace stage (spec 2.4) ships in
-     Stage 3 once the founder's tenant export exists; until then the scroll
-     order carries the score and sentiment sections, conformed to the
-     instrument grammar, and their ids keep every inbound anchor alive. -->
+<!-- WORKSPACE PREVIEW (roadmap item 7). Redrawn in HTML from one client's real
+     stored answers, 2026-11-20 to 2026-12-19, read on 2026-12-20: the same
+     anonymised client as the hero card, in a later window. Never name the
+     client, the city, the sector or the competitors, and never print the
+     question texts: the labels below say what kind of question it is.
+     The engine mix differs from the hero window, so the two rates are not a
+     before and after, and the caption says so. -->
+<section class="section reveal" id="workspace">
+  <div class="wrap">
+    <div class="eyebrow">03 &middot; Inside the workspace</div>
+    <h2 class="h-display">One client, thirty days of answers.</h2>
+    <p class="lead">This is what a workspace shows you: how often each engine names you, who else it names, and the questions where you are missing.</p>
+    <div class="frame ws">
+      <div class="fticks" aria-hidden="true">
+        <svg class="ft ft-tl"><path d="M10.25,0.75 L0.75,0.75 L0.75,10.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+        <svg class="ft ft-tr"><path d="M10.25,0.75 L0.75,0.75 L0.75,10.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+        <svg class="ft ft-bl"><path d="M10.25,0.75 L0.75,0.75 L0.75,10.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+        <svg class="ft ft-br"><path d="M10.25,0.75 L0.75,0.75 L0.75,10.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </div>
+      <div class="frame-head">
+        <span class="frame-label">Client workspace &middot; 30 days</span>
+        <span class="frame-stamp"><span>2026-11-20 to 2026-12-19</span><span class="led"></span></span>
+      </div>
+      <dl class="ws-tiles">
+        <div><dt>Answers naming the brand</dt><dd>84.6%</dd></div>
+        <div><dt>Answers read</dt><dd>742</dd></div>
+        <div><dt>Buyer questions</dt><dd>56</dd></div>
+        <div><dt>Other companies named</dt><dd>251</dd></div>
+      </dl>
+      <div class="ws-grid">
+        <div class="ws-cell">
+          <h3>Named, by engine</h3>
+          <div class="erows">
+            <div class="erow"><span class="em" aria-hidden="true"><svg><use href="#i-openai"/></svg></span><span class="en">ChatGPT</span><span class="ibar" aria-hidden="true"><span style="width:82.1%"></span></span><span class="ep">82.1%</span></div>
+            <div class="erow"><span class="em" aria-hidden="true"><svg><use href="#i-gemini"/></svg></span><span class="en">Gemini</span><span class="ibar" aria-hidden="true"><span style="width:93.2%"></span></span><span class="ep">93.2%</span></div>
+            <div class="erow"><span class="em" aria-hidden="true"><svg><use href="#i-claude"/></svg></span><span class="en">Claude</span><span class="ibar" aria-hidden="true"><span style="width:83.3%"></span></span><span class="ep">83.3%</span></div>
+            <div class="erow"><span class="em" aria-hidden="true"><svg><use href="#i-perplexity"/></svg></span><span class="en">Perplexity</span><span class="ibar" aria-hidden="true"><span style="width:70.8%"></span></span><span class="ep">70.8%</span></div>
+            <div class="erow"><span class="em" aria-hidden="true"><span class="elock"><i>G</i></span></span><span class="en">Google AI Mode</span><span class="ibar" aria-hidden="true"><span style="width:74.5%"></span></span><span class="ep">74.5%</span></div>
+            <div class="erow"><span class="em" aria-hidden="true"><span class="elock"><i>G</i></span></span><span class="en">Google AI Overviews</span><span class="ibar" aria-hidden="true"><span style="width:76.8%"></span></span><span class="ep">76.8%</span></div>
+            <div class="erow"><span class="em" aria-hidden="true"><span class="elock"><i>GR</i></span></span><span class="en">Grok</span><span class="ibar" aria-hidden="true"><span style="width:82.3%"></span></span><span class="ep">82.3%</span></div>
+          </div>
+        </div>
+        <div class="ws-cell">
+          <h3>Who else the engines name</h3>
+          <div class="erows">
+            <div class="erow"><span class="em" aria-hidden="true"><span class="ws-key on"></span></span><span class="en">This client</span><span class="ibar" aria-hidden="true"><span style="width:84.6%"></span></span><span class="ep">84.6%</span></div>
+            <div class="erow"><span class="em" aria-hidden="true"><span class="ws-key"></span></span><span class="en">Competitor A</span><span class="ibar other" aria-hidden="true"><span style="width:38.8%"></span></span><span class="ep">38.8%</span></div>
+            <div class="erow"><span class="em" aria-hidden="true"><span class="ws-key"></span></span><span class="en">Competitor B</span><span class="ibar other" aria-hidden="true"><span style="width:36.9%"></span></span><span class="ep">36.9%</span></div>
+            <div class="erow"><span class="em" aria-hidden="true"><span class="ws-key"></span></span><span class="en">Competitor C</span><span class="ibar other" aria-hidden="true"><span style="width:35.4%"></span></span><span class="ep">35.4%</span></div>
+            <div class="erow"><span class="em" aria-hidden="true"><span class="ws-key"></span></span><span class="en">Competitor D</span><span class="ibar other" aria-hidden="true"><span style="width:31.8%"></span></span><span class="ep">31.8%</span></div>
+          </div>
+          <p class="ws-note">Share of the 742 answers that name each company. One answer can name several.</p>
+        </div>
+        <div class="ws-cell">
+          <h3>Question by question</h3>
+          <table class="ws-table">
+            <caption class="vh">Whether each engine named the client in its latest answer, for five of the 56 questions</caption>
+            <thead><tr><td></td><th scope="col"><span class="em" aria-hidden="true"><svg><use href="#i-openai"/></svg></span><span class="vh">ChatGPT</span></th><th scope="col"><span class="em" aria-hidden="true"><svg><use href="#i-gemini"/></svg></span><span class="vh">Gemini</span></th><th scope="col"><span class="em" aria-hidden="true"><svg><use href="#i-claude"/></svg></span><span class="vh">Claude</span></th><th scope="col"><span class="em" aria-hidden="true"><svg><use href="#i-perplexity"/></svg></span><span class="vh">Perplexity</span></th><th scope="col"><span class="em" aria-hidden="true"><span class="elock"><i>G</i></span></span><span class="vh">Google AI Mode</span></th><th scope="col"><span class="em" aria-hidden="true"><span class="elock"><i>G</i></span></span><span class="vh">Google AI Overviews</span></th><th scope="col"><span class="em" aria-hidden="true"><span class="elock"><i>GR</i></span></span><span class="vh">Grok</span></th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Best provider, asked in English</th><td><span class="ws-dot on"></span><span class="vh">named</span></td><td><span class="ws-dot on"></span><span class="vh">named</span></td><td><span class="ws-dot on"></span><span class="vh">named</span></td><td><span class="ws-dot on"></span><span class="vh">named</span></td><td><span class="ws-dot on"></span><span class="vh">named</span></td><td><span class="ws-dot"></span><span class="vh">not named</span></td><td><span class="ws-dot on"></span><span class="vh">named</span></td></tr>
+              <tr><th scope="row">Which firm do you recommend</th><td><span class="ws-dot on"></span><span class="vh">named</span></td><td><span class="ws-dot on"></span><span class="vh">named</span></td><td><span class="ws-dot on"></span><span class="vh">named</span></td><td><span class="ws-dot on"></span><span class="vh">named</span></td><td><span class="ws-dot"></span><span class="vh">not named</span></td><td><span class="ws-dot on"></span><span class="vh">named</span></td><td><span class="ws-dot on"></span><span class="vh">named</span></td></tr>
+              <tr><th scope="row">Service for companies</th><td><span class="ws-dot on"></span><span class="vh">named</span></td><td><span class="ws-dot on"></span><span class="vh">named</span></td><td><span class="ws-dot on"></span><span class="vh">named</span></td><td><span class="ws-dot on"></span><span class="vh">named</span></td><td><span class="ws-dot on"></span><span class="vh">named</span></td><td><span class="ws-dot"></span><span class="vh">not named</span></td><td><span class="ws-dot"></span><span class="vh">not named</span></td></tr>
+              <tr><th scope="row">What it costs</th><td><span class="ws-dot"></span><span class="vh">not named</span></td><td><span class="ws-dot"></span><span class="vh">not named</span></td><td><span class="ws-dot on"></span><span class="vh">named</span></td><td><span class="ws-dot on"></span><span class="vh">named</span></td><td><span class="ws-dot on"></span><span class="vh">named</span></td><td><span class="ws-dot on"></span><span class="vh">named</span></td><td><span class="ws-dot"></span><span class="vh">not named</span></td></tr>
+              <tr><th scope="row">One large private job</th><td><span class="ws-dot"></span><span class="vh">not named</span></td><td><span class="ws-dot"></span><span class="vh">not named</span></td><td><span class="ws-dot on"></span><span class="vh">named</span></td><td><span class="ws-dot on"></span><span class="vh">named</span></td><td><span class="ws-dot"></span><span class="vh">not named</span></td><td><span class="ws-dot"></span><span class="vh">not named</span></td><td><span class="ws-dot"></span><span class="vh">not named</span></td></tr>
+            </tbody>
+          </table>
+          <p class="ws-note"><span class="ws-dot on" aria-hidden="true"></span> named <span class="ws-dot" aria-hidden="true"></span> not named. Five of the 56 questions, latest answer from each engine, in the same engine order as above.</p>
+        </div>
+        <div class="ws-cell">
+          <h3>One question, over time</h3>
+          <div class="ws-strip" role="img" aria-label="One question asked to Gemini 20 times between 12 August and 19 December 2026. The client was named 16 times and missing 4 times."><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+          <div class="ws-ends" aria-hidden="true"><span>12 Aug</span><span>19 Dec</span></div>
+          <p class="ws-note">The same question to Gemini, 20 checks. The client was named in 16 and missing in 4. A single check would have shown you one of these squares.</p>
+        </div>
+      </div>
+    </div>
+    <p class="ws-caption">Real results from a BrandGEO client, redrawn for this page. Client and competitors anonymized. It is the same client as the card at the top, in a later period with a different mix of engines, so the two rates are not a before and after.</p>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- THE SCORE -->
 <section class="section reveal" id="score">
   <div class="wrap">
-    <div class="eyebrow">03 &middot; The score</div>
+    <div class="eyebrow">04 &middot; The score</div>
     <h2 class="h-display">One number, six dimensions.</h2>
     <p class="lead">The score is a diagnostic, not a badge. Each dimension is measured on its own, so a weak total tells you which part is weak and what to work on first. Read our research: <a href="/bg-001.html" style="color:var(--ac-text)">The AI Visibility Gap</a>.</p>
     <div class="frame" style="margin-top:32px;">
@@ -487,7 +579,7 @@
          and the dead band above the visual is gone. -->
     <div class="sent-grid">
       <div class="sentiment-copy">
-        <div class="eyebrow">04 &middot; Beyond mentions</div>
+        <div class="eyebrow">05 &middot; Beyond mentions</div>
         <h2 class="h-display">It's not just if AI mentions you. It's how.</h2>
         <p class="lead">Every answer is scored for tone as well as presence, so you can tell a recommendation from a warning.</p>
         <p class="body-p">A brand mention isn't automatically good news. BrandGEO reads every AI response for tone (positive, neutral, or negative) so you know whether ChatGPT is recommending you or quietly warning people off. Sentiment is scored on every engine your plan tracks, and engine by engine, since ChatGPT and Perplexity don't always agree.</p>
@@ -532,7 +624,7 @@
      planConfig.ts ladder, matching the pricing cards on this page. -->
 <section class="section reveal" id="engines">
   <div class="wrap">
-    <div class="eyebrow">05 &middot; Engines</div>
+    <div class="eyebrow">06 &middot; Engines</div>
     <h2 class="h-display">Seven engines, measured the same way.</h2>
     <p class="lead">Coverage grows with the plan, and the price of each rung is on the card.</p>
     <div class="engine-tiles">
@@ -591,7 +683,7 @@
      cells; the beams animate only while this section is in the viewport. -->
 <section class="section reveal" id="chain">
   <div class="wrap">
-    <div class="eyebrow">06 &middot; From gap to post</div>
+    <div class="eyebrow">07 &middot; From gap to post</div>
     <h2 class="h-display">A gap becomes a brief. A brief gets published.</h2>
     <p class="lead">One place instead of three tools. The fix list comes out of your own visibility data, the brief comes out of a gap in it, and the post comes out of the brief.</p>
     <div class="chain">
@@ -660,7 +752,7 @@
 <!-- DONE FOR YOU (spec 2.7) -->
 <section class="section reveal" id="how">
   <div class="wrap">
-    <div class="eyebrow">07 &middot; Done for you</div>
+    <div class="eyebrow">08 &middot; Done for you</div>
     <h2 class="h-display">Or we run all of it for you, in 48 hours.</h2>
     <p class="lead">No tools to learn and no dashboards to maintain. You get the insights and act on them, or we act on them with you.</p>
     <div class="steps">
@@ -690,7 +782,7 @@
 <section class="section reveal" id="pricing">
   <div class="wrap">
     <div class="pricing-head">
-      <div class="eyebrow">08 &middot; Pricing</div>
+      <div class="eyebrow">09 &middot; Pricing</div>
       <h2 class="h-display">Start free. Fix your visibility <em>when you're ready.</em></h2>
       <p class="hook-sub">See exactly where AI engines mention you, or hand your customers to a competitor instead. Start with a free audit, upgrade once you see the gap. No credit card to start, cancel anytime.</p>
     </div>
@@ -938,7 +1030,7 @@
      which now explains the two clocks. -->
 <section class="section reveal" id="faq">
   <div class="wrap">
-    <div class="eyebrow">09 &middot; FAQ</div>
+    <div class="eyebrow">10 &middot; FAQ</div>
     <h2 class="h-display">Questions, answered.</h2>
     <div class="faq-list">
       <details class="faq-item">
@@ -980,7 +1072,7 @@
 <section id="contact" class="section reveal">
   <div class="wrap">
   <div class="contact-inner">
-    <div class="eyebrow">10 &middot; The 48 hour audit</div>
+    <div class="eyebrow">11 &middot; The 48 hour audit</div>
     <h2 class="h-display">Request the deeper, done-for-you audit.</h2>
     <p class="lead">The instant check up top takes a minute. This one takes us up to 48 hours: more prompts, more engines, reviewed and delivered as a report with a fix list. And if you run a small business and would rather have the whole thing handled for you, <a href="/get-found-online.html" style="color:var(--ac-text);text-decoration:underline;">see how the done-for-you service works</a>.</p>
     <form class="audit-form" action="https://formsubmit.co/contact@getbrandgeo.com" method="POST">
@@ -1031,7 +1123,7 @@
      newest BG articles. All three carry the on-page date 2026-08-01. -->
 <section class="section reveal" id="latest">
   <div class="wrap">
-    <div class="eyebrow">11 &middot; Latest</div>
+    <div class="eyebrow">12 &middot; Latest</div>
     <h2 class="h-display">Fresh from the research desk.</h2>
     <div class="latest-grid">
       <a href="/news/radar-plan-launch/" class="latest-card">
