@@ -2,9 +2,10 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
-### 2026-12-19: invite links that can be renewed, and four activation emails (roadmap item 6, BUILT, NOT LIVE)
+### 2026-12-20: invite links that can be renewed, and four activation emails, shipped with the emails off (roadmap item 6)
 
-On branch `feat/activation-emails`. Migration not applied, nothing pushed, nothing sent. Change this heading when it ships.
+Pushed on Constantin's own "Ship it, emails off", typed in BG-Master. Migration `activation_emails` was applied and read back first:
+3 function bodies equal the tested file by hash, 4 tables with RLS on, 0 rows, no cron job. No activation email has been sent.
 
 - **Measured on 19 Dec:** 38 viewer logins, 21 never signed in, all 21 with an expired link. 22 seven-day links issued 14 to 25 Nov,
   1 pressed. 20 of the 21 have results waiting. Most are imported sales leads, not people who signed up.
@@ -15,9 +16,8 @@ On branch `feat/activation-emails`. Migration not applied, nothing pushed, nothi
   On 19 Dec, before the last rule changes: 2026-11-01 would reach 28 people, 2026-12-19 none.
 - **Review:** two independent passes, no high finding left. Accepted: if Resend times out but did deliver, the person can get
   two emails and the first link is dead (as before this change).
-- **Order to ship, each with his go:** 1. `db/supabase-activation-emails-2026-12-19.sql`, read back. 2. Dashboard push.
-  3. An admin opt-out row for client 25 (an account on a competitor's domain). 4. `ACTIVATION_EMAILS_FROM`.
-  5. The cron and watch row at the end of the SQL file. Code before migration breaks the renew button (new link sources).
+- **To turn the emails on, each with his go:** 1. An admin opt-out row for client 25 (an account on a competitor's domain).
+  2. `ACTIVATION_EMAILS_FROM`. 3. The cron and watch row at the end of `db/supabase-activation-emails-2026-12-19.sql`.
 
 ### 2026-12-18: terms with prepaid balance, one date everywhere
 
