@@ -823,13 +823,18 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // about the client context changes; this is presentation only.
   const affiliateMode = pathname === '/affiliates' || pathname.startsWith('/affiliates/')
   const affiliateTab = affiliateTabOf(hash)
-  // Admin sidebar view. An admin route always selects Admin; otherwise the
-  // stored choice applies. Only a real admin who is not viewing as a user can
-  // see it, so `isAdmin` alone gates it (it is already false while viewing as).
+  // Admin sidebar view. Landing on an admin route selects Admin, and picking
+  // Brand view there shows the brand menu until the page changes. The page itself
+  // stays open, so nothing typed on it is lost. Elsewhere the stored choice
+  // applies. Only a real admin who is not viewing as a user can see it, so
+  // `isAdmin` alone gates it (it is already false while viewing as).
   const onAdminRoute = ADMIN_ROUTE_PREFIXES.some(pre => pathname === pre || pathname.startsWith(pre + '/'))
-  const sidebarView: 'brand' | 'admin' = !isAdmin ? 'brand' : onAdminRoute ? 'admin' : storedView
+  const [brandViewOn, setBrandViewOn] = useState<string | null>(null)
+  useEffect(() => { setBrandViewOn(null) }, [pathname])
+  const sidebarView: 'brand' | 'admin' = !isAdmin ? 'brand' : onAdminRoute && brandViewOn !== pathname ? 'admin' : storedView
   const chooseSidebarView = (v: 'brand' | 'admin') => {
     setStoredView(v)
+    setBrandViewOn(v === 'brand' ? pathname : null)
     try { window.localStorage.setItem(SIDEBAR_VIEW_KEY, v) } catch { /* storage blocked: the choice just is not remembered */ }
   }
   // The content parent opens by itself while one of its children is the page.
