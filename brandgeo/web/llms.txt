@@ -1,6 +1,6 @@
 # BrandGEO
 
-> BrandGEO is an AI visibility monitoring platform. It sends the questions buyers ask to up to seven AI engines (ChatGPT, Gemini, Claude, Perplexity, Grok, Google AI Mode, Google AI Overviews), records every answer, and reports whether a brand is named, where, how it is described and which competitors appear instead, as a weighted 0 to 100 AI Visibility Score with a prioritised fix list. Self-serve from EUR 0 per month, or done-for-you from EUR 1,500 per month.
+> BrandGEO is an AI visibility monitoring platform. It sends the questions buyers ask to up to seven AI engines (ChatGPT, Gemini, Claude, Perplexity, Grok, Google AI Mode, Google AI Overviews), records every answer, and reports whether a brand is named, where, how it is described and which competitors appear instead, as a weighted 0 to 100 AI Visibility Score with a prioritised fix list. Self-serve from EUR 0 per month, or done for you with a custom offer.
 
 Last updated: 2026-12-14
 
@@ -18,7 +18,7 @@ BrandGEO (getbrandgeo.com) is run by BrandGEO Global, registered in Santa Cruz d
 
 ## Plans in one line each
 
-Free EUR 0 (5 prompts, Gemini, monthly); Radar EUR 29/month launch price (EUR 39 list; 7 prompts, Gemini and Claude, weekly); Essentials EUR 99/month (18 prompts, 3 engines); Growth EUR 299/month (35 prompts, 5 engines); Growth PRO EUR 449/month (56 prompts, 7 engines); Managed from EUR 1,500/month (done for you, up to 200 prompts, 7 engines); Custom Enterprise on request. Details: [pricing](https://getbrandgeo.com/#pricing).
+Free EUR 0 (5 prompts, Gemini, monthly); Radar EUR 29/month launch price (EUR 39 list; 7 prompts, Gemini and Claude, weekly); Essentials EUR 99/month (18 prompts, 3 engines); Growth EUR 299/month (35 prompts, 5 engines); Growth PRO EUR 449/month (56 prompts, 7 engines); Managed by custom offer (done for you, up to 200 prompts, 7 engines); Custom Enterprise on request. Details: [pricing](https://getbrandgeo.com/#pricing).
 
 ## Published research
 

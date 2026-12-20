@@ -57,6 +57,10 @@ def main():
             fails.append(f"{p['id']}: no pricing card named BrandGEO {p['name']}")
             continue
         block = m.group(1)
+        if p.get("price_custom"):
+            if "plan-price-custom" not in block or "&#x20AC;" in block:
+                fails.append(f"{p['id']}: plans.json says custom price but the card shows a figure")
+            continue
         mm = re.search(r'class="plan-price(?: billing-monthly)?"[^>]*>&#x20AC;([\d,]+)', block)
         if not mm or int(mm.group(1).replace(",", "")) != p["price_month"]:
             fails.append(f"{p['id']}: card monthly {mm.group(1) if mm else None} but plans.json {p['price_month']}")

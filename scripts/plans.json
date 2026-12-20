@@ -60,9 +60,7 @@
     {
       "id": "managed",
       "name": "Managed",
-      "price_month": 1500,
-      "price_prefix": "from ",
-      "price_year": 15000,
+      "price_custom": true,
       "engines": ["chatgpt", "gemini", "claude", "perplexity", "google_ai", "grok", "ai_overview"],
       "prompts": 200,
       "cadence": "weekly",
