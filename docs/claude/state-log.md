@@ -2,6 +2,17 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-20 (eighth): known competitors are matched by full name (NOT LIVE YET)
+
+Built on Constantin's "Start the fix", typed in BG-Master. On `feat/landing-additions`, waits for a dashboard build and his go.
+
+- Cause: `scanForKnownCompetitors` in `_analysis.js` removed sector words from a stored name and searched for what was left, so
+  an everyday word in an answer recorded a competitor. Now the full name must stand as whole words, with a capital, outside
+  links, e-mail addresses and cited domains. Accents, spacing, hyphens and "&" / "and" do not matter. Any sector.
+- Stored answers checked read-only on 20 Dec, with the same rules written in SQL: client 1 loses 518 of 1,081 scan records
+  (511 of 3,759 answers), client 2 loses 3 of 191, the other five accounts with a known list lose none.
+- Old rows keep their old lists. Correcting them is a database change and needs his go. Until then trends mix both rules.
+
 ### 2026-12-20 (seventh): homepage additions and corrected competitor figures
 
 Built on Constantin's "Start them", published on his "Publish homepage now", both typed in BG-Master. Website only, no dashboard build.
@@ -13,7 +24,7 @@ Built on Constantin's "Start them", published on his "Publish homepage now", bot
   `demo.html` from anonymised real data. New sharing image. Footer links to YouTube, TikTok and Threads removed on the homepage.
 - Free audit: one question with its answer is open before the email (ruling in the header of `get-audit-report.js`). The audit
   stores no cited sources, so none are shown. NOT LIVE YET: the server part is on `feat/landing-additions` and waits for a dashboard build and his go; `site.js` works without it.
-- Found, not fixed: `scanForKnownCompetitors` in `_analysis.js` matches short names inside ordinary words and strips words of
+- Found (fixed on the branch the same day, see the eighth entry): `scanForKnownCompetitors` in `_analysis.js` matches short names inside ordinary words and strips words of
   one sector only, so stored competitor lists can be wrong. Count published figures in `response_text`, never in that column.
 
 ### 2026-12-20 (sixth): top-up messages at the right moment (roadmap item 10)

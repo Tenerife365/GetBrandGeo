@@ -707,32 +707,82 @@ function isCompanyName(name) {
 
 /**
  * Secondary pass: scan the full response text for known competitor names that
- * may appear in prose rather than in a numbered list.
- * e.g. "...options like Flavours Catering or Elegant Catering..."
- * Also tries a "short form" with generic catering words stripped so that
- * "Fratelli Catering" matches responses that just say "Fratelli".
- * Assigned pos=99 so they sort after numbered-list entries.
+ * appear in prose rather than in a list. Assigned pos=99 so they sort after
+ * numbered-list entries.
+ *
+ * Until 2026-12-20 this was a substring test that also tried a "short form" of
+ * the name with a few hardcoded catering words removed. When what was left was
+ * an everyday word ("Graceful Catering" -> "graceful"), every answer using that
+ * word recorded the competitor. Now only the full name counts, and only when:
+ *   - it stands as whole words, with any spacing, hyphen or accent spelling;
+ *   - it is written as a name, with at least one capital ("a graceful catering
+ *     setup" is a description), unless the script has no capitals;
+ *   - it is in the text itself, not only in a link, an e-mail address or a
+ *     cited domain.
+ * A bare short form is not guessed: "Crown" may be a different company from
+ * "Crown Catering". One that the answer lists is still captured as written by
+ * the list extraction.
  */
-const CATERING_STRIP_RE = /\b(catering|events?|restaurant|&)\b/gi
+const AND_WORDS = new Set(['&', 'and', 'si', 'und', 'et', 'y'])
+
+function foldAccents(s) { return String(s).normalize('NFD').replace(/\p{M}/gu, '') }
+
+// Text without link targets, URLs, e-mail addresses and cited domains. A domain
+// written with a capital ("Booking.com") is a brand name and stays.
+function stripLinks(text) {
+  return String(text)
+    .replace(/\]\([^)\s]*\)/g, '] ')
+    .replace(/(?:https?:\/\/|www\.)[^\s)\]>]+/gi, ' ')
+    .replace(/(?<![^\s@()[\]<>])[^\s@()[\]<>]+@[^\s@()[\]<>]+\.[a-z]{2,}/gi, ' ')
+}
+function stripCitedDomains(text) {
+  return text.replace(/(?<![\p{L}\p{N}.-])[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}(?:\/[^\s)\]>]*)?(?![\p{L}\p{N}])/gu, ' ')
+}
+
+function buildKnownNameRegex(name) {
+  const parts = foldAccents(name).trim().toLowerCase()
+    .replace(/&/g, ' & ').split(/[\s\-_.]+/).filter(Boolean)
+    .map(p => (AND_WORDS.has(p) ? `(?:${[...AND_WORDS].join('|')})` : escapeRe(p)))
+  if (!parts.length) return null
+  try {
+    return new RegExp(`(?<![\\p{L}\\p{N}])${parts.join('[\\s_.-]*')}(?![\\p{L}\\p{N}])`, 'giu')
+  } catch { return null }
+}
+
+function isWrittenAsName(s) {
+  return s !== s.toLowerCase() || s === s.toUpperCase()
+}
 
 function scanForKnownCompetitors(text, knownCompetitors, matchers) {
   if (!Array.isArray(knownCompetitors) || knownCompetitors.length === 0) return []
-  const lower = text.toLowerCase()
+  const withDomains = foldAccents(stripLinks(text))
+  const prose = stripCitedDomains(withDomains)
   const found = []
   for (const comp of knownCompetitors) {
-    if (!comp || comp.length < 2) continue
-    const compLower = comp.toLowerCase().trim()
+    if (typeof comp !== 'string' || comp.trim().length < 2) continue
     // Skip if this matches the brand itself
-    if (matchesAlias(compLower, matchers)) continue
-    // Also try short form: strip common catering words so "Fratelli Catering" → "fratelli"
-    const shortForm = compLower.replace(CATERING_STRIP_RE, ' ').replace(/\s+/g, ' ').trim()
-    const matched = lower.includes(compLower) ||
-      (shortForm.length >= 4 && shortForm !== compLower && lower.includes(shortForm))
-    if (matched) {
-      found.push({ pos: 99, name: comp })
-    }
+    if (matchesAlias(comp.toLowerCase().trim(), matchers)) continue
+    const re = buildKnownNameRegex(comp)
+    if (!re) continue
+    // A competitor whose stored name is itself a domain is looked for with the
+    // domains kept, and is a name in lowercase too.
+    const matched = isBareDomain(comp)
+      ? re.test(withDomains)
+      : (prose.match(re) || []).some(isWrittenAsName)
+    if (matched) found.push({ pos: 99, name: comp })
   }
   return found
+}
+
+// True when a name already in the list is this known competitor: the same name
+// spelled differently, a longer form of it, or the first words of it.
+function isSameCompany(listed, known) {
+  const a = dedupeKey(foldAccents(listed))
+  const b = dedupeKey(foldAccents(known))
+  if (a && a === b) return true
+  if (buildKnownNameRegex(known)?.test(foldAccents(listed))) return true
+  return a.length >= 4 && b.startsWith(a) &&
+    !!buildKnownNameRegex(listed)?.test(foldAccents(known))
 }
 
 function analyseResponse(text, cfg) {
@@ -855,11 +905,7 @@ function analyseResponse(text, cfg) {
   // Secondary pass: catch known competitors mentioned in prose (not just in lists)
   const knownScan = scanForKnownCompetitors(text, cfg.known_competitors || [], matchers)
   for (const kc of knownScan) {
-    const already = competitors.some(c =>
-      c.name.toLowerCase().includes(kc.name.toLowerCase()) ||
-      kc.name.toLowerCase().includes(c.name.toLowerCase())
-    )
-    if (!already) competitors.push(kc)
+    if (!competitors.some(c => isSameCompany(c.name, kc.name))) competitors.push(kc)
   }
 
   return {
