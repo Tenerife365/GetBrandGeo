@@ -2,9 +2,9 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
-### 2026-12-20 (seventh): homepage additions and corrected competitor figures, NOT PUBLISHED YET
+### 2026-12-20 (seventh): homepage additions and corrected competitor figures
 
-Built on Constantin's "Start them", typed in BG-Master. Branch `feat/landing-additions`. Publishing waits for his go.
+Built on Constantin's "Start them", published on his "Publish homepage now", both typed in BG-Master. Website only, no dashboard build.
 
 - Correction: the hero figures for Competitor A to D (38.8 / 36.9 / 35.4 / 31.8%) and "251 other companies" were wrong. They came
   from splitting the stored competitor list. Recounted in the answer texts: 47.2 / 27.6 / 26.7 / 25.7%. The 251 tile is gone.
@@ -12,7 +12,7 @@ Built on Constantin's "Start them", typed in BG-Master. Branch `feat/landing-add
 - New homepage sections: AI Drift, comparison (Semrush, Ahrefs, agencies; vendor pages read 20 Dec), agencies. New read-only
   `demo.html` from anonymised real data. New sharing image. Footer links to YouTube, TikTok and Threads removed on the homepage.
 - Free audit: one question with its answer is open before the email (ruling in the header of `get-audit-report.js`). The audit
-  stores no cited sources, so none are shown. This part needs a dashboard build; `site.js` works without it.
+  stores no cited sources, so none are shown. NOT LIVE YET: the server part is on `feat/landing-additions` and waits for a dashboard build and his go; `site.js` works without it.
 - Found, not fixed: `scanForKnownCompetitors` in `_analysis.js` matches short names inside ordinary words and strips words of
   one sector only, so stored competitor lists can be wrong. Count published figures in `response_text`, never in that column.
 
