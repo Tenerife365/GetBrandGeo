@@ -21,6 +21,12 @@ import { ENGINE_META } from '../lib/planConfig'
 
 type ReportStatus = 'pending' | 'generating_prompts' | 'collecting' | 'ready' | 'error'
 
+// The question left open before the email (get-audit-report.js, ruling 2026-12-20).
+interface OpenPrompt {
+  question: string; engine: string; answer: string
+  brand_mentioned: boolean; named: string | null
+}
+
 interface TeaserReport {
   status: 'ready'; unlocked: false
   domain: string; category: string | null; ai_score: number; low_confidence: boolean; gap_count: number
@@ -30,6 +36,7 @@ interface TeaserReport {
   engine_states: Record<string, 'know' | 'partial' | 'missing' | 'unavailable'>
   competitor_names: string[]
   competitor_count: number
+  open_prompts?: OpenPrompt[]
 }
 
 interface EngineResult {
@@ -383,6 +390,16 @@ export default function AuditReport() {
                 )}
               </div>
             )}
+            {(report.open_prompts ?? []).map(p => (
+              <div key={`${p.engine}:${p.question}`} className="text-left bg-dark-700/60 border border-dark-600 rounded-lg p-4 mb-4">
+                <div className="text-xs text-slate-400 mb-1">One of the questions, open to you</div>
+                <p className="text-sm font-semibold text-white mb-2">{p.question}</p>
+                <p className="text-xs text-slate-400 mb-1">
+                  {engineLabel(p.engine)} {p.brand_mentioned ? 'named you' : p.named ? `named ${p.named}, not you` : 'did not name you'}
+                </p>
+                <p className="text-sm text-slate-300 break-words">{p.answer.replace(/\*\*/g, '')}{/[.!?]$/.test(p.answer) ? '' : '\u2026'}</p>
+              </div>
+            ))}
             <p className="text-sm text-slate-400 mb-6">
               {report.gap_count > 0
                 ? `We found ${report.gap_count} visibility gap${report.gap_count === 1 ? '' : 's'}. See exactly where AI assistants aren't finding you.`
