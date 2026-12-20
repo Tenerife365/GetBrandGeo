@@ -2,16 +2,19 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
-### 2026-12-20 (eighth): known competitors are matched by full name (NOT LIVE YET)
+### 2026-12-20 (eighth): known competitors are matched by full name (live 21:05 UTC, `7e80f11`)
 
-Built on Constantin's "Start the fix", typed in BG-Master. On `feat/landing-additions`, waits for a dashboard build and his go.
+Built on Constantin's "Start the fix", typed in BG-Master. Published on his "Publish now" as the sixth dashboard build of 20 Dec.
 
 - Cause: `scanForKnownCompetitors` in `_analysis.js` removed sector words from a stored name and searched for what was left, so
   an everyday word in an answer recorded a competitor. Now the full name must stand as whole words, with a capital, outside
   links, e-mail addresses and cited domains. Accents, spacing, hyphens and "&" / "and" do not matter. Any sector.
 - Stored answers checked read-only on 20 Dec, with the same rules written in SQL: client 1 loses 518 of 1,081 scan records
   (511 of 3,759 answers), client 2 loses 3 of 191, the other five accounts with a known list lose none.
-- Old rows keep their old lists. Correcting them is a database change and needs his go. Until then trends mix both rules.
+- Old rows keep their old lists until the correction runs. Prepared on his "Prepare the correction":
+  `db/supabase-known-competitor-correction-2026-12-20.sql`. It only removes scan entries (pos 99) the new rule does not find,
+  backs up each changed row to `ai_results_competitors_backup_20261220` first, and has a revert. Parity cases: 22 of 22 match
+  the JS. Dry run: client 1, 511 answers changed, 518 entries removed, 100 lists emptied; client 2, 3 answers. NOT RUN: needs his go.
 
 ### 2026-12-20 (seventh): homepage additions and corrected competitor figures
 
