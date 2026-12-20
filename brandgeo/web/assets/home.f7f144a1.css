@@ -828,6 +828,42 @@
       .ws-strip { gap: 3px; }
     }
 
+    /* ── DRIFT, COMPARE, AGENCIES ── */
+    .ws-strip.other i.on { background: var(--t3); border-color: var(--t3); }
+    .dr-rows { padding: 8px 0 4px; display: grid; gap: 10px; }
+    .dr-row { display: grid; grid-template-columns: 104px minmax(0, 1fr) 48px; column-gap: 16px; align-items: center; }
+    .dr-row .ws-strip i { height: 22px; }
+    .dr-name { font-size: var(--da); color: var(--t2); line-height: 1.45; }
+    .dr-row:first-child .dr-name { color: var(--t); font-weight: 600; }
+    .dr-n { font-family: var(--mono); font-size: var(--da); color: var(--t2); text-align: right; font-variant-numeric: tabular-nums; }
+    .dr-ends .ws-ends { margin-top: 0; }
+    .dr-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--bd); margin-top: 24px; padding: 24px 0 0; }
+    .sec-more { font-size: var(--b); color: var(--t2); line-height: 1.6; margin-top: 20px; max-width: 760px; }
+    .sec-more a, .ws-caption a { color: var(--ac-text); text-underline-offset: 3px; }
+    .pricing-table-wrap.cmp-wrap { max-width: none; margin-top: 32px; }
+    .pricing-table.cmp-table { min-width: 980px; table-layout: fixed; }
+    .cmp-table thead th:first-child { width: 156px; }
+    .pricing-table.cmp-table td:nth-child(2), .pricing-table.cmp-table td:nth-child(4) { font-family: inherit; }
+    .pricing-table.cmp-table td { color: var(--t2); }
+    .pricing-table.cmp-table td:nth-child(2) { color: var(--t); background: var(--s2); }
+    .ag-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 64px; align-items: start; }
+    .btn-plan.ag-cta { display: inline-block; margin: 24px 0 0; padding: 11px 22px; }
+    .ag-list { list-style: none; margin: 0; padding: 0; }
+    .ag-list li { font-size: var(--b); color: var(--t2); line-height: 1.6; padding: 18px 0; border-top: 1px solid var(--bd); }
+    .ag-list li:last-child { border-bottom: 1px solid var(--bd); }
+    .ag-list strong { color: var(--t); font-weight: 600; }
+    .hero-demo { margin-top: 12px; font-size: var(--da); color: var(--t2); line-height: 1.6; }
+    .hero-demo a { color: var(--ac-text); text-underline-offset: 3px; }
+    .btn-plan.ws-demo { display: inline-block; margin: 20px 0 0; padding: 11px 22px; }
+    @media (max-width: 900px) { .ag-grid { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 640px) {
+      .dr-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 6px; }
+      .dr-row .ws-strip, .dr-ends .ws-ends { grid-column: 1 / -1; grid-row: 2; }
+      .dr-ends .ws-ends { grid-row: 1; }
+      .dr-ends .dr-name, .dr-ends .dr-n { display: none; }
+      .dr-tiles { grid-template-columns: minmax(0, 1fr); }
+    }
+
     /* ── SCORE + SENTIMENT (pre-stage sections; the workspace stage replaces
        them in Stage 3, spec 2.4) ── */
     .dims-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 28px; }

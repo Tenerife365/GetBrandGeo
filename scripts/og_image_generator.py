@@ -1,65 +1,89 @@
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+"""Builds the sharing image of the homepage (1200 x 630).
+
+Run from anywhere: python scripts/og_image_generator.py
+Social networks cache an image by its address, so a new design needs a new file
+name here and in the og:image and twitter:image tags of brandgeo/web/index.html.
+"""
 import os
-WEB = "/sessions/dreamy-trusting-rubin/mnt/Constantin Daniel Goane--BrandGEO/brandgeo/web"
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+WEB = os.path.join(ROOT, "brandgeo", "web")
+OUT = os.path.join(WEB, "images", "og-home-2026-12.png")
+
 W, H = 1200, 630
-BG = (8, 8, 15); TEAL = (0, 212, 170); WHITE = (255,255,255)
-GRAY = (255,255,255,170); GRAD_A = (59,130,246); GRAD_B = (139,92,246)
-FB = "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf"
-FR = "/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf"
-def f(sz, bold=True): return ImageFont.truetype(FB if bold else FR, sz)
+PAD = 72
+BG = (11, 10, 18)
+WHITE = (245, 244, 250)
+GRAY = (176, 172, 196)
+VIOLET_A = (129, 132, 248)
+VIOLET_B = (167, 115, 250)
+LINE = (46, 42, 66)
 
-img = Image.new("RGB", (W, H), BG)
-glow = Image.new("RGB", (W, H), BG)
-gd = ImageDraw.Draw(glow)
-gd.ellipse([-300,-300,500,500], fill=(30,22,60))
-gd.ellipse([W-450,H-350,W+300,H+300], fill=(8,38,34))
-glow = glow.filter(ImageFilter.GaussianBlur(150))
-img = Image.blend(img, glow, 0.9)
-d = ImageDraw.Draw(img, "RGBA")
+FONTS = {
+    "bold": ["C:/Windows/Fonts/segoeuib.ttf", "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf"],
+    "semi": ["C:/Windows/Fonts/seguisb.ttf", "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf"],
+    "regular": ["C:/Windows/Fonts/segoeui.ttf", "/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf"],
+}
+ENGINES = ["ChatGPT", "Google AI", "Gemini", "Perplexity", "Claude", "Grok"]
 
-def grad_text(base, xy, text, font, c1, c2):
-    x, y = xy
-    tmp = Image.new("L", base.size, 0)
-    ImageDraw.Draw(tmp).text((x, y), text, font=font, fill=255)
-    bbox = ImageDraw.Draw(tmp).textbbox((x, y), text, font=font)
-    grad = Image.new("RGB", base.size, c1)
-    g2 = ImageDraw.Draw(grad)
-    x0, x1 = int(bbox[0]), int(max(bbox[2], bbox[0]+1))
-    for i in range(x0, x1):
-        t = (i-x0)/(x1-x0)
-        g2.line([(i,bbox[1]),(i,bbox[3])], fill=tuple(int(c1[k]+(c2[k]-c1[k])*t) for k in range(3)))
-    base.paste(grad, (0,0), tmp)
 
-logo = Image.open(os.path.join(WEB, "logo.png")).convert("RGBA")
-lh = 88; lw = int(logo.width*lh/logo.height)
-img.paste(logo.resize((lw,lh), Image.LANCZOS), (70, 60), logo.resize((lw,lh), Image.LANCZOS))
-fw = f(62)
-d.text((70+lw+20, 68), "Brand", font=fw, fill=WHITE)
-bw = d.textlength("Brand", font=fw)
-grad_text(img, (int(70+lw+20+bw), 68), "GEO", fw, GRAD_A, GRAD_B)
-d = ImageDraw.Draw(img, "RGBA")
-d.text((70+lw+20, 140), "The AI Visibility Platform", font=f(28, False), fill=GRAY)
+def font(size, weight="regular"):
+    for path in FONTS[weight]:
+        if os.path.exists(path):
+            return ImageFont.truetype(path, size)
+    raise SystemExit("No font found for " + weight)
 
-hf = f(72)
-while ImageDraw.Draw(img).textlength("Be the brand AI recommends.", font=hf) > W - 140:
-    hf = f(hf.size - 2)
-y = 250
-d.text((70, y), "Be the brand ", font=hf, fill=WHITE)
-xw = d.textlength("Be the brand ", font=hf)
-grad_text(img, (int(70+xw), y), "AI recommends.", hf, GRAD_A, GRAD_B)
-d = ImageDraw.Draw(img, "RGBA")
-d.text((70, y+110), "Track and improve your visibility across ChatGPT, Gemini,", font=f(32, False), fill=GRAY)
-d.text((70, y+156), "Claude, Perplexity and Meta AI.", font=f(32, False), fill=GRAY)
 
-pills = ["Measure", "Track", "Analyze", "Optimize"]
-pf = f(26); px = 70; py = H - 110
-for p in pills:
-    pw2 = d.textlength(p, font=pf) + 44
-    d.rounded_rectangle([px, py, px+pw2, py+52], radius=26, fill=(17,17,28,255), outline=(255,255,255,26), width=2)
-    d.text((px+22, py+13), p, font=pf, fill=GRAY)
-    px += pw2 + 16
-tw = d.textlength("getbrandgeo.com", font=f(30))
-d.text((W-70-tw, 76), "getbrandgeo.com", font=f(30), fill=TEAL)
+def gradient_text(img, xy, text, fnt):
+    mask = Image.new("L", img.size, 0)
+    md = ImageDraw.Draw(mask)
+    md.text(xy, text, font=fnt, fill=255)
+    x0, _, x1, _ = md.textbbox(xy, text, font=fnt)
+    grad = Image.new("RGB", img.size, VIOLET_A)
+    gd = ImageDraw.Draw(grad)
+    for x in range(x0, x1 + 1):
+        t = (x - x0) / max(1, x1 - x0)
+        gd.line([(x, 0), (x, H)], fill=tuple(int(a + (b - a) * t) for a, b in zip(VIOLET_A, VIOLET_B)))
+    img.paste(grad, (0, 0), mask)
 
-img.save(os.path.join(WEB, "images", "og-home.png"), "PNG")
-print("saved og-home.png")
+
+def main():
+    img = Image.new("RGB", (W, H), BG)
+    glow = Image.new("RGB", (W, H), BG)
+    ImageDraw.Draw(glow).ellipse([W - 520, -260, W + 260, 420], fill=(62, 34, 120))
+    img = Image.blend(img, glow.filter(ImageFilter.GaussianBlur(150)), 0.9)
+    d = ImageDraw.Draw(img)
+
+    # The mark and the name
+    logo = Image.open(os.path.join(WEB, "logo.png")).convert("RGBA")
+    lh = 64
+    lw = round(logo.width * lh / logo.height)
+    logo = logo.resize((lw, lh), Image.LANCZOS)
+    img.paste(logo, (PAD, 60), logo)
+    d.text((PAD + lw + 20, 92), "BrandGEO", font=font(44, "semi"), fill=WHITE, anchor="lm")
+    d.text((W - PAD, 92), "getbrandgeo.com", font=font(28), fill=GRAY, anchor="rm")
+
+    # The question the product answers
+    big = font(75, "bold")
+    d.text((PAD, 186), "Are AI models recommending", font=big, fill=WHITE)
+    gradient_text(img, (PAD, 278), "your brand?", big)
+    d.text((PAD, 412), "See which AI engines name you, and who they name instead.",
+           font=font(32), fill=GRAY)
+
+    # The engines
+    d.line([(PAD, 500), (W - PAD, 500)], fill=LINE, width=2)
+    fnt = font(28, "semi")
+    widths = [d.textlength(name, font=fnt) for name in ENGINES]
+    gap = (W - 2 * PAD - sum(widths)) / (len(ENGINES) - 1)
+    x = PAD
+    for name, width in zip(ENGINES, widths):
+        d.text((x, 546), name, font=fnt, fill=WHITE, anchor="lm")
+        x += width + gap
+
+    img.save(OUT, "PNG", optimize=True)
+    print("saved", os.path.relpath(OUT, ROOT), os.path.getsize(OUT) // 1024, "KB")
+
+
+if __name__ == "__main__":
+    main()
