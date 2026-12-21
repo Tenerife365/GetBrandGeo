@@ -2,7 +2,7 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
-### 2026-12-21: sharing images for the blog page and BG-105 (built, not pushed)
+### 2026-12-21: sharing images for the blog page and BG-105 (live 06:04 UTC, `5a8d64a`)
 
 `blog.html` and `bg-105.html` had no `og:image`. Both now have a 1200 x 630 card in `brandgeo/web/images/og/` and the large Twitter card.
 `scripts/og_image_generator.py` builds them from its `CARDS` list: add a row there for a new page card. Website only, no Netlify build.
