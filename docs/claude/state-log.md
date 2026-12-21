@@ -2,9 +2,9 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
-### 2026-12-21 (second): one description, one tagline, GEO explained (built, NOT PUSHED)
+### 2026-12-21 (second): one description, one tagline, GEO explained (live 17:24 UTC, `c62efc6` and `ca7e08d`)
 
-Started on "Start the next item on the roadmap": the branding P1. The wording is a proposal until he confirms it.
+Started on "Start the next item on the roadmap": the branding P1. He saw the wording and said "Push it".
 - Description: "AI visibility monitoring platform". Tagline: "Be the brand AI recommends". They replace "AI Visibility Intelligence" on index, blog, faq and bg-001.
 - "GEO stands for Generative Engine Optimization, not geolocation" is on the homepage (footer and FAQ), blog footer, about, what-is-brandgeo, llms.txt and llms-full.txt.
 - `og:site_name` BrandGEO on every page with sharing tags. `gen_entity_pages.py` and `build_articles.py` now write it, plus `twitter:site`, which they were missing.
