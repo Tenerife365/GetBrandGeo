@@ -2,6 +2,17 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-21 (second): one description, one tagline, GEO explained (built, NOT PUSHED)
+
+Started on "Start the next item on the roadmap": the branding P1. The wording is a proposal until he confirms it.
+- Description: "AI visibility monitoring platform". Tagline: "Be the brand AI recommends". They replace "AI Visibility Intelligence" on index, blog, faq and bg-001.
+- "GEO stands for Generative Engine Optimization, not geolocation" is on the homepage (footer and FAQ), blog footer, about, what-is-brandgeo, llms.txt and llms-full.txt.
+- `og:site_name` BrandGEO on every page with sharing tags. `gen_entity_pages.py` and `build_articles.py` now write it, plus `twitter:site`, which they were missing.
+- `gen_entity_pages.py` takes the updated date from `content-dates.json`, so a text change on about, methodology or the changelog shows the right date.
+- bg-001 named Meta AI as an engine BrandGEO checks today: fixed.
+- Two website pushes, because `deploy.php` stops at 200 files. The email footer line is on `feat/email-tagline` and waits for the next dashboard build.
+- Left: `terms.html` and `privacy.html` still say "AI Visibility Intelligence" (legal text, needs his OK).
+
 ### 2026-12-21: sharing images for the blog page and BG-105 (live 06:04 UTC, `5a8d64a`)
 
 `blog.html` and `bg-105.html` had no `og:image`. Both now have a 1200 x 630 card in `brandgeo/web/images/og/` and the large Twitter card.
@@ -39,7 +50,7 @@ Built on Constantin's "Start them", published on his "Publish homepage now", bot
 - New homepage sections: AI Drift, comparison (Semrush, Ahrefs, agencies; vendor pages read 20 Dec), agencies. New read-only
   `demo.html` from anonymised real data. New sharing image. Footer links to YouTube, TikTok and Threads removed on the homepage.
 - Free audit: one question with its answer is open before the email (ruling in the header of `get-audit-report.js`). The audit
-  stores no cited sources, so none are shown. NOT LIVE YET: the server part is on `feat/landing-additions` and waits for a dashboard build and his go; `site.js` works without it.
+  stores no cited sources, so none are shown. STALE, was: NOT LIVE YET: the server part is on `feat/landing-additions` and waits for a dashboard build and his go; `site.js` works without it. The server part has been live since 2026-12-20 (`80cb264`, inside `7e80f11`).
 - Found (fixed on the branch the same day, see the eighth entry): `scanForKnownCompetitors` in `_analysis.js` matches short names inside ordinary words and strips words of
   one sector only, so stored competitor lists can be wrong. Count published figures in `response_text`, never in that column.
 

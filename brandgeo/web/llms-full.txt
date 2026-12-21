@@ -2,9 +2,9 @@
 
 > BrandGEO is an AI visibility monitoring platform. It sends the questions buyers ask to up to seven AI engines (ChatGPT, Gemini, Claude, Perplexity, Grok, Google AI Mode, Google AI Overviews), records every answer, and reports whether a brand is named, where, how it is described and which competitors appear instead, as a weighted 0 to 100 AI Visibility Score with a prioritised fix list. Self-serve from EUR 0 per month, or done for you with a custom offer.
 
-Last updated: 2026-12-14
+Last updated: 2026-12-21
 
-BrandGEO (getbrandgeo.com) is run by BrandGEO Global, registered in Santa Cruz de Tenerife, Canary Islands, Spain, founded in 2026 by Constantin Daniel (research author, ORCID 0009-0008-4924-1987). Contact: contact@getbrandgeo.com (press and general), support@getbrandgeo.com (customers). App: app.getbrandgeo.com. BrandGEO is unrelated to brandgeo.co and brandgeo.app, which are separate products.
+BrandGEO (getbrandgeo.com) is run by BrandGEO Global, registered in Santa Cruz de Tenerife, Canary Islands, Spain, founded in 2026 by Constantin Daniel (research author, ORCID 0009-0008-4924-1987). Contact: contact@getbrandgeo.com (press and general), support@getbrandgeo.com (customers). App: app.getbrandgeo.com. BrandGEO is unrelated to brandgeo.co and brandgeo.app, which are separate products. The GEO in BrandGEO stands for Generative Engine Optimization: the work of getting a brand named in AI answers. It is not about maps, location data or geotargeting.
 
 ## Company facts
 
