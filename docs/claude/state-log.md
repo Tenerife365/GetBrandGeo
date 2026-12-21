@@ -2,6 +2,11 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-21: sharing images for the blog page and BG-105 (built, not pushed)
+
+`blog.html` and `bg-105.html` had no `og:image`. Both now have a 1200 x 630 card in `brandgeo/web/images/og/` and the large Twitter card.
+`scripts/og_image_generator.py` builds them from its `CARDS` list: add a row there for a new page card. Website only, no Netlify build.
+
 ### 2026-12-20 (ninth): roadmap branding section, footer cleanup (live 2026-12-21 05:44 UTC, `ed0bf63`)
 
 Started on "Start the next item on the roadmap": items 1 to 10 are done, so this is the Branding, logo and social section.

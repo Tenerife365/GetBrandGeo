@@ -1,8 +1,8 @@
-"""Builds the sharing image of the homepage (1200 x 630).
+"""Builds the sharing images of the homepage, the blog page and article BG-105 (1200 x 630).
 
 Run from anywhere: python scripts/og_image_generator.py
 Social networks cache an image by its address, so a new design needs a new file
-name here and in the og:image and twitter:image tags of brandgeo/web/index.html.
+name here and in the og:image and twitter:image tags of the page.
 """
 import os
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -10,6 +10,14 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, "brandgeo", "web")
 OUT = os.path.join(WEB, "images", "og-home-2026-12.png")
+
+# Page cards: file name in images/og, label, white line, violet line, text, footer
+CARDS = [
+    ("og-blog.png", "BRANDGEO RESEARCH", "How AI engines", "talk about brands",
+     "Original data and analysis on AI visibility and GEO.", "Research and articles"),
+    ("og-bg-105.png", "BG-105 \u00b7 METHOD", "The Brand Fact Error Rate:", "method before data",
+     "Is what AI engines say about a brand true? The protocol is on record.", "DOI 10.5281/zenodo.22279050"),
+]
 
 W, H = 1200, 630
 PAD = 72
@@ -48,7 +56,7 @@ def gradient_text(img, xy, text, fnt):
     img.paste(grad, (0, 0), mask)
 
 
-def main():
+def canvas():
     img = Image.new("RGB", (W, H), BG)
     glow = Image.new("RGB", (W, H), BG)
     ImageDraw.Draw(glow).ellipse([W - 520, -260, W + 260, 420], fill=(62, 34, 120))
@@ -63,6 +71,16 @@ def main():
     img.paste(logo, (PAD, 60), logo)
     d.text((PAD + lw + 20, 92), "BrandGEO", font=font(44, "semi"), fill=WHITE, anchor="lm")
     d.text((W - PAD, 92), "getbrandgeo.com", font=font(28), fill=GRAY, anchor="rm")
+    return img, d
+
+
+def save(img, out):
+    img.save(out, "PNG", optimize=True)
+    print("saved", os.path.relpath(out, ROOT), os.path.getsize(out) // 1024, "KB")
+
+
+def home():
+    img, d = canvas()
 
     # The question the product answers
     big = font(75, "bold")
@@ -81,9 +99,26 @@ def main():
         d.text((x, 546), name, font=fnt, fill=WHITE, anchor="lm")
         x += width + gap
 
-    img.save(OUT, "PNG", optimize=True)
-    print("saved", os.path.relpath(OUT, ROOT), os.path.getsize(OUT) // 1024, "KB")
+    save(img, OUT)
+
+
+def card(name, label, line1, line2, text, footer):
+    img, d = canvas()
+    big = font(75, "bold")
+    body = font(32)
+    for value, fnt in ((line1, big), (line2, big), (text, body)):
+        if d.textlength(value, font=fnt) > W - 2 * PAD:
+            raise SystemExit("Too wide for the card: " + value)
+    d.text((PAD, 172), label, font=font(26, "semi"), fill=VIOLET_B)
+    d.text((PAD, 214), line1, font=big, fill=WHITE)
+    gradient_text(img, (PAD, 306), line2, big)
+    d.text((PAD, 428), text, font=body, fill=GRAY)
+    d.line([(PAD, 510), (W - PAD, 510)], fill=LINE, width=2)
+    d.text((PAD, 553), footer, font=font(28, "semi"), fill=WHITE, anchor="lm")
+    save(img, os.path.join(WEB, "images", "og", name))
 
 
 if __name__ == "__main__":
-    main()
+    home()
+    for args in CARDS:
+        card(*args)
