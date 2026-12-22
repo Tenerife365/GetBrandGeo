@@ -12,7 +12,9 @@
  *   200 { status: 'error', domain, error_message }
  *   200 { status: 'ready', unlocked: false, domain, category, ai_score,
  *         low_confidence, gap_count, engine_states,
- *         competitor_names: string[], competitor_count }   - teaser (no email yet)
+ *         competitor_names: string[], competitor_count,
+ *         open_prompts: [{ question, engine, answer, brand_mentioned,
+ *         named }] }                                       - teaser (no email yet)
  *   200 { status: 'ready', unlocked: true, ...everything above plus
  *         dimensions, engine_results, top_gaps, competitor_flags,
  *         depth, engines_used }                            - full (unlocked/internal)
@@ -78,6 +80,13 @@
  * claim and must not be used in the free view, which has no per-prompt data to
  * support it.
  *
+ * AMENDED 2026-12-20 (Founder roadmap, landing item 5: leave one or two real
+ * questions fully visible). ONE question is now open before the email: its text,
+ * the engine, the start of the stored answer and the company named in it. The
+ * gate still protects the join for every OTHER question. `open_prompts` is empty
+ * when the audit holds fewer than two different questions, because then the open
+ * one would be the whole report.
+ *
  * No new API call, no new query, no new stored column. `competitor_names` is
  * derived at read time from the `competitor_flags` this function already selects
  * (`select('*')`), so the eight existing rows gain the field with no migration,
@@ -94,6 +103,10 @@ const { corsHeaders, preflight, err, isInternalCaller } = require('./_prospect_g
 // make an ungated payload grow without bound. `competitor_count` always reports
 // the true distinct total, so the cap hides names but never misstates a number.
 const MAX_TEASER_COMPETITORS = 8
+
+// How many questions are fully readable before the email (ruling 2026-12-20).
+// A public audit asks 4, so one open question leaves three behind the gate.
+const MAX_OPEN_PROMPTS = 1
 
 /**
  * The deduplicated set of competitor names on an audit, with every trace of
@@ -126,6 +139,42 @@ function distinctCompetitorNames(competitorFlags) {
   return names
 }
 
+const cleanText = (v) => (typeof v === 'string' ? v.trim() : '')
+
+/**
+ * The questions shown in full before the email. Best example first: an answer
+ * that named another company and not the visitor, then any answer without the
+ * visitor, then the first readable answer. Rows with no question or no stored
+ * answer text are skipped, never rendered blank. Fail-soft on shape, like
+ * distinctCompetitorNames.
+ */
+function openPrompts(audit) {
+  const rows = (Array.isArray(audit.engine_results) ? audit.engine_results : [])
+    .filter((r) => r && cleanText(r.prompt) && cleanText(r.snippet))
+  const questions = new Set(rows.map((r) => cleanText(r.prompt)))
+  if (questions.size < 2) return []
+
+  const flags = Array.isArray(audit.competitor_flags) ? audit.competitor_flags : []
+  const named = (r) => {
+    if (r.brand_mentioned) return null
+    const flag = flags.find((f) => f && f.engine === r.engine && cleanText(f.prompt) === cleanText(r.prompt) && cleanText(f.competitor_name))
+    return flag ? cleanText(flag.competitor_name) : null
+  }
+  const rank = (r) => (r.brand_mentioned ? 2 : named(r) ? 0 : 1)
+
+  return rows
+    .map((r, i) => ({ r, i }))
+    .sort((a, b) => rank(a.r) - rank(b.r) || a.i - b.i)
+    .slice(0, MAX_OPEN_PROMPTS)
+    .map(({ r }) => ({
+      question: cleanText(r.prompt),
+      engine: r.engine,
+      answer: cleanText(r.snippet),
+      brand_mentioned: !!r.brand_mentioned,
+      named: named(r),
+    }))
+}
+
 /**
  * The whole gate, as one pure function of a stored audit row. Split out of the
  * handler so the split can be tested without a database or a live token -
@@ -150,6 +199,7 @@ function buildReportPayload(audit, { canSeeFullReport }) {
     engine_states: audit.engine_states,
     competitor_names: allNames.slice(0, MAX_TEASER_COMPETITORS),
     competitor_count: allNames.length,
+    open_prompts: openPrompts(audit),
   }
 
   if (!canSeeFullReport) return { ...shared, unlocked: false }
@@ -202,4 +252,5 @@ exports.handler = async (event) => {
 
 exports.buildReportPayload = buildReportPayload
 exports.distinctCompetitorNames = distinctCompetitorNames
+exports.openPrompts = openPrompts
 exports.MAX_TEASER_COMPETITORS = MAX_TEASER_COMPETITORS

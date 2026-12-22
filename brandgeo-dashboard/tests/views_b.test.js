@@ -42,10 +42,10 @@ check('engine chart data follows engine order and percentages', () => {
 })
 check('scoreMeta bands', () => {
   eq(SV.scoreMeta(null).label, 'No data yet')
-  eq(SV.scoreMeta(75).label, 'Mostly Positive')
-  eq(SV.scoreMeta(74).label, 'Mixed / Neutral')
-  eq(SV.scoreMeta(49).label, 'Needs Attention')
-  eq(SV.scoreMeta(24).label, 'Mostly Negative')
+  eq(SV.scoreMeta(75).label, 'Mostly positive')
+  eq(SV.scoreMeta(74).label, 'Mixed or neutral')
+  eq(SV.scoreMeta(49).label, 'Leaning negative')
+  eq(SV.scoreMeta(24).label, 'Mostly negative')
 })
 check('sentiment trend buckets by month and counts each sentiment', () => {
   const t = SV.computeTrend([

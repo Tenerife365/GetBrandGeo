@@ -15,9 +15,9 @@
  *
  * The handler is exercised end to end with _auth.js and _enqueue.js replaced
  * in require.cache BEFORE the handler is loaded, so nothing touches the
- * network: no Supabase read, no worker trigger, no engine call. The real
- * createClient is called with a placeholder URL, which builds a client object
- * and makes no request.
+ * network: no worker trigger, no engine call. createClient is replaced too: the
+ * handler's one read is the brand's plan, and here every brand is on Growth. The
+ * wallet path is tested against a real database in tests/db/wallet_flow.test.js.
  */
 const assert = require('assert')
 const path = require('path')
@@ -51,13 +51,19 @@ function installModule(file, exportsObj) {
   require.cache[p] = m
 }
 
+const sb = require.resolve('@supabase/supabase-js')
+require(sb)
+const planRow = { select: () => planRow, eq: () => planRow, maybeSingle: async () => ({ data: { plan: 'growth' }, error: null }) }
+require.cache[sb].exports = { createClient: () => ({ from: () => planRow }) }
+
 // Scripted identity per bearer token.
 const PROFILES = {
   'tok-admin':  { role: 'admin',  client_id: null },
   'tok-viewer': { role: 'viewer', client_id: 42 },
 }
 
-const calls = { enqueue: [], trigger: 0, cooldown: 0 }
+const calls = { enqueue: [], trigger: 0, cooldown: 0, claim: 0, release: 0 }
+let claimAnswer = null
 let enqueueResult = { runId: 7, totalJobs: 3 }
 
 // The real assertClientAccess (docs/arch/agency-multi-brand.md 5.3, ledger
@@ -83,6 +89,7 @@ installModule('_auth.js', {
 installModule('_country_names.js', { COUNTRY_NAMES: {} })
 installModule('_enqueue.js', {
   COUNTRY_NAMES: {},
+  async claimManualRun() { calls.claim++; return claimAnswer || { ok: true, release: async () => { calls.release++ } } },
   async checkCollectionCooldown() { calls.cooldown++; return { blocked: false } },
   async enqueueClientCollection(_supabase, opts) { calls.enqueue.push(opts); return { ...enqueueResult } },
   async triggerWorker() { calls.trigger++ },
@@ -103,10 +110,35 @@ function reset() {
   calls.enqueue.length = 0
   calls.trigger = 0
   calls.cooldown = 0
+  calls.claim = 0
+  calls.release = 0
+  claimAnswer = null
   enqueueResult = { runId: 7, totalJobs: 3 }
 }
 
 ;(async () => {
+  console.log('one request per brand at a time (2026-12-18)')
+  await check('a customer run holds the claim and gives it back, also when the enqueue throws', async () => {
+    reset()
+    assert.strictEqual((await post('tok-viewer', { client_id: 42 })).statusCode, 200)
+    assert.deepStrictEqual([calls.claim, calls.release, calls.enqueue.length], [1, 1, 1])
+    reset()
+    enqueueResult = { get runId() { throw new Error('enqueue failed') } }
+    await assert.rejects(async () => post('tok-viewer', { client_id: 42 }))
+    assert.strictEqual(calls.release, 1)
+  })
+  await check('a request that comes while another is starting is refused before anything runs', async () => {
+    reset(); claimAnswer = { ok: false }
+    const r = await post('tok-viewer', { client_id: 42 })
+    assert.deepStrictEqual([r.statusCode, JSON.parse(r.body).reason, calls.cooldown, calls.enqueue.length], [429, 'already_running', 0, 0])
+    reset(); claimAnswer = { ok: false, error: 'column missing' }
+    assert.strictEqual((await post('tok-viewer', { client_id: 42 })).statusCode, 503)
+  })
+  await check('an admin needs no claim', async () => {
+    reset(); await post('tok-admin', { client_id: 42 })
+    assert.deepStrictEqual([calls.claim, calls.enqueue.length], [0, 1])
+  })
+
   console.log('effectiveForceFor (pure rule)')
   await check('admin + true is true', () => assert.strictEqual(effectiveForceFor('admin', true), true))
   await check('admin + false is false', () => assert.strictEqual(effectiveForceFor('admin', false), false))

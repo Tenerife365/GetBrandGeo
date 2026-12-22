@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="shortcut icon" href="favicon.ico">
+  <link rel="apple-touch-icon" sizes="152x152" href="apple-touch-icon-152x152.png">
+  <link rel="apple-touch-icon" sizes="167x167" href="apple-touch-icon-167x167.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0b0e">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7f7fc">
+  <meta name="msapplication-TileColor" content="#8b5cf6">
+  <meta name="msapplication-TileImage" content="mstile-150x150.png">
+  <title>BrandGEO Demo: See AI Visibility Results Without a Login</title>
+  <meta name="description" content="Click through real AI visibility results from one anonymized BrandGEO client: 56 questions, 7 AI engines, 742 answers. Read only, no login and no card.">
+  <link rel="canonical" href="https://getbrandgeo.com/demo.html">
+  <meta property="og:title" content="BrandGEO Demo: See AI Visibility Results Without a Login">
+  <meta property="og:description" content="Click through real AI visibility results from one anonymized BrandGEO client: 56 questions, 7 AI engines, 742 answers. Read only, no login and no card.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BrandGEO">
+  <meta property="og:url" content="https://getbrandgeo.com/demo.html">
+  <meta property="og:image" content="https://getbrandgeo.com/images/og-home-2026-12.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@GetBrandGEO">
+  <meta name="twitter:image" content="https://getbrandgeo.com/images/og-home-2026-12.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": "https://getbrandgeo.com/demo.html#webpage",
+    "url": "https://getbrandgeo.com/demo.html",
+    "name": "BrandGEO Demo: See AI Visibility Results Without a Login",
+    "description": "Click through real AI visibility results from one anonymized BrandGEO client: 56 questions, 7 AI engines, 742 answers. Read only, no login and no card.",
+    "inLanguage": "en",
+    "dateModified": "2026-12-20",
+    "about": {"@id": "https://getbrandgeo.com/#organization"},
+    "isPartOf": {"@id": "https://getbrandgeo.com/#website"}
+  }
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0a0b0e; --s: #101116; --s2: #16171e;
+      --bd: #23242b; --bd2: #32333c;
+      --ac: #8b5cf6; --ac2: #34d399; --ac-text: #a78bfa; --ac-strong: #7c3aed;
+      --t: #e8e9ed; --t2: #9ba1ac; --t3: #7d838f;
+      --nav: rgba(10,11,14,.85); --r: 12px;
+    }
+    [data-theme="light"] {
+      --bg: #f7f7fc; --s: #ffffff; --s2: #f4f4fb;
+      --bd: #e2e2ea; --bd2: #cfcfda;
+      --t: #09090f; --t2: #55555e; --t3: #6b6b75;
+      --nav: rgba(247,247,252,.88); --ac: #7c3aed; --ac-text: #6d28d9; --ac-strong: #6d28d9; --ac2: #047857;
+    }
+    body { background: var(--bg); color: var(--t); font-family: 'Inter', system-ui, sans-serif; line-height: 1.6; -webkit-font-smoothing: antialiased; transition: background .3s, color .3s; }
+
+    nav { display: flex; align-items: center; justify-content: space-between; padding: 14px 40px; border-bottom: 1px solid var(--bd); position: sticky; top: 0; background: var(--nav); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); z-index: 100; }
+    .logo { display: flex; align-items: center; gap: 8px; text-decoration: none; }
+    .logo-text { font-size: 1.15rem; font-weight: 700; letter-spacing: -.032em; line-height: 1; color: var(--t); }
+    .logo-text .geo { background: linear-gradient(135deg, #A78BFA 0%, #C4B5FD 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    nav a { color: var(--t2); text-decoration: none; font-size: 0.88rem; font-weight: 500; margin-left: 28px; transition: color .15s; }
+    nav a:hover { color: var(--t); }
+    .nav-cta { background: var(--ac-strong) !important; color: #fff !important; padding: 8px 18px; border-radius: 8px; font-weight: 700; margin-left: 16px !important; }
+    .nav-cta:hover { opacity: .9; }
+    .theme-toggle { background: none; border: 1px solid var(--bd2); color: var(--t2); cursor: pointer; width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1rem; margin-left: 12px; flex-shrink: 0; transition: border-color .15s, color .15s; }
+    .theme-toggle:hover { border-color: var(--ac); color: var(--ac); }
+
+    .btn-primary { display: inline-block; background: var(--ac-strong); color: #fff; padding: 13px 30px; border-radius: var(--r); font-size: 0.92rem; font-weight: 700; text-decoration: none; transition: opacity .15s; }
+    .btn-primary:hover { opacity: .9; }
+    footer { border-top: 1px solid var(--bd); padding: 28px 40px; }
+    .footer-bottom { max-width: 1060px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 0.78rem; color: var(--t3); }
+    .footer-bottom a { color: var(--t3); text-decoration: none; transition: color .15s; }
+    .footer-bottom a:hover { color: var(--t); }
+
+    @media(max-width:640px) {
+      nav { padding: 14px 20px; }
+      /* Same guard as the comparison pages: site.js owns the nav links in a
+         drawer below 640px, and the logo is also `nav a`. */
+      nav a:not(.nav-cta):not(.logo) { display: none; }
+    }
+
+    .f-social { display: flex; gap: 8px; align-items: center; }
+    .f-social a { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; background: none; border-radius: 8px; border: 1px solid var(--bd, #2a2c35); color: var(--t3, #7d838f); text-decoration: none; transition: color .15s, border-color .15s; }
+    .f-social a:hover, .f-social a:focus-visible { color: var(--ac-text, #a78bfa); border-color: var(--ac-text, #a78bfa); }
+    .f-social svg { display: block; }
+
+    .demo { --d2: 32px; --l: 18px; --b: 15px; --da: 14px; --m: 12px; --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; max-width: 1200px; margin: 0 auto; padding: 56px 40px 72px; }
+    .demo .dk { font-family: var(--mono); font-size: var(--m); color: var(--t3); margin-bottom: 12px; }
+    .demo h1 { font-size: clamp(32px, 5vw, 56px); font-weight: 600; letter-spacing: -.035em; line-height: 1.06; max-width: 800px; text-wrap: balance; }
+    .demo .dl { font-size: var(--l); color: var(--t2); max-width: 720px; margin-top: 18px; }
+    .demo h2 { font-size: var(--d2); font-weight: 600; letter-spacing: -.025em; line-height: 1.15; text-wrap: balance; }
+    .demo h3 { font-size: var(--l); font-weight: 600; margin-top: 40px; }
+    .demo .ps { font-size: var(--b); color: var(--t2); max-width: 720px; margin-top: 10px; }
+    .demo .nt { margin-top: 24px; }
+    .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .tabs { display: flex; gap: 4px; margin: 40px 0 0; border-bottom: 1px solid var(--bd); overflow-x: auto; scrollbar-width: none; }
+    .tabs a { font-size: var(--b); font-weight: 500; color: var(--t2); text-decoration: none; padding: 12px 14px; border-bottom: 2px solid transparent; white-space: nowrap; }
+    .tabs a:hover { color: var(--t); }
+    .tabs a[aria-selected="true"] { color: var(--t); border-bottom-color: var(--ac); }
+    .demo a:focus-visible, .demo button:focus-visible, .tw:focus-visible { outline: 2px solid var(--ac-text); outline-offset: 2px; }
+    .tabs a:focus-visible { outline-offset: -3px; }
+    .pn { padding: 40px 0 24px; min-height: 420px; }
+    .kp { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 32px; margin-top: 28px; padding: 24px 0; border-block: 1px solid var(--bd); }
+    .kp div { display: flex; flex-direction: column; }
+    .kp dd { order: -1; font-size: var(--d2); font-weight: 600; letter-spacing: -.02em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .kp dd.ac { color: var(--ac-text); }
+    .kp dt { font-size: var(--da); color: var(--t); }
+    .kp p { font-size: var(--da); color: var(--t2); }
+    .wk { list-style: none; margin-top: 16px; max-width: 860px; }
+    .wk li { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 4px 24px; padding: 14px 0; border-top: 1px solid var(--bd); font-size: var(--b); color: var(--t2); }
+    .wk strong { color: var(--t); font-weight: 500; }
+    .bars { margin-top: 24px; max-width: 860px; display: grid; gap: 12px; }
+    .br { display: grid; grid-template-columns: 140px minmax(0, 1fr) 56px 84px; gap: 16px; align-items: center; font-size: var(--da); }
+    .bn { color: var(--t); }
+    .bt { height: 10px; background: var(--s2); border-radius: 3px; overflow: hidden; }
+    .bt i { display: block; height: 100%; background: var(--ac); border-radius: 3px; }
+    .bt i.o { background: var(--t3); }
+    .bp, .bc { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .bp { color: var(--t); } .bc { color: var(--t2); }
+    .ctl { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+    .ctl[hidden], .det[hidden] { display: none; }
+    .ctl button { font-family: inherit; font-size: var(--da); font-weight: 500; line-height: 1; min-height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--bd2); background: none; color: var(--t2); cursor: pointer; }
+    .ctl button:hover { color: var(--t); border-color: var(--t3); }
+    .ctl button[aria-pressed="true"] { color: var(--t); background: var(--s2); border-color: var(--t3); }
+    .det { margin-top: 16px; padding: 16px 20px; border: 1px solid var(--bd); border-radius: 12px; background: var(--s); font-size: var(--b); color: var(--t2); min-height: 84px; position: sticky; top: 72px; z-index: 2; }
+    .det strong { color: var(--t); font-weight: 600; }
+    .tw { margin-top: 16px; overflow-x: auto; border: 1px solid var(--bd); border-radius: 12px; background: var(--s); position: relative; }
+    .tw table { width: 100%; min-width: 900px; border-collapse: collapse; font-size: var(--da); }
+    .tw th, .tw td { padding: 6px 8px; border-bottom: 1px solid var(--bd); text-align: center; font-variant-numeric: tabular-nums; }
+    .tw thead th { color: var(--t2); font-weight: 500; font-size: var(--m); padding: 12px 8px; vertical-align: bottom; }
+    .tw tbody th { text-align: left; font-weight: 400; color: var(--t); padding-left: 16px; }
+    .tw thead th:first-child { text-align: left; padding-left: 16px; }
+    .tw tbody tr:last-child > * { border-bottom: 0; }
+    .tw .rt { color: var(--t); font-weight: 500; padding-right: 16px; }
+    .ct td, .ct tbody th { padding-block: 12px; color: var(--t2); }
+    .ct .me > * { color: var(--t); font-weight: 600; }
+    .cx { display: inline-block; min-width: 52px; min-height: 32px; border-radius: 6px; border: 1px solid transparent; font: inherit; font-size: var(--da); color: var(--t); background: none; padding: 4px 8px; }
+    button.cx { cursor: pointer; }
+    .cx.full { background: rgba(139,92,246,.26); }
+    .cx.part { background: rgba(139,92,246,.12); }
+    .cx.miss { border: 1px dashed var(--t3); color: var(--t2); }
+    .cx.zero { background: none; }
+    .cx.na { color: var(--t3); }
+    button.cx:hover { border-color: var(--ac-text); }
+    button.cx[aria-pressed="true"] { border: 1px solid var(--ac-text); box-shadow: 0 0 0 1px var(--ac-text); color: var(--t); }
+    .dg { margin-top: 28px; display: grid; gap: 10px; max-width: 960px; }
+    .dr { display: grid; grid-template-columns: 110px minmax(0, 1fr) 48px; gap: 6px 16px; align-items: center; font-size: var(--da); }
+    .dn { color: var(--t); } .dc { color: var(--t2); text-align: right; font-variant-numeric: tabular-nums; }
+    .st { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 4px; }
+    .st i { height: 24px; border-radius: 4px; border: 1px solid var(--bd2); }
+    .st i.on { background: var(--ac); border-color: var(--ac); }
+    .st.ot i.on { background: var(--t3); border-color: var(--t3); }
+    .de div { display: flex; justify-content: space-between; font-size: var(--m); color: var(--t2); }
+    .dend { border-top: 1px solid var(--bd); margin-top: 40px; padding-top: 48px; }
+    .dend p { color: var(--t2); font-size: var(--b); margin: 10px 0 24px; }
+    .dend .btn-primary { font-size: var(--b); font-weight: 600; border-radius: 8px; }
+    .dsec { display: inline-block; margin-left: 20px; font-size: var(--b); color: var(--ac-text); text-underline-offset: 3px; }
+    @media (max-width: 900px) { .kp { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 640px) {
+      .demo { padding: 36px 20px 56px; }
+      .wk li { grid-template-columns: minmax(0, 1fr); }
+      .br { grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px 12px; }
+      .bt { grid-column: 1 / -1; grid-row: 2; }
+      .dr { grid-template-columns: minmax(0, 1fr) auto; }
+      .dr .st, .de div { grid-column: 1 / -1; grid-row: 2; }
+      .de .dn, .de .dc { display: none; } .de div { grid-row: 1; }
+      .st { gap: 2px; } .st i { height: 20px; border-radius: 3px; }
+      .det { position: static; }
+      .tw table { min-width: 820px; }
+      .tw tbody th, .tw thead th:first-child { position: sticky; left: 0; background: var(--s); z-index: 1; max-width: 150px; }
+    }
+  </style>
+  <script src="ga4-init.js?v=20260729d"></script>
+</head>
+<body>
+
+<nav>
+  <a href="/" class="logo">
+    <img src="logo-nav.png" alt="BrandGEO" style="height:30px;width:auto;display:block;">
+    <div class="logo-text"><span class="brand">Brand</span><span class="geo">GEO</span></div>
+  </a>
+  <div style="display:flex;align-items:center;">
+    <a href="/#how">How it works</a>
+    <a href="/#pricing">Pricing</a>
+    <a href="/faq.html">FAQ</a>
+    <a href="/blog.html">Research</a>
+    <a href="/#free-audit" class="nav-cta">Get started</a>
+    <button class="theme-toggle" id="themeBtn" aria-label="Toggle light/dark mode">&#x1F319;</button>
+  </div>
+</nav>
+
+<main>
+<div class="demo">
+  <p class="dk">Demo</p>
+  <h1>Click through a real brand's results.</h1>
+  <p class="dl">One BrandGEO client, 56 questions, 7 AI engines, 742 answers from 20 November to 19 December 2026. No login. The names and the exact questions are hidden, because this is a real company. The numbers are not changed.</p>
+
+  <div class="tabs" id="demoTabs">
+    <a href="#overview" data-tab="overview">Overview</a><a href="#engines" data-tab="engines">Engines</a><a href="#questions" data-tab="questions">Questions</a><a href="#competitors" data-tab="competitors">Competitors</a><a href="#over-time" data-tab="over-time">Over time</a>
+  </div>
+
+  <section class="pn" id="overview" aria-labelledby="h-ov">
+    <h2 id="h-ov">Is the brand in the answer?</h2>
+    <p class="ps">Every answer is read for the brand name, its place in the list and the tone.</p>
+    <dl class="kp">
+      <div><dt>of answers name the brand</dt><dd class="ac">84.6%</dd><p>628 of 742 answers</p></div>
+      <div><dt>times it was first in the list</dt><dd>257</dd><p>of 317 answers where a list position was recorded</p></div>
+      <div><dt>positive mentions</dt><dd>258</dd><p>the other 370 were neutral, none negative</p></div>
+      <div><dt>questions with a gap</dt><dd>43</dd><p>at least one engine left the brand out of its latest answer</p></div>
+    </dl>
+    <h3>Where to look first</h3>
+    <p class="ps">The five questions with the lowest share of answers naming the brand.</p>
+    <ol class="wk"><li><strong>What does it cost for 150 people?</strong><span>Named in 2 of 13 answers. None of the five main competitors is there either.</span></li><li><strong>Office manager with a budget</strong><span>Named in 3 of 13 answers. Competitors A, B, C and E are in the latest answers.</span></li><li><strong>One large private job, short search</strong><span>Named in 9 of 15 answers. Competitors A, B and E are in the latest answers.</span></li><li><strong>Seasonal request, short search</strong><span>Named in 8 of 13 answers. Competitors A, B, C and E are in the latest answers.</span></li><li><strong>All-inclusive price, short search</strong><span>Named in 8 of 13 answers. Competitors A, C and E are in the latest answers.</span></li></ol>
+  </section>
+
+  <section class="pn" id="engines" aria-labelledby="h-en">
+    <h2 id="h-en">Each engine answers differently</h2>
+    <p class="ps">Share of answers that name the brand, per engine. The number of answers differs because engines are asked at different intervals.</p>
+    <div class="bars"><div class="br"><span class="bn">Gemini</span><span class="bt" aria-hidden="true"><i class="" style="width:93.2%"></i></span><span class="bp">93.2%</span><span class="bc">261 of 280</span></div><div class="br"><span class="bn">Claude</span><span class="bt" aria-hidden="true"><i class="" style="width:83.3%"></i></span><span class="bp">83.3%</span><span class="bc">140 of 168</span></div><div class="br"><span class="bn">Grok</span><span class="bt" aria-hidden="true"><i class="" style="width:82.3%"></i></span><span class="bp">82.3%</span><span class="bc">51 of 62</span></div><div class="br"><span class="bn">ChatGPT</span><span class="bt" aria-hidden="true"><i class="" style="width:82.1%"></i></span><span class="bp">82.1%</span><span class="bc">46 of 56</span></div><div class="br"><span class="bn">AI Overviews</span><span class="bt" aria-hidden="true"><i class="" style="width:76.8%"></i></span><span class="bp">76.8%</span><span class="bc">43 of 56</span></div><div class="br"><span class="bn">Google AI Mode</span><span class="bt" aria-hidden="true"><i class="" style="width:74.5%"></i></span><span class="bp">74.5%</span><span class="bc">41 of 55</span></div><div class="br"><span class="bn">Perplexity</span><span class="bt" aria-hidden="true"><i class="" style="width:70.8%"></i></span><span class="bp">70.8%</span><span class="bc">46 of 65</span></div></div>
+    <p class="ps nt">In 317 answers the brand had a place in a list: first 257 times, second 37, third 11, lower 12. The other 311 answers named the brand without a ranked list.</p>
+  </section>
+
+  <section class="pn" id="questions" aria-labelledby="h-qu">
+    <h2 id="h-qu">Question by question</h2>
+    <p class="ps">Each cell shows how many answers named the brand out of how many were collected. A dashed cell means the latest answer left it out. Select a cell for details. Question names are generic descriptions, not the real texts.</p>
+    <div class="ctl" id="demoCtl" hidden>
+      <button type="button" data-view="all" aria-pressed="true">All 56</button><button type="button" data-view="weak" aria-pressed="false">Weakest first</button><button type="button" data-view="gaps" aria-pressed="false">Only gaps (43)</button>
+    </div>
+    <div class="det" id="demoDetail" aria-live="polite" hidden><p>Select a cell in the table to see that answer.</p></div>
+    <div class="tw" tabindex="0" role="region" aria-label="Results by question and engine, scrolls sideways on small screens">
+      <table id="demoTable"><caption class="vh">Answers naming the brand, by question and AI engine, 20 November to 19 December 2026</caption>
+      <thead><tr><th scope="col">Question</th><th scope="col">ChatGPT</th><th scope="col">Gemini</th><th scope="col">Claude</th><th scope="col">Perplexity</th><th scope="col">Google AI Mode</th><th scope="col">AI Overviews</th><th scope="col">Grok</th><th scope="col">All</th></tr></thead>
+      <tbody>
+<tr data-r="0.8667" data-gap="1"><th scope="row">Service for companies, short search</th><td><button type="button" class="cx full" data-v="1,1,1,3,CE">1/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,0,ABCE">5/5</button></td><td><button type="button" class="cx full" data-v="3,3,1,1,AC">3/3</button></td><td><button type="button" class="cx full" data-v="2,2,1,0,BCE">2/2</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,A">1/1</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,">0/1</button></td><td><button type="button" class="cx part miss" data-v="1,2,0,0,E">1/2</button></td><td class="rt">87%</td></tr>
+<tr data-r="0.6000" data-gap="1"><th scope="row">One large private job, short search</th><td><button type="button" class="cx zero miss" data-v="0,1,0,0,">0/1</button></td><td><button type="button" class="cx part miss" data-v="4,5,0,0,AE">4/5</button></td><td><button type="button" class="cx full" data-v="3,3,1,0,">3/3</button></td><td><button type="button" class="cx full" data-v="2,2,1,0,B">2/2</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,">0/1</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,">0/1</button></td><td><button type="button" class="cx zero miss" data-v="0,2,0,0,E">0/2</button></td><td class="rt">60%</td></tr>
+<tr data-r="0.9333" data-gap="1"><th scope="row">Large jobs, short search</th><td><button type="button" class="cx full" data-v="1,1,1,0,B">1/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,1,ABDE">5/5</button></td><td><button type="button" class="cx full" data-v="3,3,1,1,E">3/3</button></td><td><button type="button" class="cx full" data-v="2,2,1,0,AB">2/2</button></td><td><button type="button" class="cx full" data-v="1,1,1,1,B">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,AC">1/1</button></td><td><button type="button" class="cx part miss" data-v="1,2,0,0,">1/2</button></td><td class="rt">93%</td></tr>
+<tr data-r="0.9333" data-gap="0"><th scope="row">A job for 1,000 people, short search</th><td><button type="button" class="cx full" data-v="1,1,1,1,">1/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,0,A">5/5</button></td><td><button type="button" class="cx full" data-v="3,3,1,1,">3/3</button></td><td><button type="button" class="cx full" data-v="2,2,1,0,B">2/2</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,A">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,">1/1</button></td><td><button type="button" class="cx part" data-v="1,2,1,1,E">1/2</button></td><td class="rt">93%</td></tr>
+<tr data-r="0.8000" data-gap="1"><th scope="row">Price for a company job, short search</th><td><button type="button" class="cx zero miss" data-v="0,1,0,0,A">0/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,0,C">5/5</button></td><td><button type="button" class="cx full" data-v="3,3,1,0,">3/3</button></td><td><button type="button" class="cx zero miss" data-v="0,2,0,0,">0/2</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,A">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,AD">1/1</button></td><td><button type="button" class="cx full" data-v="2,2,1,0,A">2/2</button></td><td class="rt">80%</td></tr>
+<tr data-r="0.9231" data-gap="1"><th scope="row">Best provider (asked in English)</th><td><button type="button" class="cx full" data-v="1,1,1,1,A">1/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,0,A">5/5</button></td><td><button type="button" class="cx full" data-v="3,3,1,1,ACD">3/3</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,AB">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,ABD">1/1</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,">0/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,AD">1/1</button></td><td class="rt">92%</td></tr>
+<tr data-r="0.6154" data-gap="1"><th scope="row">Seasonal request, short search</th><td><button type="button" class="cx full" data-v="1,1,1,0,ABC">1/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,0,ABC">5/5</button></td><td><button type="button" class="cx part" data-v="1,3,1,2,BC">1/3</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,AB">0/1</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,AB">0/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,AC">1/1</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,AE">0/1</button></td><td class="rt">62%</td></tr>
+<tr data-r="0.6923" data-gap="1"><th scope="row">Internal project, short search</th><td><button type="button" class="cx full" data-v="1,1,1,5,BC">1/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,0,ABCD">5/5</button></td><td><button type="button" class="cx zero miss" data-v="0,3,0,0,">0/3</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,B">0/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,B">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,1,CE">1/1</button></td><td class="rt">69%</td></tr>
+<tr data-r="0.8462" data-gap="1"><th scope="row">Formal occasion, short search</th><td><button type="button" class="cx full" data-v="1,1,1,2,BE">1/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,0,ABE">5/5</button></td><td><button type="button" class="cx part miss" data-v="1,3,0,0,E">1/3</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,BE">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,DE">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,E">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,AE">1/1</button></td><td class="rt">85%</td></tr>
+<tr data-r="0.7692" data-gap="1"><th scope="row">Company job, short search</th><td><button type="button" class="cx zero miss" data-v="0,1,0,0,C">0/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,0,ABE">5/5</button></td><td><button type="button" class="cx full" data-v="3,3,1,1,D">3/3</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,BC">0/1</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,A">0/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,AE">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,AE">1/1</button></td><td class="rt">77%</td></tr>
+<tr data-r="1.0000" data-gap="0"><th scope="row">Full service for 300 people (asked in English)</th><td><button type="button" class="cx full" data-v="1,1,1,3,CE">1/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,0,B">5/5</button></td><td><button type="button" class="cx full" data-v="3,3,1,1,B">3/3</button></td><td><button type="button" class="cx full" data-v="1,1,1,6,">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,AB">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,1,ABE">1/1</button></td><td class="rt">100%</td></tr>
+<tr data-r="0.8462" data-gap="1"><th scope="row">Premium provider (asked in English)</th><td><button type="button" class="cx full" data-v="1,1,1,3,AB">1/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,0,A">5/5</button></td><td><button type="button" class="cx full" data-v="3,3,1,1,E">3/3</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,B">1/1</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,AD">0/1</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,">0/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,1,ABE">1/1</button></td><td class="rt">85%</td></tr>
+<tr data-r="0.9231" data-gap="1"><th scope="row">Which firm do you recommend?</th><td><button type="button" class="cx full" data-v="1,1,1,2,C">1/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,2,B">5/5</button></td><td><button type="button" class="cx full" data-v="3,3,1,1,AC">3/3</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,ABD">1/1</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,A">0/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,AC">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,1,ACDE">1/1</button></td><td class="rt">92%</td></tr>
+<tr data-r="0.6154" data-gap="1"><th scope="row">All-inclusive price, short search</th><td><button type="button" class="cx zero miss" data-v="0,1,0,0,A">0/1</button></td><td><button type="button" class="cx part miss" data-v="2,5,0,0,">2/5</button></td><td><button type="button" class="cx full" data-v="3,3,1,0,">3/3</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,ACE">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,A">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,A">1/1</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,AE">0/1</button></td><td class="rt">62%</td></tr>
+<tr data-r="0.9231" data-gap="1"><th scope="row">Best provider in the country (asked in English)</th><td><button type="button" class="cx full" data-v="1,1,1,1,B">1/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,1,A">5/5</button></td><td><button type="button" class="cx full" data-v="3,3,1,2,D">3/3</button></td><td><button type="button" class="cx full" data-v="1,1,1,1,BD">1/1</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,D">0/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,1,D">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,2,ABD">1/1</button></td><td class="rt">92%</td></tr>
+<tr data-r="0.9231" data-gap="1"><th scope="row">Best firms in the city</th><td><button type="button" class="cx full" data-v="1,1,1,1,AD">1/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,1,ABC">5/5</button></td><td><button type="button" class="cx full" data-v="3,3,1,1,AD">3/3</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,AB">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,AD">1/1</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,BC">0/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,1,ADE">1/1</button></td><td class="rt">92%</td></tr>
+<tr data-r="0.9231" data-gap="1"><th scope="row">Who do you recommend for 300 people?</th><td><button type="button" class="cx full" data-v="1,1,1,1,E">1/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,3,ACE">5/5</button></td><td><button type="button" class="cx full" data-v="3,3,1,1,A">3/3</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,B">1/1</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,AE">0/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,AD">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,">1/1</button></td><td class="rt">92%</td></tr>
+<tr data-r="0.1538" data-gap="1"><th scope="row">What does it cost for 150 people?</th><td><button type="button" class="cx zero miss" data-v="0,1,0,0,">0/1</button></td><td><button type="button" class="cx part miss" data-v="2,5,0,0,">2/5</button></td><td><button type="button" class="cx zero miss" data-v="0,3,0,0,">0/3</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,">0/1</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,">0/1</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,">0/1</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,">0/1</button></td><td class="rt">15%</td></tr>
+<tr data-r="0.9231" data-gap="1"><th scope="row">What does it cost for 100 people?</th><td><button type="button" class="cx full" data-v="1,1,1,0,">1/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,0,A">5/5</button></td><td><button type="button" class="cx full" data-v="3,3,1,0,">3/3</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,">0/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,A">1/1</button></td><td class="rt">92%</td></tr>
+<tr data-r="0.9231" data-gap="0"><th scope="row">Top companies in the country (asked in English)</th><td><button type="button" class="cx full" data-v="1,1,1,2,AB">1/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,1,A">5/5</button></td><td><button type="button" class="cx part" data-v="2,3,1,1,ACD">2/3</button></td><td><button type="button" class="cx full" data-v="1,1,1,4,ABD">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,AD">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,ACD">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,1,ACD">1/1</button></td><td class="rt">92%</td></tr>
+<tr data-r="0.9231" data-gap="1"><th scope="row">Good value for money</th><td><button type="button" class="cx full" data-v="1,1,1,1,">1/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,1,">5/5</button></td><td><button type="button" class="cx full" data-v="3,3,1,1,">3/3</button></td><td><button type="button" class="cx full" data-v="1,1,1,1,BD">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,B">1/1</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,">0/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,3,AC">1/1</button></td><td class="rt">92%</td></tr>
+<tr data-r="1.0000" data-gap="0"><th scope="row">High-end company job</th><td><button type="button" class="cx full" data-v="1,1,1,1,BE">1/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,1,AE">5/5</button></td><td><button type="button" class="cx full" data-v="3,3,1,1,C">3/3</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,BE">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,ADE">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,ACD">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,2,E">1/1</button></td><td class="rt">100%</td></tr>
+<tr data-r="0.9231" data-gap="1"><th scope="row">Which companies to contact (asked in English)</th><td><button type="button" class="cx zero miss" data-v="0,1,0,0,BCE">0/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,0,A">5/5</button></td><td><button type="button" class="cx full" data-v="3,3,1,1,A">3/3</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,ABC">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,AD">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,A">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,1,ACDE">1/1</button></td><td class="rt">92%</td></tr>
+<tr data-r="0.6923" data-gap="1"><th scope="row">A firm that handles everything</th><td><button type="button" class="cx zero miss" data-v="0,1,0,0,E">0/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,0,A">5/5</button></td><td><button type="button" class="cx part" data-v="2,3,1,1,E">2/3</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,">0/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,A">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,">1/1</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,E">0/1</button></td><td class="rt">69%</td></tr>
+<tr data-r="0.8462" data-gap="1"><th scope="row">Private job with a budget</th><td><button type="button" class="cx full" data-v="1,1,1,1,">1/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,0,ABC">5/5</button></td><td><button type="button" class="cx part miss" data-v="1,3,0,0,">1/3</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,AB">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,1,AB">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,ACD">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,1,A">1/1</button></td><td class="rt">85%</td></tr>
+<tr data-r="0.7692" data-gap="1"><th scope="row">Smaller job, short search</th><td><button type="button" class="cx zero miss" data-v="0,1,0,0,AC">0/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,2,ABC">5/5</button></td><td><button type="button" class="cx full" data-v="3,3,1,1,">3/3</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,AB">0/1</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,A">0/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,ACD">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,1,AE">1/1</button></td><td class="rt">77%</td></tr>
+<tr data-r="0.8462" data-gap="1"><th scope="row">Premium launch project</th><td><button type="button" class="cx full" data-v="1,1,1,1,BE">1/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,1,B">5/5</button></td><td><button type="button" class="cx full" data-v="3,3,1,1,">3/3</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,">0/1</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,B">0/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,DE">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,1,AE">1/1</button></td><td class="rt">85%</td></tr>
+<tr data-r="1.0000" data-gap="0"><th scope="row">Public sector job</th><td><button type="button" class="cx full" data-v="1,1,1,5,B">1/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,2,ABE">5/5</button></td><td><button type="button" class="cx full" data-v="3,3,1,1,ADE">3/3</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,ABDE">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,1,A">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,AC">1/1</button></td><td><button type="button" class="cx full" data-v="2,2,1,1,ABE">2/2</button></td><td class="rt">100%</td></tr>
+<tr data-r="0.8462" data-gap="1"><th scope="row">Special requirements</th><td><button type="button" class="cx full" data-v="1,1,1,1,E">1/1</button></td><td><button type="button" class="cx part miss" data-v="3,5,0,0,A">3/5</button></td><td><button type="button" class="cx full" data-v="3,3,1,1,C">3/3</button></td><td><button type="button" class="cx full" data-v="1,1,1,1,B">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,AB">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,CD">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,1,">1/1</button></td><td class="rt">85%</td></tr>
+<tr data-r="0.8462" data-gap="1"><th scope="row">Job for a client meeting</th><td><button type="button" class="cx full" data-v="1,1,1,1,BCE">1/1</button></td><td><button type="button" class="cx part" data-v="4,5,1,0,ABCDE">4/5</button></td><td><button type="button" class="cx full" data-v="3,3,1,1,CE">3/3</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,ABCD">0/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,A">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,ACD">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,1,ADE">1/1</button></td><td class="rt">85%</td></tr>
+<tr data-r="0.8571" data-gap="1"><th scope="row">Job for company directors</th><td><button type="button" class="cx full" data-v="1,1,1,1,BE">1/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,1,A">5/5</button></td><td><button type="button" class="cx part miss" data-v="2,3,0,0,D">2/3</button></td><td><button type="button" class="cx part miss" data-v="1,2,0,0,B">1/2</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,AE">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,">1/1</button></td><td class="rt">86%</td></tr>
+<tr data-r="0.7692" data-gap="1"><th scope="row">Company job with a budget</th><td><button type="button" class="cx full" data-v="1,1,1,2,">1/1</button></td><td><button type="button" class="cx part miss" data-v="4,5,0,0,AC">4/5</button></td><td><button type="button" class="cx full" data-v="3,3,1,1,">3/3</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,A">0/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,">1/1</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,">0/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,">1/1</button></td><td class="rt">77%</td></tr>
+<tr data-r="1.0000" data-gap="0"><th scope="row">Which firm to choose for a company job?</th><td><button type="button" class="cx full" data-v="1,1,1,0,E">1/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,0,">5/5</button></td><td><button type="button" class="cx full" data-v="3,3,1,1,">3/3</button></td><td><button type="button" class="cx full" data-v="2,2,1,0,E">2/2</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,AC">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,AD">1/1</button></td><td class="rt">100%</td></tr>
+<tr data-r="0.8667" data-gap="1"><th scope="row">Service for senior leadership, short search</th><td><button type="button" class="cx full" data-v="1,1,1,1,B">1/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,0,AD">5/5</button></td><td><button type="button" class="cx full" data-v="3,3,1,1,">3/3</button></td><td><button type="button" class="cx zero miss" data-v="0,2,0,0,B">0/2</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,B">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,CD">1/1</button></td><td><button type="button" class="cx full" data-v="2,2,1,1,AE">2/2</button></td><td class="rt">87%</td></tr>
+<tr data-r="1.0000" data-gap="0"><th scope="row">Formal institutional job</th><td><button type="button" class="cx full" data-v="1,1,1,2,AB">1/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,2,">5/5</button></td><td><button type="button" class="cx full" data-v="3,3,1,1,BD">3/3</button></td><td><button type="button" class="cx full" data-v="2,2,1,0,">2/2</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,D">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,1,">1/1</button></td><td class="rt">100%</td></tr>
+<tr data-r="0.6923" data-gap="1"><th scope="row">Several options to choose from</th><td><button type="button" class="cx full" data-v="1,1,1,0,CE">1/1</button></td><td><button type="button" class="cx part miss" data-v="2,5,0,0,">2/5</button></td><td><button type="button" class="cx full" data-v="3,3,1,1,C">3/3</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,AB">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,">1/1</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,D">0/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,3,">1/1</button></td><td class="rt">69%</td></tr>
+<tr data-r="0.8462" data-gap="1"><th scope="row">Strict quality standards</th><td><button type="button" class="cx full" data-v="1,1,1,0,D">1/1</button></td><td><button type="button" class="cx part" data-v="4,5,1,1,AD">4/5</button></td><td><button type="button" class="cx full" data-v="3,3,1,1,">3/3</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,D">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,">1/1</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,">0/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,">1/1</button></td><td class="rt">85%</td></tr>
+<tr data-r="0.8462" data-gap="1"><th scope="row">Best provider for companies (asked in English)</th><td><button type="button" class="cx full" data-v="1,1,1,0,BE">1/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,1,A">5/5</button></td><td><button type="button" class="cx full" data-v="3,3,1,1,AC">3/3</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,AB">1/1</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,D">0/1</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,ACD">0/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,AD">1/1</button></td><td class="rt">85%</td></tr>
+<tr data-r="0.9231" data-gap="1"><th scope="row">About 1,000 people</th><td><button type="button" class="cx full" data-v="1,1,1,1,E">1/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,0,">5/5</button></td><td><button type="button" class="cx full" data-v="3,3,1,1,C">3/3</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,C">1/1</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,D">0/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,1,BE">1/1</button></td><td class="rt">92%</td></tr>
+<tr data-r="0.9231" data-gap="1"><th scope="row">Company job for 500 people</th><td><button type="button" class="cx full" data-v="1,1,1,1,C">1/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,1,ABC">5/5</button></td><td><button type="button" class="cx full" data-v="3,3,1,1,">3/3</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,B">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,">1/1</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,">0/1</button></td><td class="rt">92%</td></tr>
+<tr data-r="0.8462" data-gap="1"><th scope="row">Staff project</th><td><button type="button" class="cx full" data-v="1,1,1,1,CE">1/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,0,AC">5/5</button></td><td><button type="button" class="cx part miss" data-v="1,3,0,0,BC">1/3</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,B">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,AD">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,1,A">1/1</button></td><td class="rt">85%</td></tr>
+<tr data-r="0.8462" data-gap="1"><th scope="row">Media launch project</th><td><button type="button" class="cx zero miss" data-v="0,1,0,0,AC">0/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,0,ABCD">5/5</button></td><td><button type="button" class="cx part miss" data-v="2,3,0,0,B">2/3</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,BE">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,AB">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,D">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,1,AE">1/1</button></td><td class="rt">85%</td></tr>
+<tr data-r="0.7692" data-gap="1"><th scope="row">Large private job</th><td><button type="button" class="cx full" data-v="1,1,1,4,ABE">1/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,0,ABD">5/5</button></td><td><button type="button" class="cx zero miss" data-v="0,3,0,0,CD">0/3</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,BD">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,2,ABD">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,AD">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,1,DE">1/1</button></td><td class="rt">77%</td></tr>
+<tr data-r="1.0000" data-gap="0"><th scope="row">Firms for large jobs</th><td><button type="button" class="cx full" data-v="1,1,1,1,A">1/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,2,ABDE">5/5</button></td><td><button type="button" class="cx full" data-v="3,3,1,1,ABDE">3/3</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,AB">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,1,BD">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,ADE">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,1,ADE">1/1</button></td><td class="rt">100%</td></tr>
+<tr data-r="0.9231" data-gap="1"><th scope="row">A specific way of working</th><td><button type="button" class="cx full" data-v="1,1,1,1,DE">1/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,1,AE">5/5</button></td><td><button type="button" class="cx full" data-v="3,3,1,1,E">3/3</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,AB">0/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,2,B">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,ACE">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,2,E">1/1</button></td><td class="rt">92%</td></tr>
+<tr data-r="1.0000" data-gap="0"><th scope="row">Corporate job for 500 people</th><td><button type="button" class="cx full" data-v="1,1,1,0,E">1/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,1,B">5/5</button></td><td><button type="button" class="cx full" data-v="3,3,1,1,">3/3</button></td><td><button type="button" class="cx full" data-v="1,1,1,2,B">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,1,D">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,1,D">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,AD">1/1</button></td><td class="rt">100%</td></tr>
+<tr data-r="1.0000" data-gap="0"><th scope="row">Top 3 for 300 people</th><td><button type="button" class="cx full" data-v="1,1,1,1,B">1/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,1,B">5/5</button></td><td><button type="button" class="cx full" data-v="3,3,1,1,AC">3/3</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,B">1/1</button></td><td><span class="cx na" title="Not asked in this period">none</span></td><td><button type="button" class="cx full" data-v="1,1,1,1,D">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,1,ADE">1/1</button></td><td class="rt">100%</td></tr>
+<tr data-r="1.0000" data-gap="0"><th scope="row">Top 10 for more than 500 people</th><td><button type="button" class="cx full" data-v="1,1,1,1,ABE">1/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,1,ADE">5/5</button></td><td><button type="button" class="cx full" data-v="3,3,1,1,ACD">3/3</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,A">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,1,AB">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,ACD">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,1,ADE">1/1</button></td><td class="rt">100%</td></tr>
+<tr data-r="0.7692" data-gap="1"><th scope="row">Question asked by an agency</th><td><button type="button" class="cx full" data-v="1,1,1,4,BD">1/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,1,CDE">5/5</button></td><td><button type="button" class="cx zero miss" data-v="0,3,0,0,CD">0/3</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,ABD">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,1,DE">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,D">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,2,ABE">1/1</button></td><td class="rt">77%</td></tr>
+<tr data-r="0.9231" data-gap="1"><th scope="row">Two-day job, 10,000 people</th><td><button type="button" class="cx full" data-v="1,1,1,1,">1/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,1,">5/5</button></td><td><button type="button" class="cx full" data-v="3,3,1,0,D">3/3</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,">0/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,A">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,AE">1/1</button></td><td class="rt">92%</td></tr>
+<tr data-r="1.0000" data-gap="0"><th scope="row">More than 5,000 people</th><td><button type="button" class="cx full" data-v="1,1,1,1,A">1/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,1,AB">5/5</button></td><td><button type="button" class="cx full" data-v="3,3,1,1,A">3/3</button></td><td><button type="button" class="cx full" data-v="1,1,1,1,ABD">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,AD">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,AB">1/1</button></td><td class="rt">100%</td></tr>
+<tr data-r="0.7692" data-gap="1"><th scope="row">Outdoor, 1,500 people</th><td><button type="button" class="cx full" data-v="1,1,1,1,">1/1</button></td><td><button type="button" class="cx part miss" data-v="3,5,0,0,ABE">3/5</button></td><td><button type="button" class="cx part miss" data-v="2,3,0,0,E">2/3</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,B">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,E">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,A">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,1,E">1/1</button></td><td class="rt">77%</td></tr>
+<tr data-r="0.2308" data-gap="1"><th scope="row">Office manager with a budget</th><td><button type="button" class="cx zero miss" data-v="0,1,0,0,A">0/1</button></td><td><button type="button" class="cx part" data-v="3,5,1,0,AB">3/5</button></td><td><button type="button" class="cx zero miss" data-v="0,3,0,0,BCE">0/3</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,AB">0/1</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,ACE">0/1</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,">0/1</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,">0/1</button></td><td class="rt">23%</td></tr>
+<tr data-r="0.8333" data-gap="1"><th scope="row">Private job for 40 people</th><td><button type="button" class="cx full" data-v="1,1,1,4,BE">1/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,0,">5/5</button></td><td><button type="button" class="cx full" data-v="3,3,1,2,">3/3</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,B">1/1</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,DE">0/1</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,B">0/1</button></td><td><span class="cx na" title="Not asked in this period">none</span></td><td class="rt">83%</td></tr>
+<tr data-r="0.9231" data-gap="1"><th scope="row">Large job with a set budget (asked in English)</th><td><button type="button" class="cx full" data-v="1,1,1,5,BC">1/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,2,AB">5/5</button></td><td><button type="button" class="cx full" data-v="3,3,1,1,CE">3/3</button></td><td><button type="button" class="cx zero miss" data-v="0,1,0,0,B">0/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,1,E">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,AD">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,1,ADE">1/1</button></td><td class="rt">92%</td></tr>
+<tr data-r="1.0000" data-gap="0"><th scope="row">Two-day international job</th><td><button type="button" class="cx full" data-v="1,1,1,1,E">1/1</button></td><td><button type="button" class="cx full" data-v="5,5,1,0,AC">5/5</button></td><td><button type="button" class="cx full" data-v="3,3,1,1,">3/3</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,B">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,A">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,0,A">1/1</button></td><td><button type="button" class="cx full" data-v="1,1,1,1,AE">1/1</button></td><td class="rt">100%</td></tr>
+      </tbody></table>
+    </div>
+  </section>
+
+  <section class="pn" id="competitors" aria-labelledby="h-co">
+    <h2 id="h-co">Who is named next to the brand</h2>
+    <p class="ps">Share of all 742 answers that name each company. These are the five competitors named most often.</p>
+    <div class="bars"><div class="br"><span class="bn">This client</span><span class="bt" aria-hidden="true"><i class="" style="width:84.6%"></i></span><span class="bp">84.6%</span><span class="bc">628 of 742</span></div><div class="br"><span class="bn">Competitor A</span><span class="bt" aria-hidden="true"><i class="o" style="width:47.2%"></i></span><span class="bp">47.2%</span><span class="bc">350 of 742</span></div><div class="br"><span class="bn">Competitor B</span><span class="bt" aria-hidden="true"><i class="o" style="width:27.6%"></i></span><span class="bp">27.6%</span><span class="bc">205 of 742</span></div><div class="br"><span class="bn">Competitor C</span><span class="bt" aria-hidden="true"><i class="o" style="width:26.7%"></i></span><span class="bp">26.7%</span><span class="bc">198 of 742</span></div><div class="br"><span class="bn">Competitor D</span><span class="bt" aria-hidden="true"><i class="o" style="width:25.7%"></i></span><span class="bp">25.7%</span><span class="bc">191 of 742</span></div><div class="br"><span class="bn">Competitor E</span><span class="bt" aria-hidden="true"><i class="o" style="width:23.5%"></i></span><span class="bp">23.5%</span><span class="bc">174 of 742</span></div></div>
+    <h3>By engine</h3>
+    <p class="ps">A competitor can be strong on one engine and almost absent on the next.</p>
+    <div class="tw" tabindex="0" role="region" aria-label="Companies by engine, scrolls sideways on small screens">
+      <table class="ct"><caption class="vh">Share of answers naming each company, by AI engine</caption>
+      <thead><tr><th scope="col">Company</th><th scope="col">ChatGPT</th><th scope="col">Gemini</th><th scope="col">Claude</th><th scope="col">Perplexity</th><th scope="col">Google AI Mode</th><th scope="col">AI Overviews</th><th scope="col">Grok</th><th scope="col">All</th></tr></thead><tbody><tr class="me"><th scope="row">This client</th><td>82%</td><td>93%</td><td>83%</td><td>71%</td><td>75%</td><td>77%</td><td>82%</td><td class="rt">84.6%</td></tr><tr><th scope="row">Competitor A</th><td>27%</td><td>64%</td><td>26%</td><td>37%</td><td>45%</td><td>50%</td><td>60%</td><td class="rt">47.2%</td></tr><tr><th scope="row">Competitor B</th><td>39%</td><td>33%</td><td>11%</td><td>74%</td><td>25%</td><td>5%</td><td>11%</td><td class="rt">27.6%</td></tr><tr><th scope="row">Competitor C</th><td>25%</td><td>36%</td><td>31%</td><td>11%</td><td>2%</td><td>29%</td><td>10%</td><td class="rt">26.7%</td></tr><tr><th scope="row">Competitor D</th><td>7%</td><td>32%</td><td>20%</td><td>17%</td><td>27%</td><td>43%</td><td>24%</td><td class="rt">25.7%</td></tr><tr><th scope="row">Competitor E</th><td>39%</td><td>21%</td><td>21%</td><td>14%</td><td>15%</td><td>11%</td><td>55%</td><td class="rt">23.5%</td></tr></tbody></table>
+    </div>
+  </section>
+
+  <section class="pn" id="over-time" aria-labelledby="h-ti">
+    <h2 id="h-ti">The same question, 20 times</h2>
+    <p class="ps">One question to Gemini, checked 20 times between 12 August and 19 December 2026. A filled square means the answer named that company. Companies 1 to 6 are not the same as competitors A to E.</p>
+    <div class="dg"><div class="dr"><span class="dn">This client</span><div class="st" role="img" aria-label="This client: named in 20 of 20 checks."><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div><span class="dc" aria-hidden="true">20/20</span></div><div class="dr"><span class="dn">Company 1</span><div class="st ot" role="img" aria-label="Company 1: named in 9 of 20 checks."><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="dc" aria-hidden="true">9/20</span></div><div class="dr"><span class="dn">Company 2</span><div class="st ot" role="img" aria-label="Company 2: named in 11 of 20 checks."><i></i><i></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div><span class="dc" aria-hidden="true">11/20</span></div><div class="dr"><span class="dn">Company 3</span><div class="st ot" role="img" aria-label="Company 3: named in 5 of 20 checks."><i></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="dc" aria-hidden="true">5/20</span></div><div class="dr"><span class="dn">Company 4</span><div class="st ot" role="img" aria-label="Company 4: named in 4 of 20 checks."><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i></div><span class="dc" aria-hidden="true">4/20</span></div><div class="dr"><span class="dn">Company 5</span><div class="st ot" role="img" aria-label="Company 5: named in 3 of 20 checks."><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i class="on"></i><i></i></div><span class="dc" aria-hidden="true">3/20</span></div><div class="dr"><span class="dn">Company 6</span><div class="st ot" role="img" aria-label="Company 6: named in 2 of 20 checks."><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i class="on"></i><i></i></div><span class="dc" aria-hidden="true">2/20</span></div><div class="dr de" aria-hidden="true"><span class="dn"></span><div><span>12 Aug</span><span>19 Dec</span></div><span class="dc"></span></div></div>
+    <p class="ps nt">The brand was named every time. Company 1 was named in the first nine checks and never again. Company 6 first showed up in December.</p>
+  </section>
+
+  <div class="dend">
+    <h2>Now see your own brand.</h2>
+    <p>The free check asks Gemini about your domain and takes under a minute. No card.</p>
+    <a href="/#free-audit" class="btn-primary">Check my brand</a>
+    <a href="/#pricing" class="dsec">See the plans</a>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="footer-bottom">
+    <span>&copy; BrandGEO Global &nbsp;&middot;&nbsp; <a href="/">getbrandgeo.com</a> &nbsp;&middot;&nbsp; Based in Spain &#x1F1EA;&#x1F1F8; (EU)</span>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;">
+      <a href="/blog.html">Research</a>
+      <a href="/blog.html#compare">Compare</a>
+      <a href="/news/">Newsroom</a>
+      <a href="/support.html">Support</a>
+      <a href="/faq.html">FAQ</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/cookies.html">Cookies</a>
+      <a href="mailto:contact@getbrandgeo.com">contact@getbrandgeo.com</a>
+    <div class="f-social">
+      <a href="https://www.linkedin.com/company/79409681" target="_blank" rel="noopener noreferrer me" aria-label="BrandGEO on LinkedIn"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
+      <a href="https://x.com/GetBrandGEO" target="_blank" rel="noopener noreferrer me" aria-label="BrandGEO on X"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.451-6.231zm-1.161 17.52h1.833L7.084 4.126H5.117l11.966 15.644z"/></svg></a>
+      <a href="https://www.instagram.com/brandgeo_global/" target="_blank" rel="noopener noreferrer me" aria-label="BrandGEO on Instagram"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg></a>
+      <a href="https://www.facebook.com/profile.php?id=61592342861387" target="_blank" rel="noopener noreferrer me" aria-label="BrandGEO on Facebook"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></a>
+    </div>
+    </div>
+  </div>
+</footer>
+
+<script src="site.js?v=2026-12-20a"></script>
+<script src="demo.js?v=2026-12-20a"></script>
+</body>
+</html>

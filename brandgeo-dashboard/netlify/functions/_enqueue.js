@@ -51,6 +51,8 @@ const { activeEnginesFor, MONTHLY_CAPPED_ENGINES, MONTHLY_CAP_DAYS, PLAN_COLLECT
 // _locations.js would otherwise have); re-exported below so its existing
 // readers (explee-import-background.js, tests/markets_data.test.js) keep working.
 const { COUNTRY_NAMES } = require('./_country_names')
+const { isWalletPlan } = require('./_plans')
+const { pausedEngines, googlePaused } = require('./_wallet')
 const { geoForPrompt, loadLocationsByIds } = require('./_locations')
 
 function monthStartIso() {
@@ -79,10 +81,18 @@ function monthStartIso() {
  *                                                is asked from its own location (prompts.location_id),
  *                                                resolved here from ids; see step 4.
  *   activeEngines   (string[] | null)          - explicit engine set (manual); null → derive from plan
+ *   wallet          (object | null)            - how a brand on a wallet plan pays. Without it such a
+ *                                                brand is refused, so no caller can run it for free
+ *                                                by accident:
+ *                                                  { quote: true }                 count only, write nothing
+ *                                                  { requestKey, expectedCents }   charge; expectedCents null
+ *                                                                                  accepts today's price
+ *                                                  { uncharged: true }             an admin's run, on us
+ *   promptIds       (number[] | null)          - wallet runs only: these prompts and no others
  */
 async function enqueueClientCollection(supabase, {
   clientId, force = false, trigger = 'manual', createdBy = null, market = null, activeEngines = null,
-  replaceExisting = null,
+  replaceExisting = null, wallet = null, promptIds: onlyPromptIds = null,
 }) {
   void market   // ignored on purpose, see the opts note above
   // Fail safe toward keeping data: anything that is not an explicit request to
@@ -98,6 +108,10 @@ async function enqueueClientCollection(supabase, {
     .eq('id', clientId)
     .single()
   if (!client) return { runId: null, totalJobs: 0, skipped: true, reason: 'client not found' }
+  // A caller that asked for a price, or means to pay, must never fall through to
+  // an ordinary run: that one would be free and without limits.
+  if (wallet && !wallet.uncharged && !isWalletPlan(client.plan))
+    return { runId: null, totalJobs: 0, skipped: true, reason: 'not_wallet_plan' }
 
   // 2. Engines - the browser passes its plan-active set, but re-gate server-side
   // against the plan's live engines so a stale/forged request can't run an engine
@@ -106,7 +120,7 @@ async function enqueueClientCollection(supabase, {
   const requested = Array.isArray(activeEngines) && activeEngines.length > 0
     ? activeEngines
     : [...allowed]
-  const engines = requested.filter(e => allowed.has(e))
+  const engines = [...new Set(requested)].filter(e => allowed.has(e))
   if (!engines || engines.length === 0)
     return { runId: null, totalJobs: 0, skipped: true, reason: 'no active engines' }
 
@@ -160,6 +174,12 @@ async function enqueueClientCollection(supabase, {
   }
 
   // 5. Decide each prompt's engine subset (force vs skip)
+  // A wallet brand pays for what it asks, so it has no monthly skip and no
+  // monthly cap on the Google engines: every prompt, every chosen engine.
+  if (isWalletPlan(client.plan) && !(wallet && wallet.uncharged)) {
+    return runFromWallet(supabase, { client, clientConfig, engines, prompts, geoByPrompt, trigger, createdBy, wallet, onlyPromptIds })
+  }
+
   const promptIds = prompts.map(p => p.id)
 
   // Monthly cap (MONTHLY_CAPPED_ENGINES, e.g. google_ai/SerpApi): find the
@@ -271,6 +291,36 @@ async function enqueueClientCollection(supabase, {
   return { runId: run.id, totalJobs: jobRows.length, skipped: false, replaced: replace }
 }
 
+/** The wallet half of enqueueClientCollection. The database does the charging. */
+async function runFromWallet(supabase, { client, clientConfig, engines, prompts, geoByPrompt, trigger, createdBy, wallet, onlyPromptIds }) {
+  const skip = (reason, extra = {}) => ({ runId: null, totalJobs: 0, skipped: true, reason, ...extra })
+  if (!wallet) return skip('wallet_confirm_needed')
+  const only = onlyPromptIds ? new Set(onlyPromptIds.map(Number)) : null
+  const chosen = only ? prompts.filter(p => only.has(p.id)) : prompts
+  const paused = [...await pausedEngines(supabase, engines)]
+  paused.push(...await googlePaused(supabase, engines.filter(e => !paused.includes(e)), chosen.length))
+  const asking = engines.filter(e => !paused.includes(e))
+  if (chosen.length === 0 || asking.length === 0) return skip('nothing_to_check', { paused })
+  const checks = chosen.length * asking.length
+  if (wallet.quote) return { runId: null, totalJobs: chosen.length, skipped: false, checks, engines: asking, paused }
+
+  let expected = wallet.expectedCents
+  if (expected === null || expected === undefined) {
+    const { data, error } = await supabase.from('clients').select('account_id, accounts!clients_account_id_fkey(wallets(unit_price_cents))').eq('id', client.id).maybeSingle()
+    const w = data && data.accounts && data.accounts.wallets
+    const unit = w && (Array.isArray(w) ? w[0] : w)
+    if (error || !unit) return skip('wallet_missing')
+    expected = checks * unit.unit_price_cents
+  }
+  const { data, error } = await supabase.rpc('wallet_enqueue_run', {
+    p_client_id: client.id, p_trigger: trigger, p_created_by: createdBy, p_request_key: wallet.requestKey, p_expected_cents: expected,
+    p_jobs: chosen.map(p => ({ prompt_id: p.id, prompt_text: p.text, client_config: clientConfig, engines: asking, ...geoByPrompt.get(p.id) })),
+  })
+  if (error || !data) return skip(`wallet charge failed: ${error ? error.message : 'no answer'}`, { transient: true })
+  if (!data.ok) return skip(data.reason, { quote: { checks: data.checks, cents: data.cents, balance_cents: data.balance_cents } })
+  return { runId: data.run_id, totalJobs: data.total_jobs, skipped: false, replaced: false, checks: data.checks, cents: data.cents, balanceCents: data.balance_cents, replayed: !!data.replayed }
+}
+
 /**
  * triggerWorker() - fire-and-forget kick of collection-worker-background.js so a
  * freshly-enqueued run starts draining immediately instead of waiting for the
@@ -327,4 +377,28 @@ async function checkCollectionCooldown(supabase, clientId) {
   }
 }
 
-module.exports = { enqueueClientCollection, triggerWorker, checkCollectionCooldown, COUNTRY_NAMES }
+/**
+ * claimManualRun(supabase, clientId) -> { ok: true, release } | { ok: false, error? }
+ *
+ * The cooldown and the budget are read first and the run is written later, so
+ * requests sent at the same moment would all pass. One update decides who goes
+ * first; the others are told a run is starting. A claim left by a crash ends
+ * after CLAIM_MS, which is longer than the function may live.
+ */
+const CLAIM_MS = 60 * 1000
+async function claimManualRun(supabase, clientId) {
+  const at = new Date().toISOString()
+  const { data, error } = await supabase.from('clients').update({ manual_run_claimed_at: at }).eq('id', clientId)
+    .or(`manual_run_claimed_at.is.null,manual_run_claimed_at.lt.${new Date(Date.now() - CLAIM_MS).toISOString()}`).select('id')
+  if (error) return { ok: false, error: error.message }
+  if (!data || data.length === 0) return { ok: false }
+  return {
+    ok: true,
+    release: async () => {
+      const { error: rErr } = await supabase.from('clients').update({ manual_run_claimed_at: null }).eq('id', clientId).eq('manual_run_claimed_at', at)
+      if (rErr) console.warn(`[Enqueue] client ${clientId}: claim not released, it ends by itself: ${rErr.message}`)
+    },
+  }
+}
+
+module.exports = { enqueueClientCollection, triggerWorker, claimManualRun, checkCollectionCooldown, COUNTRY_NAMES }

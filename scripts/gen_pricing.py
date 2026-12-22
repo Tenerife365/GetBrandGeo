@@ -49,6 +49,8 @@ def engine_cell(plans, i, labels):
 
 
 def price_cell(p):
+    if p.get("price_custom"):
+        return "Custom offer"
     s = p.get("price_prefix", "") + fmt_eur(p["price_month"])
     if p.get("price_note"):
         s += f" ({p['price_note']})"
@@ -92,6 +94,8 @@ def table_html(d):
 def offers_lines(d):
     out = []
     for p in d["plans"]:
+        if p.get("price_custom"):
+            continue  # no published price, so no Offer
         o = {"@type": "Offer", "name": "BrandGEO " + p["name"], "url": "https://getbrandgeo.com/#pricing",
              "price": str(p["price_month"]), "priceCurrency": d["currency"]}
         if p["price_month"] > 0:

@@ -182,8 +182,8 @@ Audience: V = viewer (customer), A = admin only, B = both. Status: KEEP = alread
 | ID | Line | Aud | Current | Final | Status and reason |
 |---|---|---|---|---|---|
 | IN01 | 37 | V | invalid: `We could not open this invite` / `The link may be incomplete or no longer active. Ask the person who invited you to send a new one, or sign in if you already have a password.` | same | KEEP. Names the cause and two next steps. |
-| IN02 | 41 | V | expired: `This invite has expired` / `Invite links work for 7 days. Ask the person who invited you to send a new one.` | same | KEEP. 7 days is the design (invite-link spec). |
-| IN03 | 45 | V | replaced: `A newer invite was sent` / `Please use the link in the most recent invite email.` | same | KEEP. |
+| IN02 | 41 | V | expired: `This invite has expired` / `Invite links work for 7 days. Ask the person who invited you to send a new one.` | same | KEEP. 7 days is the design (invite-link spec). CHANGED 2026-12-19: `Invite links work for 7 days. We can email you a new one now.` plus the button `Email me a new link`. |
+| IN03 | 45 | V | replaced: `A newer invite was sent` / `Please use the link in the most recent invite email.` | same | KEEP. CHANGED 2026-12-19: `Please use the link in the most recent invite email, or ask for a new one here.` plus the same button. |
 | IN04 | 49 | V | used: `This invite was already used` / `Sign in with your email and password. If you never chose a password, use Forgot your password.` | same | KEEP. Matches the link text. |
 | IN05 | 55 | V | error heading `We could not open this invite` / body `Something went wrong. Please try again.` | body: `This invite did not open. Try again. If it still fails, ask the person who invited you to send a new one.` | CHANGE. "Something went wrong" without a real next step is rejected. Not user caused, said so. |
 | IN06 | 60 | V | `Too many attempts. Please wait a few minutes and try again.` | same | KEEP. |

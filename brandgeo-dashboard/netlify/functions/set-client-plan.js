@@ -22,7 +22,7 @@
 // ============================================================================
 const { createClient } = require('@supabase/supabase-js');
 const { requireAuth, readBrandAccount } = require('./_auth');
-const { isValidPlan, planRank, planUnlocks, PLAN_LABELS, PLAN_ORDER } = require('./_plans');
+const { isWalletPlan, WALLET_PLANS, isValidPlan, planRank, planUnlocks, PLAN_LABELS, PLAN_ORDER } = require('./_plans');
 const { refreshCadenceFor } = require('./_cost');
 const { sendBrandedEmail, APP_URL } = require('./_email');
 const { INTERNAL_RESEARCH_PLAN_SOURCE, RESEARCH_CATEGORY } = require('./_internal_research');
@@ -126,7 +126,8 @@ exports.handler = async (event) => {
   if (!client_id) return { statusCode: 400, headers, body: JSON.stringify({ error: 'client_id required' }) };
   // Enumerate from PLAN_ORDER, never by hand: a prose copy of the ladder is a
   // third mirror and drifts on its own (docs/qa/plans-divergence-b1.md §5).
-  if (!isValidPlan(plan)) return { statusCode: 400, headers, body: JSON.stringify({ error: `Invalid plan. One of: ${PLAN_ORDER.join(', ')}` }) };
+  // A wallet plan needs a wallet, so only the database's wallet functions set it.
+  if (!isValidPlan(plan) || isWalletPlan(plan)) return { statusCode: 400, headers, body: JSON.stringify({ error: `Invalid plan. One of: ${PLAN_ORDER.filter((p) => !WALLET_PLANS.includes(p)).join(', ')}` }) };
   if (!GRANT_TYPES.has(grant_type)) return { statusCode: 400, headers, body: JSON.stringify({ error: 'grant_type must be manual, trial or comp' }) };
 
   // Resolve the grant end date for trial/comp.

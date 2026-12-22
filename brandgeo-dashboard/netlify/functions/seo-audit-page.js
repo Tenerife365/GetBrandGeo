@@ -7,6 +7,7 @@
 //   -> { error } (HTTP 200) on any failure -- the row stays 'crawled'.
 // ============================================================================
 const { requireAuth, assertClientAccess } = require('./_auth');
+const { takeFreeWork, FREE_WORK_MESSAGE } = require('./_wallet');
 
 const HAIKU = 'claude-haiku-4-5-20251001';
 const TIMEOUT_MS = 20000;
@@ -114,6 +115,9 @@ exports.handler = async (event) => {
       .from('seo_pages').select('id, client_id, url, title, content_md')
       .eq('id', page_id).eq('client_id', client_id).single();
     if (!page) return { statusCode: 200, headers, body: JSON.stringify({ error: 'Page not found for this client.' }) };
+    if (profile.role !== 'admin' && !await takeFreeWork(supabase, client_id, 'audit')) {
+      return { statusCode: 200, headers, body: JSON.stringify({ error: FREE_WORK_MESSAGE, reason: 'daily_limit' }) };
+    }
 
     const { data: client } = await supabase
       .from('clients').select('name').eq('id', client_id).single();

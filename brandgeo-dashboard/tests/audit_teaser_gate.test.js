@@ -121,6 +121,12 @@ const AUDIT = {
       competitors_mentioned: '[{"pos":1,"name":"Vmax Electric Indoor Karting"}]',
       snippet: 'For indoor karting in Romania the most frequently recommended venue is Vmax Electric Indoor Karting in Bucharest.',
     },
+    {
+      prompt_id: 2, prompt: 'family-friendly karting venues', engine: 'gemini',
+      brand_mentioned: false, brand_position: null, sentiment: 'neutral',
+      competitors_mentioned: '[{"pos":1,"name":"K1 Speed"}]',
+      snippet: 'Families often choose K1 Speed for its junior karts.',
+    },
   ],
   top_gaps: TOP_GAPS,
   competitor_flags: FLAGS,
@@ -184,11 +190,27 @@ check('no top_gaps, no competitor_flags, no dimensions, no engine_results', () =
   }
 })
 
-check('no prompt text anywhere in the serialized body', () => {
+// Ruling 2026-12-20: ONE question is open before the email. Everything else in
+// this section is asserted on the payload WITHOUT that one row.
+const { open_prompts: openRows, ...lockedRest } = locked
+const restJson = JSON.stringify(lockedRest)
+const OPEN_QUESTION = 'best karting tracks in Romania'
+
+check('exactly one question is open, with its answer and the company named', () => {
+  assert.deepStrictEqual(openRows, [{
+    question: OPEN_QUESTION, engine: 'perplexity',
+    answer: AUDIT.engine_results[0].snippet,
+    brand_mentioned: false, named: 'Vmax Electric Indoor Karting',
+  }])
+})
+
+check('no prompt text anywhere else in the serialized body', () => {
   // The buyer question is the join key between a name and an engine. If it
   // leaks, the gate is decorative regardless of which field carried it.
   assert.strictEqual(/"prompt"\s*:/.test(lockedJson), false, 'a "prompt" key is present')
+  assert.strictEqual(restJson.includes(OPEN_QUESTION), false, 'the open question leaked outside open_prompts')
   for (const f of FLAGS) {
+    if (f.prompt === OPEN_QUESTION) continue
     assert.strictEqual(lockedJson.includes(f.prompt), false, `prompt text leaked: "${f.prompt}"`)
   }
 })
@@ -196,15 +218,15 @@ check('no prompt text anywhere in the serialized body', () => {
 check('no per-flag engine attribution in the serialized body', () => {
   // engine_states is keyed BY engine id, which is fine. A literal "engine" or
   // "competitor_name" key is the attribution shape and must not appear.
-  assert.strictEqual(/"engine"\s*:/.test(lockedJson), false, 'an "engine" key is present')
+  assert.strictEqual(/"engine"\s*:/.test(restJson), false, 'an "engine" key is present')
   assert.strictEqual(/"competitor_name"\s*:/.test(lockedJson), false, 'a "competitor_name" key is present')
   assert.strictEqual(/"competitor_named"\s*:/.test(lockedJson), false, 'a "competitor_named" key is present')
 })
 
-check('no answer snippet in the serialized body', () => {
+check('no other answer snippet in the serialized body', () => {
   assert.strictEqual(/"snippet"\s*:/.test(lockedJson), false, 'a "snippet" key is present')
   assert.strictEqual(
-    lockedJson.includes('most frequently recommended venue'), false,
+    lockedJson.includes('junior karts'), false,
     'engine answer text leaked into the free view',
   )
 })
@@ -217,7 +239,7 @@ check('the names alone cannot be re-joined to an engine', () => {
   const keys = Object.keys(locked).sort()
   assert.deepStrictEqual(keys, [
     'ai_score', 'category', 'competitor_count', 'competitor_names',
-    'domain', 'engine_states', 'gap_count', 'low_confidence', 'status', 'unlocked',
+    'domain', 'engine_states', 'gap_count', 'low_confidence', 'open_prompts', 'status', 'unlocked',
   ], `unexpected key set in the free payload: ${keys.join(', ')}`)
 })
 
@@ -247,6 +269,7 @@ check('is a superset: it also carries the free view fields', () => {
   assert.strictEqual(unlocked.competitor_count, 6)
   assert.deepStrictEqual(unlocked.engine_states, AUDIT.engine_states)
   assert.strictEqual(unlocked.ai_score, 0)
+  assert.deepStrictEqual(unlocked.open_prompts, locked.open_prompts)
 })
 
 // ── 4. Derivation edge cases ───────────────────────────────────────────────
@@ -289,6 +312,37 @@ check('the list is capped, and the count still reports the truth', () => {
   assert.strictEqual(capped.competitor_names.length, 8, 'the free list must be capped at 8')
   assert.strictEqual(capped.competitor_count, 14, 'the count must report every distinct name, not the capped slice')
   assert.strictEqual(capped.competitor_names[0], 'Brand 0')
+})
+
+console.log('openPrompts')
+
+const row = (o) => ({ prompt: 'q', engine: 'gemini', brand_mentioned: false, snippet: 'text', ...o })
+const open = (engine_results, competitor_flags) => mod.openPrompts({ engine_results, competitor_flags })
+
+check('fewer than two different questions opens nothing', () => {
+  assert.deepStrictEqual(open(null), [])
+  assert.deepStrictEqual(open([row({})]), [])
+  assert.deepStrictEqual(open([row({}), row({ engine: 'perplexity' })]), [])
+})
+
+check('rows without a question or an answer are skipped', () => {
+  assert.deepStrictEqual(open([row({ snippet: null }), row({ prompt: ' ' }), null, row({ prompt: 'b' })]), [])
+  assert.strictEqual(open([row({ snippet: '' }), row({ prompt: 'b' }), row({ prompt: 'c' })])[0].question, 'b')
+})
+
+check('prefers an answer that named another company and not the visitor', () => {
+  const rows = [row({ prompt: 'a', brand_mentioned: true }), row({ prompt: 'b' }), row({ prompt: 'c' })]
+  const got = open(rows, [{ engine: 'gemini', prompt: 'c', competitor_name: ' Acme ' }])
+  assert.strictEqual(got.length, 1)
+  assert.strictEqual(got[0].question, 'c')
+  assert.strictEqual(got[0].named, 'Acme')
+})
+
+check('a brand named everywhere still gets an example, with no rival claimed', () => {
+  const got = open([row({ prompt: 'a', brand_mentioned: true }), row({ prompt: 'b', brand_mentioned: true })],
+    [{ engine: 'gemini', prompt: 'a', competitor_name: 'Acme' }])
+  assert.strictEqual(got[0].brand_mentioned, true)
+  assert.strictEqual(got[0].named, null)
 })
 
 console.log(failures === 0 ? '\nAll checks passed.' : `\n${failures} check(s) FAILED.`)

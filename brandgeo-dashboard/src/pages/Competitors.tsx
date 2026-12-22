@@ -13,6 +13,7 @@ import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
   LineChart, Line, CartesianGrid, Legend,
 } from 'recharts'
+import { Link } from 'react-router-dom'
 import { Plus, Trash2, X, Globe, Tag, TrendingDown, Download } from 'lucide-react'
 import { supabase, isDemoMode } from '../lib/supabase'
 import { mockCompetitors, mockAIResults } from '../lib/mockData'
@@ -451,8 +452,10 @@ export default function Competitors() {
                       </th>
                       <td className={tableClasses.tdRight}>{brandMentions}</td>
                       <td className={tableClasses.tdRight}>{brandAvgPos ? fmtPos(brandAvgPos) : <span className="text-ink-3">Not ranked</span>}</td>
-                      <td className={tableClasses.tdMuted}>{brandEnginesLabel || <span className="text-ink-3">n/a</span>}</td>
-                      <td className={tableClasses.tdMuted}><span className="text-ink-3">No sample prompt</span></td>
+                      <td className={tableClasses.tdMuted}>{brandEnginesLabel || <span className="text-ink-3">None yet</span>}</td>
+                      <td className={tableClasses.tdMuted}>{brandMentions > 0
+                        ? <Link to="/mentions" className="text-accent-ink hover:underline">See your mentions</Link>
+                        : <span className="text-ink-3">Not named yet</span>}</td>
                     </tr>
                     {topCompetitors.map((c, ci) => {
                       const samplePrompt = samplePromptFor(c, promptText) || null
@@ -472,9 +475,9 @@ export default function Competitors() {
                             )}
                           </td>
                           <td className={tableClasses.tdRight}>{c.avgPos ? fmtPos(c.avgPos) : <span className="text-ink-3">Not ranked</span>}</td>
-                          <td className={tableClasses.tdMuted}>{enginesLabel(c) || <span className="text-ink-3">n/a</span>}</td>
+                          <td className={tableClasses.tdMuted}>{enginesLabel(c) || <span className="text-ink-3">Not recorded</span>}</td>
                           <td className={`${tableClasses.tdMuted} truncate`} title={samplePrompt ?? ''}>
-                            {samplePrompt ?? <span className="text-ink-3">No sample prompt</span>}
+                            {samplePrompt ?? <span className="text-ink-3">From a prompt you no longer track</span>}
                           </td>
                         </tr>
                       )
@@ -509,7 +512,9 @@ export default function Competitors() {
                         </button>
                         {open && (
                           <p className="mt-1 mb-0 text-meta text-ink-2 break-words">
-                            {sp ?? 'No sample prompt'}
+                            {r.you
+                              ? (n > 0 ? <Link to="/mentions" className="text-accent-ink hover:underline">See your mentions</Link> : 'Not named yet')
+                              : sp ?? 'From a prompt you no longer track'}
                           </p>
                         )}
                       </div>

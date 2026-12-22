@@ -14,6 +14,8 @@ import {
   type AddSuggestedResult, type QuadrantPage,
 } from '../../lib/googleAiTypes'
 import { isDemoMode } from '../../lib/supabase'
+import { useClient } from '../../lib/clientContext'
+import { isWalletPlan } from '../../lib/planConfig'
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
 const SRC_LABEL = { citation: 'Cited', manual: 'Added by you', suggested: 'Suggested' } as const
@@ -44,6 +46,7 @@ export default function QuadrantDrawer({ page, clientId, activePrompts, onClose,
   onMapped: () => void
   triggerRef: { current: HTMLElement | null }
 }) {
+  const paysPerCheck = isWalletPlan(useClient().activeClient?.plan)
   const panelRef = useRef<HTMLDivElement>(null)
   const open = page !== null
   const [pick, setPick] = useState<string | null>(null)
@@ -253,7 +256,9 @@ export default function QuadrantDrawer({ page, clientId, activePrompts, onClose,
                       <p className="m-0">{add.already === 1 ? '1 prompt was already on your Prompts page.' : `${add.already} prompts were already on your Prompts page.`}</p>
                     )}
                     {add.cap && (
-                      <p className="m-0 text-meta text-ink-2">Not added. Your plan&apos;s prompt limit is reached. Remove a prompt or upgrade in <Link to="/account" className="text-accent-ink underline underline-offset-2">Account</Link>.</p>
+                      <p className="m-0 text-meta text-ink-2">{paysPerCheck
+                        ? <>Not added. Your prompt limit is reached. Remove one on the <Link to="/prompts" className="text-accent-ink underline underline-offset-2">Prompts page</Link> first.</>
+                        : <>Not added. Your plan&apos;s prompt limit is reached. Remove a prompt or upgrade in <Link to="/account" className="text-accent-ink underline underline-offset-2">Account</Link>.</>}</p>
                     )}
                     {/* copy: pending bg-copy */}
                     {add.added > 0 && !add.mapped && (
@@ -263,7 +268,7 @@ export default function QuadrantDrawer({ page, clientId, activePrompts, onClose,
                 )}
               </div>
               {!suggestions ? (
-                <p className="m-0 mt-2 text-body text-ink-3">Suggestions for this page are prepared once a week. Check back soon.</p>
+                <p className="m-0 mt-2 text-body text-ink-3">Suggestions for this page appear here after the next weekly update.</p>
               ) : suggestions.length === 0 ? null : (
                 <>
                   <ul className="m-0 mt-2 list-none space-y-1 p-0">

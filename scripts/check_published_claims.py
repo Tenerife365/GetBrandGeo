@@ -222,8 +222,8 @@ FORBIDDEN = [
     ("cadence", r"daily/weekly|daily or weekly",
      "cadence is not a tier differentiator. PLAN_COLLECTION_COOLDOWN_HOURS is "
      "168h flat on every paid plan, 720h on free."),
-    ("managed-900", EUR + r"\s?900\b", "Managed is EUR 1,500, not EUR 900."),
-    ("managed-9000", EUR + r"\s?9,000\b", "Managed annual is EUR 15,000."),
+    ("managed-900", EUR + r"\s?900\b", "Managed has no published price: it is a custom offer."),
+    ("managed-9000", EUR + r"\s?9,000\b", "Managed has no published price: it is a custom offer."),
     ("ent-10000", EUR + r"\s?10,000\b",
      "Enterprise publishes no figure. It is scoped on a call."),
     ("legacy-pro", r"\bPro from\s*" + EUR,

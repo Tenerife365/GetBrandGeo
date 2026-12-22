@@ -110,15 +110,22 @@ function renderSignature(sig) {
  * made once here, from a single field, and a caller cannot ship marketing mail
  * without it. New marketing email = pass `kind: 'marketing'`, nothing else.
  *
- * The button is a mailto for the same reason the header images are absolute
- * URLs: it has to work with zero infrastructure. When the unsubscribe endpoint
- * exists, add its https URL to `unsubscribeHeaders` below and the RFC 8058
- * one-click header turns on with it. Do NOT send List-Unsubscribe-Post before
- * then: one-click is defined only over https, and a Post header pointing at a
- * mailto is malformed.
+ * Without `unsubscribeUrl` the button is a mailto, which works with zero
+ * infrastructure. A sender that has a login to opt out passes the https address
+ * from email-unsubscribe.js, and the RFC 8058 one-click header turns on with it.
+ * Never send List-Unsubscribe-Post with the mailto: one-click is defined only
+ * over https, and a Post header pointing at a mailto is malformed.
  */
-function renderUnsubscribe(kind) {
+function renderUnsubscribe(kind, unsubscribeUrl = null) {
   if (kind !== 'marketing') return '';
+  if (unsubscribeUrl) {
+    return `<p style="margin:12px 4px 0;font-size:11px;line-height:1.6;color:#94a3b8;">
+      You are receiving this because a BrandGEO login was made for this address. Emails like this one are optional and you can stop them at any time.
+    </p>
+    <p style="margin:9px 4px 0;">
+      <a href="${esc(unsubscribeUrl)}" style="display:inline-block;font-size:11px;font-weight:600;color:#64748b;text-decoration:none;padding:7px 14px;border:1px solid #cbd5e1;border-radius:8px;background:#ffffff;">Unsubscribe</a>
+    </p>`;
+  }
   const href = `mailto:${UNSUBSCRIBE_MAILTO}?subject=${encodeURIComponent('Unsubscribe')}`
     + `&body=${encodeURIComponent('Please stop sending me BrandGEO product and pricing updates.')}`;
   return `<p style="margin:12px 4px 0;font-size:11px;line-height:1.6;color:#94a3b8;">
@@ -136,8 +143,9 @@ function renderUnsubscribe(kind) {
  * Without it they surface their own "report spam" instead, and a spam report
  * costs the sending domain reputation in a way an unsubscribe does not.
  */
-function unsubscribeHeaders(kind) {
+function unsubscribeHeaders(kind, unsubscribeUrl = null) {
   if (kind !== 'marketing') return undefined;
+  if (unsubscribeUrl) return { 'List-Unsubscribe': `<${unsubscribeUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' };
   return { 'List-Unsubscribe': `<mailto:${UNSUBSCRIBE_MAILTO}?subject=Unsubscribe>` };
 }
 
@@ -146,7 +154,7 @@ function unsubscribeHeaders(kind) {
 // `signature` = see renderSignature above; omitted by every existing caller, so
 // their output is byte-identical to before this was added.
 // `kind` = 'transactional' (default) | 'marketing'; see renderUnsubscribe.
-function renderShell({ heading, paragraphs = [], bullets = [], cta = null, secondaryCta = null, footerNote = null, signature = null, kind = 'transactional' }) {
+function renderShell({ heading, paragraphs = [], bullets = [], cta = null, secondaryCta = null, footerNote = null, signature = null, kind = 'transactional', unsubscribeUrl = null }) {
   const body = [];
   body.push(
     `<h1 style="margin:0 0 16px;font-size:20px;line-height:1.3;color:#0f172a;font-weight:700;">${esc(heading)}</h1>`,
@@ -203,13 +211,13 @@ function renderShell({ heading, paragraphs = [], bullets = [], cta = null, secon
         BrandGEO. AI visibility &amp; brand perception. <a href="${APP_URL}" style="color:#8b5cf6;text-decoration:none;">app.getbrandgeo.com</a>
       </td>
     </tr></table>
-    ${renderUnsubscribe(kind)}
+    ${renderUnsubscribe(kind, unsubscribeUrl)}
   </div>
 </body></html>`;
 }
 
 // Send a branded email. Returns { ok, skipped?, error? }; never throws.
-async function sendBrandedEmail({ to, bcc, subject, heading, paragraphs, bullets, cta, secondaryCta, footerNote, replyTo, signature, kind = 'transactional' }) {
+async function sendBrandedEmail({ to, bcc, subject, heading, paragraphs, bullets, cta, secondaryCta, footerNote, replyTo, signature, kind = 'transactional', unsubscribeUrl = null }) {
   const key = process.env.RESEND_API_KEY;
   const recipients = (Array.isArray(to) ? to : [to]).filter(Boolean);
   if (!key) return { ok: false, skipped: true, error: 'RESEND_API_KEY not set' };
@@ -218,17 +226,17 @@ async function sendBrandedEmail({ to, bcc, subject, heading, paragraphs, bullets
   // customer receiving their mail.
   const bccList = (Array.isArray(bcc) ? bcc : [bcc]).filter(Boolean);
 
-  const html = renderShell({ heading, paragraphs, bullets, cta, secondaryCta, footerNote, signature, kind });
+  const html = renderShell({ heading, paragraphs, bullets, cta, secondaryCta, footerNote, signature, kind, unsubscribeUrl });
   try {
     const res = await fetch(RESEND_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-      body: JSON.stringify({ from: FROM, to: recipients, bcc: bccList.length ? bccList : undefined, reply_to: replyTo || undefined, subject, html, headers: unsubscribeHeaders(kind) }),
+      body: JSON.stringify({ from: FROM, to: recipients, bcc: bccList.length ? bccList : undefined, reply_to: replyTo || undefined, subject, html, headers: unsubscribeHeaders(kind, unsubscribeUrl) }),
     });
     if (!res.ok) {
       let msg = `Resend HTTP ${res.status}`;
       try { const j = await res.json(); msg = j.message || msg; } catch { /* keep status */ }
-      return { ok: false, error: msg };
+      return { ok: false, error: msg, status: res.status };
     }
     // Return Resend's message id. It was being thrown away, which meant a send
     // could not be traced afterwards: "did it go, and where did it land" had no

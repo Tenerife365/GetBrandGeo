@@ -299,10 +299,12 @@ def render(a):
   <meta property="og:title" content="{a['h1_plain']}: BrandGEO Research&trade;">
   <meta property="og:description" content="{a['og_desc']}">
   <meta property="og:type" content="article">
+  <meta property="og:site_name" content="BrandGEO">
   <meta property="og:image" content="https://getbrandgeo.com/images/og/og-{slug}.png">
   <meta property="og:url" content="{url}">
   <link rel="canonical" href="{url}">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@GetBrandGEO">
   <meta name="twitter:image" content="https://getbrandgeo.com/images/og/og-{slug}.png">
   <meta property="article:published_time" content="{dd['published'] if dd else a['date']}">{dd['modified_tag'] if dd else ''}
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">

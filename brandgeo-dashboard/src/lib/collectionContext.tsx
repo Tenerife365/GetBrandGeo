@@ -17,7 +17,10 @@ import { createContext, useContext, useRef, useState, useCallback, useEffect } f
 import { supabase } from './supabase'
 import type { MarketSelection } from './marketContext'
 import type { EngineId } from './planConfig'
-import { COLLECT_PROMPT_ENGINES, LIVE_ENGINES } from './planConfig'
+import { COLLECT_PROMPT_ENGINES, LIVE_ENGINES, isWalletPlan } from './planConfig'
+import { useClient } from './clientContext'
+import { fetchWalletQuote, newRequestKey, rememberPaidRequest, unconfirmedRequest, type WalletQuote } from './wallet'
+import WalletConfirm from '../components/WalletConfirm'
 
 interface Progress {
   done: number
@@ -58,6 +61,8 @@ export interface CollectionCallResult {
 export interface RunCollectionResult {
   blocked: boolean
   blockReason?: CollectionBlockReason
+  /** The price was shown and the person said no. Nothing ran and nothing failed. */
+  cancelled?: boolean
 }
 
 export interface RunSinglePromptResult {
@@ -89,6 +94,11 @@ interface CollectionCtx {
   // client-change effect, never from inside a request path.
   clearBlockReason: () => void
   runCollection:    (clientId: number, force?: boolean, markets?: MarketSelection[], activeEngines?: EngineId[]) => Promise<RunCollectionResult>
+  // Watches a run another function already queued (first-run.js), with the same
+  // progress, reload signal and end-of-run outcome as a run started here.
+  // Resolves when that run has ended: joins it when it is already watched, and
+  // waits its turn when a different run is.
+  followRun:        (clientId: number, runId: number, total: number) => Promise<void>
   runSinglePrompt:  (clientId: number, promptId: number, promptText: string, markets?: MarketSelection[], activeEngines?: EngineId[]) => Promise<RunSinglePromptResult>
   stopCollection:   () => void
 }
@@ -101,6 +111,7 @@ const CollectionContext = createContext<CollectionCtx>({
   lastRunOutcome:  null,
   clearBlockReason: () => {},
   runCollection:   async () => ({ blocked: false }),
+  followRun:       async () => {},
   runSinglePrompt: async () => ({ ok: true, calls: [] }),
   stopCollection:  () => {},
 })
@@ -127,11 +138,19 @@ export function CollectionProvider({ children }: { children: React.ReactNode }) 
   const [lastCompletedAt, setLastCompletedAt] = useState(0)
   const [lastBlockReason, setLastBlockReason] = useState<CollectionBlockReason | null>(null)
   const [lastRunOutcome, setLastRunOutcome] = useState<RunOutcome | null>(null)
+  const { clients, isRealAdmin } = useClient()
+  // Read through a ref so the callbacks below keep their identity.
+  const paysPerCheck = useRef<(clientId: number) => boolean>(() => false)
+  paysPerCheck.current = (clientId) => !isRealAdmin && isWalletPlan(clients.find(c => c.id === clientId)?.plan)
+  const [asking, setAsking] = useState<{ quote: WalletQuote; answer: (yes: boolean) => void } | null>(null)
+  const askingRef = useRef(false)
   const abortRef = useRef(false)
   // The pending poll promise's resolver, so Stop can end the wait directly.
   const resolveRef = useRef<(() => void) | null>(null)
   // Track whether a collection is in flight (avoids stale closure on `collecting`)
   const runningRef = useRef(false)
+  // The run being watched and a promise for its end, so followRun can join it.
+  const watchRef = useRef<{ runId: number | null; ended: Promise<void> } | null>(null)
   const pollRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   // Incremented per run. A tick whose count query was in flight when Stop
   // landed can resolve after the next run has already reset the abort flag;
@@ -187,18 +206,21 @@ export function CollectionProvider({ children }: { children: React.ReactNode }) 
     setLastBlockReason(null)
   }, [])
 
-  const runCollection = useCallback(async (
+  // Starts a run, or with `existing` only watches one that is already queued.
+  const execute = useCallback(async (
     clientId: number,
-    force = false,
-    // Kept so existing callers still compile. Geography is no longer sent: the
-    // server resolves it from each prompt's location_id (one country per prompt).
-    _markets?: MarketSelection[],
-    activeEngines?: EngineId[],
+    force: boolean,
+    activeEngines: EngineId[] | undefined,
+    existing: { run_id: number; total_jobs: number } | null,
+    payment?: { request_key: string; expected_cents: number; prompt_ids?: number[] },
   ): Promise<RunCollectionResult> => {
     if (runningRef.current) {
       return { blocked: true, blockReason: { reason: 'already_running' } }
     }
     runningRef.current = true
+    let markEnded = () => {}
+    const watch = { runId: existing?.run_id ?? null, ended: new Promise<void>(resolve => { markEnded = resolve }) }
+    watchRef.current = watch
     abortRef.current   = false
     const myRun = ++runSeqRef.current
     setCollecting(true)
@@ -220,16 +242,25 @@ export function CollectionProvider({ children }: { children: React.ReactNode }) 
       if (token) headers['Authorization'] = `Bearer ${token}`
 
       // 1. Enqueue the run — the server creates collection_jobs and kicks the worker.
-      const res = await fetch('/.netlify/functions/enqueue-collection', {
+      const send = () => fetch('/.netlify/functions/enqueue-collection', {
         method: 'POST',
         headers,
         body: JSON.stringify({
           client_id:      clientId,
           force,
           active_engines: activeEngines,
+          ...payment,
         }),
       }).catch(() => null)
-      const resp = res ? await res.json().catch(() => null) : null
+      let res = existing ? null : await send()
+      let resp = existing ?? (res ? await res.json().catch(() => null) : null)
+      // A paid run whose answer was lost, or arrived cut off, may have started.
+      // The same request key gives that run back, so it is never paid for twice.
+      // 401 and 403 count too: a login can end between the two attempts.
+      const unsure = () => !!payment && (!res || res.status >= 500 || res.status === 401 || res.status === 403 || !resp)
+      if (payment) rememberPaidRequest(clientId, payment.request_key)
+      if (unsure()) { res = await send(); resp = res ? await res.json().catch(() => null) : null }
+      if (payment && !unsure()) rememberPaidRequest(clientId, null)
 
       // Nothing to collect (all done this month), blocked by cooldown or
       // budget, or the request itself never got a usable answer (network
@@ -237,9 +268,9 @@ export function CollectionProvider({ children }: { children: React.ReactNode }) 
       // way there is no run to watch. The reason goes into state, not just
       // the console, so the caller (AIVisibility) can actually show it.
       // Cleared below the moment a real run starts.
-      if (!res || !res.ok || !resp || resp.skipped || !resp.run_id) {
+      if ((!existing && (!res || !res.ok)) || !resp || resp.skipped || !resp.run_id) {
         const blockReason: CollectionBlockReason = {
-          reason:          resp?.reason ?? 'request_failed',
+          reason:          unsure() ? 'wallet_unconfirmed' : resp?.reason ?? 'request_failed',
           message:         resp?.error ?? resp?.message ?? undefined,
           retryAfterHours: resp?.retry_after_hours,
           nextAvailableAt: resp?.next_available_at,
@@ -254,6 +285,7 @@ export function CollectionProvider({ children }: { children: React.ReactNode }) 
 
       lastBumpAtRef.current = 0   // a new run's first change may bump at once
       const runId = resp.run_id as number
+      watch.runId = runId
       const total = (resp.total_jobs as number) ?? 0
       console.log(`[Collection] run ${runId} enqueued, ${total} jobs. Worker is running server-side; you can close this tab.`)
       setProgress({ done: 0, total, clientId, clientName })
@@ -323,8 +355,55 @@ export function CollectionProvider({ children }: { children: React.ReactNode }) 
       setCollecting(false)
       setProgress(null)
       bumpNow()   // run over (completed, stopped, failed or refused): flush now, drop any trailing bump
+      watchRef.current = null
+      markEnded()
     }
   }, [bumpNow, bumpThrottled])
+
+  // A pay-per-check brand: show the price, and start only on a yes.
+  const runPaid = useCallback(async (clientId: number, activeEngines?: EngineId[], promptIds?: number[]): Promise<RunCollectionResult> => {
+    if (runningRef.current || askingRef.current) return { blocked: true, blockReason: { reason: 'already_running' } }
+    askingRef.current = true
+    try {
+      const key = unconfirmedRequest(clientId)
+      const q = await fetchWalletQuote(clientId, activeEngines, promptIds, key)
+      if ('run' in q) {
+        // The earlier request did start: follow that run, ask for no money.
+        rememberPaidRequest(clientId, null)
+        return await execute(clientId, false, undefined, q.run)
+      }
+      if ('reason' in q) {
+        const blockReason = { reason: q.reason }
+        setLastBlockReason(blockReason)
+        return { blocked: true, blockReason }
+      }
+      const yes = await new Promise<boolean>(answer => setAsking({ quote: q.quote, answer }))
+      setAsking(null)
+      if (!yes) return { blocked: false, cancelled: true }
+      return await execute(clientId, false, q.quote.engines, null,
+        { request_key: key ?? newRequestKey(), expected_cents: q.quote.cents, prompt_ids: promptIds })
+    } finally {
+      askingRef.current = false
+    }
+  }, [execute])
+
+  const runCollection = useCallback((
+    clientId: number,
+    force = false,
+    // Kept so existing callers still compile. Geography is no longer sent: the
+    // server resolves it from each prompt's location_id (one country per prompt).
+    _markets?: MarketSelection[],
+    activeEngines?: EngineId[],
+  ) => (paysPerCheck.current(clientId) ? runPaid(clientId, activeEngines) : execute(clientId, force, activeEngines, null)), [execute, runPaid])
+
+  const followRun = useCallback(async (clientId: number, runId: number, total: number) => {
+    while (watchRef.current) {
+      const watched = watchRef.current
+      await watched.ended
+      if (watched.runId === runId) return
+    }
+    await execute(clientId, false, undefined, { run_id: runId, total_jobs: total })
+  }, [execute])
 
   // Manual "Refresh this prompt" — unchanged: hits the 3 HTTP endpoints directly
   // for an immediate single-prompt re-collect (force). These endpoints are thin
@@ -343,6 +422,10 @@ export function CollectionProvider({ children }: { children: React.ReactNode }) 
     // filtered them out, and no row of any kind was written. The fallback was
     // stale in the same way and omitted both plus meta.
     const engines = activeEngines ?? LIVE_ENGINES
+    if (paysPerCheck.current(clientId)) {
+      const r = await runPaid(clientId, engines, [promptId])
+      return { ok: !r.blocked, calls: [] }
+    }
     const runChatgpt    = engines.includes('chatgpt')
     const runClaude     = engines.includes('claude')
     const promptEngines = engines.filter(e => COLLECT_PROMPT_ENGINES.includes(e))
@@ -446,11 +529,12 @@ export function CollectionProvider({ children }: { children: React.ReactNode }) 
     // requested engine matched none of the three collect endpoints) counts
     // as rejected too, same as every call failing outright.
     return { ok: calls.length > 0 && calls.some(c => c.ok), calls }
-  }, [])
+  }, [runPaid])
 
   return (
-    <CollectionContext.Provider value={{ collecting, progress, lastCompletedAt, lastBlockReason, lastRunOutcome, clearBlockReason, runCollection, runSinglePrompt, stopCollection }}>
+    <CollectionContext.Provider value={{ collecting, progress, lastCompletedAt, lastBlockReason, lastRunOutcome, clearBlockReason, runCollection, followRun, runSinglePrompt, stopCollection }}>
       {children}
+      {asking && <WalletConfirm quote={asking.quote} onAnswer={asking.answer} />}
     </CollectionContext.Provider>
   )
 }

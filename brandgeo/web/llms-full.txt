@@ -1,10 +1,10 @@
 # BrandGEO: full reference
 
-> BrandGEO is an AI visibility monitoring platform. It sends the questions buyers ask to up to seven AI engines (ChatGPT, Gemini, Claude, Perplexity, Grok, Google AI Mode, Google AI Overviews), records every answer, and reports whether a brand is named, where, how it is described and which competitors appear instead, as a weighted 0 to 100 AI Visibility Score with a prioritised fix list. Self-serve from EUR 0 per month, or done-for-you from EUR 1,500 per month.
+> BrandGEO is an AI visibility monitoring platform. It sends the questions buyers ask to up to seven AI engines (ChatGPT, Gemini, Claude, Perplexity, Grok, Google AI Mode, Google AI Overviews), records every answer, and reports whether a brand is named, where, how it is described and which competitors appear instead, as a weighted 0 to 100 AI Visibility Score with a prioritised fix list. Self-serve from EUR 0 per month, or done for you with a custom offer.
 
-Last updated: 2026-12-14
+Last updated: 2026-12-21
 
-BrandGEO (getbrandgeo.com) is run by BrandGEO Global, registered in Santa Cruz de Tenerife, Canary Islands, Spain, founded in 2026 by Constantin Daniel (research author, ORCID 0009-0008-4924-1987). Contact: contact@getbrandgeo.com (press and general), support@getbrandgeo.com (customers). App: app.getbrandgeo.com. BrandGEO is unrelated to brandgeo.co and brandgeo.app, which are separate products.
+BrandGEO (getbrandgeo.com) is run by BrandGEO Global, registered in Santa Cruz de Tenerife, Canary Islands, Spain, founded in 2026 by Constantin Daniel (research author, ORCID 0009-0008-4924-1987). Contact: contact@getbrandgeo.com (press and general), support@getbrandgeo.com (customers). App: app.getbrandgeo.com. BrandGEO is unrelated to brandgeo.co and brandgeo.app, which are separate products. The GEO in BrandGEO stands for Generative Engine Optimization: the work of getting a brand named in AI answers. It is not about maps, location data or geotargeting.
 
 ## Company facts
 
@@ -41,7 +41,7 @@ Free instant check on the homepage scores a domain in under a minute (Gemini). T
 | Essentials | EUR 99/month or EUR 990/year | 18 | ChatGPT, Gemini, Claude | weekly |
 | Growth | EUR 299/month or EUR 2,990/year | 35 | adds Perplexity, Google AI Mode (5 total) | weekly, Google AI Mode every 30 days |
 | Growth PRO | EUR 449/month or EUR 4,490/year | 56 | adds Grok, Google AI Overviews (7 total) | weekly on a priority queue, Google AI Mode and Google AI Overviews every 30 days |
-| Managed (done for you) | from EUR 1,500/month or EUR 15,000/year | up to 200 | all 7 | weekly, run by the team |
+| Managed (done for you) | custom offer after a call | up to 200 | all 7 | weekly, run by the team |
 | Custom Enterprise | on request | custom | all 7 | custom |
 
 Yearly billing saves 17% on Essentials, Growth, Growth PRO and Managed. No credit card is needed to start. Free, Radar, Essentials, Growth and Growth PRO are self-serve; Managed and Custom Enterprise add a done-for-you service (strategy, prompt research, competitor and website AI audit, monthly executive report and strategy call, priority support). Site audits: Radar covers the homepage; Growth up to 10 pages with 10 fix drafts a month; Growth PRO up to 30 pages with 30 fix drafts a month.
@@ -270,7 +270,7 @@ A weighted 0 to 100 composite recalculated on every run: Recognition 25%, Knowle
 
 **Which engines does BrandGEO monitor?** Up to seven; the plan table above shows which engines each plan checks.
 
-**What does it cost?** Free EUR 0; Radar EUR 29/month launch price (EUR 39 list); Essentials EUR 99; Growth EUR 299; Growth PRO EUR 449; Managed from EUR 1,500; Custom Enterprise on request.
+**What does it cost?** Free EUR 0; Radar EUR 29/month launch price (EUR 39 list); Essentials EUR 99; Growth EUR 299; Growth PRO EUR 449; Managed by custom offer; Custom Enterprise on request.
 
 **Is there a contract?** Monthly plans can be cancelled anytime. Annual plans are 12-month commitments paid upfront; per the Terms, annual plans are refundable in full within 14 calendar days if no reports were delivered and no onboarding call took place.
 

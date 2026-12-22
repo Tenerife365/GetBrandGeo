@@ -8,12 +8,13 @@ export interface KpiDelta {
   text: string
 }
 
-/** Area sparkline from real points only. Fewer than 3 shows a plain line of text. */
+/** A sparkline needs this many real points; below it the tile draws nothing. */
+export const SPARK_MIN_POINTS = 3
+
+/** Area sparkline from real points only. */
 function Sparkline({ points }: { points: number[] }) {
   const gid = useId()
-  if (points.length < 3) {
-    return <p className="m-0 mt-3 text-meta text-ink-3">{/* copy: pending bg-copy */}Not enough history yet</p>
-  }
+  if (points.length < SPARK_MIN_POINTS) return null
   const w = 120, h = 36, pad = 2
   const min = Math.min(...points), max = Math.max(...points)
   const span = max - min || 1
@@ -46,7 +47,7 @@ function DeltaPill({ delta }: { delta: KpiDelta }) {
     <span className={`inline-flex items-center gap-0.5 rounded-badge px-2 py-0.5 text-meta font-semibold tabular-nums ${tone}`}>
       <Icon size={12} aria-hidden="true" />
       {delta.text}
-      <span className="sr-only">{`, ${word} than the previous period`}</span>
+      <span className="sr-only">{`, ${word} ${delta.direction === 'better' || delta.direction === 'worse' ? 'than' : 'from'} the previous period`}</span>
     </span>
   )
 }

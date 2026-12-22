@@ -70,9 +70,11 @@ def head(title, desc, url, ld):
         f'  <meta property="og:title" content="{esc(title)}">\n'
         f'  <meta property="og:description" content="{esc(desc)}">\n'
         '  <meta property="og:type" content="website">\n'
+        '  <meta property="og:site_name" content="BrandGEO">\n'
         f'  <meta property="og:url" content="{url}">\n'
         f'  <meta property="og:image" content="{OG}">\n'
         '  <meta name="twitter:card" content="summary_large_image">\n'
+        '  <meta name="twitter:site" content="@GetBrandGEO">\n'
         f'  <meta name="twitter:image" content="{OG}">\n'
         + fonts
         + '  <script type="application/ld+json">\n'
@@ -97,14 +99,27 @@ def plan_rows():
     return "\n".join(rows)
 
 
+def modified(url):
+    """The date of the last real text change, from scripts/content-dates.json. DATE when none."""
+    from sync_dates import MONTHS, entry
+    mod = (entry("/" + url.rsplit("/", 1)[1]) or {}).get("modified") or DATE
+    y, m, d = (int(x) for x in mod.split("-"))
+    return mod, f"{d} {MONTHS[m - 1]} {y}"
+
+
 def page(title, desc, url, ld, hero_badge, h1, intro, body):
     nav, footer = tail()
+    mod, mod_label = modified(url)
+    for node in ld["@graph"]:
+        if node.get("dateModified") == DATE:
+            node["dateModified"] = mod
+    updated = f' Updated <time datetime="{mod}">{mod_label}</time>.' if mod != DATE else ""
     return (
         head(title, desc, url, ld)
         + nav + "\n\n<main>\n"
         + '<div class="page-hero">\n'
         + f'  <div class="hero-badge">{hero_badge}</div>\n  <h1>{h1}</h1>\n  <p>{intro}</p>\n'
-        + f'  <p class="updated-note">Published <time datetime="{DATE}">{DATE_LABEL}</time>.</p>\n</div>\n\n'
+        + f'  <p class="updated-note">Published <time datetime="{DATE}">{DATE_LABEL}</time>.{updated}</p>\n</div>\n\n'
         + '<div class="wrap">\n\n' + body + "\n</div>\n</main>\n\n" + footer + '\n\n<script src="site.js"></script>\n</body>\n</html>\n'
     )
 
@@ -150,6 +165,7 @@ def about():
 
   <div class="section-label">&#9679; Not to be confused with</div>
   <h2 class="section-title">Other sites with a similar name</h2>
+  <p class="lede">The GEO in BrandGEO stands for Generative Engine Optimization: the work of getting a brand named in AI answers. It is not about maps, location data or geotargeting.</p>
   <p class="lede">BrandGEO at getbrandgeo.com is an independent, Spain-based company. It is unrelated to and shares no ownership, product or affiliation with any similarly named domain, including <strong>brandgeo.co</strong> and <strong>brandgeo.app</strong>, which are separate, unaffiliated products.</p>
 
   <div class="section-label">&#9679; What BrandGEO publishes</div>

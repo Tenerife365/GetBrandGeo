@@ -65,6 +65,9 @@
   //       engines a count plus the name list often reconstructs the pairing by
   //       arithmetic, which is the gated asset leaking through a sum.
   //
+  //   2026-12-20: open_prompts is new, one question with its answer before the
+  //   email. Optional: an older server does not send it.
+  //
   //   POST /.netlify/functions/unlock-audit-report
   //   Body:    { "token": ..., "email": ..., "honeypot": "" }
   //   200 OK:  server emails the full report and captures the lead.
@@ -326,14 +329,14 @@
           if (headlineBlock) {
             headlineBlock.innerHTML =
               '<div class="audit-headline" id="auditHeadline">' + namedCount + ' of ' + stateIds.length +
-                ' AI engines named you, at least once, across ' + SCREENING_PROMPT_COUNT + ' buyer questions.</div>' +
+                (stateIds.length === 1 ? ' AI engine' : ' AI engines') + ' named you, at least once, across ' + SCREENING_PROMPT_COUNT + ' buyer questions.</div>' +
               '<div id="auditHeadlineSub" style="font-family:var(--mono);font-size:var(--da);color:var(--t2);' +
                 'line-height:1.45;margin-top:3px">See the exact questions below.</div>';
           }
           var preemptEl = document.getElementById('auditPreempt');
           if (preemptEl) {
             preemptEl.textContent = "Search your own name and you already show up. That's not what we tested here. " +
-              "We asked " + stateIds.length + " AI engines the kind of question a buyer types before they've ever " +
+              "We asked " + stateIds.length + (stateIds.length === 1 ? " AI engine" : " AI engines") + " the kind of question a buyer types before they've ever " +
               "heard of you, not your name, and checked who got named back.";
           }
         }
@@ -373,8 +376,42 @@
         namesEl.hidden = false;
       }
 
-      if (wrap && ((states && Object.keys(states).length) || names.length)) wrap.hidden = false;
-      setAuditGap(rep, names.length);
+      var opened = setAuditOpen(rep);
+      if (wrap && ((states && Object.keys(states).length) || names.length || opened)) wrap.hidden = false;
+      setAuditGap(rep, names.length, opened);
+    }
+
+    // One real question, readable in full before the email (ruling 2026-12-20,
+    // header of get-audit-report.js). `open_prompts` is absent on an older
+    // server, and empty when the audit has fewer than two questions: both leave
+    // the card exactly as it was. The answer is engine text, so it is escaped.
+    function setAuditOpen(rep) {
+      var el = document.getElementById('auditOpen');
+      var p = Array.isArray(rep.open_prompts) ? rep.open_prompts[0] : null;
+      if (!el || !p || !p.question || !p.answer) return false;
+      var engine = escapeHtml(ENGINE_LABEL[p.engine] || p.engine);
+      var verdict = p.brand_mentioned ? engine + ' named you.'
+        : p.named ? engine + ' named ' + escapeHtml(p.named) + ', not you.'
+        : engine + ' did not name you.';
+      var fix = p.brand_mentioned
+        ? 'Check that this answer describes you correctly, then work on the questions where you are missing.'
+        : 'Publish one page that answers this question in its first lines, with your name, what you do and where.';
+      // The stored answer is cut at about 300 characters: show that it goes on.
+      var answer = String(p.answer).replace(/\*\*/g, '');
+      if (!/[.!?]$/.test(answer)) answer += '\u2026';
+      var label = 'font-family:var(--mono);font-size:var(--m);color:var(--t3);line-height:1.45';
+      el.innerHTML =
+        '<div style="' + label + '">One of the questions, open to you</div>' +
+        '<div style="font-size:var(--b);font-weight:600;line-height:1.45;margin:4px 0 8px">' + escapeHtml(p.question) + '</div>' +
+        '<div style="' + label + '">' + verdict + ' From the answer:</div>' +
+        '<div style="font-size:var(--da);color:var(--t2);line-height:1.5;margin:4px 0 8px;overflow-wrap:anywhere">' +
+          escapeHtml(answer) + '</div>' +
+        '<div style="' + label + '">First fix</div>' +
+        '<div style="font-size:var(--da);color:var(--t2);line-height:1.5;margin-top:4px">' + fix + '</div>';
+      el.hidden = false;
+      var sub = document.getElementById('auditHeadlineSub');
+      if (sub) sub.textContent = 'One of the questions is open below.';
+      return true;
     }
 
     // The one line that says what the email actually buys. It had to be
@@ -384,13 +421,15 @@
     // worse than no promise. What the gated report genuinely adds is the join
     // (which buyer question, on which engine) plus the answer text, which exists
     // on no other surface in the funnel.
-    function setAuditGap(rep, nameCount) {
+    function setAuditGap(rep, nameCount, opened) {
       var el = document.getElementById('auditGap');
       if (!el) return;
       var n = typeof rep.gap_count === 'number' ? rep.gap_count : null;
       var where = rep.category ? ' in ' + rep.category : '';
       var msg;
-      if (nameCount > 0) {
+      if (opened) {
+        msg = 'The full breakdown opens the other questions: who was named, by which engine, and in what words.';
+      } else if (nameCount > 0) {
         msg = 'The full breakdown shows which buyer question produced each name, which engine answered it, and the wording the engine used.';
       } else if (n === null) {
         msg = 'Scored across the engines your customers ask' + where + '.';
@@ -482,6 +521,7 @@
         '<div id="auditEvidence" style="margin:12px 0 0" hidden>' +
           '<div id="auditEngines" style="margin-bottom:10px" hidden></div>' +
           '<div id="auditNames" style="border:1px solid var(--bd2);border-radius:10px;padding:10px 12px" hidden></div>' +
+          '<div id="auditOpen" style="border:1px solid var(--bd2);border-radius:10px;padding:10px 12px;margin:10px 0" hidden></div>' +
         '</div>' +
         // Filled in by setAuditGap() once get-audit-report answers. Starts with
         // the category the audit classified the domain into, which is already
@@ -944,7 +984,7 @@
   // that does not. That refusal is deliberate: it is what stops a tab opened
   // before a contract update from accepting terms nobody was shown. When
   // terms.html's effective date changes, all three change together.
-  var TERMS_VERSION = '2026-07-13';
+  var TERMS_VERSION = '2026-12-18';
 
   // Display names only. No prices: those live in the pricing cards and in
   // Stripe, and a third copy here would be a fourth place for them to drift.

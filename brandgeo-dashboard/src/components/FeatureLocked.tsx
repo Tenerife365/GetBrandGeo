@@ -23,13 +23,16 @@
  */
 import { Lock, Sparkles, ArrowRight, Check, Clock } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
-import { FEATURE_META, featureUnlockPlan, PLAN_LABELS, type FeatureId } from '../lib/planConfig'
+import { FEATURE_META, featureUnlockPlan, PLAN_LABELS, isWalletPlan, type FeatureId } from '../lib/planConfig'
+import { useClient } from '../lib/clientContext'
 import Card from './ui/Card'
 import Page from './ui/Page'
 import { buttonClasses } from './ui/Button'
 
 export default function FeatureLocked({ feature }: { feature: FeatureId }) {
   const navigate = useNavigate()
+  // A pay-per-check account has no plan to move to: its first top-up opens everything.
+  const onWallet = isWalletPlan(useClient().activeClient?.plan)
   const meta = FEATURE_META[feature]
   const plan = featureUnlockPlan(feature)
 
@@ -67,13 +70,13 @@ export default function FeatureLocked({ feature }: { feature: FeatureId }) {
           <Lock size={20} aria-hidden="true" className="text-ink-3" />
         </div>
         <h1 className="text-title-sm text-ink">
-          {meta.label} is included on the {PLAN_LABELS[plan]} plan
+          {onWallet ? `${meta.label} opens with your first top-up` : `${meta.label} is included on the ${PLAN_LABELS[plan]} plan`}
         </h1>
         <p className="text-body text-ink-2 mt-3 max-w-[48ch] mx-auto">{meta.blurb}</p>
 
         <div className="mt-6 inline-flex items-center gap-2 text-body text-ink-2 bg-surface-2 border border-line rounded-control px-4 py-2">
           <Check size={15} aria-hidden="true" className="text-pos-ink" />
-          Available on the <span className="text-ink font-semibold">{PLAN_LABELS[plan]}</span> plan and above
+          {onWallet ? 'No subscription. You pay per check.' : <>Available on the <span className="text-ink font-semibold">{PLAN_LABELS[plan]}</span> plan and above</>}
         </div>
 
         <div className="mt-7">
@@ -82,7 +85,7 @@ export default function FeatureLocked({ feature }: { feature: FeatureId }) {
             onClick={() => navigate('/account')}
             className={buttonClasses('primary', 'md')}
           >
-            <Sparkles size={15} aria-hidden="true" /> See plans <ArrowRight size={15} aria-hidden="true" />
+            <Sparkles size={15} aria-hidden="true" /> {onWallet ? 'See your balance' : 'See plans'} <ArrowRight size={15} aria-hidden="true" />
           </button>
         </div>
       </Card>

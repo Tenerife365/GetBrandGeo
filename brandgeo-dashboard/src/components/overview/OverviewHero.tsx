@@ -5,17 +5,7 @@ import { useCountUp } from './useCountUp'
 import { PILLAR_ORDER, pillarMeasured, type PillarKey } from '../../lib/views/dashboardView'
 import type { AiVisibilityDimensions } from '../../lib/aiVisibilityScore'
 import type { AIResult } from '../../types'
-
-const LABELS: Record<PillarKey, string> = {
-  recognition: 'Recognition', knowledge: 'Knowledge', sentiment: 'Sentiment',
-  accuracy: 'Accuracy', reach: 'Reach', consistency: 'Consistency',
-}
-
-function band(score: number): { label: string; tone: 'pos' | 'warn' | 'neg' } {
-  if (score >= 60) return { label: 'Strong', tone: 'pos' }
-  if (score >= 35) return { label: 'Developing', tone: 'warn' }
-  return { label: 'Needs work', tone: 'neg' }
-}
+import { PILLAR_LABELS, SCORE_UNIT, scoreBand } from '../../lib/scoreLabels'
 
 /**
  * Overview-local gradient dial. The shared GlowScoreDial takes neither a third
@@ -47,7 +37,7 @@ function GradientDial({ score }: { score: number }) {
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center" aria-hidden="true">
         <span className="text-kpi text-ink tabular-nums leading-none">{shown}</span>
-        <span className="text-meta text-ink-3 mt-1">{/* copy: pending bg-copy */}out of 100</span>
+        <span className="text-meta text-ink-3 mt-1">{SCORE_UNIT}</span>
       </div>
     </div>
   )
@@ -65,13 +55,13 @@ export default function OverviewHero({
   action?: ReactNode
   onPillar: (key: PillarKey, trigger: HTMLElement) => void
 }) {
-  const b = band(score)
+  const b = scoreBand(score, { checked: cells.length, mentioned: cells.filter(c => c.brand_mentioned).length })
   return (
     <section aria-label="AI visibility score" className="rounded-card border border-line bg-surface shadow-card p-5 md:p-6">
       <div className="flex flex-col md:flex-row gap-6 md:items-center">
         <GradientDial score={score} />
         <div className="min-w-0 flex-1">
-          <Badge tone={b.tone} glyph={<StatusGlyph kind={b.tone} size={12} />}>{b.label}</Badge>
+          <Badge tone={b.tone} glyph={b.tone === 'neutral' ? undefined : <StatusGlyph kind={b.tone} size={12} />}>{b.label}</Badge>
           <p className="m-0 mt-2 text-heading text-ink">{answer}</p>
           <p className="m-0 mt-1 text-meta text-ink-3">{context}</p>
           {action && <div className="mt-2 -ml-2.5">{action}</div>}
@@ -83,12 +73,13 @@ export default function OverviewHero({
           const v = dimensions[key]
           const num = measured && typeof v === 'number' ? v : null
           const weak = lowest === key && num !== null
+          const copy = PILLAR_LABELS[key]
           return (
             <li key={key} className="min-w-0">
               <button
                 type="button"
                 onClick={e => onPillar(key, e.currentTarget)}
-                aria-label={`${LABELS[key]}: ${num === null ? 'not measured yet' : Math.round(num) + ' percent'}. Open details`}
+                aria-label={`${copy.title}: ${num === null ? copy.pending : Math.round(num) + ' percent'}. ${weak ? 'Your weakest signal. ' : ''}Open details`}
                 className={`w-full text-left min-h-[44px] rounded-control border bg-surface-2 px-3 py-2.5 transition-colors duration-[180ms] ease-out hover:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 ${
                   weak ? 'border-warn ring-2 ring-warn' : 'border-line'
                 }`}
@@ -96,16 +87,19 @@ export default function OverviewHero({
                 {weak && (
                   <span className="mb-1 inline-flex items-center gap-1 text-meta font-semibold text-warn">
                     <ArrowUpRight size={12} aria-hidden="true" />
-                    {/* copy: pending bg-copy */}Fix
+                    Weakest signal
                   </span>
                 )}
                 {num === null ? (
                   <>
-                    <p className="m-0 text-meta text-ink-2">{LABELS[key]}</p>
-                    <p className="m-0 mt-1 text-meta text-ink-3">{/* copy: pending bg-copy */}Not measured yet</p>
+                    <p className="m-0 text-meta text-ink-2">{copy.title}</p>
+                    <p className="m-0 mt-1 text-meta text-ink-3">{copy.pending}</p>
                   </>
                 ) : (
-                  <Meter value={num} label={LABELS[key]} valueLabel={`${Math.round(num)}%`} />
+                  <>
+                    <Meter value={num} label={copy.title} valueLabel={`${Math.round(num)}%`} />
+                    <p className="m-0 mt-1.5 text-meta text-ink-3">{copy.short}</p>
+                  </>
                 )}
               </button>
             </li>

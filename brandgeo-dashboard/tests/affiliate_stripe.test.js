@@ -219,6 +219,23 @@ async function main() {
   assert.strictEqual(r.duplicate, true)
   ok('the same invoice delivered twice is a duplicate')
 
+  section('wallet top-ups')
+  const { creditSession } = env.fn('_wallet_stripe.js')
+  db.seed('clients', [{ id: 901, name: 'Wallet Brand', account_id: 77 }, { id: 902, name: 'No Partner', account_id: 78 }])
+  db.seed('affiliate_attributions', [{ program_id: program.id, membership_id: mAna.id, external_customer_id: 'client:901', source: 'link', first_touch_at: '2026-09-01T00:00:00Z', last_touch_at: '2026-09-01T00:00:00Z', expires_at: '2026-10-01T00:00:00Z' }])
+  db.rpc = async (name, args) => ({ data: { credited: true, first: false, account_id: args.p_account_id }, error: null })
+  const topup = (n, account, day) => ({ id: `cs_w${n}`, payment_status: 'paid', currency: 'eur', amount_total: 6050, total_details: { amount_tax: 1050 }, customer: 'cus_w', customer_details: { email: 'wallet@customer-w.example.com' },
+    invoice: `in_w${n}`, payment_intent: `pi_w${n}`, created: T0 + day * 86400, metadata: { kind: 'wallet_topup', account_id: String(account), pack: 'p50' } })
+  const had = convs().length
+  for (const s of [{ ...topup(1, 77, 1), invoice: null }, topup(1, 77, 1), topup(2, 77, 30), topup(3, 77, 400), topup(4, 78, 1)]) assert.strictEqual((await creditSession(db, s, quiet)).ok, true)
+  const mine = convs().slice(had)
+  const earned = (id) => { const c = comms().find((k) => k.conversion_id === id); return c ? c.amount_cents : 0 }
+  assert.deepStrictEqual(mine.map((c) => [c.conversion_type, c.amount_cents, earned(c.id)]), [['sale', 5000, 1000], ['recurring', 5000, 1000], ['recurring', 5000, 0]])
+  ok('each top-up pays the partner once, on the price without VAT and bonus, and nothing after the program\'s 12 months')
+  await aff.handleStripeEvent(db, 'charge.refunded', { id: 'ch_w2', payment_intent: 'pi_w2', amount: 6050, amount_refunded: 6050 }, quiet)
+  assert.strictEqual(convs().find((c) => c.stripe_invoice_id === 'in_w2').status, 'refunded')
+  ok('a refunded top-up takes its commission back')
+
   console.log(`\n${passed} checks passed`)
 }
 

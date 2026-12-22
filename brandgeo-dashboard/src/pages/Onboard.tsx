@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useClient } from '../lib/clientContext'
 import { useCollection } from '../lib/collectionContext'
-import { getActiveEngines, PLAN_ORDER, PLAN_LABELS, PLAN_PROMPTS, PLAN_LOCATION_LIMIT, type Plan } from '../lib/planConfig'
+import { getActiveEngines, ASSIGNABLE_PLANS, PLAN_LABELS, PLAN_PROMPTS, PLAN_LOCATION_LIMIT, type Plan } from '../lib/planConfig'
 import { MARKETS } from '../lib/marketContext'
 import type { Market } from '../lib/markets'
 import { supabase } from '../lib/supabase'
@@ -473,7 +473,7 @@ export default function Onboard() {
               <label className="block text-xs text-slate-400 mb-1">Plan *</label>
               <select value={plan} onChange={e => setPlan(e.target.value as Plan)}
                 className="w-full bg-dark-700 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-500/50">
-                {PLAN_ORDER.map(p => <option key={p} value={p}>{PLAN_LABELS[p]}</option>)}
+                {ASSIGNABLE_PLANS.map(p => <option key={p} value={p}>{PLAN_LABELS[p]}</option>)}
               </select>
             </div>
 

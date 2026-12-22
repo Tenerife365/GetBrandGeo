@@ -20,6 +20,8 @@
  * See generateAuditPrompts()'s doc comment and buildProspectAliases() below.
  */
 
+const { languageOf } = require('./_prompt_language')
+
 const PROMPT_COUNT = 6   // middle of SALES-ENGINE.md §2.1's "5-8" range
 
 async function fetchHomepageSignal(domain) {
@@ -174,7 +176,12 @@ async function generateAuditPrompts(domain, preFetchedHomepage) {
 
     const system = `You analyse a business from its domain and generate realistic buyer research prompts. Respond with ONLY strict JSON, no markdown, no commentary, matching exactly: {"category": string, "brand_name": string, "prompts": string[]}. "category" is a short (2-5 word) description of the business category (e.g. "email marketing software", "Bucharest catering company"). "brand_name" is the real, canonical name this business is known by — the actual brand/company name a person or AI assistant would use when referring to it, which often differs from the raw domain string (e.g. domain "gokickflip.com" -> brand_name "Kickflip"; domain "salesmessage.com" -> brand_name "Salesmsg"; domain "caretlegal.com" -> brand_name "CARET Legal"). Infer it from the homepage title, meta description, and site name signal provided below. If you cannot confidently identify a real brand name, return an empty string for "brand_name" rather than guessing. "prompts" must contain exactly ${PROMPT_COUNT} realistic questions a prospective buyer would type into an AI assistant (ChatGPT, Gemini, etc.) when searching for companies like this one — generic buyer research questions (e.g. "best email marketing tools for small ecommerce brands", "top catering companies in Bucharest for corporate events"). NEVER include the domain name or the business's own name in the prompts — they must be the kind of question someone would ask BEFORE knowing this business exists.`
 
-    const user = `Domain: ${domain}\n${grounding}${siteNameHint}`
+    // A site on a national domain is asked about in its buyers' language. Said
+    // last, because the examples above are English. A set already stored for a
+    // domain is still reused as it is, so a repeat check stays comparable.
+    const language = languageOf(domain)
+    const languageNote = language ? `\nWrite every entry of "prompts" in ${language}, worded as native speakers type it, not in English. Keep "category" in English.` : ''
+    const user = `Domain: ${domain}\n${grounding}${siteNameHint}${languageNote}`
 
     try {
       const r = await fetch('https://api.openai.com/v1/chat/completions', {
@@ -747,7 +754,7 @@ function cleanForPrompt(s, max) {
 }
 
 /**
- * generateClientPrompts(domain, { count, countryName, companyName, homepage, fetchImpl })
+ * generateClientPrompts(domain, { count, countryName, companyName, homepage, language, fetchImpl })
  *   -> { prompts, brandName, lowConfidence } | { error }
  *
  * One gpt-4o-mini call (temperature 0.4, max_tokens 600, aborted after 20 s)
@@ -758,7 +765,7 @@ function cleanForPrompt(s, max) {
  * lowConfidence. Inputs are domain, country name, company name and homepage
  * signal only.
  */
-async function generateClientPrompts(domain, { count = 5, countryName = null, companyName = null, homepage = null, fetchImpl } = {}) {
+async function generateClientPrompts(domain, { count = 5, countryName = null, companyName = null, homepage = null, language: inLanguage = null, fetchImpl } = {}) {
   const apiKey = process.env.OPENAI_API_KEY
   if (!apiKey) return { error: 'missing_key' }
   const doFetch = fetchImpl || ((...a) => fetch(...a))
@@ -768,7 +775,9 @@ async function generateClientPrompts(domain, { count = 5, countryName = null, co
   const company = cleanForPrompt(companyName || '', 80)
   const signal = cleanForPrompt(homepage && homepage.signal ? homepage.signal : '', 500)
   const site = cleanForPrompt(homepage && homepage.ogSiteName ? homepage.ogSiteName : '', 80)
-  const language = country
+  const language = inLanguage
+    ? `Write every prompt in ${cleanForPrompt(inLanguage, 40)}, worded as native speakers type it, not in English.`
+    : country
     ? `Write every prompt in the language buyers in ${country} most often use when they ask an AI assistant.`
     : 'Write every prompt in English.'
 

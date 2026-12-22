@@ -92,14 +92,16 @@ console.log('\n2. resolved cadence, all plans (category = default)')
   ok('every plan resolves to one of the four values schedule-collections knows')
 
   // The tier rule, stated as an assertion rather than trusted: free is monthly,
-  // every paid tier is weekly. If a tier is ever given its own cadence this line
+  // every paid tier is weekly. The two wallet plans are manual: they pay per check, and
+  // nobody is charged for a run they did not ask for (docs/arch/wallet.md). If a tier is ever given its own cadence this line
   // is what forces the decision to be made deliberately.
   assert.strictEqual(PLAN_REFRESH_CADENCE.free, 'monthly', 'free must be monthly')
   for (const plan of Object.keys(PLAN_REFRESH_CADENCE)) {
     if (plan === 'free') continue
-    assert.strictEqual(PLAN_REFRESH_CADENCE[plan], 'weekly', `${plan} must be weekly`)
+    const want = plan === 'wallet' || plan === 'wallet_trial' ? 'manual' : 'weekly'
+    assert.strictEqual(PLAN_REFRESH_CADENCE[plan], want, `${plan} must be ${want}`)
   }
-  ok('free = monthly, every paid tier = weekly')
+  ok('free = monthly, every paid tier = weekly, wallet = manual')
 }
 
 // ── 3. Vocabulary matches schedule-collections.js ────────────────────────────

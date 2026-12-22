@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'motion/react'
+import { describeWalletBlock } from '../lib/wallet'
 import {
   RefreshCw, RotateCcw, TrendingUp, AlertTriangle, Target, ChevronDown, ChevronUp,
   Play, Loader2, Copy, CheckCheck, Zap, Settings, X, Lock, Clock, Info,
@@ -21,7 +22,7 @@ import type { Prompt, AIResult, LLMName, PromptCategory } from '../types'
 import { useI18n, fmt } from '../lib/i18nContext'
 import { useCollection, type CollectionBlockReason } from '../lib/collectionContext'
 import {
-  ENGINE_META, ALL_ENGINES, COMING_SOON_ENGINES, RETIRED_ENGINES, ENGINE_UNLOCK_PLAN, PLAN_LABELS,
+  ENGINE_META, ALL_ENGINES, COMING_SOON_ENGINES, RETIRED_ENGINES, unlockLabel, lockedTitle, isWalletPlan,
   getPlanLimits, QUEUE_ONLY_ENGINES,
   type EngineId, type EngineState,
 } from '../lib/planConfig'
@@ -37,6 +38,8 @@ import LoadErrorCard from '../components/LoadErrorCard'
 import { useResults } from '../lib/resultsContext'
 import { shouldReportReloadFailure } from '../lib/resultsGuards'
 import type { EngineBand } from '../lib/metrics'
+import { PILLAR_ORDER, pillarMeasured } from '../lib/views/dashboardView'
+import { NOT_MEASURED_LABEL, PILLAR_LABELS, scoreBand } from '../lib/scoreLabels'
 import { buildAiVisibilityData, buildAiVisibilityCsvRows, aiVisibilityCsvHeader } from '../lib/views/aiVisibilityView'
 import { toCsv, csvFilename, downloadCsv } from '../lib/csv'
 import { promptCategoryLabel } from '../lib/promptCategories'
@@ -56,7 +59,7 @@ import {
 } from '../lib/promptPerformance'
 import {
   AIV_COPY, promptCount, headlineRecommended, headlineNotYet, headlineUncheckedReason,
-  joinEngineLabels, ratioNoneChip, enginesNamed, namedByEngines, lockedHeaderLabel,
+  joinEngineLabels, ratioNoneChip, enginesNamed, namedByEngines, lockedHeaderLabel, lockedAction,
   staleExplainer, staleNoResultExplainer, stalePartialExplainer, staleCellLabel, staleAdminCode,
   FIX_COPY, fixDoneWaiting, fixDoneWaitingData, fixVerifiedLine, fixReopenedLine, fixDismissedLine,
   fixCheckNowWaiting, fixMarkedOn, fixMovedAnnouncement, fixByAgent, fixByApp,
@@ -149,6 +152,8 @@ type BlockAction =
 // (see the default case below). block.message is only trusted for 'cooldown',
 // whose text is written for customers in _enqueue.js.
 function describeCollectionBlock(block: CollectionBlockReason): { title: string; body: string; action?: BlockAction } {
+  const wallet = describeWalletBlock(block.reason)
+  if (wallet) return wallet
   switch (block.reason) {
     case 'cooldown': {
       const hrs = block.retryAfterHours
@@ -169,6 +174,8 @@ function describeCollectionBlock(block: CollectionBlockReason): { title: string;
     // hides the euro meter from non-admins for the same reason). Admins can
     // still see the real number in that same allowance meter, so nothing is
     // lost, only kept off this notice.
+    case 'already_running':
+      return { title: 'Already starting', body: 'A check is already starting for this brand. Give it a moment, then reload the page.' }
     case 'hourly_ceiling':
       return { title: 'Rate limit reached', body: 'Too many checks ran in the last hour. Wait a bit, then try again.' }
     case 'monthly_budget':
@@ -231,7 +238,7 @@ function EngineToggleModal({
 
   // A retired engine is coming-soon on every plan since coming-soon is decided
   // before plan membership, so without this it would pass the filter and the
-  // admin modal would print "Coming Soon" for an engine that was withdrawn.
+  // admin modal would list an engine that was withdrawn.
   const planEngines = ALL_ENGINES.filter(e => engineStates[e] !== 'locked' && !RETIRED_ENGINES.has(e))
 
   const handleToggle = async (engine: EngineId, current: boolean) => {
@@ -279,10 +286,10 @@ function EngineToggleModal({
                     {meta.label}
                   </div>
                   {!isBuilt && (
-                    <div className="text-meta text-ink-3 mt-0.5">Coming Soon, not yet collecting data</div>
+                    <div className="text-meta text-ink-3 mt-0.5">Not collecting yet, hidden from the client</div>
                   )}
                   {isBuilt && !isEnabled && (
-                    <div className="text-meta text-warn mt-0.5">Disabled, shown as Coming Soon to client</div>
+                    <div className="text-meta text-warn mt-0.5">Disabled, hidden from the client</div>
                   )}
                 </div>
 
@@ -303,7 +310,7 @@ function EngineToggleModal({
                     }
                   </button>
                 ) : (
-                  <span className="text-meta text-ink-3 shrink-0 bg-surface-2 px-2 py-1 rounded">🔜 Soon</span>
+                  <span className="text-meta text-ink-3 shrink-0 bg-surface-2 px-2 py-1 rounded">Not built</span>
                 )}
               </div>
             )
@@ -311,7 +318,7 @@ function EngineToggleModal({
         </div>
 
         <div className="px-5 py-3 bg-surface-2 text-meta text-ink-3">
-          Disabled engines show as "Coming Soon" to clients. Locked engines require a plan upgrade.
+          Disabled engines are hidden from the client. Locked engines require a plan upgrade.
         </div>
       </div>
     </div>
@@ -817,10 +824,6 @@ export default function AIVisibility() {
     }
   })
 
-  // Coming-soon and locked engines for the status grid
-  // A retired engine reads as coming_soon from getEngineStates (so nothing
-  // treats it as active) but is not forthcoming, so it renders nowhere here.
-  const comingSoonEngines = ALL_ENGINES.filter(e => engineStates[e] === 'coming_soon' && !RETIRED_ENGINES.has(e))
 
   // ── Prompt performance (per-cell view model, sections, sort) ───────────────
   // All hooks here sit before the `if (loading)` early return (Rules of Hooks).
@@ -1264,20 +1267,10 @@ export default function AIVisibility() {
     </Page>
   )
 
-  // Zero mentions across everything that was answered. Three of the six
-  // dimensions (knowledge, sentiment, accuracy) are defined only when the brand
-  // was mentioned, so they read n/a here rather than a red 0%.
-  const zeroMention = totalChecked > 0 && llmStats.reduce((a, l) => a + l.mentioned, 0) === 0
-  const NEEDS_MENTION_DIMS = ['knowledge', 'sentiment', 'accuracy']
-
-  const dimConfig = [
-    { key: 'recognition', label: 'Recognition', value: dimensions.recognition, desc: 'Prompt coverage' },
-    { key: 'knowledge',   label: 'Knowledge',   value: dimensions.knowledge,   desc: 'Position quality' },
-    { key: 'sentiment',   label: 'Sentiment',   value: dimensions.sentiment,   desc: 'Tone when found' },
-    { key: 'accuracy',    label: 'Accuracy',    value: dimensions.accuracy,    desc: 'Top-3 placement' },
-    { key: 'reach',       label: 'Reach',       value: dimensions.reach,       desc: 'Engine coverage' },
-    { key: 'consistency', label: 'Consistency', value: dimensions.consistency, desc: 'Cross-prompt rate' },
-  ] as const
+  // Mentions across everything that was answered. A signal with nothing to
+  // measure yet (no mention, no ranked mention) reads n/a, never a failing 0%.
+  // pillarMeasured is the same rule the Overview tiles use.
+  const mentionedTotal = llmStats.reduce((a, l) => a + l.mentioned, 0)
 
   // The button's accessible name stays fixed, so the outcome is announced
   // through the hub's polite live region (fix-prompt review L4), and a
@@ -1750,12 +1743,7 @@ export default function AIVisibility() {
   })
 
   const firstRun = prompts.length > 0 && totalChecked === 0 && headline.variant === 'unchecked' && headline.errorEngines.length === 0
-  const heroBadge: { label: string; tone: 'neutral' | 'pos' | 'warn' | 'neg' } =
-    totalChecked === 0 ? { label: 'Not measured yet', tone: 'neutral' }
-    : zeroMention ? { label: AIV_COPY.bandNotRecommended, tone: 'neutral' }
-    : aiScore >= 60 ? { label: 'Strong', tone: 'pos' }
-    : aiScore >= 35 ? { label: 'Developing', tone: 'warn' }
-    : { label: 'Needs work', tone: 'neg' }
+  const heroBadge = scoreBand(aiScore, { checked: totalChecked, mentioned: mentionedTotal })
   const heroGlyph = heroBadge.tone === 'pos' || heroBadge.tone === 'warn' || heroBadge.tone === 'neg'
     ? <StatusGlyph kind={heroBadge.tone} size={12} />
     : undefined
@@ -2091,22 +2079,23 @@ export default function AIVisibility() {
             {/* Flat on the card surface: no tile, border or inset around a row
                 (clean-up pass 2026-11-17). */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-4">
-              {dimConfig.map(d => {
-                const notApplicable = zeroMention && NEEDS_MENTION_DIMS.includes(d.key)
+              {PILLAR_ORDER.map(key => {
+                const d = { key, value: dimensions[key], ...PILLAR_LABELS[key] }
+                const notApplicable = totalChecked > 0 && !pillarMeasured(key, data?.cells ?? [])
                 const barValue = totalChecked === 0 || notApplicable ? null : Math.max(0, Math.min(100, d.value))
                 return (
                   <div key={d.key}>
                     <div className="flex justify-between items-baseline gap-2 mb-1.5">
                       <div className="min-w-0">
-                        <span className="text-body font-medium text-ink">{d.label}</span>
+                        <span className="text-body font-medium text-ink">{d.title}</span>
                         {notApplicable
-                          ? <span className="ml-1.5 text-meta text-ink-2">{AIV_COPY.dimNeedsMention}</span>
-                          : <span className="ml-1.5 text-meta text-ink-3">{d.desc}</span>}
+                          ? <span className="ml-1.5 text-meta text-ink-2">{d.pending}</span>
+                          : <span className="ml-1.5 text-meta text-ink-3">{d.short}</span>}
                       </div>
                       {/* No 0% when nothing has been checked: a zero would read as a
                           measured failing grade, not "we have not looked" (§11 rule 1). */}
                       {totalChecked === 0 ? (
-                        <span className="shrink-0 text-meta text-ink-2">Not measured yet</span>
+                        <span className="shrink-0 text-meta text-ink-2">{NOT_MEASURED_LABEL}</span>
                       ) : notApplicable ? (
                         <span className="shrink-0 text-body text-ink-2">{AIV_COPY.dimNotApplicable}</span>
                       ) : (
@@ -2121,7 +2110,7 @@ export default function AIVisibility() {
                       aria-valuemin={barValue === null ? undefined : 0}
                       aria-valuemax={barValue === null ? undefined : 100}
                       aria-valuenow={barValue === null ? undefined : Math.round(barValue)}
-                      aria-label={d.label}
+                      aria-label={d.title}
                     >
                       {barValue !== null && <div className="h-full rounded-full bg-accent transition-[width] duration-[260ms] ease-out motion-reduce:transition-none" style={{ width: `${barValue}%` }} />}
                     </div>
@@ -2133,17 +2122,11 @@ export default function AIVisibility() {
         )}
       </motion.div>
 
-      {/* ── Block 3: engines (status cards, coming soon and locked in one card) ── */}
-      {(engineStatusCards.length > 0 || comingSoonEngines.length > 0 || lockedStripEngines.length > 0) && (
+      {/* ── Block 3: engines (status cards and locked engines) ── */}
+      {(engineStatusCards.length > 0 || lockedStripEngines.length > 0) && (
         <motion.div className="mb-4" data-aiv-engines {...reveal(1)}>
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 mb-2">
             <h2 className="label-caps">AI engines</h2>
-            {comingSoonEngines.length > 0 && (
-              <span className="inline-flex items-center gap-1 text-meta text-ink-3">
-                <Clock size={11} aria-hidden="true" />
-                {`Coming soon: ${joinEngineLabels(comingSoonEngines.map(id => ENGINE_META[id].label))}`}
-              </span>
-            )}
           </div>
           {(engineStatusCards.length > 0 || lockedStripEngines.length > 0) && (
             // A grid, never a sideways scroller (clean-up pass 2026-11-17, the
@@ -2187,7 +2170,7 @@ export default function AIVisibility() {
                   const metaText = e.isUnavailable
                     ? 'No result to show yet'
                     : e.status === 'NOT_MEASURED'
-                      ? 'Not measured yet · run a collection to check this engine'
+                      ? 'Shows after the next check'
                       : `${e.mentioned} of ${e.checked} prompts${e.bestPos !== null ? `, best #${e.bestPos}` : ''}`
                   const ratePct = isMeasured ? Math.max(0, Math.min(100, e.pct)) : null
                   const shortLabel = ENGINE_SHORT_LABEL[e.id as EngineId] ?? e.label
@@ -2244,7 +2227,7 @@ export default function AIVisibility() {
                         {ratePct !== null && ratePct > 0 && <div className="h-full rounded-full bg-accent" style={{ width: `${ratePct}%` }} />}
                       </div>
 
-                      <div className={`mt-2 text-meta text-ink-3 truncate${dim}`} title={`${metaText}${lastOkTitle}`}>{metaText}</div>
+                      <div className={`mt-2 text-meta text-ink-3${dim}`} title={`${metaText}${lastOkTitle}`}>{metaText}</div>
 
                       {staleText !== null && (
                         <div className="relative mt-1 min-w-0" data-stale-pop={e.id}>
@@ -2264,7 +2247,7 @@ export default function AIVisibility() {
                             className="inline-flex items-center gap-1.5 max-w-full min-h-[24px] -ml-1 px-1 rounded-md text-meta text-ink-2 hover:text-ink hover:bg-surface-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent transition-colors"
                           >
                             <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${e.isPaused ? 'bg-ink-3' : 'bg-warn'}`} aria-hidden="true" />
-                            <span className="truncate">{e.isPaused ? AIV_COPY.pausedLabel : AIV_COPY.stalePill}</span>
+                            <span className="text-left leading-tight">{e.isPaused ? AIV_COPY.pausedLabel : AIV_COPY.stalePill}</span>
                           </button>
                           <div
                             id={stalePopId}
@@ -2302,7 +2285,7 @@ export default function AIVisibility() {
                     the plan page. */}
                 {lockedStripEngines.map((id, lockedIndex) => {
                   const meta      = ENGINE_META[id]
-                  const planLabel = PLAN_LABELS[ENGINE_UNLOCK_PLAN[id]]
+                  const planLabel = unlockLabel(activeClient?.plan, id)
                   return (
                     <motion.div
                       key={id}
@@ -2314,7 +2297,7 @@ export default function AIVisibility() {
                       <Link
                         to="/account"
                         aria-label={lockedHeaderLabel(meta.label, planLabel)}
-                        title={`${meta.label} is available on the ${planLabel} plan and above`}
+                        title={lockedTitle(activeClient?.plan, id)}
                         className="group w-full min-w-0 min-h-[148px] p-3.5 xl:px-3 rounded-xl bg-surface-2 border border-line hover:border-edge transition-colors flex flex-col justify-between gap-2"
                       >
                         <span className="flex items-center gap-1.5 min-w-0">
@@ -2325,7 +2308,7 @@ export default function AIVisibility() {
                             the row of cards is as tall as the status cards anyway. */}
                         <span className="flex items-start gap-1 min-w-0 text-meta text-ink-3">
                           <Lock size={11} aria-hidden="true" className="shrink-0 mt-[3px]" />
-                          <span className="min-w-0 leading-tight break-words">{`Upgrade to ${planLabel}`}</span>
+                          <span className="min-w-0 leading-tight break-words">{lockedAction(planLabel)}</span>
                         </span>
                       </Link>
                     </motion.div>
@@ -2877,8 +2860,8 @@ export default function AIVisibility() {
                               <Link
                                 key={id}
                                 to="/account"
-                                aria-label={lockedHeaderLabel(ENGINE_META[id].label, PLAN_LABELS[ENGINE_UNLOCK_PLAN[id]])}
-                                title={`${ENGINE_META[id].label}: available on ${PLAN_LABELS[ENGINE_UNLOCK_PLAN[id]]}`}
+                                aria-label={lockedHeaderLabel(ENGINE_META[id].label, unlockLabel(activeClient?.plan, id))}
+                                title={lockedTitle(activeClient?.plan, id)}
                                 className="flex flex-col items-center justify-center gap-1 min-h-[44px] px-1 py-1.5 rounded-md hover:bg-surface-3 min-w-0"
                               >
                                 <span className="w-6 h-6 rounded-badge bg-surface ring-1 ring-inset ring-line flex items-center justify-center">
@@ -2888,7 +2871,7 @@ export default function AIVisibility() {
                                 <span className="inline-flex max-w-full items-center justify-center gap-1 text-meta leading-tight text-ink-3">
                                   <Lock size={10} aria-hidden="true" className="shrink-0" />
                                   {/* Column is 5.5rem at most, so only the verb is shown; the plan sits in the title (ruling F2). */}
-                                  <span className="min-w-0 text-center">Upgrade</span>
+                                  <span className="min-w-0 text-center">{isWalletPlan(activeClient?.plan) ? 'Top up' : 'Upgrade'}</span>
                                 </span>
                               </Link>
                             ))}

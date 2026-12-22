@@ -22,7 +22,7 @@
 import { useEffect, useState } from 'react'
 import { Percent, Loader2, Check, Ban, Gift } from 'lucide-react'
 import { supabase } from '../lib/supabase'
-import { PLAN_LABELS, PLAN_ORDER, type Plan } from '../lib/planConfig'
+import { PLAN_LABELS, ASSIGNABLE_PLANS, type Plan } from '../lib/planConfig'
 
 interface Promotion {
   id: number
@@ -216,7 +216,7 @@ export default function PromotionsPanel() {
               <div>
                 <label className="text-meta uppercase tracking-wide text-ink-3 mb-1.5 block">Applies to</label>
                 <div className="flex flex-wrap gap-1.5">
-                  {PLAN_ORDER.filter(p => p !== 'pro').map(p => (
+                  {ASSIGNABLE_PLANS.filter(p => p !== 'pro').map(p => (
                     <button
                       key={p}
                       onClick={() => togglePlan(p)}

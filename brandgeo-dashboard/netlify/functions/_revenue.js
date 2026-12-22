@@ -102,10 +102,13 @@ const COMMISSION_WINDOW_MONTHS = 12
  */
 const PLAN_LADDER = [
   { plan: 'free',       listPriceEur: 0,    offered: true },
+  // The wallet is paid per check: no monthly price, never the next step of a plan.
+  { plan: 'wallet_trial', listPriceEur: null, offered: false },
   { plan: 'radar',      listPriceEur: 39,   offered: true },
   { plan: 'essentials', listPriceEur: 99,   offered: true },
   { plan: 'growth',     listPriceEur: 299,  offered: true },
   { plan: 'growth_pro', listPriceEur: 449,  offered: true },
+  { plan: 'wallet',     listPriceEur: null, offered: false },
   { plan: 'managed',    listPriceEur: 1500, offered: true },
   { plan: 'pro',        listPriceEur: 1500, offered: false },
   { plan: 'enterprise', listPriceEur: null, offered: true },

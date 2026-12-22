@@ -13,7 +13,8 @@ import {
 } from 'lucide-react'
 import { supabase, isDemoMode } from '../lib/supabase'
 import { useClient, type Client } from '../lib/clientContext'
-import { PLAN_LABELS, PLAN_ORDER, featureUnlockPlan, type Plan, isInternalResearch, INTERNAL_RESEARCH_LABEL, INTERNAL_RESEARCH_PLAN_SOURCE, RESEARCH_CATEGORY } from '../lib/planConfig'
+import WalletPanel from '../components/WalletPanel'
+import { PLAN_LABELS, ASSIGNABLE_PLANS, isWalletPlan, featureUnlockPlan, type Plan, isInternalResearch, INTERNAL_RESEARCH_LABEL, INTERNAL_RESEARCH_PLAN_SOURCE, RESEARCH_CATEGORY } from '../lib/planConfig'
 import { PageTitle } from '../components/Typography'
 import {
   buttonClasses, Card, SectionHeader, Badge, Button, IconButton, Combobox, MultiCombobox, SkeletonBlock,
@@ -642,6 +643,7 @@ export default function Account() {
   const displayedTiers = activeClient?.plan === 'pro'
     ? PLAN_TIERS.flatMap(t => t.id === 'enterprise' ? [PRO_TIER_LEGACY, t] : [t])
     : PLAN_TIERS
+  const onWallet = isWalletPlan(activeClient?.plan)
   const currentIdx = displayedTiers.findIndex(p => p.id === activeClient?.plan)
 
   // Self-serve tiers have a real checkout: getbrandgeo.com/#pricing, gated behind
@@ -725,7 +727,7 @@ export default function Account() {
               </a>
             )}
             {domain && <span className="text-slate-600">·</span>}
-            <span>{planLabel ? `${planLabel} plan` : 'No plan set'}</span>
+            <span>{!planLabel ? 'No plan set' : onWallet ? planLabel : `${planLabel} plan`}</span>
           </p>
         </div>
       </div>
@@ -756,8 +758,16 @@ export default function Account() {
         />
       )}
 
+      {/* Pay per check: a balance instead of a plan. Admins see both. */}
+      {onWallet && (
+        <div className="bg-dark-800 rounded-xl p-6 mb-6">
+          <h2 className="text-sm font-semibold text-slate-300 mb-4">Balance</h2>
+          <WalletPanel clientId={activeClientId} />
+        </div>
+      )}
+
       {/* Plan & billing */}
-      <div className="bg-dark-800 rounded-xl p-6 mb-6">
+      {(!onWallet || isAdmin) && <div className="bg-dark-800 rounded-xl p-6 mb-6">
         <h2 className="text-sm font-semibold text-slate-300 mb-1">Plan &amp; billing</h2>
 
         {/* Subscription status line */}
@@ -880,7 +890,7 @@ export default function Account() {
             <a href="mailto:support@getbrandgeo.com" className="text-accent-ink hover:underline underline-offset-2">support@getbrandgeo.com</a>.
           </p>
         )}
-      </div>
+      </div>}
 
       {/* Locations (docs/design/multi-location-ui-2026-11-13.md section 8). */}
       <LocationsSection
@@ -958,7 +968,7 @@ export default function Account() {
             <label className="block">
               <span className="block text-[10px] uppercase tracking-wide text-slate-500 mb-1">Plan</span>
               <select value={planInput} onChange={e => setPlanInput(e.target.value as Plan)} className={inputCls}>
-                {PLAN_ORDER.map(p => <option key={p} value={p}>{PLAN_LABELS[p]}</option>)}
+                {(isWalletPlan(planInput) ? [planInput, ...ASSIGNABLE_PLANS] : ASSIGNABLE_PLANS).map(p => <option key={p} value={p}>{PLAN_LABELS[p]}</option>)}
               </select>
             </label>
             <label className="block">

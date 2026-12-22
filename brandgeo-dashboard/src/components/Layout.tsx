@@ -11,7 +11,7 @@ import { MARKETS, type Market } from '../lib/marketContext'
 import { useLocations, LocationFlag, SIDEBAR_VISIBLE_LOCATIONS, LOCATION_CHIP_MAX } from '../lib/locationsContext'
 import { locationLabel, promptCountLabel } from '../lib/locations'
 import { useClient } from '../lib/clientContext'
-import { hasFeature, PLAN_LABELS, type Plan, isInternalResearch, INTERNAL_RESEARCH_LABEL } from '../lib/planConfig'
+import { hasFeature, PLAN_LABELS, PLAN_LOCATION_LIMIT, isWalletPlan, type Plan, isInternalResearch, INTERNAL_RESEARCH_LABEL } from '../lib/planConfig'
 import SupportWidget from './SupportWidget'
 import WorkspacePill from './WorkspacePill'
 import { isTypingTarget, type PaletteWorkspace, type PaletteRoute, type PaletteAction } from '../lib/commandPalette'
@@ -412,14 +412,16 @@ function LocationsBlock({ onNavigate }: { onNavigate: () => void }) {
               )}
               {viewerAtLimit ? (
                 <p className="px-1 text-meta text-ink-3">
-                  Location limit reached{' '}
+                  {activeClient?.plan === 'wallet_trial'
+                    ? `${PLAN_LOCATION_LIMIT.wallet} locations open with your first top-up.`
+                    : 'Location limit reached'}{' '}
                   {/* Plans live on the Account page, which only a direct brand may use for billing. */}
-                  {activeBrandAccountKind === 'direct' && (
+                  {activeBrandAccountKind === 'direct' && activeClient?.plan !== 'wallet' && (
                     <NavLink
                       to="/account"
                       onClick={onNavigate}
                       className="relative text-accent-ink hover:underline underline-offset-2 max-md:after:absolute max-md:after:content-[''] max-md:after:[inset:-14px_-6px]"
-                    >See plans</NavLink>
+                    >{isWalletPlan(activeClient?.plan) ? 'See your balance' : 'See plans'}</NavLink>
                   )}
                 </p>
               ) : pickMarket ? (
@@ -675,10 +677,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const MORE_PATHS = ['/competitors', '/recommendations', '/prompts']
 
   // Primary sidebar (calm shell): at most eight rows, two groups. Overview leads
-  // Insights. AI Social and AI SEO sit under one expandable parent so the list
-  // stays short; they keep their lock icons below Growth. Admins always have
-  // access. Support and My Profile live in the sidebar footer, not here.
-  const socialLocked = !isAdmin && !hasFeature(activeClient?.plan ?? 'free', 'ai_social')
+  // Insights. A customer sees AI SEO as a plain row, with its lock icon below
+  // Growth. AI Social is admin-only until it opens, so only an admin gets the
+  // expandable parent that holds both. Support and My Profile live in the
+  // sidebar footer, not here.
   const seoLocked    = !isAdmin && !hasFeature(activeClient?.plan ?? 'free', 'ai_seo')
 
   const insightItems: typeof nav = [
@@ -693,11 +695,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     { to: '/recommendations', icon: Lightbulb, label: t.nav_recommendations },
     { to: '/prompts',         icon: BookText,  label: t.nav_prompts         },
   ]
-  // Children of the expandable parent. copy: pending bg-copy for the parent label.
+  // An admin gets both under one expandable parent, a customer gets AI SEO alone
+  // in "Action and growth": an unfinished feature is never listed to a customer.
+  // The /social route itself still answers with its own explanation.
   const CONTENT_PARENT_LABEL = 'AI content and SEO'
   const contentChildren: (typeof nav[number] & { locked: boolean })[] = [
-    { to: '/seo',    icon: FileSearch, label: 'AI SEO',    locked: seoLocked    },
-    { to: '/social', icon: Share2,     label: 'AI Social', locked: socialLocked },
+    { to: '/seo', icon: FileSearch, label: 'AI SEO', locked: seoLocked },
+    ...(isAdmin ? [{ to: '/social', icon: Share2, label: 'AI Social', locked: false }] : []),
   ]
   // Footer rows (not primary groups). One route for everyone, two views
   // (Tickets.tsx): an admin sees the triage queue, a customer its own requests.
@@ -746,7 +750,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const paletteRoutes: PaletteRoute[] = [
     ...insightItems.map(i => ({ to: i.to, label: i.label, section: 'Insights' })),
     ...actionItems.map(i => ({ to: i.to, label: i.label, section: 'Action and growth' })),
-    ...contentChildren.map(i => ({ to: i.to, label: i.label, section: CONTENT_PARENT_LABEL, locked: i.locked })),
+    ...contentChildren.map(i => ({ to: i.to, label: i.label, section: isAdmin ? CONTENT_PARENT_LABEL : 'Action and growth', locked: i.locked })),
     { to: supportItem.to, label: supportItem.label, section: 'Account' },
     { to: profileItem.to, label: profileItem.label, section: 'Account' },
     ...(isAdmin ? adminItems.map(i => ({ to: i.to, label: i.label, section: 'Admin console' })) : []),
@@ -823,13 +827,18 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // about the client context changes; this is presentation only.
   const affiliateMode = pathname === '/affiliates' || pathname.startsWith('/affiliates/')
   const affiliateTab = affiliateTabOf(hash)
-  // Admin sidebar view. An admin route always selects Admin; otherwise the
-  // stored choice applies. Only a real admin who is not viewing as a user can
-  // see it, so `isAdmin` alone gates it (it is already false while viewing as).
+  // Admin sidebar view. Landing on an admin route selects Admin, and picking
+  // Brand view there shows the brand menu until the page changes. The page itself
+  // stays open, so nothing typed on it is lost. Elsewhere the stored choice
+  // applies. Only a real admin who is not viewing as a user can see it, so
+  // `isAdmin` alone gates it (it is already false while viewing as).
   const onAdminRoute = ADMIN_ROUTE_PREFIXES.some(pre => pathname === pre || pathname.startsWith(pre + '/'))
-  const sidebarView: 'brand' | 'admin' = !isAdmin ? 'brand' : onAdminRoute ? 'admin' : storedView
+  const [brandViewOn, setBrandViewOn] = useState<string | null>(null)
+  useEffect(() => { setBrandViewOn(null) }, [pathname])
+  const sidebarView: 'brand' | 'admin' = !isAdmin ? 'brand' : onAdminRoute && brandViewOn !== pathname ? 'admin' : storedView
   const chooseSidebarView = (v: 'brand' | 'admin') => {
     setStoredView(v)
+    setBrandViewOn(v === 'brand' ? pathname : null)
     try { window.localStorage.setItem(SIDEBAR_VIEW_KEY, v) } catch { /* storage blocked: the choice just is not remembered */ }
   }
   // The content parent opens by itself while one of its children is the page.
@@ -893,7 +902,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // the app, not a second list that can drift. /account is the one Layout route
   // with no nav-group entry; its label is the one the sidebar's bottom actions
   // already use. The separator is a middle dot, never a dash.
-  const navLabelByPath: Record<string, string> = { '/account': 'My Profile' }
+  const navLabelByPath: Record<string, string> = { '/account': 'My Profile', '/social': 'AI Social' }
   ;[...nav, ...insightItems, ...actionItems, ...contentChildren, ...adminItems, supportItem, profileItem]
     .forEach(i => { navLabelByPath[i.to] = i.label })
   const pageLabel = navLabelByPath[pathname]
@@ -1162,7 +1171,14 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                       {label}
                     </NavLink>
                   ))}
-                  <button
+                  {!isAdmin && contentChildren.map(({ to, icon: Icon, label, locked }) => (
+                    <NavLink key={to} to={to} onClick={closeSidebar} className={navItemClass}>
+                      <Icon size={16} />
+                      {label}
+                      {locked && <Lock size={12} className="ml-auto !text-ink-3" aria-label="Locked on your plan" />}
+                    </NavLink>
+                  ))}
+                  {isAdmin && <button
                     type="button"
                     onClick={() => setContentOpen(v => !v)}
                     aria-expanded={contentExpanded}
@@ -1172,8 +1188,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                     <Layers size={16} />
                     <span className="flex-1 text-left truncate">{CONTENT_PARENT_LABEL}</span>
                     <ChevronDown size={13} className={`flex-shrink-0 transition-transform motion-reduce:transition-none ${contentExpanded ? 'rotate-180' : ''}`} aria-hidden="true" />
-                  </button>
-                  {contentExpanded && (
+                  </button>}
+                  {isAdmin && contentExpanded && (
                     <div id="sidebar-content-children" className="space-y-0.5 pl-4">
                       {contentChildren.map(({ to, icon: Icon, label, locked }) => (
                         <NavLink key={to} to={to} onClick={closeSidebar} className={navItemClass}>

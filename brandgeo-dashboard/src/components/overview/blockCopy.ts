@@ -9,12 +9,15 @@
  * copy: pending bg-copy (every string below)
  */
 import type { CollectionBlockReason } from '../../lib/collectionContext'
+import { describeWalletBlock } from '../../lib/wallet'
 
 export type BlockAction =
   | { kind: 'link'; to: string; label: string }
   | { kind: 'mailto'; href: string; label: string }
 
 export function describeBlock(block: CollectionBlockReason): { title: string; body: string; action?: BlockAction } {
+  const wallet = describeWalletBlock(block.reason)
+  if (wallet) return wallet
   switch (block.reason) {
     case 'cooldown': {
       const hrs = block.retryAfterHours
@@ -26,6 +29,8 @@ export function describeBlock(block: CollectionBlockReason): { title: string; bo
             : 'Your plan sets how often a check can run. Try again shortly.'),
       }
     }
+    case 'already_running':
+      return { title: 'Already starting', body: 'A check is already starting for this brand. Give it a moment, then reload the page.' }
     case 'hourly_ceiling':
       return { title: 'Rate limit reached', body: 'Too many checks ran in the last hour. Wait a bit, then try again.' }
     case 'monthly_budget':

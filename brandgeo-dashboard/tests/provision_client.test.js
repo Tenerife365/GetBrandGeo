@@ -224,7 +224,7 @@ async function suite() {
         // locations_created (2026-11-13, multi-location 5.4) is the one key the
         // new wizard adds to its response; it is pinned at 0 for these
         // string-only scenarios in section 2 and compared without it here.
-        const norm = (x) => { const o = Object.assign({}, x); if (o.client_id !== undefined) o.client_id = 'ID'; if (o.user_id !== undefined) o.user_id = 'UID'; delete o.locations_created; return o }
+        const norm = (x) => { const o = Object.assign({}, x); if (o.client_id !== undefined) o.client_id = 'ID'; if (o.user_id !== undefined) o.user_id = 'UID'; delete o.locations_created; if (typeof o.error === 'string') o.error = o.error.replace(/, wallet(_trial)?\b/g, ''); return o }
         assert.deepStrictEqual(typeof b.r.body === 'object' ? norm(b.r.body) : b.r.body, typeof a.r.body === 'object' ? norm(a.r.body) : a.r.body, 'response body')
         // Link run: the new wizard also writes its own client_invite_links
         // rows (supersede, insert), which feed1d5 never had; every other side

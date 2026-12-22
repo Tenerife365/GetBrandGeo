@@ -114,6 +114,29 @@ async function agencyRefusal(supabase, client, profs) {
   return {};
 }
 
+// A balance the customer paid for must be refunded or moved first. An account
+// with another brand keeps its wallet, so only the last brand is refused.
+// A missing table means the wallet is not installed: nobody has a balance.
+async function walletRefusal(supabase, client) {
+  if (client.account_id === null || client.account_id === undefined) return {};
+  const { data: w, error } = await supabase
+    .from('wallets').select('balance_cents, paid_cents').eq('account_id', client.account_id).maybeSingle();
+  if (error) return /does not exist|could not find the table/i.test(error.message || '') ? {} : { error: `wallets read: ${errTag(error)}` };
+  if (!w || !(w.paid_cents > 0)) return {};
+  // Money inside a run that is still going comes back when its jobs go.
+  const { data: open, error: je } = await supabase
+    .from('collection_jobs').select('id').eq('client_id', client.id).gt('charged_cents', 0).is('settled_at', null).limit(1);
+  if (je) return { error: `collection_jobs read: ${errTag(je)}` };
+  const running = !!(open && open.length);
+  if (!(w.balance_cents > 0) && !running) return {};
+  const { data: others, error: oe } = await supabase
+    .from('clients').select('id').eq('account_id', client.account_id).neq('id', client.id).limit(1);
+  if (oe) return { error: `clients read: ${errTag(oe)}` };
+  if (others && others.length) return {};
+  if (running) return { message: 'A paid run is still going on this account. Wait for it to finish, then try again.' };
+  return { message: `This account still has EUR ${(w.balance_cents / 100).toFixed(2)} that the customer topped up. Refund it before deleting.` };
+}
+
 exports.handler = async (event) => {
   const auth = await requireAuth(event, { adminOnly: true });
   if (auth.response) return auth.response;
@@ -152,7 +175,8 @@ exports.handler = async (event) => {
   // three run here, BEFORE the first destructive step below, because a late
   // refusal would leave a half-deleted brand. A read error refuses too (500):
   // this function must never delete what it could not check.
-  const refusal = await agencyRefusal(supabase, client, profs || []);
+  let refusal = await agencyRefusal(supabase, client, profs || []);
+  if (!refusal.error && !refusal.message) refusal = await walletRefusal(supabase, client);
   if (refusal.error) {
     console.error(`[delete-client] agency checks for client ${client_id} failed: ${refusal.error}`);
     return { statusCode: 500, headers, body: JSON.stringify({ error: 'Could not check the account links of this brand. Nothing was deleted.' }) };

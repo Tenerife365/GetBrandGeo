@@ -76,7 +76,7 @@ const row = (id, market_id, region_id, extra = {}) => Object.assign({ id, client
 
   console.log('locationLimitFor and PLAN_LOCATION_LIMIT')
   await check('the section 10 defaults', () => {
-    assert.deepStrictEqual({ ...L.PLAN_LOCATION_LIMIT }, { free: 1, radar: 3, essentials: 5, growth: 5, growth_pro: 8, managed: 25, pro: 25, enterprise: 100 })
+    assert.deepStrictEqual({ ...L.PLAN_LOCATION_LIMIT }, { free: 1, radar: 3, essentials: 5, growth: 5, growth_pro: 8, wallet_trial: 1, wallet: 8, managed: 25, pro: 25, enterprise: 100 })
     assert.strictEqual(L.locationLimitFor('growth_pro'), 8)
   })
   await check('an unknown, null or prototype plan is 1, never unlimited', () => {

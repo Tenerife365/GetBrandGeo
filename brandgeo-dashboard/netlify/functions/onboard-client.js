@@ -64,6 +64,7 @@
 const { createClient } = require('@supabase/supabase-js')
 const { requireAuth } = require('./_auth')
 const { PLAN_LIVE_ENGINES, refreshCadenceFor, DEFAULT_CLIENT_CATEGORY } = require('./_cost')
+const { isWalletPlan } = require('./_plans')
 const { provisionAdminWizardClient } = require('./_provision_client')
 
 // Derive the accepted ladder from _cost.js, never by hand. _cost.js is the
@@ -71,7 +72,8 @@ const { provisionAdminWizardClient } = require('./_provision_client')
 // entitlement and spend, so a plan this file accepts is exactly a plan the
 // product can actually serve. promotions-admin.js and _auth.js:28 derive their
 // plan lists the same way, and for the same reason.
-const VALID_PLANS = new Set(Object.keys(PLAN_LIVE_ENGINES))
+// Not the wallet plans: they need a wallet, so only the database sets them.
+const VALID_PLANS = new Set(Object.keys(PLAN_LIVE_ENGINES).filter((p) => !isWalletPlan(p)))
 const DEFAULT_PLAN = 'essentials'
 const VALID_ROLES = ['admin', 'viewer']
 

@@ -6,6 +6,7 @@
  * placeholder strings verbatim (without the "[copy: ]" wrapper). No i18n keys
  * are added: the wider page is still English-first.
  */
+import { FIRST_TOP_UP } from './planConfig'
 
 export const AIV_COPY = {
   // Headline
@@ -80,9 +81,7 @@ export const AIV_COPY = {
   actionForceRefreshAria: 'Force refresh: wipes existing results and re-runs all engines',
 
   // Score card
-  bandNotRecommended: 'Not recommended yet',
   dimNotApplicable: 'n/a',
-  dimNeedsMention: 'measured once you are mentioned',
 
   // Errors
   promptsLoadError: 'Your results did not load. Your data is not affected.',
@@ -151,7 +150,11 @@ export function cellSinceLine(since: string): string { return `since ${since}` }
 // with the visible "Upgrade" so speech input reaches it (WCAG 2.5.3); ruled by
 // Constantin 2026-11-16, copy deck pending-strings-2026-11-16.md section 13.
 export function lockedHeaderLabel(engine: string, plan: string): string {
-  return `Upgrade to ${plan} for ${engine}`
+  return `${lockedAction(plan)} for ${engine}`
+}
+/** What opens a locked engine: a higher plan, or the first top-up of a pay-per-check account. */
+export function lockedAction(plan: string): string {
+  return plan === FIRST_TOP_UP ? 'Top up' : `Upgrade to ${plan}`
 }
 
 // Pending update explainers (engine card popover, matrix cell, expanded panel).

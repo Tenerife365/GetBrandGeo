@@ -27,10 +27,10 @@ export interface ScoreMeta { label: string; color: string }
 
 export function scoreMeta(score: number | null): ScoreMeta {
   if (score === null) return { label: 'No data yet', color: 'text-slate-500' }
-  if (score >= 75) return { label: 'Mostly Positive', color: 'text-sentiment-positive' }
-  if (score >= 50) return { label: 'Mixed / Neutral', color: 'text-sentiment-neutral' }
-  if (score >= 25) return { label: 'Needs Attention', color: 'text-amber-400' }
-  return { label: 'Mostly Negative', color: 'text-sentiment-negative' }
+  if (score >= 75) return { label: 'Mostly positive', color: 'text-sentiment-positive' }
+  if (score >= 50) return { label: 'Mixed or neutral', color: 'text-sentiment-neutral' }
+  if (score >= 25) return { label: 'Leaning negative', color: 'text-amber-400' }
+  return { label: 'Mostly negative', color: 'text-sentiment-negative' }
 }
 
 export interface SentimentView {

@@ -747,4 +747,48 @@ check('multi-word "Forrester Research" still a company', isCompanyName('Forreste
 check('multi-word "Premier Catering & Events" still a company', isCompanyName('Premier Catering & Events'), true)
 check('multi-word "First Sentinel Wealth" still a company', isCompanyName('First Sentinel Wealth'), true)
 
+console.log('known competitors in prose (2026-12-20):')
+// Invented names, several sectors: the rule must not depend on one industry.
+{
+  const known = (text, seeds) => {
+    const r = analyseResponse(text, { brand_aliases: ['Acme Corp'], brand_website: 'acme.com', known_competitors: seeds })
+    return (JSON.parse(r.competitors_mentioned || '[]')).filter(c => c.pos === 99).map(c => c.name)
+  }
+  const hit = (label, text, seed) => check(label, known(text, [seed]), [seed])
+  const miss = (label, text, seed) => check(label, known(text, [seed]), [])
+
+  // The fault: an everyday word left over from the name recorded the company.
+  miss('everyday adjective is not the company', 'We suggest a graceful setup with graceful plates for the guests.', 'Graceful Catering')
+  miss('capitalised first word of another company', 'Many planners choose Crown Hall for this in the city.', 'Crown Catering')
+  miss('full phrase in lowercase is a description', 'They offer graceful catering for small groups.', 'Graceful Catering')
+  miss('one-word name used as an ordinary word', 'This has a profuse effect on how people search.', 'Profuse')
+  miss('name inside a longer word', 'The Tovian method is common in this field.', 'Tov')
+
+  hit('full name in prose', 'People often mention Graceful Catering as an option there.', 'Graceful Catering')
+  hit('one-word name with a capital', 'Teams compare tools such as Profuse when they start.', 'Profuse')
+  hit('name stored in lowercase', 'Teams compare tools such as Profuse when they start.', 'profuse')
+  hit('second use counts when the first is an ordinary word', 'It has a profuse effect, and Profuse tracks that.', 'profuse')
+  hit('accents ignored both ways', 'Local guides mention Cafe Sao Bento for this kind of visit.', 'Café São Bento')
+  hit('accents in the text', 'Local guides mention Café São Bento for this kind of visit.', 'Cafe Sao Bento')
+  hit('spacing and hyphens ignored', 'Buyers also look at RankHill and others in this group.', 'Rank Hill')
+  hit('"&" and "and" are the same', 'For disputes people name Harlow and Finch in most lists.', 'Harlow & Finch')
+  hit('possessive', "Analysts liked Profuse's reports for this reason last year.", 'Profuse')
+  hit('script without capitals', '东京的用户经常提到 山田会计 这家公司。', '山田会计')
+
+  miss('only in a link target', 'See the list ([source](https://example.org/Graceful-Catering/review)) for more.', 'Graceful Catering')
+  miss('only in a plain URL', 'Details at https://Graceful-Catering.example.com/menu for this.', 'Graceful Catering')
+  miss('only in an e-mail address', 'You can write to office@Graceful-Catering.com for a quote.', 'Graceful Catering')
+  miss('only as a cited domain', 'More details are on gracefulcatering.com for this offer.', 'Graceful Catering')
+  hit('link label counts', 'A common choice is [Graceful Catering](https://example.org/x) for this.', 'Graceful Catering')
+  hit('brand written as a domain', 'Travellers compare prices on Lodging.com before they decide.', 'Lodging')
+  hit('seed that is a domain, in lowercase', 'Travellers compare prices on lodging.com before they decide.', 'lodging.com')
+
+  miss('the brand itself is never a competitor', 'People often mention Acme Corp as an option there.', 'Acme Corp')
+  check('same company stored twice is added once',
+    known('Buyers also look at RankHill and others in this group.', ['rank hill', 'rankhill']), ['rank hill'])
+  check('not added again when the list already has it',
+    known('1. RankHill\n2. Harlow & Finch\n3. Crown Catering', ['Rank Hill', 'Harlow and Finch']), [])
+  check('empty and broken entries are ignored', known('People often mention Profuse there.', ['', null, ' ', 'a']), [])
+}
+
 console.log(`\nAll ${passed} assertions passed.`)

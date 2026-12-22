@@ -99,7 +99,7 @@ const DEMO_ME: PortalMe = {
 
 const PLAN_LABELS: Record<string, string> = {
   free: 'Free', radar: 'Radar', essentials: 'Essentials', growth: 'Growth', growth_pro: 'Growth PRO',
-  managed: 'Managed', pro: 'Pro', enterprise: 'Enterprise',
+  managed: 'Managed', pro: 'Pro', enterprise: 'Enterprise', wallet_trial: 'Pay as you go', wallet: 'Pay as you go',
 }
 
 const REFERRED_STATUS: Record<ReferredAccountStatus, { label: string; tone: string; note: string }> = {

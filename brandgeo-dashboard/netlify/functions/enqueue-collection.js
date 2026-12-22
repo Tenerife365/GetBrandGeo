@@ -21,7 +21,9 @@
 
 const { createClient } = require('@supabase/supabase-js')
 const { requireAuth, checkCollectionLimits, assertClientAccess } = require('./_auth')
-const { enqueueClientCollection, triggerWorker, checkCollectionCooldown } = require('./_enqueue')
+const { enqueueClientCollection, triggerWorker, claimManualRun, checkCollectionCooldown } = require('./_enqueue')
+const { isWalletPlan } = require('./_plans')
+const { walletAccess, findPaidRun, UUID_RE, REFUSAL_STATUS } = require('./_wallet')
 
 // Only an admin may run the destructive force path (delete, then recollect).
 // A non-admin's force flag is ignored, never honoured, and the response says so
@@ -73,53 +75,97 @@ exports.handler = async (event) => {
   const effectiveForce = effectiveForceFor(auth.profile.role, force)
   const forceIgnored = !!force && !effectiveForce
 
-  // PRICING-STRATEGY-2026-07 §6 — Run-Collection cooldown (per-plan frequency
-  // limit). Admins bypass (support / testing / managed done-for-you). Applies to
-  // manual runs incl. Force Refresh, so the countdown can't be bypassed.
-  if (auth.profile.role !== 'admin') {
-    const cd = await checkCollectionCooldown(auth.supabase, client_id)
-    if (cd.blocked) {
-      return { statusCode: 429, headers: auth.headers, body: JSON.stringify({
-        error: cd.message, reason: 'cooldown',
-        retry_after_hours: cd.hoursRemaining, next_available_at: cd.nextAvailableAt,
-      }) }
+  const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY)
+
+  // A wallet brand pays per check (docs/arch/wallet.md). An admin's run is on us
+  // and takes the ordinary path below.
+  let wallet = null
+  const { data: clientRow, error: planErr } = await supabase.from('clients').select('plan').eq('id', client_id).maybeSingle()
+  if (planErr) return { statusCode: 503, headers: auth.headers, body: JSON.stringify({ error: 'Could not read the account. Try again.' }) }
+  const onWallet = !!clientRow && isWalletPlan(clientRow.plan)
+  if (onWallet && auth.profile.role === 'admin') wallet = { uncharged: true }
+  else if (onWallet) {
+    const member = await walletAccess(supabase, auth, client_id)
+    if (!member.ok) return member.response
+    if (!UUID_RE.test(String(body.request_key || '')) || !Number.isSafeInteger(body.expected_cents) || body.expected_cents <= 0)
+      return { statusCode: 400, headers: auth.headers, body: JSON.stringify({ error: 'A confirmed price is needed', reason: 'wallet_confirm_needed' }) }
+    wallet = { requestKey: body.request_key, expectedCents: body.expected_cents }
+    // A repeat of a request whose answer was lost gets its run back before any
+    // limit is looked at: it is paid for already.
+    const run = await findPaidRun(supabase, client_id, body.request_key)
+    if (run.error) return { statusCode: 503, headers: auth.headers, body: JSON.stringify({ error: 'Could not check your last run. Try again.' }) }
+    if (run.found) {
+      await triggerWorker()
+      return { statusCode: 200, headers: auth.headers, body: JSON.stringify({ ...run.found, skipped: false, replayed: true }) }
     }
   }
 
-  // SCALE-SPEC §2 — refuse to enqueue if the client is over its hourly ceiling or
-  // monthly budget, or the platform is over its ceiling. Checked here at enqueue
-  // time (not per-job in the worker) so an over-budget run never gets created.
-  const limitCheck = await checkCollectionLimits(auth.supabase, client_id)
-  if (limitCheck.blocked) {
-    return { statusCode: 429, headers: auth.headers, body: JSON.stringify({ error: limitCheck.message, reason: limitCheck.reason }) }
+  // One customer request per brand at a time decides on a run.
+  let claim = null
+  if (auth.profile.role !== 'admin' && !onWallet) {
+    claim = await claimManualRun(supabase, client_id)
+    if (claim.error) return { statusCode: 503, headers: auth.headers, body: JSON.stringify({ error: 'Could not start. Try again in a minute.' }) }
+    if (!claim.ok) return { statusCode: 429, headers: auth.headers, body: JSON.stringify({ error: 'A run is already starting.', reason: 'already_running' }) }
   }
 
-  const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY)
+  try {
+    // PRICING-STRATEGY-2026-07 §6 — Run-Collection cooldown (per-plan frequency
+    // limit). Admins bypass (support / testing / managed done-for-you). Applies to
+    // manual runs incl. Force Refresh, so the countdown can't be bypassed.
+    if (auth.profile.role !== 'admin' && !onWallet) {
+      const cd = await checkCollectionCooldown(auth.supabase, client_id)
+      if (cd.blocked) {
+        return { statusCode: 429, headers: auth.headers, body: JSON.stringify({
+          error: cd.message, reason: 'cooldown',
+          retry_after_hours: cd.hoursRemaining, next_available_at: cd.nextAvailableAt,
+        }) }
+      }
+    }
 
-  // market: null. Geo is resolved per prompt from prompts.location_id inside
-  // _enqueue.js; browser labels never reach the engines.
-  const result = await enqueueClientCollection(supabase, {
-    clientId:      client_id,
-    force:         effectiveForce,
-    trigger:       'manual',
-    createdBy:     auth.user.id,
-    market:        null,
-    activeEngines: Array.isArray(active_engines) && active_engines.length > 0 ? active_engines : null,
-  })
+    // SCALE-SPEC §2 — refuse to enqueue if the client is over its hourly ceiling or
+    // monthly budget, or the platform is over its ceiling. Checked here at enqueue
+    // time (not per-job in the worker) so an over-budget run never gets created.
+    const limitCheck = await checkCollectionLimits(auth.supabase, client_id)
+    if (limitCheck.blocked) {
+      return { statusCode: 429, headers: auth.headers, body: JSON.stringify({ error: limitCheck.message, reason: limitCheck.reason }) }
+    }
 
-  if (result.skipped) {
-    console.log(`[Enqueue] client ${client_id} skipped: ${result.reason}`)
-    return { statusCode: 200, headers: auth.headers, body: JSON.stringify({ run_id: null, total_jobs: 0, skipped: true, reason: result.reason, ...(forceIgnored ? { force_ignored: true } : {}) }) }
-  }
+    // market: null. Geo is resolved per prompt from prompts.location_id inside
+    // _enqueue.js; browser labels never reach the engines.
+    const result = await enqueueClientCollection(supabase, {
+      clientId:      client_id,
+      force:         effectiveForce,
+      trigger:       'manual',
+      createdBy:     auth.user.id,
+      market:        null,
+      activeEngines: Array.isArray(active_engines) && active_engines.length > 0 ? active_engines : null,
+      wallet,
+      promptIds:     wallet && !wallet.uncharged && Array.isArray(body.prompt_ids) ? body.prompt_ids : null,
+    })
 
-  // Kick the worker so it starts now instead of waiting for the hourly cron.
-  await triggerWorker()
+    if (result.skipped && wallet && !wallet.uncharged) {
+      console.log(`[Enqueue] client ${client_id} wallet run refused: ${result.reason}`)
+      const known = Object.prototype.hasOwnProperty.call(REFUSAL_STATUS, result.reason)
+      return { statusCode: known ? REFUSAL_STATUS[result.reason] : 503, headers: auth.headers,
+        body: JSON.stringify({ run_id: null, total_jobs: 0, skipped: true, reason: known ? result.reason : 'wallet_unavailable', ...(result.quote || {}) }) }
+    }
 
-  console.log(`[Enqueue] client ${client_id} run ${result.runId}: ${result.totalJobs} jobs (force=${effectiveForce}${forceIgnored ? ', requested force ignored' : ''})`)
-  return {
-    statusCode: 200,
-    headers: auth.headers,
-    body: JSON.stringify({ run_id: result.runId, total_jobs: result.totalJobs, skipped: false, ...(forceIgnored ? { force_ignored: true } : {}) }),
+    if (result.skipped) {
+      console.log(`[Enqueue] client ${client_id} skipped: ${result.reason}`)
+      return { statusCode: 200, headers: auth.headers, body: JSON.stringify({ run_id: null, total_jobs: 0, skipped: true, reason: result.reason, ...(forceIgnored ? { force_ignored: true } : {}) }) }
+    }
+
+    // Kick the worker so it starts now instead of waiting for the hourly cron.
+    await triggerWorker()
+
+    console.log(`[Enqueue] client ${client_id} run ${result.runId}: ${result.totalJobs} jobs (force=${effectiveForce}${forceIgnored ? ', requested force ignored' : ''})`)
+    return {
+      statusCode: 200,
+      headers: auth.headers,
+      body: JSON.stringify({ run_id: result.runId, total_jobs: result.totalJobs, skipped: false, ...(result.cents ? { cents: result.cents, balance_cents: result.balanceCents } : {}), ...(forceIgnored ? { force_ignored: true } : {}) }),
+    }
+  } finally {
+    if (claim) await claim.release()
   }
 }
 

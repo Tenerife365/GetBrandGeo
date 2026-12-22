@@ -24,12 +24,15 @@ import {
   SkeletonHero, SkeletonReadout, SkeletonBlock, buttonClasses,
 } from '../components/ui'
 import OverviewHero from '../components/overview/OverviewHero'
-import KpiCard, { type KpiDelta } from '../components/overview/KpiCard'
+import KpiCard, { SPARK_MIN_POINTS, type KpiDelta } from '../components/overview/KpiCard'
 import EngineFilter from '../components/overview/EngineFilter'
 import RunLiveCheck, { RunBlockNotice } from '../components/overview/RunLiveCheck'
 import EngineMatrix from '../components/overview/EngineMatrix'
+import TopUpNudge from '../components/overview/TopUpNudge'
+import FirstRunHero from '../components/overview/FirstRunHero'
 import LatestAnswers from '../components/overview/LatestAnswers'
 import InspectorDrawer, { type DrawerTarget } from '../components/overview/InspectorDrawer'
+import { useFirstRun } from '../lib/useFirstRun'
 import { useLocations } from '../lib/locationsContext'
 import { locationScopeLine } from '../lib/locations'
 
@@ -63,7 +66,7 @@ interface TopRec {
 }
 
 export default function Dashboard() {
-  const { activeClientId, activeClient, activeEngines } = useClient()
+  const { activeClientId, activeClient, activeEngines, isRealAdmin } = useClient()
   // clientContext rebuilds this array on every render, so memo deps use a
   // stable string key instead of the array identity.
   const activeEnginesKey = activeEngines.join(',')
@@ -190,6 +193,14 @@ export default function Dashboard() {
     : undefined
   const checkedCount = view?.mention.checked ?? 0
 
+  // A new account gets its first questions and first check without a click.
+  const { phase: firstRun, picked } = useFirstRun({
+    clientId: activeClientId,
+    wanted: !isDemoMode && !isRealAdmin && !!snapshot && snapshot.allRows.length === 0,
+    hasPrompts: (snapshot?.prompts.length ?? 0) > 0,
+    refresh: () => reload({ quiet: true }),
+  })
+
   const promptText = useCallback(
     (id: number) => snapshot?.prompts.find(p => p.id === id)?.text ?? null,
     [snapshot],
@@ -263,12 +274,20 @@ export default function Dashboard() {
         actions={
           <div className="flex flex-col sm:flex-row sm:items-start gap-2">
             {refreshButton}
-            <RunLiveCheck onRun={runLiveCheck} disabled={activeEngines.length === 0} />
+            <RunLiveCheck onRun={runLiveCheck} disabled={activeEngines.length === 0 || firstRun === 'asking' || firstRun === 'preparing'} hideProgress={firstRun === 'checking' && !view.hasAnyMeasurement} />
           </div>
         }
       />
 
       {loadError && <LoadErrorCard message="Couldn't refresh these results. What you see may be out of date." onRetry={() => reload({ quiet: true })} />}
+
+      {/* Always mounted, so a screen reader hears each change of text. */}
+      <p className="sr-only" role="status">
+        {/* copy: pending bg-copy */}
+        {firstRun === 'preparing' ? 'Choosing the questions your buyers ask.'
+          : firstRun === 'checking' ? 'Checking your first questions. Your score appears here when the answers are in.'
+            : firstRun === 'done' && view.hasAnyMeasurement ? 'Your first score is ready.' : ''}
+      </p>
 
       <div className="space-y-4 md:space-y-6">
         <RunBlockNotice />
@@ -279,7 +298,17 @@ export default function Dashboard() {
 
         {/* Zero-data first run: never render a zero as though it were a
             measurement. No score, no label, no 0%. */}
-        {!view.hasAnyMeasurement && (
+        {!view.hasAnyMeasurement && firstRun === 'asking' && <HeroAnswer loading answer="" />}
+        {!view.hasAnyMeasurement && (firstRun === 'preparing' || firstRun === 'checking') && (
+          <FirstRunHero
+            clientId={activeClientId}
+            phase={firstRun}
+            engines={joinEngineNames(activeEngines)}
+            site={activeClient?.brand_website || null}
+            prompts={snapshot.allActivePrompts}
+          />
+        )}
+        {!view.hasAnyMeasurement && (firstRun === 'idle' || firstRun === 'done') && (
           <div className="reveal" style={rv(0)}>
           <HeroAnswer
             empty={{
@@ -297,6 +326,14 @@ export default function Dashboard() {
           </div>
         )}
 
+        {view.hasAnyMeasurement && firstRun === 'done' && picked && (
+          <p className="m-0 text-body text-ink-2">
+            {/* copy: pending bg-copy */}
+            {picked === 'site' ? 'We picked these questions from your website.' : 'We picked these questions for you.'}{' '}
+            <Link to="/prompts" className="text-accent-ink underline underline-offset-2">Change them any time</Link>
+          </p>
+        )}
+
         {view.hasAnyMeasurement && scoreData && (
           <div className="reveal" style={rv(0)}>
             <OverviewHero
@@ -312,6 +349,10 @@ export default function Dashboard() {
               onPillar={(key, trigger) => openDrawer({ kind: 'pillar', key, value: scoreData.dimensions[key] }, trigger)}
             />
           </div>
+        )}
+
+        {firstRun !== 'asking' && firstRun !== 'preparing' && firstRun !== 'checking' && (
+          <TopUpNudge hasScore={view.hasAnyMeasurement} />
         )}
 
         {/* "What to do next": the SAME persisted advice /recommendations shows. */}
@@ -377,6 +418,9 @@ export default function Dashboard() {
                 spark={sparkNumbers(spark?.volume) ?? []}
               />
             </div>
+            {spark && (sparkNumbers(spark.volume) ?? []).length < SPARK_MIN_POINTS && (
+              <p className="m-0 mt-2 text-meta text-ink-3">Trend lines appear here once this period has more checks.</p>
+            )}
           </section>
         )}
 
