@@ -2,7 +2,7 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
-### 2026-12-22 (second): client PDF report (built on `feat/client-report`, not pushed)
+### 2026-12-22 (second): client PDF report (live 15:45 UTC, `e7243c8`)
 
 Started on "Start the next item on the roadmap": the For Agencies line "export PDF".
 - New page `/report` (`ClientReport.tsx`), opened from a "PDF report" button on the Overview once there is measured data. It prints through the browser. No PDF library: the old jsPDF export was removed for security holes (`bf22630`).
@@ -10,8 +10,9 @@ Started on "Start the next item on the roadmap": the For Agencies line "export P
 - Numbers come from the Overview and Competitors helpers through `lib/views/reportView.ts` (`tests/report_view.test.js`, 12 checks).
 - Saving stays off while data loads or if a part failed. The support chat button is hidden in print.
 - Open to every plan. Every report carries "Measured with BrandGEO"; white-label stays a Custom Enterprise matter.
-- Checked in demo mode only: desktop, phone, dark theme restored on leaving, printed PDF. Not checked with a real account.
-- Once live, the homepage agencies block can mention the PDF report (its comment says not before).
+- He said "Push it": the second Netlify build on 22 Dec. Live: health shows the commit, the bundle has the page and print rules, and `/report` sends a signed-out visitor to sign in.
+- Layout and the printed PDF were checked in demo mode only (desktop, phone). Still to check with a real account.
+- Next: the homepage agencies block can now mention the PDF report (its comment says not before).
 
 ### 2026-12-22: Managed price removed everywhere (website live 06:16 UTC, `144d12b` and `dfb00f0`; dashboard live 06:21 UTC, `7eda2b4`)
 
