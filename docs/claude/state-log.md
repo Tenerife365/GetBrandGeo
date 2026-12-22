@@ -2,6 +2,16 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-22 (third): prepaid credit expires after 12 months (built, NOT LIVE)
+
+Asked for by C-Suite in BG-Master ("take the next item that needs no answer"). On `feat/wallet-expiry`. Migration not applied, nothing pushed.
+
+- Closes what the terms promise and the code did not do: 12 months, oldest first, an email at least 30 days before, the date on the
+  Account page. Rules are in `docs/arch/wallet.md`, step B. No wallet holds paid credit yet, so nobody is affected.
+- Order: migration, read back, push. Cron and watch row with the first top-up.
+- Tests on a local Postgres: `tests/db/wallet_expiry.test.js` 12, and the older wallet tests. The Account page line was not seen in a browser.
+- Cited sources in the free audit are on hold for his word.
+
 ### 2026-12-22 (second): client PDF report (live 15:45 UTC, `e7243c8`)
 
 Started on "Start the next item on the roadmap": the For Agencies line "export PDF".
@@ -160,7 +170,7 @@ Pushed on Constantin's own "publish now", typed in BG-Master. The seventh dashbo
   `terms.html`, `site.js` and `_terms_gate.js`. The homepage's `site.js?v=` tag changes with it. `scripts/check-contract-gate.sh` checks the three dates.
 - His ruling: tax is charged when the customer tops up. Still open with the accountant: VAT for private customers in other EU
   countries, and the tax on bonus credit.
-- Not built: credit expiry, its date in the dashboard and the 30-day email. Needed before the first credit is 12 months old.
+- Not built: credit expiry, its date in the dashboard and the 30-day email. Needed before the first credit is 12 months old. STALE: built on 2026-12-22, see that entry.
 - Step C moves free accounts to the wallet: clause 10 promises active clients 14 days' email notice of material changes.
 - Seen, not touched: `scripts/check-funnel-accept-path.sh` fails on two styling rules, and did before this.
 

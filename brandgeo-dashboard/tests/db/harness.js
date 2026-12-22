@@ -66,7 +66,7 @@ const SHAPE = `select jsonb_build_object(
   'caps', (select jsonb_agg(plan order by plan) from public.plan_prompt_caps))`
 let shapeBefore
 
-async function setup({ topups = true } = {}) {
+async function setup({ topups = true, expiry = topups } = {}) {
   await q(`create database ${DB} template template0`, { db: 'postgres', user: 'supabase_admin' })
   // A new database has no auth schema and none of the project's default grants.
   await q(`create schema auth; grant usage on schema auth to anon, authenticated, service_role, postgres;
@@ -81,6 +81,7 @@ async function setup({ topups = true } = {}) {
   shapeBefore = await q(SHAPE)
   await q(fs.readFileSync(path.join(ROOT, 'db', 'supabase-wallet-2026-12-18.sql'), 'utf8'))
   if (topups) await q(fs.readFileSync(path.join(ROOT, 'db', 'supabase-wallet-topup-2026-12-18.sql'), 'utf8'))
+  if (expiry) await q(fs.readFileSync(path.join(ROOT, 'db', 'supabase-wallet-expiry-2026-12-22.sql'), 'utf8'))
   await q(`insert into auth.users (id, email) values ('${ADMIN}', 'admin@example.com')`)
 }
 const teardown = () => psql(`drop database if exists ${DB} with (force)`, { db: 'postgres', user: 'supabase_admin' })

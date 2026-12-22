@@ -10,7 +10,7 @@ import { supabase } from '../lib/supabase'
 import { useCollection } from '../lib/collectionContext'
 import { useClient } from '../lib/clientContext'
 import { formatDate } from '../lib/format'
-import { formatCents, transactionLabel, type WalletTransaction } from '../lib/wallet'
+import { expiryLabel, formatCents, transactionLabel, type CreditExpiry, type WalletTransaction } from '../lib/wallet'
 
 const PAGE = 20
 
@@ -20,7 +20,7 @@ export default function WalletPanel({ clientId }: { clientId: number }) {
   const [limit, setLimit] = useState(PAGE)
   const [version, setVersion] = useState(0)
   const onCredited = useCallback(() => { setVersion(v => v + 1); void refreshClients(clientId) }, [clientId, refreshClients])
-  const [state, setState] = useState<{ clientId: number; failed: boolean; wallet: { balance_cents: number; unit_price_cents: number } | null; rows: WalletTransaction[] } | null>(null)
+  const [state, setState] = useState<{ clientId: number; failed: boolean; wallet: { balance_cents: number; unit_price_cents: number } | null; rows: WalletTransaction[]; expiry: CreditExpiry | null } | null>(null)
 
   useEffect(() => { setLimit(PAGE) }, [clientId])
   useEffect(() => {
@@ -28,13 +28,15 @@ export default function WalletPanel({ clientId }: { clientId: number }) {
     void (async () => {
       const { data: client, error: cErr } = await supabase.from('clients').select('account_id').eq('id', clientId).maybeSingle()
       const accountId = client?.account_id as number | undefined
-      const [w, t] = accountId === undefined ? [null, null] : await Promise.all([
+      const [w, t, x] = accountId === undefined ? [null, null, null] : await Promise.all([
         supabase.from('wallets').select('balance_cents, unit_price_cents').eq('account_id', accountId).maybeSingle(),
         supabase.from('wallet_transactions').select('id, kind, amount_cents, balance_after, checks, created_at')
           .eq('account_id', accountId).order('id', { ascending: false }).limit(limit + 1),
+        // The date is extra: without it the balance still shows.
+        supabase.rpc('credit_next_expiry', { p_account_id: accountId }),
       ])
       if (cancelled) return
-      setState({ clientId, failed: !!(cErr || w?.error || t?.error), wallet: w?.data ?? null, rows: (t?.data ?? []) as WalletTransaction[] })
+      setState({ clientId, failed: !!(cErr || w?.error || t?.error), wallet: w?.data ?? null, rows: (t?.data ?? []) as WalletTransaction[], expiry: ((x?.data ?? []) as CreditExpiry[])[0] ?? null })
     })()
     return () => { cancelled = true }
   }, [clientId, limit, lastCompletedAt, version])
@@ -55,6 +57,7 @@ export default function WalletPanel({ clientId }: { clientId: number }) {
           {`Enough for ${Math.max(0, Math.floor(s.wallet.balance_cents / s.wallet.unit_price_cents))} checks at ${formatCents(s.wallet.unit_price_cents)} each. One check is one prompt on one AI engine.`}
         </p>
       </div>
+      {s.expiry && <p className="m-0 mt-2 text-meta text-ink-3">{expiryLabel(s.expiry)}</p>}
       <WalletTopUp clientId={clientId} unitPriceCents={s.wallet.unit_price_cents} onCredited={onCredited} />
       <h3 className="m-0 mt-5 text-body font-semibold text-ink">History</h3>
       {s.rows.length === 0 ? <p className="m-0 mt-2 text-body text-ink-3">Nothing yet.</p> : (

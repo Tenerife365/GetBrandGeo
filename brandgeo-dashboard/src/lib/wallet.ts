@@ -1,5 +1,6 @@
 /** wallet.ts: what the browser needs of a pay-per-check account (docs/arch/wallet.md). */
 import { supabase } from './supabase'
+import { formatDate } from './format'
 import type { EngineId } from './planConfig'
 
 export interface WalletQuote {
@@ -27,6 +28,13 @@ export function formatCents(cents: number): string {
   return `${cents < 0 ? '-' : ''}€${(Math.abs(cents) / 100).toFixed(2)}`
 }
 
+/** The next credit to expire, as credit_next_expiry() returns it. */
+export interface CreditExpiry { expires_on: string; left_cents: number }
+
+// copy: pending bg-copy
+export const expiryLabel = (e: CreditExpiry): string =>
+  `Credit lasts 12 months from the day it is added, and the oldest is used first. Next to expire: ${formatCents(e.left_cents)} at the end of ${formatDate(`${e.expires_on}T12:00:00`)}.`
+
 export const checksLabel = (n: number): string => `${n} check${n === 1 ? '' : 's'}`
 
 // copy: pending bg-copy
@@ -38,6 +46,7 @@ const KIND_LABEL: Record<string, string> = {
   bonus_refund: 'Bonus credit removed',
   adjustment: 'Correction by BrandGEO',
   transfer: 'Moved between accounts',
+  expired: 'Expired credit',
 }
 
 export function transactionLabel(t: Pick<WalletTransaction, 'kind' | 'checks'>): string {

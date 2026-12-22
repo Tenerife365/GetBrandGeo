@@ -319,8 +319,15 @@ Covering the tools he listed (about EUR 305) takes about 1,300 checks. Covering 
 - `_cost.js` is unchanged: correcting its Google price would loosen the budgets of old plans, so that is a decision of its own.
 - Switch: `WALLET_TOPUPS=open` in Netlify. Without it only an admin can pay, which is how the first real EUR 15 is tested.
 
-**Expiry is in the drafted terms and not in the code.** Nothing can expire before 12 months after the first top-up, but the expiry date in the
-dashboard, the 30-day email and the expiry itself have to be built before then, oldest credit first.
+**Expiry** (built 2026-12-22 on `feat/wallet-expiry`, not live): `db/supabase-wallet-expiry-2026-12-22.sql`, `wallet-expiry.js`, a line on the
+Account page. What is left of each credit is worked out from the ledger (`wallet_lots`), never stored: the balance is what is left of the newest
+credits. Rules:
+- All credit, paid or free, can be used until the end of the day 12 months after it was added (UTC). The oldest goes first.
+- Nothing expires without a recorded email. It is due 45 days before; a late one moves the date to 31 days after it.
+- Every owner of the account gets the email. An account with no owner login keeps its credit, and the job reports it.
+- A stopped wallet waits. A balance that moves to an agency starts a new 12 months there.
+- The cron job and its watch row are at the foot of the SQL file, to be set with the first top-up.
+- Merging with `feat/wallet-auto`: `tests/db/wallet.test.js` counts the `wallet_` functions, 22 on each branch and 26 together.
 
 **Tax:** the public terms charge only IGIC 7%, only to customers in the Canary Islands. In Stripe Tax that is a Canary Islands IGIC registration,
 separate from a Spanish VAT one. For the accountant: whether that also holds for private consumers in other EU countries.
