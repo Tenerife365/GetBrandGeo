@@ -2,6 +2,15 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-22: Managed price removed everywhere (built, NOT LIVE, branch `feat/managed-custom-offer`)
+
+Started on "Start the next item on the roadmap". It finishes the roadmap line "Managed on an evaluation call, EUR 1,500 removed": the homepage changed on 20 Dec, these places still showed the price.
+- Website commit: `terms.html` (price table, Managed section, annual billing line) and the Radar launch news table say "Custom offer". The terms date is unchanged (18 Dec) and waits on his word.
+- Dashboard commit: `Account.tsx` plan list shows "Custom offer" for Managed and Pro (legacy).
+- Same commit: the site chat assistant's facts (`_assistant_kb.js`) were stale, not just the price: no Radar, Essentials 15 and Growth PRO 35 prompts, Managed 120. Now equal to `planConfig.ts` and `llms-full.txt`, and the assistant is told never to quote a Managed figure.
+- `feat/email-tagline` (`67ae9d3`) is cherry-picked on top, so one Netlify build carries both.
+- Left on purpose: internal list prices in `_affiliate_core.js` and `_revenue.js`; `index-new.html` (unlinked draft).
+
 ### 2026-12-21 (second): one description, one tagline, GEO explained (live 17:24 UTC, `c62efc6` and `ca7e08d`)
 
 Started on "Start the next item on the roadmap": the branding P1. He saw the wording and said "Push it".
