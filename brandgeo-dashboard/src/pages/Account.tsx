@@ -60,10 +60,10 @@ const PLAN_TIERS: { id: string; label: string; price: string }[] = [
   { id: 'essentials', label: 'Essentials', price: '€99 / mo' },
   { id: 'growth',     label: 'Growth',     price: '€299 / mo' },
   { id: 'growth_pro', label: 'Growth PRO', price: '€449 / mo' },
-  { id: 'managed',    label: 'Managed',    price: 'from €1,500 / mo' },
+  { id: 'managed',    label: 'Managed',    price: 'Custom offer' },
   { id: 'enterprise', label: 'Enterprise', price: 'Custom' },
 ]
-const PRO_TIER_LEGACY = { id: 'pro', label: 'Pro (legacy)', price: 'from €1,500 / mo' }
+const PRO_TIER_LEGACY = { id: 'pro', label: 'Pro (legacy)', price: 'Custom offer' }
 
 function domainOf(url?: string | null): string | null {
   if (!url) return null

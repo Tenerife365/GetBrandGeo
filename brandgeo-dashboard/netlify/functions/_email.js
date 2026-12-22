@@ -208,7 +208,7 @@ function renderShell({ heading, paragraphs = [], bullets = [], cta = null, secon
         <img src="${MARK_VIOLET}" alt="" width="14" height="18" style="display:block;width:14px;height:18px;border:0;outline:none;text-decoration:none;">
       </td>
       <td style="vertical-align:middle;font-size:11px;line-height:1.5;color:#94a3b8;">
-        BrandGEO. AI visibility &amp; brand perception. <a href="${APP_URL}" style="color:#8b5cf6;text-decoration:none;">app.getbrandgeo.com</a>
+        BrandGEO. AI visibility monitoring platform. <a href="${APP_URL}" style="color:#8b5cf6;text-decoration:none;">app.getbrandgeo.com</a>
       </td>
     </tr></table>
     ${renderUnsubscribe(kind, unsubscribeUrl)}
