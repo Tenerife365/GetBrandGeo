@@ -2,13 +2,14 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
-### 2026-12-22: Managed price removed everywhere (website live 06:16 UTC, `144d12b` and `dfb00f0`; dashboard NOT LIVE, branch `feat/managed-custom-offer`)
+### 2026-12-22: Managed price removed everywhere (website live 06:16 UTC, `144d12b` and `dfb00f0`; dashboard live 06:21 UTC, `7eda2b4`)
 
 Started on "Start the next item on the roadmap". It finishes the roadmap line "Managed on an evaluation call, EUR 1,500 removed": the homepage changed on 20 Dec, these places still showed the price.
 - Website commit: `terms.html` (price table, Managed section, annual billing line) and the Radar launch news table say "Custom offer". He said "Push, new date": the Terms effective date is now 22 December 2026 (`dfb00f0`). Live files match git (md5), deploy-status 2 of 2.
 - Dashboard commit: `Account.tsx` plan list shows "Custom offer" for Managed and Pro (legacy).
 - Same commit: the site chat assistant's facts (`_assistant_kb.js`) were stale, not just the price: no Radar, Essentials 15 and Growth PRO 35 prompts, Managed 120. Now equal to `planConfig.ts` and `llms-full.txt`, and the assistant is told never to quote a Managed figure.
 - `feat/email-tagline` (`67ae9d3`) is cherry-picked on top, so one Netlify build carries both.
+- He said "Push dashboard now": one Netlify build, the first on 22 Dec. Checked live: health shows `7eda2b4`, the Account bundle has "Custom offer" and no old price, and the chat assistant answered with Radar 7 prompts, Growth PRO 56 and no Managed figure. The email footer was not checked in a sent email.
 - Left on purpose: internal list prices in `_affiliate_core.js` and `_revenue.js`; `index-new.html` (unlinked draft).
 
 ### 2026-12-21 (second): one description, one tagline, GEO explained (live 17:24 UTC, `c62efc6` and `ca7e08d`)
