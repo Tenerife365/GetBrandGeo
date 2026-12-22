@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
-import { RefreshCw, TrendingUp, Target, Hash, Eye, Radar } from 'lucide-react'
+import { FileText, RefreshCw, TrendingUp, Target, Hash, Eye, Radar } from 'lucide-react'
 import { supabase, isDemoMode } from '../lib/supabase'
 import { mockAIResults } from '../lib/mockData'
 import { useClient } from '../lib/clientContext'
@@ -273,6 +273,11 @@ export default function Dashboard() {
         subtitle={isMulti ? locationScopeLine(locations.length, selected.size) : undefined}
         actions={
           <div className="flex flex-col sm:flex-row sm:items-start gap-2">
+            {view.hasAnyMeasurement && (
+              <Link to="/report" className={buttonClasses('secondary')}>
+                <FileText size={16} aria-hidden="true" /> PDF report
+              </Link>
+            )}
             {refreshButton}
             <RunLiveCheck onRun={runLiveCheck} disabled={activeEngines.length === 0 || firstRun === 'asking' || firstRun === 'preparing'} hideProgress={firstRun === 'checking' && !view.hasAnyMeasurement} />
           </div>

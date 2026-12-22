@@ -1174,3 +1174,15 @@ select:focus-visible:focus-visible {
   .tactile-btn-secondary, .tactile-btn-secondary:active { transform: none; transition: none; }
   .recessed-input { transition: none; }
 }
+
+/* Client report (/report). Bars and badges are backgrounds, which browsers drop
+   when printing unless asked to keep them. */
+@page { size: A4; margin: 14mm; }
+@media print {
+  body { background: none; }
+  /* The support chat button and toasts sit outside #root and would print on every page. */
+  body:has(.report-paper) > *:not(#root) { display: none !important; }
+  .report-screen { background: none; min-height: 0; }
+  .report-paper { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .report-paper thead { display: table-header-group; }
+}

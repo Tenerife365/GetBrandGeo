@@ -21,6 +21,7 @@ const Invite = lazy(() => import('./pages/Invite'))
 const Signup = lazy(() => import('./pages/Signup'))
 const Welcome = lazy(() => import('./pages/Welcome'))
 const Dashboard = lazy(() => import('./pages/Dashboard'))
+const ClientReport = lazy(() => import('./pages/ClientReport'))
 const Mentions = lazy(() => import('./pages/Mentions'))
 const Competitors = lazy(() => import('./pages/Competitors'))
 const Prompts = lazy(() => import('./pages/Prompts'))
@@ -304,6 +305,8 @@ export default function App() {
               <Route path="/affiliate/demo" element={<AffiliatePortal sample />} />
               <Route path="/affiliate" element={<AffiliateRoute><AffiliatePortal /></AffiliateRoute>} />
               <Route path="/" element={<PrivateRoute><OnboardGate><Layout><RouteView><Dashboard /></RouteView></Layout></OnboardGate></PrivateRoute>} />
+              {/* Printable client report: no Layout, so the page is the paper. */}
+              <Route path="/report" element={<PrivateRoute><OnboardGate><RouteView><ClientReport /></RouteView></OnboardGate></PrivateRoute>} />
               <Route path="/mentions" element={<PrivateRoute><OnboardGate><Layout><RouteView><Mentions /></RouteView></Layout></OnboardGate></PrivateRoute>} />
               <Route path="/competitors" element={<PrivateRoute><OnboardGate><Layout><RouteView><Competitors /></RouteView></Layout></OnboardGate></PrivateRoute>} />
               <Route path="/prompts" element={<PrivateRoute><OnboardGate><Layout><RouteView><Prompts /></RouteView></Layout></OnboardGate></PrivateRoute>} />

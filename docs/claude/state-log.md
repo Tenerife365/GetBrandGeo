@@ -2,6 +2,17 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-22 (second): client PDF report (built on `feat/client-report`, not pushed)
+
+Started on "Start the next item on the roadmap": the For Agencies line "export PDF".
+- New page `/report` (`ClientReport.tsx`), opened from a "PDF report" button on the Overview once there is measured data. It prints through the browser. No PDF library: the old jsPDF export was removed for security holes (`bf22630`).
+- Contents: score and six signals, mention rate against the period before (7, 30 or 90 days), engines, named competitors, questions with and without the brand (12 per list, the rest counted), up to 5 open recommendations, how it is measured. Optional "Prepared by" name, kept in the browser only.
+- Numbers come from the Overview and Competitors helpers through `lib/views/reportView.ts` (`tests/report_view.test.js`, 12 checks).
+- Saving stays off while data loads or if a part failed. The support chat button is hidden in print.
+- Open to every plan. Every report carries "Measured with BrandGEO"; white-label stays a Custom Enterprise matter.
+- Checked in demo mode only: desktop, phone, dark theme restored on leaving, printed PDF. Not checked with a real account.
+- Once live, the homepage agencies block can mention the PDF report (its comment says not before).
+
 ### 2026-12-22: Managed price removed everywhere (website live 06:16 UTC, `144d12b` and `dfb00f0`; dashboard live 06:21 UTC, `7eda2b4`)
 
 Started on "Start the next item on the roadmap". It finishes the roadmap line "Managed on an evaluation call, EUR 1,500 removed": the homepage changed on 20 Dec, these places still showed the price.
