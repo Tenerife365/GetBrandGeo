@@ -11,7 +11,7 @@ Started on "Start the next item on the roadmap": the branding P1. He saw the wor
 - `gen_entity_pages.py` takes the updated date from `content-dates.json`, so a text change on about, methodology or the changelog shows the right date.
 - bg-001 named Meta AI as an engine BrandGEO checks today: fixed.
 - Two website pushes, because `deploy.php` stops at 200 files. The email footer line is on `feat/email-tagline` and waits for the next dashboard build.
-- Left: `terms.html` and `privacy.html` still say "AI Visibility Intelligence" (legal text, needs his OK).
+- 2026-12-22: he said "Yes, update them". `terms.html` (meta description and section 1) and `privacy.html` (intro) now say "AI visibility monitoring platform". Wording only, the terms date is unchanged. Not pushed yet.
 
 ### 2026-12-21: sharing images for the blog page and BG-105 (live 06:04 UTC, `5a8d64a`)
 
