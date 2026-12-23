@@ -2,12 +2,21 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-23 (second): the promise to agencies (standing ruling)
+
+His "Yes, promise it", then "Publish it", both typed in BG-Master. Website only, `ebfbe4a`, live file equals the commit.
+
+- Homepage, "For agencies": "Your clients stay yours. We don't work directly with the client brands in your agency account."
+- It covers brands inside an agency's BrandGEO account and nothing wider. So: no direct plan, Managed offer or outreach to such a
+  brand while it is there. Nothing in the software blocks it. Check the agency accounts before a direct offer or a prospect list.
+- Not in the terms.
+
 ### 2026-12-23: the homepage names the PDF report
 
 Published on his "Publish it", typed in BG-Master. Website only, `416818f`, live file equals the commit.
 
 - One line in the "For agencies" list. The report carries "Measured with BrandGEO", so it is never called white-label.
-- The client-overlap promise is still not made: it waits for his answer.
+- The client-overlap promise is still not made: it waits for his answer. STALE: made the same day, see above.
 
 ### 2026-12-22 (third): prepaid credit expires after 12 months (LIVE 2026-12-23)
 
