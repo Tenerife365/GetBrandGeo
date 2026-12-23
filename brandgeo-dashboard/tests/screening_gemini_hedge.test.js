@@ -39,7 +39,7 @@ function fakeFetch(plan) {
         const status = step.status || 200
         const payload = step.error
           ? { error: step.error }
-          : { candidates: [{ content: { parts: [{ text: step.text }] } }] }
+          : { candidates: [{ content: { parts: [{ text: step.text }] }, ...(step.meta ? { groundingMetadata: step.meta } : {}) }] }
         resolve({ status, json: async () => payload })
       }, step.after || 0)
     })
@@ -65,6 +65,14 @@ async function check(name, fn) {
     assert.strictEqual(r.errorCode, null)
     await sleep(150)
     assert.deepStrictEqual(f.calls.map(c => c.key), ['gemini-2.5-flash|g'])
+  })
+
+  await check('says whether Google Search was used, and passes its suggestions on unchanged', async () => {
+    const ask = async (step) => { const r = await callGemini('q', 'ctx', opts(fakeFetch({ 'gemini-2.5-flash|g': { after: 5, text: 'a', ...step } }))); return [r.grounded, r.suggestionsHtml] }
+    assert.deepStrictEqual(await ask({ meta: { searchEntryPoint: { renderedContent: '<b>x</b>' }, webSearchQueries: ['x'] } }), [true, '<b>x</b>'])
+    assert.deepStrictEqual(await ask({ meta: { groundingChunks: [{}] } }), [true, null])
+    assert.deepStrictEqual(await ask({ meta: {} }), [false, null], 'asked to search, answered without')
+    assert.deepStrictEqual(await ask({}), [false, null])
   })
 
   await check('grounded slower than the old 9 s cap still wins (no early abort)', async () => {

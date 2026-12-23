@@ -23,6 +23,7 @@ const crypto = require('crypto')
 const { createClient } = require('@supabase/supabase-js')
 const { analyseResponse } = require('./_analysis')
 const { classifyCompetitors } = require('./_competitor_filter')
+const { withoutGoogleText } = require('./_open_answer')
 const { buildAuditContext, withTimeout, ALL_CALLERS, FULL_ENGINES } = require('./_prospect_engines')
 const { computeAuditScore, buildResultMap, computeEngineStates, computeGapsAndFlags, enginesWithResults } = require('./_score')
 
@@ -132,7 +133,7 @@ exports.handler = async (event) => {
         console.warn(`[FullAudit/${invId}] ${engine} timed out on prompt ${promptId}`)
         continue
       }
-      const { text, errorCode, detail } = result.value || {}
+      const { text, errorCode, detail, grounded } = result.value || {}
       if (errorCode || !text) {
         // #109: log WHY. Dropped engines are now reported 'unavailable', not
         // 'missing' (see _score.js) — we never claim an engine doesn't know a
@@ -156,6 +157,7 @@ exports.handler = async (event) => {
         sentiment: analysis.sentiment,
         competitors_mentioned: analysis.competitors_mentioned,
         snippet: analysis.response_snippet,
+        ...(engine === 'gemini' ? { grounded: !!grounded } : {}),
       })
       scoreRows.push({ prompt_id: promptId, engine, brand_mentioned: analysis.brand_mentioned, brand_position: analysis.brand_position, sentiment: analysis.sentiment, competitors_mentioned: analysis.competitors_mentioned })
     }
@@ -204,7 +206,7 @@ exports.handler = async (event) => {
       ai_score: aiScore,
       dimensions,
       engine_states: engineStates,
-      engine_results: engineResults,
+      engine_results: withoutGoogleText(engineResults),   // see _open_answer.js
       top_gaps: topGaps,
       competitor_flags: competitorFlags,
       updated_at: new Date().toISOString(),

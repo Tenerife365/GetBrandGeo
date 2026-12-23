@@ -87,6 +87,11 @@
  * when the audit holds fewer than two different questions, because then the open
  * one would be the whole report.
  *
+ * AMENDED 2026-12-23: an answer Gemini wrote with Google Search is never served
+ * from here, open or gated: Google's terms allow it only to the person who
+ * asked, with its Search Suggestions. The visitor gets it once, in the reply of
+ * audit-domain.js. Rules and switch: _open_answer.js.
+ *
  * No new API call, no new query, no new stored column. `competitor_names` is
  * derived at read time from the `competitor_flags` this function already selects
  * (`select('*')`), so the eight existing rows gain the field with no migration,
@@ -95,6 +100,7 @@
 
 const { createClient } = require('@supabase/supabase-js')
 const { corsHeaders, preflight, err, isInternalCaller } = require('./_prospect_guard')
+const { openPrompts, withoutGoogleText } = require('./_open_answer')
 
 // Screening depth runs at most 4 prompts x 1 engine since 2026-11-30 (it was
 // 2 engines), so at most 4 flags and 4 distinct names on a new public audit;
@@ -103,10 +109,6 @@ const { corsHeaders, preflight, err, isInternalCaller } = require('./_prospect_g
 // make an ungated payload grow without bound. `competitor_count` always reports
 // the true distinct total, so the cap hides names but never misstates a number.
 const MAX_TEASER_COMPETITORS = 8
-
-// How many questions are fully readable before the email (ruling 2026-12-20).
-// A public audit asks 4, so one open question leaves three behind the gate.
-const MAX_OPEN_PROMPTS = 1
 
 /**
  * The deduplicated set of competitor names on an audit, with every trace of
@@ -137,42 +139,6 @@ function distinctCompetitorNames(competitorFlags) {
     names.push(name)
   }
   return names
-}
-
-const cleanText = (v) => (typeof v === 'string' ? v.trim() : '')
-
-/**
- * The questions shown in full before the email. Best example first: an answer
- * that named another company and not the visitor, then any answer without the
- * visitor, then the first readable answer. Rows with no question or no stored
- * answer text are skipped, never rendered blank. Fail-soft on shape, like
- * distinctCompetitorNames.
- */
-function openPrompts(audit) {
-  const rows = (Array.isArray(audit.engine_results) ? audit.engine_results : [])
-    .filter((r) => r && cleanText(r.prompt) && cleanText(r.snippet))
-  const questions = new Set(rows.map((r) => cleanText(r.prompt)))
-  if (questions.size < 2) return []
-
-  const flags = Array.isArray(audit.competitor_flags) ? audit.competitor_flags : []
-  const named = (r) => {
-    if (r.brand_mentioned) return null
-    const flag = flags.find((f) => f && f.engine === r.engine && cleanText(f.prompt) === cleanText(r.prompt) && cleanText(f.competitor_name))
-    return flag ? cleanText(flag.competitor_name) : null
-  }
-  const rank = (r) => (r.brand_mentioned ? 2 : named(r) ? 0 : 1)
-
-  return rows
-    .map((r, i) => ({ r, i }))
-    .sort((a, b) => rank(a.r) - rank(b.r) || a.i - b.i)
-    .slice(0, MAX_OPEN_PROMPTS)
-    .map(({ r }) => ({
-      question: cleanText(r.prompt),
-      engine: r.engine,
-      answer: cleanText(r.snippet),
-      brand_mentioned: !!r.brand_mentioned,
-      named: named(r),
-    }))
 }
 
 /**
@@ -212,7 +178,7 @@ function buildReportPayload(audit, { canSeeFullReport }) {
     depth: audit.depth,
     engines_used: audit.engines_used,
     dimensions: audit.dimensions,
-    engine_results: audit.engine_results,
+    engine_results: withoutGoogleText(audit.engine_results),
     top_gaps: audit.top_gaps,
     competitor_flags: audit.competitor_flags,
   }

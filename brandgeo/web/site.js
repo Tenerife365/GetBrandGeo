@@ -68,6 +68,10 @@
   //   2026-12-20: open_prompts is new, one question with its answer before the
   //   email. Optional: an older server does not send it.
   //
+  //   2026-12-23: audit-domain sends `open_prompt` itself, in full. An answer
+  //   that used Google Search is only ever there, with `search_suggestions_html`,
+  //   which has to be shown unchanged with it (server side: _open_answer.js).
+  //
   //   POST /.netlify/functions/unlock-audit-report
   //   Body:    { "token": ..., "email": ..., "honeypot": "" }
   //   200 OK:  server emails the full report and captures the lead.
@@ -252,6 +256,8 @@
       requestAnimationFrame(step);
     }
 
+    var openPrompt = null;   // the open question of the audit on screen, from its own reply
+
     // Engine ids as a visitor should read them. Same map as the app-side report
     // (AuditReport.tsx:57-59), extended with google_ai, which the FULL depth can
     // return. An unknown id falls through to the raw id rather than being
@@ -387,7 +393,7 @@
     // the card exactly as it was. The answer is engine text, so it is escaped.
     function setAuditOpen(rep) {
       var el = document.getElementById('auditOpen');
-      var p = Array.isArray(rep.open_prompts) ? rep.open_prompts[0] : null;
+      var p = openPrompt || (Array.isArray(rep.open_prompts) ? rep.open_prompts[0] : null);
       if (!el || !p || !p.question || !p.answer) return false;
       var engine = escapeHtml(ENGINE_LABEL[p.engine] || p.engine);
       var verdict = p.brand_mentioned ? engine + ' named you.'
@@ -397,20 +403,48 @@
         ? 'Check that this answer describes you correctly, then work on the questions where you are missing.'
         : 'Publish one page that answers this question in its first lines, with your name, what you do and where.';
       // The stored answer is cut at about 300 characters: show that it goes on.
-      var answer = String(p.answer).replace(/\*\*/g, '');
-      if (!/[.!?]$/.test(answer)) answer += '\u2026';
+      // A full answer keeps every word; only its **bold** marks become bold.
+      var answer;
+      if (p.complete) {
+        answer = escapeHtml(p.answer).replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+      } else {
+        answer = String(p.answer).replace(/\*\*/g, '');
+        if (!/[.!?]$/.test(answer)) answer += '\u2026';
+        answer = escapeHtml(answer);
+      }
       var label = 'font-family:var(--mono);font-size:var(--m);color:var(--t3);line-height:1.45';
       el.innerHTML =
         '<div style="' + label + '">One of the questions, open to you</div>' +
         '<div style="font-size:var(--b);font-weight:600;line-height:1.45;margin:4px 0 8px">' + escapeHtml(p.question) + '</div>' +
-        '<div style="' + label + '">' + verdict + ' From the answer:</div>' +
-        '<div style="font-size:var(--da);color:var(--t2);line-height:1.5;margin:4px 0 8px;overflow-wrap:anywhere">' +
-          escapeHtml(answer) + '</div>' +
+        '<div style="' + label + '">' + verdict + (p.complete ? ' The answer:' : ' From the answer:') + '</div>' +
+        '<div' + (p.complete ? ' tabindex="0" role="region" aria-label="The full answer"' : '') +
+          ' style="font-size:var(--da);color:var(--t2);line-height:1.5;margin:4px 0 8px;overflow-wrap:anywhere' +
+          (p.complete ? ';white-space:pre-wrap;max-height:240px;overflow-y:auto' : '') + '">' + answer + '</div>' +
+        '<div id="auditSuggestions" style="margin:0 0 10px" hidden></div>' +
         '<div style="' + label + '">First fix</div>' +
         '<div style="font-size:var(--da);color:var(--t2);line-height:1.5;margin-top:4px">' + fix + '</div>';
+      if (p.search_suggestions_html && !showSuggestions(p.search_suggestions_html)) {
+        el.innerHTML = '';
+        return false;
+      }
       el.hidden = false;
       var sub = document.getElementById('auditHeadlineSub');
       if (sub) sub.textContent = 'One of the questions is open below.';
+      return true;
+    }
+
+    // Google's own block, unchanged, right under the answer it came with. The
+    // shadow root keeps its styles and ours apart. No click is counted: Google
+    // does not allow it. A link opens in a new tab so the result stays open.
+    function showSuggestions(html) {
+      var host = document.getElementById('auditSuggestions');
+      if (!host || !host.attachShadow) return false;
+      var root = host.attachShadow({ mode: 'open' });
+      root.innerHTML = html;
+      var links = root.querySelectorAll('a[href]');
+      if (!links.length) return false;
+      for (var i = 0; i < links.length; i++) { links[i].target = '_blank'; links[i].rel = 'noopener'; }
+      host.hidden = false;
       return true;
     }
 
@@ -419,8 +453,8 @@
     // the competitor names are, and that became false the moment the names
     // moved in front of the gate. A promise the next screen does not keep is
     // worse than no promise. What the gated report genuinely adds is the join
-    // (which buyer question, on which engine) plus the answer text, which exists
-    // on no other surface in the funnel.
+    // (which buyer question, on which engine). It does not show answer texts, so
+    // the line does not promise them.
     function setAuditGap(rep, nameCount, opened) {
       var el = document.getElementById('auditGap');
       if (!el) return;
@@ -428,9 +462,9 @@
       var where = rep.category ? ' in ' + rep.category : '';
       var msg;
       if (opened) {
-        msg = 'The full breakdown opens the other questions: who was named, by which engine, and in what words.';
+        msg = 'The full breakdown opens the other questions: who was named, and by which engine.';
       } else if (nameCount > 0) {
-        msg = 'The full breakdown shows which buyer question produced each name, which engine answered it, and the wording the engine used.';
+        msg = 'The full breakdown shows which buyer question produced each name, and which engine answered it.';
       } else if (n === null) {
         msg = 'Scored across the engines your customers ask' + where + '.';
       } else if (n === 0) {
@@ -677,6 +711,7 @@
           throw new Error('unexpected audit response shape');
         }
         setButtonScanning(false);
+        openPrompt = data.open_prompt || null;
         renderAuditResult(val, score, data.token, teaser.category);
         // Second call: the evidence. The score and the domain are already on
         // screen, so a failure here degrades to the card as it looked before

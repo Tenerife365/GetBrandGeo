@@ -253,7 +253,7 @@ check('is marked unlocked and carries every gated field', () => {
   }
   assert.deepStrictEqual(unlocked.top_gaps, TOP_GAPS)
   assert.deepStrictEqual(unlocked.competitor_flags, FLAGS)
-  assert.deepStrictEqual(unlocked.engine_results, AUDIT.engine_results)
+  assert.deepStrictEqual(unlocked.engine_results, AUDIT.engine_results.map((r) => (r.engine === 'gemini' ? { ...r, snippet: null } : r)))
 })
 
 check('carries the per-prompt attribution the free view withholds', () => {
@@ -316,8 +316,9 @@ check('the list is capped, and the count still reports the truth', () => {
 
 console.log('openPrompts')
 
-const row = (o) => ({ prompt: 'q', engine: 'gemini', brand_mentioned: false, snippet: 'text', ...o })
-const open = (engine_results, competitor_flags) => mod.openPrompts({ engine_results, competitor_flags })
+const row = (o) => ({ prompt: 'q', engine: 'gemini', grounded: false, brand_mentioned: false, snippet: 'text', ...o })
+const { openPrompts, openPromptForVisitor, safeSuggestions, withoutGoogleText } = require('../netlify/functions/_open_answer')
+const open = (engine_results, competitor_flags) => openPrompts({ engine_results, competitor_flags })
 
 check('fewer than two different questions opens nothing', () => {
   assert.deepStrictEqual(open(null), [])
@@ -326,7 +327,7 @@ check('fewer than two different questions opens nothing', () => {
 })
 
 check('rows without a question or an answer are skipped', () => {
-  assert.deepStrictEqual(open([row({ snippet: null }), row({ prompt: ' ' }), null, row({ prompt: 'b' })]), [])
+  assert.deepStrictEqual(open([row({ snippet: null }), row({ prompt: ' ' }), null, row({ prompt: 'b', snippet: '' })]), [])
   assert.strictEqual(open([row({ snippet: '' }), row({ prompt: 'b' }), row({ prompt: 'c' })])[0].question, 'b')
 })
 
@@ -343,6 +344,40 @@ check('a brand named everywhere still gets an example, with no rival claimed', (
     [{ engine: 'gemini', prompt: 'a', competitor_name: 'Acme' }])
   assert.strictEqual(got[0].brand_mentioned, true)
   assert.strictEqual(got[0].named, null)
+})
+
+console.log('answers written with Google Search (_open_answer.js)')
+
+const CHIPS = '<style>.container{display:flex}@media(prefers-color-scheme:dark){.chip{color:#fff}}</style><div class="container"><a class="chip" href="https://www.google.com/search?q=x">karting</a></div>'
+const found = { text: 'We like **Fast Lane**.\n* It is open', suggestionsHtml: CHIPS }
+const asked = (o) => row({ grounded: true, ...o })
+
+check('the report link never carries one, open or gated, old rows included', () => {
+  const rows = [asked({ prompt: 'a' }), row({ prompt: 'b', grounded: undefined }), row({ prompt: 'c', snippet: 'own knowledge' })]
+  assert.deepStrictEqual(open(rows).map((o) => o.answer), ['own knowledge'])
+  assert.deepStrictEqual(open(rows.slice(0, 2)), [])
+  const full = buildReportPayload({ ...AUDIT, engine_results: rows }, { canSeeFullReport: true })
+  assert.deepStrictEqual(full.engine_results.map((r) => r.snippet), [null, null, 'own knowledge'])
+  assert.strictEqual(rows[0].snippet, 'text', 'the stored row itself is not changed')
+  assert.strictEqual(withoutGoogleText(null), null)
+})
+
+check('the visitor gets the whole answer with the suggestions, both unchanged', () => {
+  const p = openPromptForVisitor([asked({ prompt: 'a' }), asked({ prompt: 'b' })], [], [found, found])
+  assert.strictEqual(p.answer, found.text); assert.strictEqual(p.search_suggestions_html, CHIPS); assert.strictEqual(p.complete, true)
+})
+
+check('no usable suggestions, or the switch off: another answer or none', () => {
+  const rows = [asked({ prompt: 'a' }), row({ prompt: 'b' })]
+  const other = { text: 'own knowledge' }
+  for (const html of [undefined, '', CHIPS + '<script>x</script>', '<a href="x" onclick="y">z</a>', '<a href="javascript:x">z</a>', 'x'.repeat(60001)]) {
+    assert.strictEqual(safeSuggestions(html), null)
+    const p = openPromptForVisitor(rows, [], [{ ...found, suggestionsHtml: html }, other])
+    assert.strictEqual(p.answer, 'own knowledge'); assert.strictEqual('search_suggestions_html' in p, false)
+  }
+  assert.strictEqual(openPromptForVisitor(rows, [], [found, other], false).answer, 'own knowledge')
+  assert.strictEqual(openPromptForVisitor([asked({ prompt: 'a' }), asked({ prompt: 'b' })], [], [found, found], false), null)
+  assert.strictEqual(openPromptForVisitor([asked({ prompt: 'a' })], [], [found]), null, 'one question is never opened')
 })
 
 console.log(failures === 0 ? '\nAll checks passed.' : `\n${failures} check(s) FAILED.`)

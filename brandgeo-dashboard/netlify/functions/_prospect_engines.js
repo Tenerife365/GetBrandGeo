@@ -116,6 +116,14 @@ function geminiText(d) {
   return t || null
 }
 
+// Set only when Gemini really searched. It may be asked to search and answer
+// without: then the display rules of _open_answer.js do not apply.
+function geminiGrounding(d) {
+  const g = d?.candidates?.[0]?.groundingMetadata
+  const grounded = !!g && !!(g.searchEntryPoint || g.webSearchQueries?.length || g.groundingChunks?.length || g.groundingSupports?.length)
+  return { grounded, suggestionsHtml: grounded ? g.searchEntryPoint?.renderedContent ?? null : null }
+}
+
 function classifyGeminiError(httpStatus, err) {
   if (httpStatus === 429 || httpStatus === 402 ||
       err?.status === 'RESOURCE_EXHAUSTED' || err?.code === 429) return 'quota_exceeded'
@@ -162,7 +170,7 @@ async function geminiAttempt({ apiKey, model, grounded, prompt, ctx, signal, fet
     const d = await r.json()
 
     const text = geminiText(d)
-    if (text) return { text, errorCode: null, detail: tag }
+    if (text) return { text, errorCode: null, detail: tag, ...geminiGrounding(d) }
 
     if (d.error) {
       const errorCode = classifyGeminiError(r.status, d.error)
@@ -281,7 +289,7 @@ async function callGemini(prompt, ctx, opts = {}) {
       return { text: null, errorCode: last.errorCode === 'timeout' ? 'timeout' : last.errorCode, detail }
     }
     const r = await runModelHedged({ apiKey, model, prompt, ctx, deadline, hedgeAfterMs, fetchImpl })
-    if (r.text) return { text: r.text, errorCode: null, detail: null }
+    if (r.text) return { text: r.text, errorCode: null, detail: null, grounded: r.grounded, suggestionsHtml: r.suggestionsHtml }
     last = { text: null, errorCode: r.errorCode, detail: r.detail }
     if (r.fatal) return last
     // Retired, timed out or failed: the next model gets whatever time is left.

@@ -22,6 +22,7 @@
 const { createClient } = require('@supabase/supabase-js')
 const { analyseResponse } = require('./_analysis')
 const { classifyCompetitors } = require('./_competitor_filter')
+const { openPromptForVisitor, withoutGoogleText } = require('./_open_answer')
 const {
   buildAuditContext, withTimeout, ALL_CALLERS, SCREENING_ENGINES, FULL_ENGINES, estimateAuditCost,
 } = require('./_prospect_engines')
@@ -232,6 +233,7 @@ exports.handler = async (event) => {
   }
 
   const engineResults = []
+  const live = []        // beside engineResults: full answers, for this reply only, never stored
   const scoreRows = []
   const promptTextById = new Map(promptsToRun.map(p => [p.id, p.text]))
 
@@ -243,7 +245,7 @@ exports.handler = async (event) => {
       recordOutcome(promptId, engine, screeningOutcome('timeout', `job cut at ${jobTimeoutMs}ms`))
       continue
     }
-    const { text, errorCode, detail } = result.value || {}
+    const { text, errorCode, detail, grounded, suggestionsHtml } = result.value || {}
     if (errorCode || !text) {
       // #109: log WHY. A dropped engine is now reported as 'unavailable' rather
       // than 'missing' (see _score.js), so we never tell a prospect an engine
@@ -274,7 +276,9 @@ exports.handler = async (event) => {
       sentiment: analysis.sentiment,
       competitors_mentioned: analysis.competitors_mentioned,
       snippet: analysis.response_snippet,
+      ...(engine === 'gemini' ? { grounded: !!grounded } : {}),
     })
+    live.push({ text, suggestionsHtml })   // same order as engineResults
     scoreRows.push({ prompt_id: promptId, engine, brand_mentioned: analysis.brand_mentioned, brand_position: analysis.brand_position, sentiment: analysis.sentiment, competitors_mentioned: analysis.competitors_mentioned })
   }
 
@@ -329,7 +333,8 @@ exports.handler = async (event) => {
     ai_score: aiScore,
     dimensions,
     engine_states: engineStates,
-    engine_results: engineResults,
+    // The text of a Google Search answer is not kept (_open_answer.js).
+    engine_results: withoutGoogleText(engineResults),
     generated_prompts: promptsWithOutcome,
     top_gaps: topGaps,
     competitor_flags: competitorFlags,
@@ -347,6 +352,7 @@ exports.handler = async (event) => {
       token: inserted.token,
       status: 'ready',
       teaser: { domain, ai_score: aiScore, category: generated.category },
+      open_prompt: openPromptForVisitor(engineResults, competitorFlags, live),
     }),
   }
 }
