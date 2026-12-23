@@ -33,6 +33,7 @@ const {
 } = require('./_prospect_guard')
 
 const SCREENING_PROMPT_COUNT = 5   // one question open, four behind the email (Prompt 3, 2026-12-23; was 4)
+const FULL_BUDGET_SHARE = 0.75     // of the monthly budget; the rest is kept for the public check
 const FAST_TIMEOUT = 22000         // per-call ceiling inside the synchronous screening path
 
 // The screening path must finish inside Netlify's 26 s function wall
@@ -77,9 +78,15 @@ exports.handler = async (event) => {
     return { statusCode: 400, headers, body: JSON.stringify({ error: 'Please enter a valid domain, e.g. example.com' }) }
   }
   const domain = normalizeDomain(body.domain)
+  // Before any cost: a reserved row that cannot be found must not become a second one.
+  if (internal && body.audit_id !== undefined && !Number.isSafeInteger(body.audit_id)) {
+    return { statusCode: 400, headers, body: JSON.stringify({ error: 'Invalid audit_id' }) }
+  }
 
+  const depth = internal && body.depth === 'full' ? 'full' : 'screening'
   const budget = await checkMonthlyBudget(supabase)
-  if (!budget.withinBudget) {
+  // Full reports stop earlier, so they can never switch off the public check.
+  if (!budget.withinBudget || (depth === 'full' && budget.spent >= budget.budget * FULL_BUDGET_SHARE)) {
     console.warn(`[Audit] monthly budget reached: €${budget.spent}/€${budget.budget}`)
     return { statusCode: 429, headers, body: JSON.stringify({ error: 'Instant audits are temporarily paused for this month. Please check back soon, or contact us directly.' }) }
   }
@@ -96,7 +103,6 @@ exports.handler = async (event) => {
     }
   }
 
-  const depth = internal && body.depth === 'full' ? 'full' : 'screening'
   const invId = Math.random().toString(36).slice(2, 8).toUpperCase()
   console.log(`[Audit/${invId}] domain:${domain} depth:${depth} internal:${internal}`)
 
@@ -157,8 +163,17 @@ exports.handler = async (event) => {
     updated_at: nowIso,
   }
 
-  let { data: inserted, error: insErr } = await supabase
-    .from('prospect_audits').insert([baseRow]).select('id, token').single()
+  // prospect-report.js already wrote the row and handed out its token. Fill that
+  // one; the status check means a second trigger finds nothing to fill.
+  const reservedId = internal && depth === 'full' && body.audit_id ? body.audit_id : null
+  const write = (row) => {
+    if (!reservedId) return supabase.from('prospect_audits').insert([row]).select('id, token').single()
+    const { token: _t, created_at: _c, ...rest } = row
+    return supabase.from('prospect_audits').update(rest)
+      .eq('id', reservedId).eq('domain', domain).eq('status', 'generating_prompts').is('generated_prompts', null)
+      .select('id, token').single()
+  }
+  let { data: inserted, error: insErr } = await write(baseRow)
 
   // brand_name is a new column (db/supabase-prospect-audits-brand-name-migration.sql)
   // that this environment may not have migrated yet. Fail open rather than
@@ -168,8 +183,7 @@ exports.handler = async (event) => {
   if (insErr && /brand_name/i.test(insErr.message || '')) {
     console.warn(`[Audit/${invId}] insert referenced brand_name, retrying without it (migration not yet applied?):`, insErr.message)
     const { brand_name, ...rowWithoutBrandName } = baseRow
-    ;({ data: inserted, error: insErr } = await supabase
-      .from('prospect_audits').insert([rowWithoutBrandName]).select('id, token').single())
+    ;({ data: inserted, error: insErr } = await write(rowWithoutBrandName))
   }
 
   if (insErr || !inserted) {

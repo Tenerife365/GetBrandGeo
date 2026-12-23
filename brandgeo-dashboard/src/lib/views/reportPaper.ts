@@ -64,26 +64,55 @@ export interface ReportPaperModel {
   questions: PaperQuestion[]
   excerpts: PaperExcerpt[]
   fixes: PaperFix[]
+  /** Questions on page 3. */
+  shown: PaperQuestion[]
+  /** Every question again, split by page. Empty when page 3 shows them all. */
+  appendix: PaperQuestion[][]
 }
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 const labelOf = (id: string) => ENGINE_META[id as EngineId]?.label ?? id
-const namesIn = (c: AIResult) => aggregateCompetitors([c], 20).map(x => x.name)
-const has = (c: AIResult, name: string) => namesIn(c).some(n => competitorKey(n) === competitorKey(name))
+/** A name that would break a table cell, cut for display only. */
+export const shortName = (n: string) => (n.length <= 40 ? n : `${n.slice(0, 37).replace(/\s+\S*$/, '')}...`)
+
+interface CellName { key: string; name: string; ranked: boolean }
+/** The companies of one answer, read once per answer: a client can have over a thousand. */
+type NamesOf = (c: AIResult) => ReadonlyArray<CellName>
+function namesReader(brandName: string): NamesOf {
+  const own = competitorKey(brandName)
+  const seen = new Map<AIResult, CellName[]>()
+  return c => {
+    let names = seen.get(c)
+    if (!names) {
+      names = aggregateCompetitors([c], 100)
+        .map(x => ({ key: competitorKey(x.name), name: x.name, ranked: !x.proseOnly }))
+        .filter(x => x.key !== own)
+      seen.set(c, names)
+    }
+    return names
+  }
+}
 
 /** Companies by the number of answers that name them, the brand left out. */
-function companies(cells: ReadonlyArray<AIResult>, brandName: string, limit: number): PaperShare[] {
-  const own = competitorKey(brandName)
-  return aggregateCompetitors(cells.slice(), 50)
-    .filter(c => competitorKey(c.name) !== own)
-    .map(c => ({ name: c.name, answers: cells.filter(x => has(x, c.name)).length, you: false }))
-    .sort((a, b) => b.answers - a.answers)
+function companies(cells: ReadonlyArray<AIResult>, namesOf: NamesOf, limit: number): PaperShare[] {
+  const by = new Map<string, { answers: number; ranked: number; forms: Map<string, number> }>()
+  for (const c of cells) for (const n of namesOf(c)) {
+    const e = by.get(n.key) ?? { answers: 0, ranked: 0, forms: new Map<string, number>() }
+    e.answers++
+    if (n.ranked) e.ranked++
+    e.forms.set(n.name, (e.forms.get(n.name) ?? 0) + 1)
+    by.set(n.key, e)
+  }
+  return [...by.values()]
+    .sort((a, b) => b.answers - a.answers || b.ranked - a.ranked)
     .slice(0, limit)
+    .map(e => ({ name: [...e.forms].sort((a, b) => b[1] - a[1])[0][0], answers: e.answers, you: false }))
 }
 
 export function findingLine(brand: string, named: number, checked: number, rival: PaperShare | null): string {
   const mine = `${brand} is named in ${named} of ${plural(checked, 'AI answer', 'AI answers')} to buyer questions`
-  if (!rival) return `${mine}. No other company is named in them.`
+  // The reader only finds names in lists and bold text, so "no one else" is not ours to say.
+  if (!rival) return `${mine}.`
   if (rival.answers > named) return `${mine}, while ${rival.name} appears in ${rival.answers}.`
   if (rival.answers === named) return `${mine}, level with ${rival.name}.`
   return `${mine}. The next company, ${rival.name}, appears in ${rival.answers}.`
@@ -139,7 +168,7 @@ function buildFixes(brand: string, questions: PaperQuestion[], engines: PaperEng
   const out: PaperFix[] = []
   const gaps = questions.filter(q => q.named === 0)
   const answerPage = (q: PaperQuestion): PaperFix => ({
-    title: `Answer this question on one page: "${q.text}"`,
+    title: `Answer this question on one page: "${shortQuestion(q.text)}"`,
     why: `${brand} is not in ${q.checked === 1 ? 'the answer' : `any of the ${q.checked} answers`}.${q.others.length ? ` Named there: ${q.others.slice(0, 3).join(', ')}.` : ''}`,
     action: `Publish a page that answers it in its first two sentences, with the brand name, what it does and where.`,
   })
@@ -173,6 +202,43 @@ function buildFixes(brand: string, questions: PaperQuestion[], engines: PaperEng
   return out.slice(0, MAX_FIXES)
 }
 
+// Heights in CSS pixels at A4 less the margins, on the safe side: the footer
+// says "page 3 of 4", so what is given to a sheet has to fit on it.
+const SHEET_PX = 900
+const LINE_PX = 21
+const lines = (text: string, perLine: number) => Math.max(1, Math.ceil(text.length / perLine))
+const rowPx = (q: PaperQuestion) => 14 + LINE_PX * Math.max(lines(shortQuestion(q.text), 42), lines(q.others.join(', '), 26))
+const TABLE_HEAD_PX = 110
+
+function paperPages(questions: PaperQuestion[], excerpts: PaperExcerpt[], fixes: PaperFix[]): Pick<ReportPaperModel, 'shown' | 'excerpts' | 'appendix'> {
+  let left = SHEET_PX - TABLE_HEAD_PX
+  if (fixes.length) left -= 55
+  for (const f of fixes) left -= 14 + LINE_PX * (lines(f.title, 78) + (f.why ? lines(f.why, 84) : 0) + lines(f.action, 84))
+  const shown: PaperQuestion[] = []
+  for (const q of questions.slice(0, PAPER_QUESTION_LIMIT)) {
+    left -= rowPx(q)
+    if (left < 0 && shown.length >= 3) break
+    shown.push(q)
+  }
+  const kept: PaperExcerpt[] = []
+  left -= 55
+  for (const x of excerpts) {
+    left -= 12 + LINE_PX * lines(x.text, 84) + 18 * lines(`${x.engine}, asked ${shortQuestion(x.question)}`, 95)
+    if (left < 0) break
+    kept.push(x)
+  }
+  const appendix: PaperQuestion[][] = []
+  if (shown.length < questions.length) {
+    let room = 0
+    for (const q of questions.slice(0, PAPER_APPENDIX_LIMIT)) {
+      room -= rowPx(q)
+      if (room < 0) { appendix.push([]); room = SHEET_PX - TABLE_HEAD_PX - rowPx(q) }
+      appendix[appendix.length - 1].push(q)
+    }
+  }
+  return { shown, excerpts: kept, appendix }
+}
+
 export function buildReportPaper(view: ReportView, opts: {
   brandName: string
   /** Stored recommendations, best first. They come before the ones worked out here. */
@@ -182,29 +248,33 @@ export function buildReportPaper(view: ReportView, opts: {
   const { brandName } = opts
   const cells = view.dash.cells
   const named = cells.filter(c => c.brand_mentioned).length
-  const rivals = companies(cells, brandName, 5)
+  const namesOf = namesReader(brandName)
+  const rivals = companies(cells, namesOf, 5).map(r => ({ ...r, name: shortName(r.name) }))
   const rival = rivals[0] ?? null
 
   const engines = view.dash.engineDetail.map((e): PaperEngine => {
     const mine = cells.filter(c => c.llm === e.id)
-    const without = mine.filter(c => !c.brand_mentioned && companies([c], brandName, 1).length > 0)
+    const without = mine.filter(c => !c.brand_mentioned && namesOf(c).length > 0)
+    const top = companies(without, namesOf, 1)[0]
     return {
       id: e.id, label: e.label, checked: e.checked, named: e.mentioned, instead: without.length,
-      rival: companies(without, brandName, 1)[0] ?? null, notice: e.notice?.label ?? null,
+      rival: top ? { ...top, name: shortName(top.name) } : null, notice: e.notice?.label ?? null,
     }
   })
 
+  const byQuestion = new Map<number, AIResult[]>()
+  for (const c of cells) byQuestion.set(c.prompt_id, [...(byQuestion.get(c.prompt_id) ?? []), c])
   const questions = [...view.notNamed, ...view.named].map((q): PaperQuestion => ({
     id: q.id, text: q.text, checked: q.checked, named: q.mentioned,
-    others: companies(cells.filter(c => c.prompt_id === q.id && !c.brand_mentioned), brandName, 3).map(c => c.name),
+    others: companies((byQuestion.get(q.id) ?? []).filter(c => !c.brand_mentioned), namesOf, 3).map(c => shortName(c.name)),
   })).sort((a, b) => a.named / a.checked - b.named / b.checked || b.others.length - a.others.length)
 
   const excerpts: PaperExcerpt[] = []
   for (const q of questions) {
     if (excerpts.length === MAX_EXCERPTS) break
-    const options = cells
-      .filter(c => c.prompt_id === q.id && !c.brand_mentioned && !NOT_QUOTED.has(c.llm))
-      .flatMap(c => companies([c], brandName, 5).flatMap(n => {
+    const options = (byQuestion.get(q.id) ?? [])
+      .filter(c => !c.brand_mentioned && !NOT_QUOTED.has(c.llm))
+      .flatMap(c => namesOf(c).slice(0, 5).flatMap(n => {
         const text = excerptAround(c.response_snippet, n.name)
         return text ? [{ question: q.text, engine: labelOf(c.llm), company: n.name, text }] : []
       }))
@@ -213,8 +283,9 @@ export function buildReportPaper(view: ReportView, opts: {
   }
 
   const own = buildFixes(brandName, questions, engines, rival, named, view.dash.avgPosition)
-  const stored = (opts.recs ?? []).filter(r => r.action).map(r => ({ title: r.title, why: null, action: clip(plain(r.action ?? ''), ACTION_CHARS) }))
+  const stored = (opts.recs ?? []).filter(r => r.action).map(r => ({ title: shortQuestion(r.title), why: null, action: clip(plain(r.action ?? ''), ACTION_CHARS) }))
 
+  const fixes = [...stored, ...own].slice(0, MAX_FIXES)
   return {
     finding: findingLine(brandName, named, cells.length, rival),
     snapshot: snapshotLine(opts.stability ?? null),
@@ -223,8 +294,8 @@ export function buildReportPaper(view: ReportView, opts: {
     share: [{ name: brandName, answers: named, you: true }, ...rivals].sort((a, b) => b.answers - a.answers),
     engines,
     questions,
-    excerpts,
-    fixes: [...stored, ...own].slice(0, MAX_FIXES),
+    fixes,
+    ...paperPages(questions, excerpts, fixes),
   }
 }
 
@@ -233,6 +304,7 @@ export interface AuditForPaper {
   domain: string
   brand_name?: string | null
   checked_at?: string | null
+  low_confidence?: boolean
   ai_score: number
   dimensions: Record<string, number>
   engines_used: string[]

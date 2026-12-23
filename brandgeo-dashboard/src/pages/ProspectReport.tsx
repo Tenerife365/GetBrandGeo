@@ -48,7 +48,7 @@ export default function ProspectReport() {
 
   return (
     <Page>
-      <PageHeader title="Prospect PDF" subtitle="A three page AI visibility report on a brand you want to win, with your agency on the cover." />
+      <PageHeader title="Prospect PDF" subtitle="An AI visibility report on a brand you want to win, with your agency on the cover." />
       {!canMakeProspectReports ? (
         <Notice tone="accent" title="Part of agency accounts">Write to us from Support and we will set yours up.</Notice>
       ) : (
@@ -63,7 +63,7 @@ export default function ProspectReport() {
               <input value={agency} onChange={e => setAgency(e.target.value)} placeholder="Your agency" maxLength={80} className={`${INPUT} mt-1`} />
             </label>
             {error && <p role="alert" className="m-0 text-body text-neg">{error}</p>}
-            <Button type="submit" variant="primary" icon={FileText} disabled={busy || (quota !== null && Math.min(quota.left_today, quota.left_month) <= 0)}>
+            <Button type="submit" variant="primary" icon={FileText} disabled={busy}>
               {busy ? 'Writing the buyer questions' : 'Generate Prospect PDF'}
             </Button>
             <p className="m-0 text-meta text-ink-2">

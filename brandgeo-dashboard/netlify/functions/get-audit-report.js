@@ -95,6 +95,8 @@
  *
  * AMENDED 2026-12-23 (Founder, Prompt 3: show the locked cards for the other
  * questions). `questions` lists the TEXT of every question that got an answer.
+ * With one or two answers the list is left out: beside the names it would tell
+ * which question named whom. `question_count` is always sent.
  * What stays behind the email is the outcome of each: who was named and whether
  * the visitor was. The name set beside a question list still pairs nothing.
  * `web_search` is true only when Gemini searched for every answer, and
@@ -107,7 +109,7 @@
  */
 
 const { createClient } = require('@supabase/supabase-js')
-const { corsHeaders, preflight, err, isInternalCaller } = require('./_prospect_guard')
+const { corsHeaders, preflight, err, isInternalCaller, isStaleAudit } = require('./_prospect_guard')
 const { openPrompts, withoutGoogleText } = require('./_open_answer')
 const { reportEmailOn } = require('./_report_email')
 
@@ -150,6 +152,13 @@ function distinctCompetitorNames(competitorFlags) {
   return names
 }
 
+/** The stored reason can be a raw error line. A visitor only reads our own words. */
+function viewerError(audit) {
+  return /^Could not reach the AI engines/.test(audit.error_message || '')
+    ? audit.error_message
+    : 'This check could not finish. Please run it again.'
+}
+
 /** Every question that got an answer, once, in the order it was asked. */
 function answeredQuestions(engineResults) {
   const rows = Array.isArray(engineResults) ? engineResults : []
@@ -172,6 +181,7 @@ function searchedForAll(engineResults) {
  */
 function buildReportPayload(audit, { canSeeFullReport }) {
   const allNames = distinctCompetitorNames(audit.competitor_flags)
+  const asked = answeredQuestions(audit.engine_results)
 
   const shared = {
     status: 'ready',
@@ -186,7 +196,8 @@ function buildReportPayload(audit, { canSeeFullReport }) {
     competitor_names: allNames.slice(0, MAX_TEASER_COMPETITORS),
     competitor_count: allNames.length,
     open_prompts: openPrompts(audit),
-    questions: answeredQuestions(audit.engine_results),
+    questions: asked.length > 2 ? asked : [],
+    question_count: asked.length,
     web_search: searchedForAll(audit.engine_results),
     report_email: reportEmailOn(),
     brand_name: audit.brand_name || null,
@@ -200,6 +211,7 @@ function buildReportPayload(audit, { canSeeFullReport }) {
   return {
     ...shared,
     unlocked: true,
+    questions: asked,
     depth: audit.depth,
     engines_used: audit.engines_used,
     dimensions: audit.dimensions,
@@ -225,9 +237,10 @@ exports.handler = async (event) => {
   const headers = corsHeaders(origin)
 
   if (audit.status !== 'ready') {
+    const status = isStaleAudit(audit) ? 'error' : audit.status
     return {
       statusCode: 200, headers,
-      body: JSON.stringify({ status: audit.status, domain: audit.domain, error_message: audit.status === 'error' ? audit.error_message : undefined }),
+      body: JSON.stringify({ status, domain: audit.domain, error_message: status === 'error' ? viewerError(audit) : undefined }),
     }
   }
 

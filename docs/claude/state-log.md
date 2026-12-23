@@ -2,6 +2,28 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-23 (eighth): agency PDF, prospect PDF, free check unlock (BUILT, NOT LIVE)
+
+Branch `feat/q3-conversion`, on top of `feat/q2-dashboard`, local commits, no push. The website part (`site.js`) works with the old and the
+new server, so the push order does not matter.
+
+- **Client report** (`/report`) is now `components/report/ReportPaper.tsx` over the pure model `lib/views/reportPaper.ts`: verdict, engines and
+  share of voice, questions with excerpts and three fixes, then the full list. Still the browser's print window, no PDF library. Page
+  heights are estimated in the model, so "page 3 of 4" stays true with long text. Gemini and Google answers are never quoted in it.
+- **`/audit/:token/report`** prints any unlocked audit. The agency name travels after the `#`.
+- **Prospect PDF** (`/prospect-report`, `prospect-report.js`): admins, and owners and managers of agency accounts. 5 a day and 20 a month per
+  account. The row is written before it is counted and before anything is paid; do not turn that order around. Needs `INTERNAL_AUDIT_KEY`.
+- **Full audits** stop at 75% of the monthly audit budget, so they cannot switch off the public check. Engine calls in them wait 40 s, not 60.
+  An audit without a result after 10 minutes reads as failed.
+- **Free check**: Gemini only, five questions instead of four. One full answer is open; the other questions are readable, their outcome is
+  not in the payload. `question_count` replaces the fixed number. One email step opens the report and the PDF.
+- **Report email** (`_report_email.js`) is off until `AUDIT_REPORT_EMAIL=on`. The button says "Send My Report" only then.
+- **Events**: `free_check_started`, `free_check_completed`, `free_check_email_submitted` go to GA4, after consent only. `agency_pdf_downloaded`
+  goes to `client_events` once `db/supabase-client-events-pdf-2026-12-24.sql` is applied.
+- **Batch**: `scripts/prospect_pdfs.mjs` makes PDFs from a CSV list into the git-ignored outbound folder. It sends nothing.
+- **Checks.** 103 test files on an LF copy, tsc, build, browser runs with the real functions on an in-memory database and invented answers. An
+  independent review found 14 points: all fixed. Not measured: the time of a real prospect report.
+
 ### 2026-12-23 (seventh): Overview, menu and themes (BUILT, NOT LIVE)
 
 Branch `feat/q2-dashboard`, on top of `feat/q1-reliability`, local commits, no push. Most of the brief was live since 30 Nov (`deed5f6`);

@@ -8,7 +8,7 @@ const { createFakeSupabase } = require('./helpers/fake_supabase_mem.js')
 const FN = path.join(__dirname, '..', 'netlify', 'functions')
 const put = (f, e) => { const m = new Module(f, null); m.filename = f; m.loaded = true; m.exports = e; require.cache[f] = m }
 const H = { 'Content-Type': 'application/json' }
-let db, who, mails, calls
+let db, who, mails, calls, answer
 put(path.join(FN, '_auth.js'), {
   requireAuth: async () => (who ? { user: { id: who.id }, profile: { role: who.role, client_id: who.client_id ?? null }, supabase: db, headers: H } : { response: { statusCode: 401, headers: H, body: '{}' } }),
   assertClientAccess: async (a, id) => (a.profile.role === 'admin' || id === who.client_id ? { ok: true } : { ok: false, response: { statusCode: 403, headers: H, body: '{}' } }),
@@ -23,11 +23,14 @@ const { hashRequester } = require(path.join(FN, '_prospect_guard.js'))
 const AGENCY = { id: 'u1', role: 'viewer', client_id: 1 }
 const hash = hashRequester('account:10')
 function reset(kind = 'agency', role = 'owner') {
-  db = createFakeSupabase(); mails = []; calls = []
+  db = createFakeSupabase(); mails = []; calls = []; answer = null; let id = 900
+  db.tables.prospect_audits = []
   who = AGENCY
   Object.assign(db.tables, { prospect_audits: [], prospect_leads: [], client_events: [], account_members: [{ account_id: 10, user_id: 'u1', role }], accounts: [{ id: 10, kind, home_client_id: 1 }] })
   process.env.INTERNAL_AUDIT_KEY = 'test-key'
-  global.fetch = async (url, o) => { calls.push({ url, headers: o.headers, body: JSON.parse(o.body) }); return { ok: true, status: 200, json: async () => ({ token: 'tok-new', status: 'collecting' }) } }
+  const push = db.tables.prospect_audits.push.bind(db.tables.prospect_audits)
+  db.tables.prospect_audits.push = (...rows) => push(...rows.map((r) => { if (r.id === undefined || r.id === null) r.id = id++; return r }))
+  global.fetch = async (url, o) => { calls.push({ url, headers: o.headers, signal: o.signal, body: JSON.parse(o.body) }); await new Promise((r) => setTimeout(r, 5)); return answer || { ok: true, status: 200, json: async () => ({ token: 'tok-new', status: 'collecting' }) } }
 }
 const audits = (n, o = {}) => { for (let i = 0; i < n; i++) db.tables.prospect_audits.push({ id: 100 + i, token: 't' + i, domain: `d${i}.example.com`, depth: 'full', status: 'ready', requester_ip_hash: hash, created_at: new Date(Date.now() - 3600e3).toISOString(), ...o }) }
 const post = async (body, fn = handler) => { const r = await fn({ httpMethod: 'POST', headers: {}, body: JSON.stringify(body) }); return { code: r.statusCode, ...JSON.parse(r.body || '{}') } }
@@ -39,8 +42,11 @@ const quiet = console.error; console.error = () => {}; const log = console.log; 
 
 test('an agency owner starts a full audit in the name of the account, never of the person', async () => {
   const r = await start()
-  assert.deepStrictEqual([r.code, r.token, r.status, r.reused], [200, 'tok-new', 'collecting', false])
-  assert.deepStrictEqual(calls[0].body, { domain: 'new.example.com', depth: 'full', requester: hash })
+  assert.deepStrictEqual([r.code, r.status, r.reused], [200, 'collecting', false])
+  const row = db.tables.prospect_audits[0]
+  assert.deepStrictEqual(calls[0].body, { domain: 'new.example.com', depth: 'full', requester: hash, audit_id: row.id })
+  assert.deepStrictEqual([row.token, row.requester_ip_hash, row.unlocked, row.estimated_cost_eur > 1], [r.token, hash, true, true])
+  assert.ok(calls[0].signal)
   assert.strictEqual(calls[0].headers['X-Internal-Key'], 'test-key')
 })
 test('a direct account, a member without the role and a stranger are refused before any cost', async () => {
@@ -70,7 +76,7 @@ test('a second press while it runs gets the same run; a stuck run is started aga
   audits(1, { domain: 'new.example.com', token: 'run', status: 'collecting', created_at: new Date(Date.now() - 60e3).toISOString() })
   assert.deepStrictEqual(await start(), { code: 200, token: 'run', status: 'collecting', reused: true })
   db.tables.prospect_audits[0].created_at = new Date(Date.now() - 20 * 60e3).toISOString()
-  assert.strictEqual((await start()).token, 'tok-new')
+  assert.strictEqual((await start()).reused, false)
 })
 test('daily cap: refused at the cap, failed runs do not count', async () => {
   audits(LIMITS.PER_DAY - 1); audits(3, { status: 'error' })
@@ -79,7 +85,44 @@ test('daily cap: refused at the cap, failed runs do not count', async () => {
   assert.strictEqual((await start()).code, 429)
   assert.strictEqual(calls.length, 0)
 })
-test('a count that cannot be read stops the report', async () => {
+test('twenty presses at once never start more than the cap', async () => {
+  const r = await Promise.all(Array.from({ length: 20 }, (_, i) => start(`many${i}.example.com`)))
+  assert.ok(calls.length <= LIMITS.PER_DAY, String(calls.length))
+  assert.ok(r.every((x) => x.code === 200 || x.code === 429))
+  assert.strictEqual(db.tables.prospect_audits.filter((a) => a.status !== 'error').length, calls.length)
+})
+test('the same website pressed three times at once is one report', async () => {
+  const r = await Promise.all([start(), start(), start()])
+  assert.strictEqual(calls.length, 1)
+  assert.strictEqual(new Set(r.map((x) => x.token)).size, 1)
+})
+test('a refused run gives its place and its cost back, and says nothing about money', async () => {
+  answer = { ok: false, status: 429, json: async () => ({}) }
+  const r = await start()
+  assert.deepStrictEqual([r.code, r.error], [429, 'Reports are not available right now. Please try again later.'])
+  assert.deepStrictEqual(db.tables.prospect_audits.map((a) => [a.status, a.estimated_cost_eur]), [['error', 0]])
+  assert.strictEqual((await post({ action: 'status' })).left_today, LIMITS.PER_DAY)
+})
+test('no answer in time: the report goes on under the same link', async () => {
+  global.fetch = async () => { throw new Error('aborted') }
+  const r = await start()
+  assert.deepStrictEqual([r.code, r.status, r.token], [200, 'collecting', db.tables.prospect_audits[0].token])
+})
+test('at the cap a report that exists still opens', async () => {
+  audits(LIMITS.PER_DAY)
+  assert.deepStrictEqual((await start('d0.example.com')).reused, true)
+})
+test('a run without a result after ten minutes is a failed one', async () => {
+  const { handler: read } = require(path.join(FN, 'get-audit-report.js'))
+  const get = async () => JSON.parse((await read({ httpMethod: 'GET', headers: {}, queryStringParameters: { token: 't0' } })).body)
+  audits(1, { status: 'collecting', created_at: new Date().toISOString() })
+  assert.strictEqual((await get()).status, 'collecting')
+  db.tables.prospect_audits[0].created_at = new Date(Date.now() - 11 * 60e3).toISOString()
+  assert.strictEqual((await get()).status, 'error')
+  Object.assign(db.tables.prospect_audits[0], { status: 'error', error_message: 'TypeError: x is not a function' })
+  assert.strictEqual((await get()).error_message, 'This check could not finish. Please run it again.')
+})
+test('a table that cannot be read stops the report', async () => {
   const from = db.from.bind(db)
   db.from = (t) => { if (t !== 'prospect_audits') return from(t); throw new Error('down') }
   assert.strictEqual((await start()).code, 500)

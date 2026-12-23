@@ -16,6 +16,8 @@ import ReportPaper from '../components/report/ReportPaper'
 import { Button, buttonClasses } from '../components/ui'
 
 const POLL_MS = 3000
+/** Reads that fail one after another before the page says so. */
+const MAX_MISSES = 15
 
 type Loaded =
   | { state: 'loading' | 'working' | 'locked' | 'missing' }
@@ -41,6 +43,7 @@ export default function AuditPdf() {
   useEffect(() => {
     let live = true
     let timer: ReturnType<typeof setTimeout> | undefined
+    let misses = 0
     const read = async () => {
       let next: Loaded | null = null
       try {
@@ -54,6 +57,8 @@ export default function AuditPdf() {
         }
       } catch { /* a dropped connection: the next read tries again */ }
       if (!live) return
+      misses = next ? 0 : misses + 1
+      if (misses >= MAX_MISSES) next = { state: 'failed', message: 'The report could not be loaded. Reload the page to try again.' }
       if (next) setLoaded(next)
       if (!next || next.state === 'working') timer = setTimeout(read, POLL_MS)
     }
@@ -147,6 +152,7 @@ export default function AuditPdf() {
           score={paper.score}
           cells={paper.view.dash.cells}
           model={paper.model}
+          caution={audit?.low_confidence ? 'The website could not be read in full, so these questions are a best guess of what its buyers ask.' : null}
         />
       </main>
     </div>

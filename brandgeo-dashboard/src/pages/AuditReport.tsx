@@ -41,6 +41,7 @@ interface TeaserReport {
   open_prompts?: OpenPrompt[]
   /** Text of every question that got an answer. Its outcome stays behind the email. */
   questions?: string[]
+  question_count?: number
   web_search?: boolean
   report_email?: boolean
 }
@@ -69,6 +70,7 @@ interface FullReport {
   top_gaps: Gap[]
   competitor_flags: { engine: string; prompt: string; competitor_name: string }[]
   questions?: string[]
+  question_count?: number
   brand_name?: string | null
   checked_at?: string | null
 }
@@ -361,7 +363,7 @@ export default function AuditReport() {
             </div>
             <h1 className="text-lg font-semibold text-white mb-1">AI Visibility Score (screening sample)</h1>
             <p className="text-sm text-slate-300 mb-4">
-              {engineNamedFraction(report.engine_states).named} of {engineNamedFraction(report.engine_states).total} AI {engineNamedFraction(report.engine_states).total === 1 ? 'engine' : 'engines'} named you, at least once, across {report.questions?.length || SCREENING_PROMPT_COUNT} buyer questions.
+              {engineNamedFraction(report.engine_states).named} of {engineNamedFraction(report.engine_states).total} AI {engineNamedFraction(report.engine_states).total === 1 ? 'engine' : 'engines'} named you, at least once, across {report.question_count || SCREENING_PROMPT_COUNT} buyer questions.
             </p>
             <p className="text-sm text-slate-400 text-left bg-dark-700/60 border border-dark-600 rounded-lg p-4 mb-4">
               <PreemptText engineCount={engineNamedFraction(report.engine_states).total} />
@@ -408,7 +410,7 @@ export default function AuditReport() {
             ))}
             <LockedList report={report} />
             <h2 className="text-base font-semibold text-white mb-3">
-              Unlock the full {report.questions?.length ? `${report.questions.length}-prompt ` : ''}Gemini report and downloadable PDF
+              Unlock the full {report.question_count ? `${report.question_count}-prompt ` : ''}Gemini report and downloadable PDF
             </h2>
             {report.low_confidence && (
               <p className="text-xs text-amber-400/80 mb-4">
@@ -458,10 +460,9 @@ export default function AuditReport() {
 function LockedList({ report }: { report: TeaserReport }) {
   const open = report.open_prompts?.[0]?.question
   const rest = (report.questions ?? []).filter(q => q !== open)
-  const n = report.competitor_count
   const cards: { title: string; sub?: string }[] = [
     ...rest.map(title => ({ title })),
-    ...(n > 0 ? [{ title: 'Share of voice', sub: `${n === 1 ? 'One company was' : `${n} companies were`} named where you were not. See how often each one appears.` }] : []),
+    ...(report.competitor_count > 0 ? [{ title: 'Share of voice', sub: 'Other companies were named where you were not. See how often each one appears.' }] : []),
     { title: 'PDF summary', sub: 'Your score, who Gemini names question by question, and what to fix first.' },
   ]
   return (
@@ -525,7 +526,7 @@ function FullReportView({ report, token }: { report: FullReport; token: string }
       </div>
 
       <div className="bg-brand-500/10 border border-brand-500/20 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center gap-3">
-        <p className="m-0 grow text-sm text-slate-300">The same report on three pages, ready to share.</p>
+        <p className="m-0 grow text-sm text-slate-300">The same report as a PDF, ready to share.</p>
         <Link
           to={reportPath(token, '', true)}
           className="inline-flex items-center justify-center gap-1.5 bg-accent-strong hover:bg-accent-strong-hover text-on-accent font-medium py-2.5 px-5 rounded-lg text-sm transition-colors"

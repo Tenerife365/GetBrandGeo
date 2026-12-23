@@ -39,7 +39,7 @@ check('finding: level, ahead and alone are said as they are', () => {
   const line = (n, r) => P.findingLine('Acme', n, 9, r === null ? null : { name: 'Zed', answers: r, you: false })
   eq(line(3, 3).endsWith('level with Zed.'), true)
   eq(line(5, 2).endsWith('The next company, Zed, appears in 2.'), true)
-  eq(line(0, null).endsWith('No other company is named in them.'), true)
+  eq(line(0, null), 'Acme is named in 0 of 9 AI answers to buyer questions.')
 })
 check('engine table: "instead" needs an answer that leaves the brand out and names a company', () => {
   const e = id => { const x = m.engines.find(y => y.id === id); return [x.checked, x.named, x.instead, x.rival && x.rival.name] }
@@ -92,6 +92,33 @@ check('fixes: stored recommendations come first, without an action they are left
 check('no text promises a place or a result', () => {
   const all = JSON.stringify(m) + P.DRIFT_NOTE
   if (/guarantee|will rank|ensure|[\u2013\u2014]/i.test(all)) throw new Error('claim or dash')
+})
+
+check('a company in every answer leads, however many others are ranked', () => {
+  const cells = []
+  for (let q = 1; q <= 24; q++) for (const e of ['chatgpt', 'claude', 'perplexity']) cells.push([q, e, 0, [`Rival${q}${e}`, `Other${q}${e}`]])
+  const big = cells.map(row).map(r => ({ ...r, competitors_mentioned: JSON.stringify([...JSON.parse(r.competitors_mentioned), { name: 'Bigrival', pos: 99 }]) }))
+  const { view, brandName } = P.auditReportView(audit([], { engine_results: big, engines_used: ['chatgpt', 'claude', 'perplexity'] }))
+  eq(P.buildReportPaper(view, { brandName }).share[0], { name: 'Bigrival', answers: 72, you: false })
+})
+check('a large client is worked out without a freeze', () => {
+  const cells = []
+  for (let q = 1; q <= 150; q++) for (const e of ['chatgpt', 'gemini', 'claude', 'perplexity', 'google_ai']) cells.push([q, e, 0, [A, B, `Firm${q}`, `House${q}`]])
+  const { view, brandName } = P.auditReportView(audit(cells))
+  const t = Date.now(); const x = P.buildReportPaper(view, { brandName }); const ms = Date.now() - t
+  if (ms > 2500) throw new Error(`${ms} ms`)
+  eq(x.appendix.flat().length, 60)
+  eq(x.appendix.every(p => p.length > 0 && p.length < 26), true)
+})
+check('long questions and names give page 3 less, never more', () => {
+  const long = 'Which accounting software would you recommend for a family bakery with three shops, eleven employees and one part time bookkeeper in the south?'
+  const cells = [1, 2, 3, 4, 5, 6].flatMap(q => ['chatgpt', 'claude'].map(e => row([q, e, 0, ['The Extraordinarily Long Company Name of Accounting', B, A], `${B} is good.`]))).map(r => ({ ...r, prompt: `${long} ${r.prompt_id}` }))
+  const { view, brandName } = P.auditReportView(audit([], { engine_results: cells, engines_used: ['chatgpt', 'claude'] }))
+  const x = P.buildReportPaper(view, { brandName, recs: [{ title: long + long, action: 'Do this. '.repeat(60) }] })
+  eq(x.shown.length < 6 && x.shown.length >= 3, true)
+  eq(x.appendix.flat().length, 6)
+  eq(x.fixes.every(f => f.title.length < 180), true)
+  eq(x.share.every(s => s.name.length <= 40), true)
 })
 
 check('snapshot: the published figure without history, the range with it', () => {

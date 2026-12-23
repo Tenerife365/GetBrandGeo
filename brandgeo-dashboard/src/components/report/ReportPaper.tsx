@@ -9,7 +9,7 @@ import type { AIResult } from '../../types'
 import { PILLAR_LABELS, SCORE_UNIT, scoreBand } from '../../lib/scoreLabels'
 import type { AiVisibilityDimensions } from '../../lib/aiVisibilityScore'
 import { PILLAR_ORDER, pillarMeasured } from '../../lib/views/dashboardView'
-import { shortQuestion, PAPER_APPENDIX_LIMIT, PAPER_QUESTION_LIMIT, type PaperQuestion, type ReportPaperModel } from '../../lib/views/reportPaper'
+import { shortName, shortQuestion, PAPER_APPENDIX_LIMIT, type PaperQuestion, type ReportPaperModel } from '../../lib/views/reportPaper'
 import BrandLogo from '../BrandLogo'
 import { Badge } from '../ui'
 
@@ -88,7 +88,7 @@ function QuestionTable({ rows, brandName }: { rows: PaperQuestion[]; brandName: 
           <tr key={q.id} className="break-inside-avoid">
             <td className={`${TD} break-words`}>{shortQuestion(q.text)}</td>
             <td className={`${TD} tabular-nums`}>{q.named} of {q.checked}</td>
-            <td className={`${TD} pr-0 break-words`}>{q.others.length ? q.others.join(', ') : 'No one'}</td>
+            <td className={`${TD} pr-0 break-words`}>{q.others.length ? q.others.join(', ') : 'None found'}</td>
           </tr>
         ))}
       </tbody>
@@ -97,7 +97,7 @@ function QuestionTable({ rows, brandName }: { rows: PaperQuestion[]; brandName: 
 }
 
 export default function ReportPaper({
-  brandName, website, logoUrl, agency, date, scope, score, cells, model, periodLine, newestAnswer, unchecked = 0,
+  brandName, website, logoUrl, agency, date, scope, score, cells, model, periodLine, newestAnswer, unchecked = 0, caution = null,
 }: {
   brandName: string
   website?: string | null
@@ -112,17 +112,21 @@ export default function ReportPaper({
   periodLine?: string | null
   newestAnswer?: string | null
   unchecked?: number
+  /** What the reader must know before trusting the numbers. */
+  caution?: string | null
 }) {
   const band = scoreBand(score.aiScore, { checked: model.checked, mentioned: model.named })
   const answered = model.engines.filter(e => e.checked > 0)
   const maxShare = Math.max(1, ...model.share.map(s => s.answers))
-  const long = model.questions.length > PAPER_QUESTION_LIMIT
-  const total = long ? 4 : 3
+  const total = 3 + model.appendix.length
+  // A long name would break the table heads and the footer.
+  const inTable = brandName.length <= 28 ? brandName : 'the brand'
+  const inFooter = shortName(brandName)
   const by = agency.trim()
 
   return (
     <div className="report-paper max-w-[210mm] mx-auto print:max-w-none">
-      <Sheet page={1} total={total} brandName={brandName}>
+      <Sheet page={1} total={total} brandName={inFooter}>
         <header className="report-cover rounded-card p-8 flex items-start gap-5">
           <BrandLogo name={brandName} website={website} logoUrl={logoUrl} sizeClass="w-14 h-14" />
           <div className="min-w-0">
@@ -146,6 +150,7 @@ export default function ReportPaper({
         </div>
 
         <p className="m-0 mt-8 rounded-control border border-line-2 bg-surface-2 p-4 text-body text-ink-2 break-inside-avoid">{model.snapshot}</p>
+        {caution && <p className="m-0 mt-3 text-body text-ink-2">{caution}</p>}
 
         <div className="mt-8">
           <Heading note={`From ${model.checked} ${model.checked === 1 ? 'answer' : 'answers'} by ${answered.map(e => e.label).join(', ')}.`}>What the score is made of</Heading>
@@ -168,13 +173,13 @@ export default function ReportPaper({
         </div>
       </Sheet>
 
-      <Sheet page={2} total={total} brandName={brandName}>
-        <Heading note={`The third column counts answers that leave ${brandName} out and name another company.`}>Who each AI engine names</Heading>
+      <Sheet page={2} total={total} brandName={inFooter}>
+        <Heading note={`The third column counts answers that leave ${inTable} out and name another company.`}>Who each AI engine names</Heading>
         <table className="mt-3 w-full border-collapse">
           <thead>
             <tr>
               <th scope="col" className={TH}>Engine</th>
-              <th scope="col" className={TH}>Names {brandName}</th>
+              <th scope="col" className={TH}>Names {inTable}</th>
               <th scope="col" className={TH}>Names others instead</th>
               <th scope="col" className={`${TH} pr-0`}>Most named instead</th>
             </tr>
@@ -188,7 +193,7 @@ export default function ReportPaper({
                   : <>
                       <td className={`${TD} tabular-nums`}>{e.named} of {e.checked}</td>
                       <td className={`${TD} tabular-nums`}>{e.instead} of {e.checked}</td>
-                      <td className={`${TD} pr-0 break-words`}>{e.rival ? `${e.rival.name} (${e.rival.answers})` : 'No one'}</td>
+                      <td className={`${TD} pr-0 break-words`}>{e.rival ? `${e.rival.name} (${e.rival.answers})` : 'None found'}</td>
                     </>}
               </tr>
             ))}
@@ -208,7 +213,6 @@ export default function ReportPaper({
               </li>
             ))}
           </ul>
-          {model.share.length === 1 && <p className="m-0 mt-3 text-body text-ink-2">No other company was named in these answers.</p>}
         </div>
 
         <p className="m-0 mt-10 text-meta text-ink-2 break-inside-avoid">
@@ -219,9 +223,9 @@ export default function ReportPaper({
         </p>
       </Sheet>
 
-      <Sheet page={3} total={total} brandName={brandName}>
-        <Heading note={long ? `The ${PAPER_QUESTION_LIMIT} weakest of ${model.questions.length}. All of them are on the next page.` : undefined}>Question by question</Heading>
-        <QuestionTable rows={model.questions.slice(0, PAPER_QUESTION_LIMIT)} brandName={brandName} />
+      <Sheet page={3} total={total} brandName={inFooter}>
+        <Heading note={total > 3 ? `The ${model.shown.length} weakest of ${model.questions.length}. The full list follows.` : undefined}>Question by question</Heading>
+        <QuestionTable rows={model.shown} brandName={inTable} />
 
         {model.excerpts.length > 0 && (
           <div className="mt-6">
@@ -256,13 +260,15 @@ export default function ReportPaper({
         )}
       </Sheet>
 
-      {long && (
-        <Sheet page={4} total={total} brandName={brandName}>
-          <Heading>All questions</Heading>
-          <QuestionTable rows={model.questions.slice(0, PAPER_APPENDIX_LIMIT)} brandName={brandName} />
-          {model.questions.length > PAPER_APPENDIX_LIMIT && <p className="m-0 mt-2 text-meta text-ink-2">And {model.questions.length - PAPER_APPENDIX_LIMIT} more in the dashboard.</p>}
+      {model.appendix.map((rows, i) => (
+        <Sheet key={rows[0].id} page={4 + i} total={total} brandName={inFooter}>
+          <Heading>{i === 0 ? 'All questions' : 'All questions, continued'}</Heading>
+          <QuestionTable rows={rows} brandName={inTable} />
+          {i === model.appendix.length - 1 && model.questions.length > PAPER_APPENDIX_LIMIT && (
+            <p className="m-0 mt-2 text-meta text-ink-2">And {model.questions.length - PAPER_APPENDIX_LIMIT} more in the dashboard.</p>
+          )}
         </Sheet>
-      )}
+      ))}
     </div>
   )
 }

@@ -66,6 +66,12 @@ function hashRequester(key) {
   return crypto.createHash('sha256').update(`requester:${key}:${pepper}`).digest('hex')
 }
 
+/** A run without a result after this long is not coming back. */
+const STALE_AUDIT_MS = 10 * 60_000
+function isStaleAudit(row, nowMs = Date.now()) {
+  return row.status !== 'ready' && row.status !== 'error' && nowMs - Date.parse(row.created_at) > STALE_AUDIT_MS
+}
+
 /** Basic domain-format validation, rejects obvious junk without needing a real DNS lookup. */
 function isPlausibleDomain(input) {
   if (typeof input !== 'string') return false
@@ -173,7 +179,7 @@ function generateToken() {
 
 module.exports = {
   corsHeaders, preflight, err,
-  isInternalCaller, hashIp, hashRequester, isPlausibleDomain, normalizeDomain,
+  isInternalCaller, hashIp, hashRequester, isStaleAudit, isPlausibleDomain, normalizeDomain,
   guardPublicRequest, checkMonthlyBudget, checkGlobalHourlyLimit, generateToken,
   PUBLIC_ALLOWED_ORIGINS, IP_RATE_LIMIT_PER_DAY, GLOBAL_HOURLY_LIMIT,
 }

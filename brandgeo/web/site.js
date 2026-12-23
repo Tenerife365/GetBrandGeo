@@ -77,7 +77,7 @@
   //   200 OK:  server emails the full report and captures the lead.
   //
   //   2026-12-23 (Prompt 3): five questions, one open. `questions` lists their
-  //   texts, `web_search` says Gemini searched for every answer, `report_email`
+  //   texts, `question_count` how many got an answer, `web_search` says Gemini searched for every answer, `report_email`
   //   says unlocking also sends the link. All optional: an older server leaves
   //   them out, and the card then shows the lock without the question list.
   //
@@ -128,7 +128,7 @@
     // audit-domain.js:34). A request count, not an answered count -- safe to
     // state even when fewer cells actually returned an answer, per
     // docs/copy/audit-score-presentation-2026-08-14.md section 2.1.
-    var SCREENING_PROMPT_COUNT = 5;
+    var SCREENING_PROMPT_COUNT = 4;   // a server that sends no count asked four
 
     // Google Analytics events. ga4-init.js adds the tag only after Accept, so
     // without that nothing is recorded, not even in the queue. Never the domain,
@@ -350,7 +350,7 @@
           if (headlineBlock) {
             headlineBlock.innerHTML =
               '<div class="audit-headline" id="auditHeadline">' + namedCount + ' of ' + stateIds.length +
-                (stateIds.length === 1 ? ' AI engine' : ' AI engines') + ' named you, at least once, across ' + (questionsOf(rep).length || SCREENING_PROMPT_COUNT) + ' buyer questions.</div>' +
+                (stateIds.length === 1 ? ' AI engine' : ' AI engines') + ' named you, at least once, across ' + (rep.question_count || SCREENING_PROMPT_COUNT) + ' buyer questions.</div>' +
               '<div id="auditHeadlineSub" style="font-family:var(--mono);font-size:var(--da);color:var(--t2);' +
                 'line-height:1.45;margin-top:3px">See the exact questions below.</div>';
           }
@@ -436,8 +436,7 @@
       var cards = '';
       for (var i = 0; i < rest.length; i++) cards += lockedCard(rest[i]);
       if (companies > 0) {
-        cards += lockedCard('Share of voice', (companies === 1 ? 'One company was' : companies + ' companies were') +
-          ' named where you were not. See how often each one appears.');
+        cards += lockedCard('Share of voice', 'Other companies were named where you were not. See how often each one appears.');
       }
       cards += lockedCard('PDF summary', 'Your score, who Gemini names question by question, and what to fix first.');
       el.innerHTML = '<ul style="display:grid;gap:8px;margin:0;padding:0" aria-label="In the full report">' + cards + '</ul>';
@@ -447,7 +446,7 @@
       if (gap && !rep.low_confidence) gap.hidden = true;
       else if (gap) gap.textContent = 'We could read little of your homepage, so the questions are a best guess.';
       var head = document.getElementById('auditUnlockHead');
-      if (head && all.length) head.textContent = 'Unlock the full ' + all.length + '-prompt Gemini report and downloadable PDF';
+      if (head && rep.question_count > 0) head.textContent = 'Unlock the full ' + Number(rep.question_count) + '-prompt Gemini report and downloadable PDF';
       var micro = document.getElementById('auditMicro');
       if (micro) micro.textContent = (rep.web_search === true ? 'Real Gemini web-search check' : 'Real Gemini check') + ' \u00b7 No credit card \u00b7 Ready in seconds.';
       if (rep.report_email === true) {

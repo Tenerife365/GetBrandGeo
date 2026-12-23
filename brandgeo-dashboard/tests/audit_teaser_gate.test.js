@@ -218,7 +218,10 @@ check('no prompt text anywhere else in the serialized body', () => {
 })
 
 check('questions are bare texts, in order, with no outcome beside them', () => {
-  assert.deepStrictEqual(questions, ['best karting tracks in Romania', 'family-friendly karting venues'])
+  assert.deepStrictEqual(questions, [])   // two answers: a list would pair the names
+  const three = buildReportPayload({ ...AUDIT, engine_results: ['a', 'b', 'a', 'c'].map((prompt) => ({ prompt, engine: 'gemini' })) }, { canSeeFullReport: false })
+  assert.deepStrictEqual([three.questions, three.question_count], [['a', 'b', 'c'], 3])
+  assert.deepStrictEqual(buildReportPayload(AUDIT, { canSeeFullReport: true }).questions, ['best karting tracks in Romania', 'family-friendly karting venues'])
 })
 
 check('web_search is true only when Gemini searched for every answer', () => {
@@ -258,7 +261,7 @@ check('the names alone cannot be re-joined to an engine', () => {
   const keys = Object.keys(locked).sort()
   assert.deepStrictEqual(keys, [
     'ai_score', 'brand_name', 'category', 'checked_at', 'competitor_count', 'competitor_names',
-    'domain', 'engine_states', 'gap_count', 'low_confidence', 'open_prompts', 'questions', 'report_email',
+    'domain', 'engine_states', 'gap_count', 'low_confidence', 'open_prompts', 'question_count', 'questions', 'report_email',
     'status', 'unlocked', 'web_search',
   ], `unexpected key set in the free payload: ${keys.join(', ')}`)
 })
