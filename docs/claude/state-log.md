@@ -2,9 +2,9 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
-### 2026-12-23 (fourth): marketing terms no longer count as companies (built, NOT LIVE)
+### 2026-12-23 (fourth): marketing terms no longer count as companies (LIVE)
 
-On `fix/audit-term-names`, his "Yes, fix it". Dashboard push, so not before 24 Dec, and it needs his go.
+`8f0f5f9`, on his "Yes, fix it" and "push it now", typed in BG-Master. Third dashboard build of 23 Dec: he chose to go over the 2 a day.
 
 - Cause: the answer opens with the term in bold, the extraction takes bold names, and the model gate (`_competitor_filter.js`) should
   drop it but does not always. A second audit of the same site dropped it.
@@ -24,9 +24,9 @@ Asked for by C-Suite, published on his "Yes, put it live", typed in BG-Master: `
 - The line about the full breakdown no longer promises the engines' wording: the report page never showed it.
 - Checked live with one real audit of our own site (audit 132): full answer with Google's block under it, nothing of either stored, and
   the report link carries no text.
-- Open: that audit said Gemini named "Generative Engine Optimization, not you". That is a term, not a company.
-- Open, his decision: the 39 answer texts stored before this (13 audits), and who checks Google's ban on analysing such answers. The
-  free audit and the Gemini collector both score them.
+- That audit said Gemini named "Generative Engine Optimization, not you". Fixed the same day, see above.
+- The 39 answer texts stored before this (audits 119 to 131) were deleted on his "Yes, delete them", 2026-12-23. Questions, scores and
+  company names stay.
 
 ### 2026-12-23 (second): the promise to agencies (standing ruling)
 
@@ -53,7 +53,7 @@ on 2026-12-23: migration applied and read back, then `e73791a`, first dashboard 
   Account page. Rules are in `docs/arch/wallet.md`, step B. No wallet holds paid credit yet, so nobody is affected.
 - STILL OFF: the daily job. Its cron job and watch row (foot of the SQL file) are set with the first top-up.
 - Tests on a local Postgres: `tests/db/wallet_expiry.test.js` 12, and the older wallet tests. The Account page line was not seen in a browser.
-- Cited sources stay out of the free audit until the engine terms are checked (his "Leave them out", 2026-12-23, BG-Master).
+- Cited sources stay out of the free audit (his "Leave them out", 2026-12-23, BG-Master).
 
 ### 2026-12-22 (second): client PDF report (live 15:45 UTC, `e7243c8`)
 
