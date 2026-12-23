@@ -415,12 +415,14 @@ export function isWalletPlan(plan: string | null | undefined): boolean {
 /** What opens an engine this plan lacks. A pay-per-check account has no plan to
  *  upgrade: everything opens with its first top-up. copy: pending bg-copy */
 export const FIRST_TOP_UP = 'your first top-up'
+/** The plan named to a customer. Radar is closed to new customers, so the next open plan stands in. */
+const offeredLabel = (p: Plan): string => PLAN_LABELS[p === 'radar' ? 'essentials' : p]
 export function unlockLabel(plan: string | null | undefined, engine: EngineId): string {
-  return isWalletPlan(plan) ? FIRST_TOP_UP : PLAN_LABELS[ENGINE_UNLOCK_PLAN[engine]]
+  return isWalletPlan(plan) ? FIRST_TOP_UP : offeredLabel(ENGINE_UNLOCK_PLAN[engine])
 }
 /** Tooltip of a locked engine. */
 export function lockedTitle(plan: string | null | undefined, engine: EngineId): string {
-  return isWalletPlan(plan) ? `${ENGINE_META[engine].label} opens with ${FIRST_TOP_UP}` : `${ENGINE_META[engine].label} is available on the ${PLAN_LABELS[ENGINE_UNLOCK_PLAN[engine]]} plan and above`
+  return isWalletPlan(plan) ? `${ENGINE_META[engine].label} opens with ${FIRST_TOP_UP}` : `${ENGINE_META[engine].label} is available on the ${offeredLabel(ENGINE_UNLOCK_PLAN[engine])} plan and above`
 }
 /** What an admin may hand out. A wallet plan needs a wallet, so only the database sets it. */
 export const ASSIGNABLE_PLANS: Plan[] = PLAN_ORDER.filter(p => !isWalletPlan(p))
