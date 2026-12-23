@@ -27,7 +27,7 @@ on 2026-12-23: migration applied and read back, then `e73791a`, first dashboard 
   Account page. Rules are in `docs/arch/wallet.md`, step B. No wallet holds paid credit yet, so nobody is affected.
 - STILL OFF: the daily job. Its cron job and watch row (foot of the SQL file) are set with the first top-up.
 - Tests on a local Postgres: `tests/db/wallet_expiry.test.js` 12, and the older wallet tests. The Account page line was not seen in a browser.
-- Cited sources in the free audit are on hold for his word.
+- Cited sources stay out of the free audit until the engine terms are checked (his "Leave them out", 2026-12-23, BG-Master).
 
 ### 2026-12-22 (second): client PDF report (live 15:45 UTC, `e7243c8`)
 
