@@ -2,6 +2,25 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-23 (seventh): Overview, menu and themes (BUILT, NOT LIVE)
+
+Branch `feat/q2-dashboard`, on top of `feat/q1-reliability`, local commits, no push. Most of the brief was live since 30 Nov (`deed5f6`);
+this closes the gaps. No migration, no route removed.
+
+- **Menu.** Seven items. `/sentiment` is a tab of `/mentions`. Google AI Reality and MCP access are in Settings, Integrations
+  (`/account#integrations`); "My Profile" is now "Settings". AI Social is listed in the admin console only. The Workspace or Admin switch
+  sits at the foot of the sidebar. The palette also finds locations, and brands by market.
+- **Trends are cut by time, not by row count.** The old lines split one run into eight parts, so they compared different questions.
+  `likeForLike` in `dashboardView.ts` keeps the question and engine pairs all compared periods share, because the two Google engines run
+  monthly and an engine can be out for a week. It feeds the trends, the period changes and the four week stability strip.
+- **Stored times are UTC without an offset.** `utcMs` reads them so. Other pages still use `new Date()` on them.
+- **Tags.** "Baseline" only for a brand younger than the history read, otherwise "No comparison". The prompts card says what was added,
+  never a net change: archiving leaves no date.
+- **Inspector.** Answers open inside the drawer. "Copy fix prompt" uses `fixPrompt.ts` and shows only when the answers support its claim
+  (`inspectorFix.ts`). Cited sources are read for one answer on demand; only AI Overviews stores any today.
+- **Checks.** 101 test files on an LF copy, tsc, build, browser run with invented data in both themes at 1440 and 390. Two review rounds.
+  Not checked with a real account.
+
 ### 2026-12-23 (sixth): engine retries, daily health check, first login (BUILT, NOT LIVE)
 
 Branch `feat/q1-reliability`, local commits, no push. The migration is not applied and no email is sent. An independent review found 11 points: all fixed.
