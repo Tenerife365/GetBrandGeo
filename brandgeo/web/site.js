@@ -219,7 +219,7 @@
       stopSkeletonProgress();
       var el = document.getElementById('skLabel');
       if (!el) return;
-      el.textContent = 'Asking AI engines the questions a buyer asks before they know you exist';
+      el.textContent = 'Asking Gemini the questions a buyer asks before they know you exist';
       skTimers.push(setTimeout(function() { el.textContent = 'Reading what each engine came back with'; }, 7000));
       skTimers.push(setTimeout(function() { el.textContent = 'Scoring the answers, nearly there'; }, 16000));
     }
@@ -233,11 +233,11 @@
       if (on) {
         auditBtn.disabled = true;
         brandInput.disabled = true;
-        auditBtn.textContent = 'Scanning the engines…';
+        auditBtn.textContent = 'Asking Gemini…';
       } else {
         auditBtn.disabled = false;
         brandInput.disabled = false;
-        auditBtn.innerHTML = 'Check my visibility &rarr;';
+        auditBtn.innerHTML = 'Test a client domain &rarr;';
       }
     }
 
@@ -538,7 +538,7 @@
       } else if (nameCount > 0) {
         msg = 'The full breakdown shows which buyer question produced each name, and which engine answered it.';
       } else if (n === null) {
-        msg = 'Scored across the engines your customers ask' + where + '.';
+        msg = 'Scored on what Gemini answers' + where + '.';
       } else if (n === 0) {
         msg = 'No blocking gaps found' + where + '. The full breakdown shows what is holding the score back.';
       } else if (n === 1) {
@@ -635,7 +635,7 @@
         // known and is better than an empty box.
         '<div class="audit-gap" id="auditGap">' +
           (category ? 'Scored against the brands AI names in ' + escapeHtml(category) + '.'
-                    : 'Scored across the engines your customers ask.') +
+                    : 'Scored on what Gemini answers.') +
         '</div>' +
         '<div id="auditLocked" style="margin:0 0 14px" hidden></div>' +
         '<div id="auditUnlockHead" style="font-size:var(--b);font-weight:600;line-height:1.45;margin:0 0 8px">Unlock the full Gemini report and downloadable PDF</div>' +
@@ -1534,7 +1534,6 @@ var JAMIE_RETIRED = false;
 
   var ASSISTANT_ENDPOINT = 'https://app.getbrandgeo.com/.netlify/functions/assistant';
   var LEAD_ENDPOINT      = 'https://app.getbrandgeo.com/.netlify/functions/assistant-lead';
-  var SIGNUP_URL   = 'https://app.getbrandgeo.com/signup';
   var SUPPORT_URL  = 'https://getbrandgeo.com/support.html';
   var PRIVACY_URL  = 'https://getbrandgeo.com/privacy.html';
   var SUPPORT_EMAIL = 'support@getbrandgeo.com';
@@ -1545,10 +1544,10 @@ var JAMIE_RETIRED = false;
   // planConfig.ts records as RETIRED 2026-07-16, and omitted Google AI Mode,
   // Google AI Overviews and Grok, all live. Named engines here must track
   // LIVE_ENGINES in brandgeo-dashboard/src/lib/planConfig.ts, never memory.
-  var WELCOME = "Hi, I'm Jamie, BrandGEO's assistant. I can show you how your brand appears across up to seven AI engines, from ChatGPT, Gemini and Claude to Grok and Google AI Overviews, walk you through pricing, run a free audit, or connect you with our team. What can I help with?";
+  var WELCOME = "Hi, I'm Jamie, BrandGEO's assistant. I can show you how your brand appears across up to seven AI engines, from ChatGPT, Gemini and Claude to Grok and Google AI Overviews, walk you through pricing, run a free check, or connect you with our team. What can I help with?";
   var OPENING_CHIPS = [
     { label: '💶 See pricing',       send: 'What does BrandGEO cost?' },
-    { label: '🔍 Run a free audit',  send: 'I want to run a free audit.' },
+    { label: '🔍 Run a free check',  send: 'I want to run a free check.' },
     { label: '📞 Talk to sales',     send: 'I want to talk to sales.' },
     { label: "🛟 I'm a customer",    send: "I'm an existing customer and need support." }
   ];
@@ -1666,8 +1665,10 @@ var JAMIE_RETIRED = false;
     if (action.type === 'start_audit') {
       var wrap = el('div', 'bg-asst-msg bg-asst-assistant');
       var box = el('div', 'bg-asst-actions');
-      var a = el('a', 'bg-asst-btn', 'Run my free audit →');
-      a.href = SIGNUP_URL + '?domain=' + encodeURIComponent(action.domain);
+      var a = el('a', 'bg-asst-btn', 'Run the free check →');
+      a.href = '/#free-audit';
+      // On the homepage the box is on this page: put the domain in it.
+      a.addEventListener('click', function(){ var box = document.getElementById('brandInput'); if (box) box.value = action.domain; });
       box.appendChild(a);
       wrap.appendChild(box); msgs.appendChild(wrap); scrollDown();
     } else if (action.type === 'capture_lead') {
@@ -1684,14 +1685,14 @@ var JAMIE_RETIRED = false;
 
   // Supportive, actionable fallback when the assistant can't answer (offline,
   // timeout, error). Never dead-ends the visitor - offers the core paths right
-  // in the widget so they can still run the free audit, see pricing, or reach a
+  // in the widget so they can still run the free check, see pricing, or reach a
   // human without leaving the page.
   function fallbackHelp(){
     addBubble('assistant', "I'm having a brief hiccup on my end, but I can still point you the right way:");
     var wrap = el('div', 'bg-asst-msg bg-asst-assistant');
     var box = el('div', 'bg-asst-actions');
-    var audit = el('a', 'bg-asst-btn', 'Run my free audit →');
-    audit.href = SIGNUP_URL; audit.target = '_blank'; audit.rel = 'noopener noreferrer';
+    var audit = el('a', 'bg-asst-btn', 'Run the free check →');
+    audit.href = '/#free-audit';
     var price = el('a', 'bg-asst-btn bg-asst-btn-sec', 'See pricing');
     price.href = 'https://getbrandgeo.com/#pricing'; price.target = '_blank'; price.rel = 'noopener noreferrer';
     var human = el('button', 'bg-asst-btn bg-asst-btn-sec', 'Talk to a human'); human.type = 'button';

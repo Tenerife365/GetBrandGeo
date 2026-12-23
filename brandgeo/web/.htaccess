@@ -74,6 +74,8 @@
   RewriteRule ^index-new\.html$ / [R=301,L]
   # 2026-12-24: short addresses
   RewriteRule ^(terms|privacy|cookies)/?$ /$1.html [R=301,L]
+  RewriteCond %{QUERY_STRING} .
+  RewriteRule ^pricing/?$ /?%{QUERY_STRING}#pricing [R=301,L,NE]
   RewriteRule ^pricing/?$ /#pricing [R=301,L,NE]
 
   # ─── Affiliate referral links (2026-09-12) ───────────────────────────────

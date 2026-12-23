@@ -43,7 +43,7 @@ Free instant check on the homepage scores a domain in under a minute (Gemini). A
 | Managed (done for you) | custom offer after a call | up to 200 | all 7 | weekly, run by the team |
 | Custom Enterprise | on request | custom | all 7 | custom |
 
-Yearly billing saves 17% on Essentials, Growth, Growth PRO and Managed. No credit card is needed to start. Free, Essentials, Growth and Growth PRO are self-serve; Managed and Custom Enterprise add a done-for-you service (strategy, prompt research, competitor and website AI audit, monthly executive report and strategy call, priority support). Site audits: Essentials covers the homepage; Growth up to 10 pages with 10 fix drafts a month; Growth PRO up to 30 pages with 30 fix drafts a month.
+Yearly billing saves 17% on Essentials, Growth and Growth PRO. No credit card is needed to start. Free, Essentials, Growth and Growth PRO are self-serve; Managed and Custom Enterprise add a done-for-you service (strategy, prompt research, competitor and website AI audit, monthly executive report and strategy call, priority support). Site audits: Essentials covers the homepage; Growth up to 10 pages with 10 fix drafts a month; Growth PRO up to 30 pages with 30 fix drafts a month.
 
 ## Engines
 

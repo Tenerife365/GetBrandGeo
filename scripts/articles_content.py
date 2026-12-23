@@ -544,7 +544,7 @@ ARTICLES.append(dict(
           "At least three per language. In our four-city study, one engine produced five comparisons in which the two languages shared no company at all, so a single-engine check can be maximally unrepresentative in either direction.")],
     related=[_R_FLAG, _R_CHECK, _R_ENGINE],
     cta_h="Skip the manual version",
-    cta_p="Our free test runs your domain across the engines automatically and shows you the answer on screen. No signup, no card. Then do the second language by hand using the method above.",
+    cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card. Then do the second language by hand using the method above.",
     body="""  <p>We measured this properly across four European cities and found that <strong>82.1% of the companies AI engines named appeared in only one of the two languages asked</strong>. The obvious follow-up question is what your own number looks like. You do not need us to find that out. Here is the method, and more usefully, the ways of getting it wrong.</p>
 
   <h2>Step 1: write the question your buyer actually types</h2>
@@ -626,7 +626,7 @@ ARTICLES.append(dict(
           "Yes. A page in German with an English-language JSON-LD description is describing itself in a language its readers are not using. If you publish structured data at all, publish it in the language of the page it sits on.")],
     related=[_R_HOWTO, _R_FLAG, _R_014],
     cta_h="Find your gap before you fix it",
-    cta_p="Our free test shows you what the engines say about your domain right now. Start there, so you are closing a gap you have measured rather than one you have assumed.",
+    cta_p="The free check shows what Gemini says about your domain right now. Start there, so you are closing a gap you have measured rather than one you have assumed.",
     body="""  <p>Across four European cities, our bilingual study found that <strong>82.1% of the companies AI engines named appeared in only one of the two languages asked</strong>. It also found one category, Rome real estate agencies through Perplexity, where <strong>nine of ten names matched across both languages</strong>.</p>
 
   <p>That exception is the useful part. Whatever is different about a market where both languages produce the same answer is the thing worth copying. What was different: those firms are documented consistently in both languages, by sources other than themselves, under names that do not change.</p>
@@ -2158,7 +2158,7 @@ ARTICLES.append(dict(
          ("How often should I repeat this audit?",
           "On a regular schedule rather than once and never again. The value of this method comes from tracking direction over time, not from a single snapshot. Repeating it monthly, or whenever you publish something you'd expect to change your visibility, is enough to tell whether things are actually moving.")],
     related=[_R_037, _R_046, _R_047],
-    cta_h="Skip the stopwatch", cta_p="Our free test runs the direct and category prompts across the engines automatically and shows you the answer on screen. Then use the method below to read what it gives you.",
+    cta_h="Skip the stopwatch", cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card. Then use the method below for the other engines.",
     body="""  <p>You don't need a subscription to find out what AI engines currently say about your brand. You need about twenty minutes, a short list of prompts, and a habit of writing down what you see instead of trusting your memory of it. This is the method, reduced to something you can actually run today, built entirely on findings this site has already measured and published.</p>
 
   <div class="callout">
@@ -2888,7 +2888,7 @@ ARTICLES.append(dict(
          ("Should I remove my llms.txt file if I already have one?",
           "No. There is no shown harm in keeping it, and if crawler support improves later, sites that already have a maintained file are positioned to benefit immediately. The correction here is about priority, not about undoing the file: it should not be the first thing a resource-constrained team spends time on ahead of items with disclosed evidence behind them, like the earned-media finding in BG-035 or the freshness cadence in BG-069.")],
     related=[_R_038, _R_040, _R_044],
-    cta_h="Check what's actually driving your citations", cta_p="Run your domain through the seven engines we track and see real answers, not a checklist score. No signup, no card, about a minute.",
+    cta_h="Check what's actually driving your citations", cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card.",
     body="""  <p>Llms.txt shows up on most GEO checklists published in 2026, usually phrased as a quiet imperative: add one, it's easy, it can't hurt. The second half of that claim is probably true. The first half, that it does something measurable for AI citation, is not shown by any disclosed study found in this research pass, and the adoption numbers on the file itself suggest most sites have already made the same call by simply not getting around to it.</p>
 
   <div class="callout">
@@ -3070,7 +3070,7 @@ ARTICLES.append(dict(
          ("Should I stop adding schema markup to my site given this finding?",
           "Not necessarily. There's no shown harm in adding it, and it may still help other things, like search-result rich snippets, that a citation study wasn't measuring. The correction here is narrower: don't add schema expecting it to move your AI citation rate, and don't let a vendor's undisclosed number set that expectation for you.")],
     related=[_R_038, _R_035, _R_040],
-    cta_h="See what's actually cited, not what should be", cta_p="Run your domain through the seven engines we track and see the real answer, not a vendor promise. No signup, no card, about a minute.",
+    cta_h="See what's actually cited, not what should be", cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card.",
     body="""  <p>A number circulates through GEO-vendor content that puts a precise figure, commonly stated near a 44% citation lift, on what adding structured data and FAQ schema does for AI citation. It's stated with confidence and no source. The one study in this category built specifically to test causation, not just correlation, found the opposite of what that number implies: no statistically significant lift on any platform tested, and a fall on the platform where the result was significant at all.</p>
 
   <div class="callout">
@@ -3866,7 +3866,7 @@ ARTICLES.append(dict(
               "The consistency research behind why this method is a spot check, not a measurement, on its own."),
              ("/bg-044.html", "BG-044", "How ChatGPT, Gemini, Perplexity and Claude Actually Pick Their Sources",
               "Why 'outranking' doesn't mean the same thing on each of the four engines this check runs against.")],
-    cta_h="Skip the manual version and see it on one screen", cta_p="Our free test runs your commercial prompts across up to seven engines at once and shows who else the answer names. Same idea as the method below, done automatically and repeatably.",
+    cta_h="Skip the manual version and see it on one screen", cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card. Then use the method below for the other engines.",
     body="""  <p>You don't need a subscription or a demo call to find out whether a competitor is showing up ahead of you in AI answers. You need about ten minutes, three to five prompts, and four browser tabs. This is the fast version, deliberately manual, deliberately limited, and honest about both of those things before you read past the method itself.</p>
 
   <div class="callout">
@@ -5279,7 +5279,7 @@ ARTICLES.append(dict(
              ("/bg-046.html", "BG-046", "The BBC Tested AI News Accuracy Twice. It's Still Wrong on Sourcing Three Times Out of Ten",
               "The BBC's own measured accuracy-issue rate, the baseline risk this piece's method exists to check.")],
     cta_h="Check the facts, not just the mentions",
-    cta_p="Our free audit shows what each engine currently says about your brand, on screen, so you can check it against your own site yourself. No signup and no card.",
+    cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card.",
     body="""  <p>Ask ChatGPT what your company does and it will almost always answer with something. Whether that something is true is a separate question, and it is the one most brand-visibility checks skip entirely. <a href="/bg-053.html">BG-053 covers the broader self-audit method</a>, mention frequency, citation, sentiment, run-to-run consistency. This piece narrows to one specific failure mode inside that method: the AI mentions you, confidently, and gets a fact wrong.</p>
 
   <div class="callout">

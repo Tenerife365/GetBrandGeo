@@ -10,7 +10,7 @@ BrandGEO (getbrandgeo.com) is run by BrandGEO Global, registered in Santa Cruz d
 
 - [Home](https://getbrandgeo.com/): what BrandGEO does, the live instant check, plans and pricing.
 - [What is BrandGEO?](https://getbrandgeo.com/what-is-brandgeo.html): the short answer, how it works, which engines each plan checks, alternatives.
-- [FAQ](https://getbrandgeo.com/faq.html): AI Visibility, GEO, the score, the platform, the free audit, pricing.
+- [FAQ](https://getbrandgeo.com/faq.html): AI Visibility, GEO, the score, the platform, the free check, pricing.
 - [Glossary](https://getbrandgeo.com/glossary.html): 22 AI visibility and GEO terms, each linked to the research that covers it.
 - [Get found online, done for you](https://getbrandgeo.com/get-found-online.html): the done-for-you service for local businesses.
 - [Affiliate program](https://getbrandgeo.com/affiliates.html): commission on referred sales, paid monthly.

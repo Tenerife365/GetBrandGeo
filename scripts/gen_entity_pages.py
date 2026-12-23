@@ -176,7 +176,7 @@ def about():
   <div class="link-grid">
     <a class="link-card" href="/what-is-brandgeo.html"><h3>What is BrandGEO?</h3><p>What it does, which engines it checks and what it costs.</p></a>
     <a class="link-card" href="/methodology.html"><h3>Methodology</h3><p>How prompts are chosen, which engines each plan checks, and how often.</p></a>
-    <a class="link-card" href="/faq.html"><h3>FAQ</h3><p>Plans, billing and how the free audit works.</p></a>
+    <a class="link-card" href="/faq.html"><h3>FAQ</h3><p>Plans, billing and how the free check works.</p></a>
     <a class="link-card" href="/blog.html"><h3>Research library</h3><p>Articles and studies with their data and limits.</p></a>
   </div>
 '''
@@ -242,7 +242,7 @@ def methodology():
     <a class="link-card" href="/about.html"><h3>About BrandGEO Global</h3><p>Who runs BrandGEO and where it is based.</p></a>
     <a class="link-card" href="/ai-visibility-index-2026-07.html"><h3>AI Visibility Index</h3><p>The monthly report, with its method block.</p></a>
     <a class="link-card" href="/research-changelog.html"><h3>Research changelog</h3><p>Dated changes to the research, engines and plans, and whether a number moved.</p></a>
-    <a class="link-card" href="/faq.html"><h3>FAQ</h3><p>Plans, billing and the free audit.</p></a>
+    <a class="link-card" href="/faq.html"><h3>FAQ</h3><p>Plans, billing and the free check.</p></a>
   </div>
 '''
     return page(title, desc, url, ld, "Methodology", "How BrandGEO measures AI visibility",

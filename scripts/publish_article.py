@@ -267,7 +267,8 @@ def main():
         die(3, f"{slug} is already on blog.html or in sitemap.xml at HEAD")
 
     from build_articles import render
-    html = render(a)
+    from index_policy import stamp
+    html = stamp(f"/{slug}.html", render(a))
     page = f"brandgeo/web/{slug}.html"
     snippets = "\n".join(latest_card(a) + post_card(a) + sitemap_entry(a))
     problems = validate_page(html, a)
