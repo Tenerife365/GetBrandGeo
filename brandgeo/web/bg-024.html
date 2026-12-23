@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, follow">
-  <title>Guardrails Without a CAPTCHA — How We Protect a Public Audit Endpoint</title>
-  <meta name="description" content="Our free public AI Visibility audit has no CAPTCHA and no login wall. Here's what actually protects it: a honeypot field, hashed-not-stored IP rate limiting, and an origin allowlist — and why we designed it this way.">
+  <title>Guardrails Without a CAPTCHA: How We Protect a Public Audit Endpoint</title>
+  <meta name="description" content="Our free public AI Visibility audit has no CAPTCHA and no login wall. Here's what actually protects it: a honeypot field, hashed-not-stored IP rate limiting, and an origin allowlist, and why we designed it this way.">
   <meta property="og:title" content="Guardrails Without a CAPTCHA: BrandGEO Research™">
   <meta property="og:description" content="A honeypot field that lies to bots instead of rejecting them, IP addresses that are hashed with a server-side pepper and never stored in plain text, and a hard 3-per-day cap. How our public audit endpoint stays open to real visitors and closed to abuse.">
   <meta property="og:type" content="article">
@@ -22,7 +22,7 @@
   {
     "@context": "https://schema.org",
     "@type": "Article",
-    "headline": "Guardrails Without a CAPTCHA — How We Protect a Public Audit Endpoint",
+    "headline": "Guardrails Without a CAPTCHA: How We Protect a Public Audit Endpoint",
     "description": "How BrandGEO's public, anonymous AI Visibility audit endpoint stays protected without a CAPTCHA: a honeypot field that returns a fake success to bots, SHA-256 IP hashing with a server-side pepper for GDPR-minimized rate limiting, and an explicit origin allowlist.",
     "image": "https://getbrandgeo.com/images/bg-024-hero.png",
     "datePublished": "2026-07-29",
@@ -188,11 +188,11 @@
       </div>
       <div class="finding">
         <div class="finding-number">5</div>
-        <div class="finding-desc">Origins explicitly allowlisted for the public endpoint — everything else is rejected by default</div>
+        <div class="finding-desc">Origins explicitly allowlisted for the public endpoint: everything else is rejected by default</div>
       </div>
       <div class="finding">
         <div class="finding-number">202</div>
-        <div class="finding-desc">The status code a caught bot receives — a fake success, so it never learns it was rejected</div>
+        <div class="finding-desc">The status code a caught bot receives: a fake success, so it never learns it was rejected</div>
       </div>
     </div>
   </div>
@@ -221,7 +221,7 @@
     <thead><tr><th>Layer</th><th>What it catches</th><th>Cost to a real visitor</th></tr></thead>
     <tbody>
       <tr><td>Origin allowlist</td><td>Requests not coming from BrandGEO's own pages</td><td>None</td></tr>
-      <tr><td>Honeypot field</td><td>Naive automated form-fillers</td><td>None — invisible</td></tr>
+      <tr><td>Honeypot field</td><td>Naive automated form-fillers</td><td>None: it is invisible</td></tr>
       <tr><td>Domain-format check</td><td>Obviously malformed input</td><td>None</td></tr>
       <tr><td>Hashed-IP rate limit</td><td>Repeated abuse from one address</td><td>A 4th audit in one day, rare for a real visitor</td></tr>
     </tbody>

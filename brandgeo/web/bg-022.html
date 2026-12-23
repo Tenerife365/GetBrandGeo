@@ -188,7 +188,7 @@
       </div>
       <div class="finding">
         <div class="finding-number">2</div>
-        <div class="finding-desc">Page types Google officially documents this API as accelerating: JobPosting and BroadcastEvent — nothing else</div>
+        <div class="finding-desc">Page types Google officially documents this API as accelerating: JobPosting and BroadcastEvent only</div>
       </div>
       <div class="finding">
         <div class="finding-number">4</div>
@@ -222,8 +222,8 @@
   <table class="compare-table">
     <thead><tr><th>Channel</th><th>Documented guarantee</th><th>Failure behavior</th></tr></thead>
     <tbody>
-      <tr><td>Google Indexing API</td><td>Only for JobPosting / BroadcastEvent pages</td><td>Throws — callers can surface a real failure</td></tr>
-      <tr><td>IndexNow</td><td>Bing, Yandex, Seznam, Naver commit to acting on any URL</td><td>Never throws — best-effort, always returns a status</td></tr>
+      <tr><td>Google Indexing API</td><td>Only for JobPosting / BroadcastEvent pages</td><td>Throws, so callers can surface a real failure</td></tr>
+      <tr><td>IndexNow</td><td>Bing, Yandex, Seznam, Naver commit to acting on any URL</td><td>Never throws: best effort, always returns a status</td></tr>
     </tbody>
   </table>
 

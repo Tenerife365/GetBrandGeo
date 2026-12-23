@@ -1,5 +1,5 @@
 /* ─────────────────────────────────────────────────────────────────────────────
-   hero.js — hero mesh field + report-card hover tilt.
+   hero.js, hero mesh field + report-card hover tilt.
 
    WHY THIS IS AN EXTERNAL FILE AND MUST STAY ONE:
    brandgeo/web/.htaccess sends

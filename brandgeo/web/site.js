@@ -1418,6 +1418,14 @@
       '.bg-nav-drawer{display:contents;}' +
       '.bg-nav-toggle{display:none;}' +
       '@media(max-width:640px){' +
+        // One phone rule for every page (2026-12-24): a bar or a table wider
+        // than the screen made the phone zoom the whole page out. A wide table
+        // now scrolls inside its own box.
+        'nav{padding-left:12px;padding-right:12px;}' +
+        'footer div{flex-wrap:wrap;}' +
+        'nav .nav-cta{margin-left:6px !important;padding-left:13px;padding-right:13px;white-space:nowrap;}' +
+        'nav .theme-toggle{margin-left:6px;}' +
+        'body table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;}' +
         // `:not(.logo)` added 2026-07-29, and it is load bearing. This rule
         // collapses the nav text links so the drawer above can own them. But
         // the header lockup is `<a class="logo">`, a direct child of <nav>,
@@ -1444,10 +1452,10 @@
       // now carries the CTA + theme toggle + hamburger, so tighten padding and
       // gaps a touch to guarantee it never overflows into a horizontal scroll.
       '@media(max-width:380px){' +
-        'nav{padding-left:16px;padding-right:16px;}' +
-        '.nav-cta{padding-left:13px;padding-right:13px;margin-left:8px !important;}' +
-        '.theme-toggle{margin-left:8px;}' +
-        '.bg-nav-toggle{margin-left:8px;}' +
+        'nav{padding-left:8px;padding-right:8px;}' +
+        'nav .nav-cta{padding-left:9px;padding-right:9px;margin-left:4px !important;}' +
+        'nav .theme-toggle{margin-left:4px;}' +
+        '.bg-nav-toggle{margin-left:4px;}' +
       '}';
     document.head.appendChild(css);
 
