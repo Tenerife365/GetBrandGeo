@@ -18,7 +18,7 @@ BrandGEO (getbrandgeo.com) is run by BrandGEO Global, registered in Santa Cruz d
 
 ## Plans in one line each
 
-Free EUR 0 (5 prompts, Gemini, monthly); Radar EUR 29/month launch price (EUR 39 list; 7 prompts, Gemini and Claude, weekly); Essentials EUR 99/month (18 prompts, 3 engines); Growth EUR 299/month (35 prompts, 5 engines); Growth PRO EUR 449/month (56 prompts, 7 engines); Managed by custom offer (done for you, up to 200 prompts, 7 engines); Custom Enterprise on request. Details: [pricing](https://getbrandgeo.com/#pricing).
+Free EUR 0 (5 prompts, Gemini, monthly); Essentials EUR 99/month (18 prompts, 3 engines); Growth EUR 299/month (35 prompts, 5 engines); Growth PRO EUR 449/month (56 prompts, 7 engines); Managed by custom offer (done for you, up to 200 prompts, 7 engines); Custom Enterprise on request. Details: [pricing](https://getbrandgeo.com/#pricing).
 
 ## Published research
 
@@ -55,5 +55,5 @@ Real buyer prompts run across several engines per city, several in local languag
 ## Optional
 
 - [Full reference (llms-full.txt)](https://getbrandgeo.com/llms-full.txt): entity facts, plans, methodology, score formula, full research index, FAQ.
-- [Newsroom: Radar launch (1 Aug 2026)](https://getbrandgeo.com/news/radar-plan-launch/), [Grok and Google AI Overviews added](https://getbrandgeo.com/news/grok-google-ai-overviews-launch/), [AI Visibility Index launch](https://getbrandgeo.com/news/ai-visibility-index-launch/)
+- [Newsroom: Grok and Google AI Overviews added](https://getbrandgeo.com/news/grok-google-ai-overviews-launch/), [AI Visibility Index launch](https://getbrandgeo.com/news/ai-visibility-index-launch/)
 - [Privacy Policy](https://getbrandgeo.com/privacy.html), [Cookie Policy](https://getbrandgeo.com/cookies.html), [Affiliate terms](https://getbrandgeo.com/affiliate-terms.html), [Sitemap](https://getbrandgeo.com/sitemap.xml)

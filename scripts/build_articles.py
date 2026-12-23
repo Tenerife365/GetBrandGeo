@@ -381,6 +381,7 @@ def render(a):
 def main():
     from articles_content import ARTICLES  # noqa: E402
     from articles_content_daily import ARTICLES_DAILY  # noqa: E402
+    from index_policy import stamp  # noqa: E402
     ARTICLES = ARTICLES + ARTICLES_DAILY
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", nargs="*")
@@ -390,7 +391,7 @@ def main():
         if args.only and a["slug"] not in args.only and a["bid"].lower() not in args.only:
             continue
         out = os.path.join(WEB, a["slug"] + ".html")
-        io.open(out, "w", encoding="utf-8", newline="").write(render(a))
+        io.open(out, "w", encoding="utf-8", newline="").write(stamp("/" + a["slug"] + ".html", render(a)))
         print(f"  wrote {a['slug']}.html  {a['bid']}  {a['title'][:58]}")
         n += 1
     print(f"\n{n} articles written")

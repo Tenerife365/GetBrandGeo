@@ -30,25 +30,24 @@ A buyer asks an AI assistant for "the best accounting firm in Madrid" or "a CRM 
 4. Results become the AI Visibility Score, per-engine and per-prompt views over time, and a "Fix This" list.
 5. Growth and Growth PRO add a site audit with fix drafts; Managed has the BrandGEO team do research, audit and monthly report.
 
-Free instant check on the homepage scores a domain in under a minute (Gemini). The full free audit lands within 48 hours with a per-engine breakdown and a P0/P1/P2 fix list; once per brand domain.
+Free instant check on the homepage scores a domain in under a minute (Gemini). Agencies can ask for a 15-minute walkthrough at https://getbrandgeo.com/#contact.
 
 ## Plans (live pricing, checked 2026-12-14 on https://getbrandgeo.com/#pricing)
 
 | Plan | Price | Prompts | Engines | Refresh |
 |---|---|---|---|---|
 | Free | EUR 0 | 5 | Gemini | monthly |
-| Radar | EUR 29/month launch price for the first 100 customers, EUR 39/month list after that, monthly billing only | 7 | Gemini, Claude | weekly |
 | Essentials | EUR 99/month or EUR 990/year | 18 | ChatGPT, Gemini, Claude | weekly |
 | Growth | EUR 299/month or EUR 2,990/year | 35 | adds Perplexity, Google AI Mode (5 total) | weekly, Google AI Mode every 30 days |
 | Growth PRO | EUR 449/month or EUR 4,490/year | 56 | adds Grok, Google AI Overviews (7 total) | weekly on a priority queue, Google AI Mode and Google AI Overviews every 30 days |
 | Managed (done for you) | custom offer after a call | up to 200 | all 7 | weekly, run by the team |
 | Custom Enterprise | on request | custom | all 7 | custom |
 
-Yearly billing saves 17% on Essentials, Growth, Growth PRO and Managed. No credit card is needed to start. Free, Radar, Essentials, Growth and Growth PRO are self-serve; Managed and Custom Enterprise add a done-for-you service (strategy, prompt research, competitor and website AI audit, monthly executive report and strategy call, priority support). Site audits: Radar covers the homepage; Growth up to 10 pages with 10 fix drafts a month; Growth PRO up to 30 pages with 30 fix drafts a month.
+Yearly billing saves 17% on Essentials, Growth, Growth PRO and Managed. No credit card is needed to start. Free, Essentials, Growth and Growth PRO are self-serve; Managed and Custom Enterprise add a done-for-you service (strategy, prompt research, competitor and website AI audit, monthly executive report and strategy call, priority support). Site audits: Essentials covers the homepage; Growth up to 10 pages with 10 fix drafts a month; Growth PRO up to 30 pages with 30 fix drafts a month.
 
 ## Engines
 
-ChatGPT (from Essentials), Gemini (from Free), Claude (from Radar), Perplexity and Google AI Mode (from Growth), Grok and Google AI Overviews (from Growth PRO). Grok is the only monitored engine that reads live X as well as the web. Roadmap, not yet measured: decentralized engines (Bittensor, Mind Network). Microsoft Copilot is not collected.
+Gemini (from Free), ChatGPT and Claude (from Essentials), Perplexity and Google AI Mode (from Growth), Grok and Google AI Overviews (from Growth PRO). Grok is the only monitored engine that reads live X as well as the web. Roadmap, not yet measured: decentralized engines (Bittensor, Mind Network). Microsoft Copilot is not collected.
 
 ## AI Visibility Score
 
@@ -255,7 +254,6 @@ A weighted 0 to 100 composite recalculated on every run: Recognition 25%, Knowle
 
 ## News
 
-- [Radar launch, 1 Aug 2026](https://getbrandgeo.com/news/radar-plan-launch/): EUR 29 entry tier for the first 100 customers, free plan moved from ChatGPT to Gemini.
 - [Grok and Google AI Overviews added](https://getbrandgeo.com/news/grok-google-ai-overviews-launch/): seven monitored engines, on Growth PRO and above.
 - [AI Visibility Index launch, 14 Jul 2026](https://getbrandgeo.com/news/ai-visibility-index-launch/)
 - [Real-time monitoring engine](https://getbrandgeo.com/news/real-time-ai-visibility-engine-launch/)
@@ -270,13 +268,15 @@ A weighted 0 to 100 composite recalculated on every run: Recognition 25%, Knowle
 
 **Which engines does BrandGEO monitor?** Up to seven; the plan table above shows which engines each plan checks.
 
-**What does it cost?** Free EUR 0; Radar EUR 29/month launch price (EUR 39 list); Essentials EUR 99; Growth EUR 299; Growth PRO EUR 449; Managed by custom offer; Custom Enterprise on request.
+**What does it cost?** Free EUR 0; Essentials EUR 99; Growth EUR 299; Growth PRO EUR 449; Managed by custom offer; Custom Enterprise on request.
 
 **Is there a contract?** Monthly plans can be cancelled anytime. Annual plans are 12-month commitments paid upfront; per the Terms, annual plans are refundable in full within 14 calendar days if no reports were delivered and no onboarding call took place.
 
 **Are there hidden fees?** No. Every price shown is the full price, and the software plans have no setup fee.
 
-**What does the free audit include?** A one-time snapshot with the AI Visibility Score, per-engine status, top improvement areas and a competitor comparison, within 48 hours, once per brand domain. No dashboard access.
+**What does the free check include?** One engine, Gemini, asked real buyer questions about the domain you type. It answers in under 60 seconds with a score, whether the brand is named and who is named instead. No other engines and no weekly monitoring.
+
+**Do you contact the clients of agencies?** No. We never contact, pitch, or work directly with any brand inside an agency's BrandGEO account.
 
 **Managed or self-serve?** Both. Dashboard access is included on every tier.
 

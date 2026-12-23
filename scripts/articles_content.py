@@ -4652,7 +4652,7 @@ ARTICLES.append(dict(
     about=["Buyer Guide", "Small Business", "GEO Tools", "Pricing"],
     findings=[("$19.95", "Waikay's monthly entry price, the cheapest named headline figure this category's public pricing pages show"),
               ("$29", "Otterly.AI's Lite plan, which includes only 4 of the engines a buyer might actually want by default"),
-              ("EUR 29", "the monthly price of BrandGEO's own Radar plan, one low-cost entry point in this category, cited here as one example among several"),
+              ("EUR 99", "the monthly price of BrandGEO's own entry paid plan, Essentials, cited here as one example among several"),
               ("1", "AI engine (Gemini) covered by BrandGEO's free plan, an ongoing product rather than a time-boxed trial")],
     faq=[("What's the single biggest trap in a cheap AI visibility tool's pricing page?",
           "A headline price that does not include the engines you actually want. Otterly.AI's own pricing page is the clearest documented example in this category: its $29 and $189 tiers include only 4 core engines, and Gemini, Google AI Mode and Claude are each separate paid add-ons that can push the real monthly cost well past the number in the headline."),
@@ -4691,7 +4691,7 @@ ARTICLES.append(dict(
 
   <h2>Where a low-cost paid tier fits</h2>
 
-  <p>Once a free ongoing tier stops answering the question a company actually has, usually because it needs more than one engine, more prompts, or a faster refresh, the honest next step is a low-cost paid entry tier rather than jumping straight to an enterprise conversation. BrandGEO's Radar plan, at EUR 29 a month, sits in roughly the same price band as Otterly.AI's Lite tier and Waikay's entry price, cited here as one option among several a small business can compare on the same criteria above: real engine coverage, an honest free-tier definition, and predictable scaling, rather than on brand recognition alone.</p>
+  <p>Once a free ongoing tier stops answering the question a company actually has, usually because it needs more than one engine, more prompts, or a faster refresh, the honest next step is a low-cost paid entry tier rather than jumping straight to an enterprise conversation. BrandGEO's entry paid plan, Essentials, is EUR 99 a month and asks ChatGPT, Gemini and Claude. Otterly.AI's Lite tier and Waikay's entry plan cost less. All three are options a small business can compare on the same criteria above: real engine coverage, an honest free-tier definition, and predictable scaling, rather than on brand recognition alone.</p>
 
   <div class="callout teal">
     <div class="callout-label">The takeaway</div>

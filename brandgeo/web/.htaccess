@@ -69,6 +69,12 @@
   RewriteRule ^brandgeo-vs-(semrush|peec|profound|otterly|rankscale|scrunch|athenahq)\.html$ /blog.html#compare [R=301,L,NE]
   # 2026-11-30: bg-050 retired under P3 and P4 (Founder, packet getbrandgeo-2026-11-30-05)
   RewriteRule ^bg-050\.html$ /blog.html#compare [R=301,L,NE]
+  # 2026-12-24: the Radar announcement (plan closed to new customers) and the old homepage copy retired
+  RewriteRule ^news/radar-plan-launch(/.*)?$ /news/ [R=301,L]
+  RewriteRule ^index-new\.html$ / [R=301,L]
+  # 2026-12-24: short addresses
+  RewriteRule ^(terms|privacy|cookies)/?$ /$1.html [R=301,L]
+  RewriteRule ^pricing/?$ /#pricing [R=301,L,NE]
 
   # ─── Affiliate referral links (2026-09-12) ───────────────────────────────
   # getbrandgeo.com/r/<program>/<code> forwards to the dashboard host, where a

@@ -19,6 +19,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sync_dates import WEB, content_hash, in_scope, ld_dates, load, read_page  # noqa: E402
+from index_policy import stamp  # noqa: E402
 
 
 def generated():
@@ -56,7 +57,9 @@ def main():
         if amt and amt.group(1)[:10] != e["modified"]:
             fails.append(f"{path}: article:modified_time {amt.group(1)} but modified {e['modified']}")
         se = entries.get(path)
-        if not se:
+        if not se and '<meta name="robots" content="noindex' in page:
+            pass  # kept out of the index on purpose, see scripts/index-policy.json
+        elif not se:
             fails.append(f"{path}: not in sitemap.xml")
         else:
             lm = re.search(r"<lastmod>([^<]+)</lastmod>", se)
@@ -66,7 +69,7 @@ def main():
                 fails.append(f"{path}: sitemap entry still has changefreq or priority")
         if content_hash(page) != e["hash"]:
             fails.append(f"{path}: content changed but modified did not move (run python scripts/sync_dates.py)")
-        if path in gen and B.render(gen[path]) != page:
+        if path in gen and stamp(path, B.render(gen[path])) != page:
             fails.append(f"{path}: page differs from build_articles.py output (rebuild)")
     today = dt.date.today().isoformat()
     future = [p for p, se in entries.items() if (re.search(r"<lastmod>([^<]+)</lastmod>", se) or [None, ""])[1][:10] > today]

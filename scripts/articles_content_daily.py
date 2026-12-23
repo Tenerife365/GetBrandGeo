@@ -47,7 +47,7 @@ ARTICLES_DAILY.append(dict(
              ("/ai-visibility-for-law-firms.html", "Law firms", "AI Visibility for Law Firms",
               "What the legal-services pattern means for a single practice.")],
     cta_h="See which platforms the engines name in your category",
-    cta_p="Run the free audit on your own domain and read the answers the engines give your buyers, sources included. No signup and no card.",
+    cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card.",
     og=dict(
         fname="og-bg-106.png",
         kicker="BG-106 · Original Research",
@@ -174,7 +174,7 @@ ARTICLES_DAILY.append(dict(
              ("/ai-visibility-for-real-estate.html", "Real estate", "AI Visibility for Real Estate",
               "What these answers mean for an agent or brokerage.")],
     cta_h="See which engines name you, and which name no one",
-    cta_p="Run the free audit on your own domain and read each engine's answer separately. No signup and no card.",
+    cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card.",
     og=dict(
         fname="og-bg-107.png",
         kicker="BG-107 · Original Research",
@@ -289,7 +289,7 @@ ARTICLES_DAILY.append(dict(
              ("/ai-visibility-for-real-estate.html", "Real estate", "AI Visibility for Real Estate",
               "What these answers mean for an agent, brokerage or property manager.")],
     cta_h="See what AI engines say about your firm",
-    cta_p="Run the free audit on your own domain and read how each engine describes you. No signup and no card.",
+    cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card.",
     og=dict(
         fname="og-bg-108.png",
         kicker="BG-108 · Original Research",
@@ -412,7 +412,7 @@ ARTICLES_DAILY.append(dict(
              ("/ai-visibility-for-real-estate.html", "Real estate", "AI Visibility for Real Estate",
               "What these answers mean for an agent, brokerage or property manager.")],
     cta_h="See what AI engines say about your firm",
-    cta_p="Run the free audit on your own domain and read how each engine describes you. No signup and no card.",
+    cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card.",
     og=dict(
         fname="og-bg-109.png",
         kicker="BG-109 · Original Research",
@@ -522,7 +522,7 @@ ARTICLES_DAILY.append(dict(
              ("/ai-visibility-for-law-firms.html", "Law firms", "AI Visibility for Law Firms",
               "What these answers mean for a personal injury or immigration practice.")],
     cta_h="See what AI engines say about your firm",
-    cta_p="Run the free audit on your own domain and read how each engine describes you. No signup and no card.",
+    cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card.",
     og=dict(
         fname="og-bg-110.png",
         kicker="BG-110 · Original Research",
@@ -629,7 +629,7 @@ ARTICLES_DAILY.append(dict(
              ("/bg-107.html", "BG-107", "When an AI Engine Names No One: 15 Answers With No Firm in Them",
               "The answers that gave the buyer advice instead of names.")],
     cta_h="See what AI engines say about your firm",
-    cta_p="Run the free audit on your own domain and read how each engine describes you. No signup and no card.",
+    cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card.",
     og=dict(
         fname="og-bg-111.png",
         kicker="BG-111 · Original Research",
@@ -733,7 +733,7 @@ ARTICLES_DAILY.append(dict(
              ("/bg-111.html", "BG-111", "How Often AI Engines Tell Buyers to Check a Firm Before Hiring It",
               "The advice engines give the buyer around the names.")],
     cta_h="See which facts AI engines repeat about your firm",
-    cta_p="Run the free audit on your own domain and read how each engine describes you. No signup and no card.",
+    cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card.",
     og=dict(
         fname="og-bg-112.png",
         kicker="BG-112 · Original Research",
@@ -864,7 +864,7 @@ ARTICLES_DAILY.append(dict(
              ("/bg-112.html", "BG-112", "The Facts AI Engines Attach to the Local Firms They Recommend",
               "Ownership, tenure and units managed, from the same answers.")],
     cta_h="See whether AI engines name you or a national brand",
-    cta_p="Run the free audit on your own domain and read which firms each engine puts next to yours. No signup and no card.",
+    cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card.",
     og=dict(
         fname="og-bg-113.png",
         kicker="BG-113 · Original Research",
@@ -989,7 +989,7 @@ ARTICLES_DAILY.append(dict(
              ("/bg-106.html", "BG-106", "The Directories AI Engines Name When They Recommend Local Professionals",
               "The listing and review sites engines name for the same questions.")],
     cta_h="See which brokerage names AI engines put beside yours",
-    cta_p="Run the free audit on your own domain and read which firms each engine names in your market. No signup and no card.",
+    cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card.",
     og=dict(
         fname="og-bg-114.png",
         kicker="BG-114 · Original Research",
@@ -1112,7 +1112,7 @@ ARTICLES_DAILY.append(dict(
              ("/bg-107.html", "BG-107", "When an AI Engine Names No One: 15 Answers With No Firm in Them",
               "The answers that named no firm at all.")],
     cta_h="See which year AI engines put on your market",
-    cta_p="Run the free audit on your own domain and read what each engine says about your market today. No signup and no card.",
+    cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card.",
     og=dict(
         fname="og-bg-115.png",
         kicker="BG-115 · Original Research",
@@ -1217,7 +1217,7 @@ ARTICLES_DAILY.append(dict(
              ("/ai-visibility-for-dublin.html", "Dublin", "AI Visibility in Dublin",
               "The Dublin answers, question by question.")],
     cta_h="See which names AI engines give in your own market",
-    cta_p="Run the free audit on your own domain and read what each engine says about your market today. No signup and no card.",
+    cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card.",
     og=dict(
         fname="og-bg-116.png",
         kicker="BG-116 · Original Research",
@@ -1337,7 +1337,7 @@ ARTICLES_DAILY.append(dict(
              ("/bg-109.html", "BG-109", "How Often AI Engines Give a Street Address or Phone Number for the Firms They Name",
               "Which contact details come with the firms engines name.")],
     cta_h="See what AI engines say about your firm's credentials",
-    cta_p="Run the free audit on your own domain and read what each engine says about your firm and your market today. No signup and no card.",
+    cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card.",
     og=dict(
         fname="og-bg-117.png",
         kicker="BG-117 · Original Research",
@@ -1451,7 +1451,7 @@ ARTICLES_DAILY.append(dict(
              ("/bg-107.html", "BG-107", "When an AI Engine Names No One: 15 Answers With No Firm in Them",
               "The answers that named no firm at all, by engine.")],
     cta_h="See which case types AI engines attach to your firm",
-    cta_p="Run the free audit on your own domain and read what each engine says about your firm and your market today. No signup and no card.",
+    cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card.",
     og=dict(
         fname="og-bg-118.png",
         kicker="BG-118 · Original Research",
@@ -1568,7 +1568,7 @@ ARTICLES_DAILY.append(dict(
              ("/ai-visibility-for-losangeles.html", "Los Angeles", "AI Visibility in Los Angeles",
               "The same kind of city read, for Los Angeles.")],
     cta_h="See what each engine says about your Austin business",
-    cta_p="Run the free audit on your own domain and read every engine's answer side by side. No signup and no card.",
+    cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card.",
     og=dict(
         fname="og-bg-119.png",
         kicker="BG-119 · Original Research",
@@ -1693,7 +1693,7 @@ ARTICLES_DAILY.append(dict(
              ("/bg-101.html", "BG-101", "The AI Chat Market Is Not Just a ChatGPT Story Anymore",
               "Why one engine's size is not the whole picture.")],
     cta_h="Read what ChatGPT tells your buyers",
-    cta_p="Run the free audit on your own domain and see each engine's answer to the questions your buyers ask. No signup and no card.",
+    cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card.",
     og=dict(
         fname="og-bg-120.png",
         kicker="BG-120 · Analysis",
@@ -1809,7 +1809,7 @@ ARTICLES_DAILY.append(dict(
              ("/ai-visibility-for-losangeles.html", "Los Angeles", "AI Visibility in Los Angeles",
               "The same kind of city read, for Los Angeles.")],
     cta_h="See what each engine says about your Portland business",
-    cta_p="Run the free audit on your own domain and read every engine's answer side by side. No signup and no card.",
+    cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card.",
     og=dict(
         fname="og-bg-121.png",
         kicker="BG-121 · Original Research",
@@ -1932,7 +1932,7 @@ ARTICLES_DAILY.append(dict(
              ("/bg-104.html", "BG-104", "What 'Citation' Actually Means to an AI Model",
               "Why being shown as a link and being used in the answer are different things.")],
     cta_h="See what the AI answers say, not just that you appeared",
-    cta_p="Run the free audit on your own domain and read the answers engines give to your buyers' questions. No signup and no card.",
+    cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card.",
     og=dict(
         fname="og-bg-122.png",
         kicker="BG-122 · How To",
@@ -2046,7 +2046,7 @@ ARTICLES_DAILY.append(dict(
              ("/bg-016.html", "BG-016", "Cross-Engine Consensus: When AI Engines Agree, and When They Don't",
               "When engines agree on the same firm, and when they do not.")],
     cta_h="See what each engine says about your firm",
-    cta_p="Run the free audit on your own domain and read every engine's answer side by side. No signup and no card.",
+    cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card.",
     og=dict(
         fname="og-bg-123.png",
         kicker="BG-123 · Original Research",
@@ -2159,7 +2159,7 @@ ARTICLES_DAILY.append(dict(
              ("/ai-visibility-for-losangeles.html", "Los Angeles", "AI Visibility in Los Angeles",
               "The same kind of city read, for Los Angeles.")],
     cta_h="See what each engine says about your Las Vegas business",
-    cta_p="Run the free audit on your own domain and read every engine's answer side by side. No signup and no card.",
+    cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card.",
     og=dict(
         fname="og-bg-124.png",
         kicker="BG-124 · Original Research",
@@ -2305,7 +2305,7 @@ ARTICLES_DAILY.append(dict(
              ("/bg-083.html", "BG-083", "What to Fix on a Product Page Before an AI Shopping Agent Can Recommend It",
               "The honest version: making real product facts readable for an agent.")],
     cta_h="Check what the engines say about you, accurately",
-    cta_p="Run the free audit on your own domain and read the facts engines attach to your name. No signup and no card.",
+    cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card.",
     og=dict(
         fname="og-bg-125.png",
         kicker="BG-125 · Research Review",
@@ -2404,7 +2404,7 @@ ARTICLES_DAILY.append(dict(
              ("/bg-106.html", "BG-106", "The Directories AI Engines Name When They Recommend Local Professionals",
               "The review sites and directories a buyer is sent to.")],
     cta_h="See what the engines tell your buyers to check",
-    cta_p="Run the free audit on your own domain and read the ratings, sources and advice engines give about your category. No signup and no card.",
+    cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card.",
     og=dict(
         fname="og-bg-126.png",
         kicker="BG-126 · Consumer Research",
@@ -2534,7 +2534,7 @@ ARTICLES_DAILY.append(dict(
              ("/ai-visibility-for-losangeles.html", "Los Angeles", "AI Visibility in Los Angeles",
               "The same kind of city read, for Los Angeles.")],
     cta_h="See what each engine says about your Orlando business",
-    cta_p="Run the free audit on your own domain and read every engine's answer side by side. No signup and no card.",
+    cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card.",
     og=dict(
         fname="og-bg-127.png",
         kicker="BG-127 · Original Research",
@@ -2676,7 +2676,7 @@ ARTICLES_DAILY.append(dict(
              ("/bg-109.html", "BG-109", "How Often AI Engines Give a Street Address or Phone Number for the Firms They Name",
               "Another practical detail engines give or leave out.")],
     cta_h="See what each engine says about your firm",
-    cta_p="Run the free audit on your own domain and read every engine's answer side by side. No signup and no card.",
+    cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card.",
     og=dict(
         fname="og-bg-128.png",
         kicker="BG-128 · Original Research",
@@ -2795,7 +2795,7 @@ ARTICLES_DAILY.append(dict(
              ("/bg-090.html", "BG-090", "Six GEO Startups You Have Not Heard of Yet",
               "The smaller tools in the same market.")],
     cta_h="Start by reading what the engines say",
-    cta_p="Before any tool acts on your content, see what the engines say about you. Run the free audit on your own domain. No signup and no card.",
+    cta_p="Before any tool acts on your content, see what the engines say about you. Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card.",
     og=dict(
         fname="og-bg-129.png",
         kicker="BG-129 · Tool Comparison",
@@ -2909,7 +2909,7 @@ ARTICLES_DAILY.append(dict(
              ("/bg-016.html", "BG-016", "Cross-Engine Consensus: When AI Engines Agree, and When They Don't",
               "Our own data on how often engines agree.")],
     cta_h="Measure what the engines say, more than once",
-    cta_p="Run the free audit on your own domain and read each engine's answer to your buyers' questions. No signup and no card.",
+    cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card.",
     og=dict(
         fname="og-bg-130.png",
         kicker="BG-130 · Research Review",
@@ -3021,7 +3021,7 @@ ARTICLES_DAILY.append(dict(
              ("/bg-127.html", "BG-127", "AI Visibility in Orlando: Six Questions, Three Engines, Six Firms in Common",
               "The same kind of city read, for Orlando.")],
     cta_h="See what each engine says about your Nashville business",
-    cta_p="Run the free audit on your own domain and read every engine's answer side by side. No signup and no card.",
+    cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card.",
     og=dict(
         fname="og-bg-131.png",
         kicker="BG-131 · Original Research",
@@ -3167,7 +3167,7 @@ ARTICLES_DAILY.append(dict(
              ("/bg-109.html", "BG-109", "How Often AI Engines Give a Street Address or Phone Number for the Firms They Name",
               "What Google AI Mode itself says about local firms, in our data.")],
     cta_h="See what Google's AI says about your business",
-    cta_p="Run the free audit on your own domain and read the AI answers to your buyers' questions, Google AI Mode included. No signup and no card.",
+    cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card.",
     og=dict(
         fname="og-bg-132.png",
         kicker="BG-132 · Methods",
@@ -3301,7 +3301,7 @@ ARTICLES_DAILY.append(dict(
              ("/bg-108.html", "BG-108", "How Often AI Engines Quote Star Ratings When They Recommend Local Firms",
               "The ratings AI Mode quotes next to the businesses it names.")],
     cta_h="See what AI Mode says about your business",
-    cta_p="Run the free audit on your own domain and read Google AI Mode's answer next to the other engines. No signup and no card.",
+    cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card.",
     og=dict(
         fname="og-bg-133.png",
         kicker="BG-133 · Google AI Mode",
@@ -3408,7 +3408,7 @@ ARTICLES_DAILY.append(dict(
              ("/bg-131.html", "BG-131", "AI Visibility in Nashville: Three Engines Agree on Music Lawyers, Not on Real Estate Agents",
               "The same kind of city read, for Nashville.")],
     cta_h="See what each engine says about your Sacramento business",
-    cta_p="Run the free audit on your own domain and read every engine's answer side by side. No signup and no card.",
+    cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card.",
     og=dict(
         fname="og-bg-134.png",
         kicker="BG-134 · Original Research",
@@ -3547,7 +3547,7 @@ ARTICLES_DAILY.append(dict(
              ("/bg-090.html", "BG-090", "Six GEO Startups You Have Not Heard of Yet",
               "The smaller tools in the same market.")],
     cta_h="Your data should outlast any tool",
-    cta_p="Run the free audit on your own domain and keep a record of what each engine says about you. No signup and no card.",
+    cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card.",
     og=dict(
         fname="og-bg-135.png",
         kicker="BG-135 · Industry News",
@@ -3661,7 +3661,7 @@ ARTICLES_DAILY.append(dict(
              ("/bg-113.html", "BG-113", "How Often AI Engines Put a National Brand Next to Local Property Managers",
               "The last of them.")],
     cta_h="See what changed for your own brand",
-    cta_p="Run the free audit on your own domain and read what each engine says about you today. No signup and no card.",
+    cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card.",
     og=dict(
         fname="og-bg-136.png",
         kicker="BG-136 · Roundup",
@@ -3777,7 +3777,7 @@ ARTICLES_DAILY.append(dict(
              ("/bg-106.html", "BG-106", "The Directories AI Engines Name When They Recommend Local Professionals",
               "Check one in full: the platforms by profession.")],
     cta_h="Run all five checks at once",
-    cta_p="Run the free audit on your own domain and read every engine's answer to your buyers' questions in one place. No signup and no card.",
+    cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card.",
     og=dict(
         fname="og-bg-137.png",
         kicker="BG-137 · How To",

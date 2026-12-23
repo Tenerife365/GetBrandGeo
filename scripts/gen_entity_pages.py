@@ -92,7 +92,7 @@ def tail():
 def plan_rows():
     labels = PLANS["engine_labels"]
     rows = []
-    for p in PLANS["plans"]:
+    for p in [x for x in PLANS["plans"] if x.get("public", True)]:
         eng = ", ".join(labels[e] for e in p["engines"])
         cad = "Monthly" if p["cadence"] == "monthly" else "Weekly"
         rows.append(f"      <tr><td>{esc(p['name'])}</td><td>{p['prompts']}</td><td>{esc(eng)}</td><td>{cad}</td></tr>")
@@ -250,6 +250,10 @@ def methodology():
 
 CHANGELOG = [
     # (iso date, shown date, what changed, did a published number change, [(label, href)])
+    ("2026-12-23", "23 December 2026",
+     "Radar, the entry plan of August, was closed to new customers. Existing customers keep it.",
+     "Plan tables no longer list it. No study figure changed.",
+     [("Pricing", "/#pricing")]),
     ("2026-12-15", "15 December 2026",
      "Search-readiness work on this site: About and Methodology pages added, this changelog added, a visible Method block added to the AI Visibility Index, a dated \u201cHow we checked\u201d table added to the four comparison pages, and the pricing shown as one table.",
      "No. No measured study figure changed. Prices and plan limits are unchanged and now come from one file.",
@@ -269,7 +273,7 @@ CHANGELOG = [
     ("2026-08-01", "1 August 2026",
      "Radar, an entry plan, was announced (added in the product on 31 July), and the free plan moved from ChatGPT to Gemini.",
      "Plan and price figures changed (a new plan). No study figure changed.",
-     [("Announcement", "/news/radar-plan-launch/")]),
+     [("Newsroom", "/news/")]),
     ("2026-07-30", "30 July 2026",
      "Wording on seven city pages was corrected so that no 5/5 result is called the first or the strongest in the program. One count on the Boston page changed from two categories to one.",
      "Yes, one stated count (Boston). The commit changed page text only and collected no new data.",
