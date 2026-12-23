@@ -13,6 +13,15 @@ export interface PaletteWorkspace {
   group:      WorkspaceGroupKey
   groupLabel: string
   website?:   string | null
+  /** The workspace's own market, so typing a country finds it. */
+  market?:    string | null
+}
+
+/** A location of the open workspace. `id` null means all of them. */
+export interface PaletteLocation {
+  id:      number | null
+  label:   string
+  current: boolean
 }
 
 export interface PaletteRoute {
@@ -31,14 +40,16 @@ export interface PaletteAction {
 
 export type PaletteOption =
   | { kind: 'workspace'; key: string; label: string; hint: string; id: number; website?: string | null; current: boolean }
+  | { kind: 'location';  key: string; label: string; hint: string; id: number | null; current: boolean }
   | { kind: 'route';     key: string; label: string; hint: string; to: string; locked: boolean }
   | { kind: 'action';    key: string; label: string; hint: string; actionId: string }
 
 export interface PaletteSections {
   workspaces: PaletteOption[]
+  locations:  PaletteOption[]
   routes:     PaletteOption[]
   actions:    PaletteOption[]
-  /** Flat order used for arrow keys: workspaces, then routes, then actions. */
+  /** Flat order used for arrow keys: workspaces, locations, routes, actions. */
   flat:       PaletteOption[]
 }
 
@@ -46,6 +57,7 @@ export interface BuildArgs {
   workspaces:  PaletteWorkspace[]
   routes:      PaletteRoute[]
   actions:     PaletteAction[]
+  locations?:  PaletteLocation[]
   activeId:    number | null
   query:       string
   /** null means every group. */
@@ -55,10 +67,15 @@ export interface BuildArgs {
 export function buildPaletteSections(a: BuildArgs): PaletteSections {
   const ws = a.workspaces
     .filter(w => !a.groupFilter || w.group === a.groupFilter)
-    .map(w => ({ label: w.name, keywords: [w.groupLabel], w }))
+    .map(w => ({ label: w.name, keywords: w.market ? [w.groupLabel, w.market] : [w.groupLabel], w }))
   const workspaces: PaletteOption[] = filterComboboxOptions(ws, a.query).map(o => ({
     kind: 'workspace' as const, key: 'ws-' + o.w.id, label: o.w.name, hint: o.w.groupLabel,
     id: o.w.id, website: o.w.website, current: o.w.id === a.activeId,
+  }))
+
+  const ls = (a.locations ?? []).map(l => ({ label: l.label, keywords: ['location'], l }))
+  const locations: PaletteOption[] = filterComboboxOptions(ls, a.query).map(o => ({
+    kind: 'location' as const, key: 'lo-' + (o.l.id ?? 'all'), label: o.l.label, hint: 'Location', id: o.l.id, current: o.l.current,
   }))
 
   const rs = a.routes.map(r => ({ label: r.label, keywords: [r.section, ...(r.keywords ?? [])], r }))
@@ -72,7 +89,7 @@ export function buildPaletteSections(a: BuildArgs): PaletteSections {
     kind: 'action' as const, key: 'ac-' + o.x.id, label: o.x.label, hint: 'Action', actionId: o.x.id,
   }))
 
-  return { workspaces, routes, actions, flat: workspaces.concat(routes, actions) }
+  return { workspaces, locations, routes, actions, flat: workspaces.concat(locations, routes, actions) }
 }
 
 /** Group chips: only groups that hold at least one workspace. */

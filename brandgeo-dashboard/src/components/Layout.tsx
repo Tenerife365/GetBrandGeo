@@ -3,7 +3,7 @@ import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import {
   LayoutDashboard, MessageSquare, Users, LogOut, BookText, Bot, Lightbulb,
   ChevronDown, Moon, Sun, Menu, X, UserPlus, Loader2,
-  StopCircle, DollarSign, Smile, CreditCard, User, Share2, Lock, FileSearch,
+  StopCircle, DollarSign, CreditCard, Settings, Share2, Lock, FileSearch,
   Eye, EyeOff, Layers, Star, Check, LifeBuoy, Target, Handshake, ArrowLeft, Receipt, Wallet, MousePointerClick, Ellipsis, Activity,
 } from 'lucide-react'
 import { supabase, isDemoMode } from '../lib/supabase'
@@ -14,7 +14,7 @@ import { useClient } from '../lib/clientContext'
 import { hasFeature, PLAN_LABELS, PLAN_LOCATION_LIMIT, isWalletPlan, type Plan, isInternalResearch, INTERNAL_RESEARCH_LABEL } from '../lib/planConfig'
 import SupportWidget from './SupportWidget'
 import WorkspacePill from './WorkspacePill'
-import { isTypingTarget, type PaletteWorkspace, type PaletteRoute, type PaletteAction } from '../lib/commandPalette'
+import { isTypingTarget, type PaletteWorkspace, type PaletteRoute, type PaletteAction, type PaletteLocation } from '../lib/commandPalette'
 import BrandGeoMark from './BrandGeoLogo'
 import ClientBanner from './ClientBanner'
 import WebsiteStep from './WebsiteStep'
@@ -26,7 +26,8 @@ import MultiCombobox from './ui/MultiCombobox'
 // of the entry chunk. Mounted only after the first open. It replaces the old
 // admin client select and the agency BrandSwitcher in the sidebar; it lists
 // exactly the clients this login could already switch to (same `clients` source).
-const CommandPalette = lazy(() => import('./CommandPalette'))
+const loadPalette = () => import('./CommandPalette')
+const CommandPalette = lazy(loadPalette)
 import Button from './ui/Button'
 import { SkeletonBlock } from './ui/skeletons'
 import { buildMarketOptions, buildRegionOptions } from '../lib/marketOptions'
@@ -36,6 +37,7 @@ import { useI18n, LANGUAGES } from '../lib/i18nContext'
 import { useCollection } from '../lib/collectionContext'
 import { useTimeFilter } from '../lib/timeFilterContext'
 import type { TimeRange } from '../lib/timeFilterContext'
+import { PAGE_FILTER_SLOT_ID } from '../lib/pageFilterSlot'
 import { AFFILIATE_TABS, affiliateTabOf, owedLabel, useAffiliateOverview, type AffiliateTab } from '../lib/affiliateNavStore'
 
 // Icons and short labels for the affiliate admin's tabs, used by the sidebar
@@ -112,7 +114,7 @@ const CLIENT_GROUPS: { key: ClientGroupKey; label: string }[] = [
 ]
 // Routes that belong to the admin console. Landing on one selects the Admin
 // view of the sidebar; landing on a brand route selects Brand view.
-const ADMIN_ROUTE_PREFIXES = ['/prospects', '/affiliates', '/tickets', '/platform-activity', '/usage', '/onboard']
+const ADMIN_ROUTE_PREFIXES = ['/prospects', '/affiliates', '/tickets', '/platform-activity', '/usage', '/onboard', '/social']
 const SIDEBAR_VIEW_KEY = 'brandgeo_sidebar_view_v1'
 
 // The end-of-run line. `done` from collectionContext counts jobs that ended
@@ -503,6 +505,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const { lang, setLang, t } = useI18n()
   const { collecting, progress, stopCollection, lastRunOutcome } = useCollection()
   const { timeRange, setTimeRange } = useTimeFilter()
+  const { locations: clientLocations, isMulti: locationsMulti, selected: selectedLocations, setSelected: setSelectedLocations } = useLocations()
   const [sidebarOpen, setSidebarOpen]   = useState(false)
   const [showLangs, setShowLangs]       = useState(false)
   const [catSaving, setCatSaving]       = useState(false)
@@ -515,8 +518,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const [storedView, setStoredView] = useState<'brand' | 'admin'>(() => {
     try { return window.localStorage.getItem(SIDEBAR_VIEW_KEY) === 'admin' ? 'admin' : 'brand' } catch { return 'brand' }
   })
-  // The "AI content and SEO" parent: opened by the user, or by a child route.
-  const [contentOpen, setContentOpen] = useState(false)
   // Inline sidebar notice, replacing alert() (billing portal / category update
   // failures) -- a blocking native dialog stops the whole app dead for an
   // error a customer can just read and dismiss.
@@ -526,7 +527,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // which outcome the user dismissed, keyed by its timestamp.
   const [dismissedRunAt, setDismissedRunAt] = useState<number | null>(null)
 
-  // Refs for the three dropdown menus below — used only to detect outside clicks
+  // Refs for the three dropdown menus below, used only to detect outside clicks
   // (Master-Dashboard-Polish Phase 5, keyboard/focus pass). None of these change the
   // existing toggle-on-click behavior, they just add the missing keyboard/click-away paths.
   const langMenuRef   = useRef<HTMLDivElement>(null)
@@ -585,7 +586,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     }
   }, [])
 
-  // Close any open dropdown on outside click or Escape — none of the 3 dropdowns below
+  // Close any open dropdown on outside click or Escape, none of the 3 dropdowns below
   // previously had this, so keyboard/screen-reader users had no way to dismiss one short
   // of re-clicking the trigger or picking an option.
   useEffect(() => {
@@ -628,6 +629,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   }, [isMac, paletteOpen])
+  // Fetch the palette's code once the page has settled, so the first open is
+  // instant. A failure here is silent: the first open simply asks again.
+  useEffect(() => {
+    const id = window.setTimeout(() => { loadPalette().catch(() => undefined) }, 2500)
+    return () => window.clearTimeout(id)
+  }, [])
 
   // End-of-run notice. collectionContext writes lastRunOutcome exactly once
   // per run, in its finally block, from the poll's own final count. That is
@@ -653,81 +660,52 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   }, [lastRunOutcome, dismissedRunAt, activeClientId])
   const dismissRunNotice = () => setDismissedRunAt(lastRunOutcome?.at ?? null)
 
-  // Mobile bottom nav keeps this flat order — space-constrained icon bar, grouping doesn't apply.
-  // Nav order matches the desktop sidebar: Overview → AI Visibility → Sentiment → Mentions → Competitors → Recommendations → Prompts
-  const nav = [
-    { to: '/',                icon: LayoutDashboard, label: t.nav_overview        },
-    { to: '/ai-visibility',   icon: Bot,             label: t.nav_aiVisibility    },
-    { to: '/sentiment',       icon: Smile,           label: t.nav_sentiment       },
-    { to: '/mentions',        icon: MessageSquare,   label: t.nav_mentions        },
-    { to: '/competitors',     icon: Users,           label: t.nav_competitors     },
-    { to: '/recommendations', icon: Lightbulb,       label: t.nav_recommendations },
-    { to: '/prompts',         icon: BookText,        label: t.nav_prompts         },
+  // Core navigation (2026-12-23): seven rows, the same order in the sidebar and
+  // on the phone bar. Google AI and MCP access live in Settings, under
+  // Integrations, and AI Social is listed in the admin console only until it
+  // opens. A customer below Growth sees AI SEO with its lock icon.
+  const seoLocked = !isAdmin && !hasFeature(activeClient?.plan ?? 'free', 'ai_seo')
+  const nav: { to: string; icon: typeof Bot; label: string; locked?: boolean }[] = [
+    { to: '/',                icon: LayoutDashboard, label: t.nav_overview          },
+    { to: '/ai-visibility',   icon: Bot,             label: t.nav_aiVisibility      },
+    { to: '/competitors',     icon: Users,           label: t.nav_competitors       },
+    { to: '/mentions',        icon: MessageSquare,   label: t.nav_mentionsSentiment },
+    { to: '/recommendations', icon: Lightbulb,       label: t.nav_recommendations   },
+    { to: '/prompts',         icon: BookText,        label: t.nav_prompts           },
+    { to: '/seo',             icon: FileSearch,      label: 'AI SEO', locked: seoLocked },
   ]
-  // Phase 3 shell (spec 8): the phone bar shows five slots, the last of which is
-  // "More" and opens the same drawer. The three pages that no longer have a slot
-  // make More read as active.
-  // Short labels (spec 8, CP4): the first word of "AI Visibility" and "Brand
-  // Sentiment" read "AI" and "Brand", so English gets explicit one-word labels.
-  // Other languages keep their own first word; sidebar labels and i18n keys are
-  // untouched.
-  const MOBILE_SHORT: Record<string, string> = lang === 'en'
-    ? { '/ai-visibility': 'Visibility', '/sentiment': 'Sentiment', '/mentions': 'Mentions' }
-    : {}
-  const MOBILE_SLOTS = nav.slice(0, 4)
-  const MORE_PATHS = ['/competitors', '/recommendations', '/prompts']
+  // Short labels (spec 8, CP4): the first word of "AI Visibility" reads "AI", so
+  // English gets explicit one-word labels. Other languages keep their own first word.
+  const MOBILE_SHORT: Record<string, string> = lang === 'en' ? { '/ai-visibility': 'Visibility' } : {}
+  const MOBILE_SLOTS = ['/', '/ai-visibility', '/mentions', '/prompts'].flatMap(to => nav.filter(i => i.to === to))
+  // Everything without a slot on the phone bar makes More read as active.
+  const MORE_PATHS = ['/competitors', '/recommendations', '/seo', '/account', '/google-ai', '/tickets']
 
-  // Primary sidebar (calm shell): at most eight rows, two groups. Overview leads
-  // Insights. A customer sees AI SEO as a plain row, with its lock icon below
-  // Growth. AI Social is admin-only until it opens, so only an admin gets the
-  // expandable parent that holds both. Support and My Profile live in the
-  // sidebar footer, not here.
-  const seoLocked    = !isAdmin && !hasFeature(activeClient?.plan ?? 'free', 'ai_seo')
-
-  const insightItems: typeof nav = [
-    { to: '/',              icon: LayoutDashboard, label: t.nav_overview     },
-    { to: '/ai-visibility', icon: Bot,             label: t.nav_aiVisibility },
-    { to: '/mentions',      icon: MessageSquare,   label: t.nav_mentions     },
-    { to: '/sentiment',     icon: Smile,           label: t.nav_sentiment    },
-    { to: '/google-ai',     icon: Eye,             label: 'Google AI Reality' },
-  ]
-  const actionItems: typeof nav = [
-    { to: '/competitors',     icon: Users,     label: t.nav_competitors     },
-    { to: '/recommendations', icon: Lightbulb, label: t.nav_recommendations },
-    { to: '/prompts',         icon: BookText,  label: t.nav_prompts         },
-  ]
-  // An admin gets both under one expandable parent, a customer gets AI SEO alone
-  // in "Action and growth": an unfinished feature is never listed to a customer.
-  // The /social route itself still answers with its own explanation.
-  const CONTENT_PARENT_LABEL = 'AI content and SEO'
-  const contentChildren: (typeof nav[number] & { locked: boolean })[] = [
-    { to: '/seo', icon: FileSearch, label: 'AI SEO', locked: seoLocked },
-    ...(isAdmin ? [{ to: '/social', icon: Share2, label: 'AI Social', locked: false }] : []),
-  ]
   // Footer rows (not primary groups). One route for everyone, two views
   // (Tickets.tsx): an admin sees the triage queue, a customer its own requests.
   const supportItem = { to: '/tickets', icon: LifeBuoy, label: isAdmin ? 'Tickets' : 'Support' }
-  const profileItem = { to: '/account', icon: User, label: 'My Profile' }
+  const settingsItem = { to: '/account', icon: Settings, label: 'Settings' }
   // Admin console, shown instead of the brand pages in the Admin view. All
   // sidebar only (not on the phone bar), as before. Real admin only: `isAdmin`
   // is already false while an admin is viewing as a user.
   const adminItems: typeof nav = [
+    { to: '/tickets',           icon: LifeBuoy,   label: 'Tickets' },
     { to: '/prospects',         icon: Target,     label: t.nav_prospects },
     { to: '/affiliates',        icon: Handshake,  label: 'Affiliates' },
-    { to: '/tickets',           icon: LifeBuoy,   label: 'Tickets' },
     { to: '/platform-activity', icon: Activity,   label: 'Platform activity' },
     { to: '/usage',             icon: DollarSign, label: 'Revenue' },
     { to: '/onboard',           icon: UserPlus,   label: 'Onboard client' },
+    { to: '/social',            icon: Share2,     label: 'AI Social' },
   ]
 
   // Active nav state (dashboard-visual-system.md §4.2, replacing the old
   // bg-accent-tint + before:bg-accent rail-only treatment measured at
-  // 1.17:1 background / 1.24:1 text — both effectively invisible with the
+  // 1.17:1 background / 1.24:1 text, both effectively invisible with the
   // rail hidden). `.nav-item`/`.is-active` (index.css) carry the whole state:
   // a solid raised fill (--surface-nav-active), ink text
-  // (--text-nav-active), and the rail (--rail-active) — three cues, of which
+  // (--text-nav-active), and the rail (--rail-active), three cues, of which
   // two clear the 1.5:1 rail-hidden floor independently (§4.2's table; dark
-  // clears it on background, light on text — that split is forced, see §4.2).
+  // clears it on background, light on text, that split is forced, see §4.2).
   //
   // Inactive items are NOT dimmed. They stay at --text-nav-idle, unchanged in
   // value from the secondary ink this app already used; the comment this
@@ -745,17 +723,39 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const paletteWorkspaces: PaletteWorkspace[] = workspacePillInteractive
     ? clients.map(c => {
         const key = clientBucket(c)
-        return { id: c.id, name: c.name, group: key, groupLabel: CLIENT_GROUPS.find(g => g.key === key)?.label ?? key, website: c.brand_website }
+        return {
+          id: c.id, name: c.name, group: key, groupLabel: CLIENT_GROUPS.find(g => g.key === key)?.label ?? key, website: c.brand_website,
+          market: c.default_market_id ? locationLabel({ market_id: c.default_market_id, region_id: c.default_region_id ?? 'ALL' }) : null,
+        }
       })
     : []
   const paletteRoutes: PaletteRoute[] = [
-    ...insightItems.map(i => ({ to: i.to, label: i.label, section: 'Insights' })),
-    ...actionItems.map(i => ({ to: i.to, label: i.label, section: 'Action and growth' })),
-    ...contentChildren.map(i => ({ to: i.to, label: i.label, section: isAdmin ? CONTENT_PARENT_LABEL : 'Action and growth', locked: i.locked })),
-    { to: supportItem.to, label: supportItem.label, section: 'Account' },
-    { to: profileItem.to, label: profileItem.label, section: 'Account' },
-    ...(isAdmin ? adminItems.map(i => ({ to: i.to, label: i.label, section: 'Admin console' })) : []),
+    ...nav.map(i => ({ to: i.to, label: i.label, section: 'Workspace', locked: i.locked })),
+    { to: '/sentiment', label: t.nav_sentiment, section: 'Workspace' },
+    { to: '/google-ai', label: 'Google AI Reality', section: 'Integrations', keywords: ['search console', 'google'] },
+    { to: '/account#integrations', label: 'MCP access', section: 'Integrations', keywords: ['api key', 'integrations'] },
+    { to: settingsItem.to, label: settingsItem.label, section: 'Account', keywords: ['profile', 'plan', 'locations'] },
+    ...(isAdmin
+      ? adminItems.map(i => ({ to: i.to, label: i.label, section: 'Admin console' }))
+      : [{ to: supportItem.to, label: supportItem.label, section: 'Account' }]),
   ]
+  // The open workspace's locations. Choosing one sets the same view filter the
+  // sidebar block sets. One location means there is nothing to choose.
+  const paletteLocations: PaletteLocation[] = locationsMulti
+    ? [
+        { id: null, label: 'All locations', current: selectedLocations.size === 0 },
+        ...clientLocations.map(l => ({ id: l.id, label: locationLabel(l), current: selectedLocations.has(l.id) })),
+      ]
+    : []
+  // The market beside the brand name: the one location, the one picked, or how many.
+  const shownLocations = clientLocations.filter(l => selectedLocations.size === 0 || selectedLocations.has(l.id))
+  const pillMarket = shownLocations.length > 1
+    ? `${shownLocations.length} locations`
+    : shownLocations.length === 1
+      ? locationLabel(shownLocations[0])
+      : activeClient?.default_market_id
+        ? locationLabel({ market_id: activeClient.default_market_id, region_id: activeClient.default_region_id ?? 'ALL' })
+        : null
   // Group change for the active workspace: the same updateClientCategory call
   // the old Group select made, admin only.
   const paletteActions: PaletteAction[] = isAdmin && activeClient && !catSaving
@@ -782,7 +782,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
   // Opens the Stripe Customer Portal for the active client's subscription
   // (update card, switch plan, cancel). Only rendered when the client actually
-  // has a Stripe customer id — cancellations flow back via stripe-webhook.js.
+  // has a Stripe customer id, cancellations flow back via stripe-webhook.js.
   const [billingLoading, setBillingLoading] = useState(false)
   const openBilling = async () => {
     if (billingLoading) return
@@ -842,9 +842,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     setBrandViewOn(v === 'brand' ? pathname : null)
     try { window.localStorage.setItem(SIDEBAR_VIEW_KEY, v) } catch { /* storage blocked: the choice just is not remembered */ }
   }
-  // The content parent opens by itself while one of its children is the page.
-  const contentChildActive = pathname === '/seo' || pathname.startsWith('/seo/') || pathname === '/social' || pathname.startsWith('/social/')
-  const contentExpanded = contentOpen || contentChildActive
+  // One row covers two routes: /mentions and /sentiment are tabs of each other.
+  const navActive = (to: string) => (to === '/'
+    ? pathname === '/'
+    : pathname === to || pathname.startsWith(to + '/') || (to === '/mentions' && pathname === '/sentiment'))
   const affiliateOverview = useAffiliateOverview()
   // Allowlist, not a blocklist. A route is listed only when its page really
   // changes with the window: Dashboard ('/', the Checks tile, sparklines and
@@ -864,7 +865,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
   // Scroll resets to the top on every route change. <main> is the scroll
   // container (not the window), so this resets that element, and react-router's
-  // <ScrollRestoration> is not an option here — it requires a data router and
+  // <ScrollRestoration> is not an option here, it requires a data router and
   // this app mounts <BrowserRouter>. Without this, arriving on a page mid-scroll
   // lands the reader below the H1 and the headline stats.
   //
@@ -903,9 +904,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // the app, not a second list that can drift. /account is the one Layout route
   // with no nav-group entry; its label is the one the sidebar's bottom actions
   // already use. The separator is a middle dot, never a dash.
-  const navLabelByPath: Record<string, string> = { '/account': 'My Profile', '/social': 'AI Social' }
-  ;[...nav, ...insightItems, ...actionItems, ...contentChildren, ...adminItems, supportItem, profileItem]
+  const navLabelByPath: Record<string, string> = {
+    '/google-ai': 'Google AI Reality', '/social': 'AI Social',
+  }
+  ;[...nav, ...adminItems, supportItem, settingsItem]
     .forEach(i => { navLabelByPath[i.to] = i.label })
+  navLabelByPath['/mentions'] = t.nav_mentions
+  navLabelByPath['/sentiment'] = t.nav_sentiment
   const pageLabel = navLabelByPath[pathname]
   useEffect(() => {
     document.title = pageLabel ? `${pageLabel} · BrandGEO` : 'BrandGEO Dashboard'
@@ -916,7 +921,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex h-screen bg-canvas overflow-hidden">
 
-      {/* Skip-to-content link (WCAG 2.4.1) — visually hidden until keyboard-focused.
+      {/* Skip-to-content link (WCAG 2.4.1), visually hidden until keyboard-focused.
           sr-only/focus:not-sr-only are Tailwind built-ins; .skip-link (index.css) handles
           the fixed positioning once it's focused. */}
       <a href="#main-content" className="skip-link sr-only focus:not-sr-only bg-accent-strong text-on-accent px-4 py-2 rounded-control text-sm font-medium">
@@ -925,13 +930,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
       {/* Mobile backdrop */}
       {sidebarOpen && (
-        <div className="fixed inset-0 z-40 scrim md:hidden" onClick={closeSidebar} />
+        <div className="fixed inset-0 z-[55] scrim md:hidden" onClick={closeSidebar} />
       )}
 
-      {/* Sidebar — its own named surface (--surface-nav), not the card surface
+      {/* Sidebar, its own named surface (--surface-nav), not the card surface
           (--surface). border-nav is a SOLID token (dashboard-visual-system.md
           A1/A2): it must clear 3:1 against both the canvas and this surface, and
-          an alpha border cannot be measured without knowing what's behind it —
+          an alpha border cannot be measured without knowing what's behind it,
           that's exactly how the previous 1.31:1/1.07:1 readings went unnoticed. */}
       <aside
         // Below 768 with the drawer closed the aside sits at left: -256, fully
@@ -947,7 +952,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         // sidebar-glass (index.css): opaque canvas under a gradient and a
         // faint aura, CSS only. Opaque on purpose: as the phone drawer it sits
         // over the page, and text over a see-through panel has no fixed contrast.
-        'fixed inset-y-0 left-0 z-50 w-60 sidebar-glass border-r border-edge flex flex-col',
+        // Above the phone bar (z-50), or the bar covers the last row of the open drawer.
+        'fixed inset-y-0 left-0 z-50 max-md:z-[60] w-60 sidebar-glass border-r border-edge flex flex-col',
         'transition-transform duration-200 ease-in-out',
         'md:relative md:w-60 md:flex-shrink-0',
         sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0',
@@ -957,7 +963,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <div className="h-12 px-4 border-b border-line flex items-center justify-between flex-shrink-0">
           <BrandGeoLogo onNavigate={closeSidebar} />
           <div className="flex items-center gap-2">
-            {/* Enter view-as-user. Exiting is deliberately NOT here — this
+            {/* Enter view-as-user. Exiting is deliberately NOT here, this
                 control disappears the moment it is used, because the whole
                 point is that the admin chrome goes away. The exit lives in the
                 banner, which is always visible while impersonating. */}
@@ -1102,109 +1108,37 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </nav>
         )}
 
-        {/* Workspace identity. A login that can switch workspace gets a button
-            that opens the command palette; a single-brand viewer gets static
-            brand text. Not in affiliate mode, where the sidebar is not about a client. */}
-        {!affiliateMode && (workspacePillInteractive || (!isAdmin && activeClient)) && (
+        {/* Workspace identity: opens the command palette for every login. The
+            palette lists workspaces only for a login that can switch. Not in
+            affiliate mode, where the sidebar is not about a client. */}
+        {!affiliateMode && (workspacePillInteractive || activeClient) && (
           <WorkspacePill
             ref={pillRef}
             name={activeClient?.name ?? t.sidebar_selectClient}
             website={activeClient?.brand_website}
             logoUrl={activeClient?.logo_url}
+            market={activeClient ? pillMarket : null}
             groupLabel={isAdmin && activeClient ? CLIENT_GROUPS.find(g => g.key === clientBucket(activeClient))?.label : null}
-            interactive={workspacePillInteractive}
             shortcut={isMac ? '\u2318K' : 'Ctrl K'}
             expanded={paletteOpen}
             onOpen={openPalette}
           />
         )}
 
-        {/* Admin only: Brand view / Admin console. Hidden while viewing as a user. */}
-        {!affiliateMode && isAdmin && (
-          <div className="px-3 pt-1 flex-shrink-0">
-            <SegmentedControl
-              className="w-full [&>button]:flex-1"
-              ariaLabel="Sidebar view" /* copy: pending bg-copy */
-              value={sidebarView}
-              onChange={(v: 'brand' | 'admin') => chooseSidebarView(v)}
-              options={[
-                { value: 'brand', label: 'Brand view' }, /* copy: pending bg-copy */
-                { value: 'admin', label: 'Admin' },      /* copy: pending bg-copy */
-              ]}
-            />
-          </div>
-        )}
-
-        {/* Nav links: two groups, or the admin console in the Admin view */}
+        {/* Nav links: the seven core pages, or the admin console in the Admin view */}
         {!affiliateMode && (
-        <nav className="flex-1 px-3 py-4 space-y-5 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Primary">
-          {sidebarView === 'admin' ? (
-            <div>
-              <div className="label-caps px-3 mb-1.5">Admin console</div>{/* copy: pending bg-copy */}
-              <div className="space-y-0.5">
-                {adminItems.map(({ to, icon: Icon, label }) => (
-                  <NavLink key={to} to={to} onClick={closeSidebar} className={navItemClass}>
-                    <Icon size={16} />
-                    {label}
-                  </NavLink>
-                ))}
-              </div>
-            </div>
-          ) : (
-            <>
-              <div>
-                <div className="label-caps px-3 mb-1.5">Insights</div>
-                <div className="space-y-0.5">
-                  {insightItems.map(({ to, icon: Icon, label }) => (
-                    <NavLink key={to} to={to} end={to === '/'} onClick={closeSidebar} className={navItemClass}>
-                      <Icon size={16} />
-                      {label}
-                    </NavLink>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <div className="label-caps px-3 mb-1.5">Action and growth</div>{/* copy: pending bg-copy */}
-                <div className="space-y-0.5">
-                  {actionItems.map(({ to, icon: Icon, label }) => (
-                    <NavLink key={to} to={to} onClick={closeSidebar} className={navItemClass}>
-                      <Icon size={16} />
-                      {label}
-                    </NavLink>
-                  ))}
-                  {!isAdmin && contentChildren.map(({ to, icon: Icon, label, locked }) => (
-                    <NavLink key={to} to={to} onClick={closeSidebar} className={navItemClass}>
-                      <Icon size={16} />
-                      {label}
-                      {locked && <Lock size={12} className="ml-auto !text-ink-3" aria-label="Locked on your plan" />}
-                    </NavLink>
-                  ))}
-                  {isAdmin && <button
-                    type="button"
-                    onClick={() => setContentOpen(v => !v)}
-                    aria-expanded={contentExpanded}
-                    aria-controls="sidebar-content-children"
-                    className={`nav-item w-full${contentChildActive ? ' is-active' : ''}`}
-                  >
-                    <Layers size={16} />
-                    <span className="flex-1 text-left truncate">{CONTENT_PARENT_LABEL}</span>
-                    <ChevronDown size={13} className={`flex-shrink-0 transition-transform motion-reduce:transition-none ${contentExpanded ? 'rotate-180' : ''}`} aria-hidden="true" />
-                  </button>}
-                  {isAdmin && contentExpanded && (
-                    <div id="sidebar-content-children" className="space-y-0.5 pl-4">
-                      {contentChildren.map(({ to, icon: Icon, label, locked }) => (
-                        <NavLink key={to} to={to} onClick={closeSidebar} className={navItemClass}>
-                          <Icon size={16} />
-                          {label}
-                          {locked && <Lock size={12} className="ml-auto !text-ink-3" aria-label="Locked on your plan" />}
-                        </NavLink>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-            </>
-          )}
+        <nav className="flex-1 min-h-[180px] px-3 py-4 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Primary">
+          {sidebarView === 'admin' && <div className="label-caps px-3 mb-1.5">Admin console</div>}
+          <div className="space-y-0.5">
+            {(sidebarView === 'admin' ? adminItems : nav).map(({ to, icon: Icon, label, locked }) => (
+              <Link key={to} to={to} onClick={closeSidebar} aria-current={navActive(to) ? 'page' : undefined}
+                className={navItemClass({ isActive: navActive(to) })}>
+                <Icon size={16} className="flex-shrink-0" />
+                <span className="min-w-0 truncate" title={label}>{label}</span>
+                {locked && <Lock size={12} className="ml-auto !text-ink-3" aria-label="Locked on your plan" />}
+              </Link>
+            ))}
+          </div>
         </nav>
         )}
 
@@ -1213,6 +1147,19 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
         {/* Bottom actions */}
         <div className="px-3 py-3 border-t border-line space-y-0.5 flex-shrink-0">
+          {/* Real admin only: brand pages or the admin console. Hidden while viewing as a user. */}
+          {!affiliateMode && isAdmin && (
+            <SegmentedControl
+              className="w-full mb-1.5 [&>button]:flex-1"
+              ariaLabel="Sidebar view"
+              value={sidebarView}
+              onChange={(v: 'brand' | 'admin') => chooseSidebarView(v)}
+              options={[
+                { value: 'brand', label: 'Workspace' },
+                { value: 'admin', label: 'Admin' },
+              ]}
+            />
+          )}
           {/* Support and profile live here, not in the primary groups. In the
               Admin view the console already lists Tickets. */}
           {!affiliateMode && !(isAdmin && sidebarView === 'admin') && (
@@ -1221,10 +1168,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               {supportItem.label}
             </NavLink>
           )}
-          <NavLink to={profileItem.to} onClick={closeSidebar}
+          <NavLink to={settingsItem.to} onClick={closeSidebar}
             className="side-row">
-            <profileItem.icon size={16} />
-            {profileItem.label}
+            <settingsItem.icon size={16} />
+            {settingsItem.label}
           </NavLink>
           {/* Billing (only when the client has a Stripe subscription) stays its own row */}
           {!affiliateMode && activeClient?.stripe_customer_id && activeBrandAccountKind === 'direct' && (
@@ -1238,7 +1185,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             </button>
           )}
 
-          {/* Compact controls: language · theme · sign out on ONE line — reclaims
+          {/* Compact controls: language · theme · sign out on ONE line, reclaims
               vertical space so the nav above isn't squeezed on short screens (13").
               The old lucide "Languages" glyph is dropped; the flag already identifies
               the language. Theme is a sun/moon icon toggle (keeps role=switch a11y);
@@ -1312,7 +1259,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       >
 
         {/* View-as-user banner. Sits outside the scroll container on purpose, so
-            it cannot be scrolled out of sight — an admin must never mistake an
+            it cannot be scrolled out of sight, an admin must never mistake an
             impersonated view for the real product. Amber, not brand violet,
             because it is a state warning and not a feature. */}
         {viewingAsUser && (
@@ -1353,10 +1300,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             without knowing what scrolls under it. The border is decorative; the
             3:1 divider requirement belongs to the sidebar. */}
         {!hideTimeFilter && (
-        <div className="flex-shrink-0 h-12 border-b border-line bg-canvas px-4 sm:px-6 flex items-center gap-3">
+        <div className="flex-shrink-0 min-h-12 py-1.5 border-b border-line bg-canvas px-4 sm:px-6 flex flex-wrap items-center gap-x-3 gap-y-2">
           {/* The caption is visible from 768 up; below that it
               is kept as the control's accessible name only. */}
-          <span className="hidden md:inline label-caps">{TIME_FILTER_LABEL[pathname]}</span>
+          {pathname !== '/' && <span className="hidden md:inline label-caps">{TIME_FILTER_LABEL[pathname]}</span>}
           <SegmentedControl
             className="max-md:w-full max-md:[&>button]:flex-1"
             ariaLabel={TIME_FILTER_LABEL[pathname] ?? 'Time range'}
@@ -1364,17 +1311,19 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             onChange={(r: TimeRange) => setTimeRange(r)}
             options={(['7d', '30d', '90d', 'all'] as const).map(r => ({ value: r, label: TIME_LABELS[r] }))}
           />
+          {/* A page may fill this with its own filters (Overview: the engine pills). */}
+          <div id={PAGE_FILTER_SLOT_ID} className="hidden md:block min-w-0" />
         </div>
         )}
 
-        <main ref={mainRef} id="main-content" tabIndex={-1} className="flex-1 overflow-auto scrollbar-thin pb-20 md:pb-0 focus:outline-none">
+        <main ref={mainRef} id="main-content" tabIndex={-1} className="relative flex-1 overflow-auto scrollbar-thin pb-20 md:pb-0 focus:outline-none">
           {!affiliateMode && <WebsiteStep />}
           {!affiliateMode && <ClientBanner />}
           {children}
         </main>
       </div>
 
-      {/* Mobile bottom nav bar (§4.5) — --surface-nav at 95%, same rail token as
+      {/* Mobile bottom nav bar (§4.5), --surface-nav at 95%, same rail token as
           the desktop sidebar, moved to the item's TOP edge since these are a
           vertical icon+label stack (a left rail would read as a divider
           between items, not a selection). */}
@@ -1398,18 +1347,18 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           )
         })}
         {!affiliateMode && MOBILE_SLOTS.map(({ to, icon: Icon, label }) => (
-          <NavLink
+          <Link
             key={to}
             to={to}
-            end={to === '/'}
             onClick={closeSidebar}
-            className={({ isActive }) => `mobile-nav-item${isActive ? ' is-active' : ''}`}
+            aria-current={navActive(to) ? 'page' : undefined}
+            className={`mobile-nav-item${navActive(to) ? ' is-active' : ''}`}
           >
             <Icon size={19} />
             <span className="mobile-nav-label">
               {MOBILE_SHORT[to] ?? label.split(' ')[0]}
             </span>
-          </NavLink>
+          </Link>
         ))}
         {!affiliateMode && (
           <button
@@ -1452,6 +1401,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               showGroupChips={isAdmin}
               routes={paletteRoutes}
               actions={paletteActions}
+              locations={paletteLocations}
+              onSelectLocation={(id: number | null) => setSelectedLocations(id === null ? [] : [id])}
               activeId={activeClientId}
               onSelectWorkspace={setActiveClientId}
               onNavigate={(to: string) => { setSidebarOpen(false); navigate(to) }}

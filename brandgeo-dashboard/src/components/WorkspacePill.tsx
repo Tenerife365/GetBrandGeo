@@ -1,44 +1,26 @@
 import { forwardRef } from 'react'
 import BrandLogo from './BrandLogo'
 
-// The workspace identity at the top of the sidebar. Replaces the client select,
-// the Group select and the Internal/Research control. For a login that can switch
-// workspace it is a button that opens the command palette; for a single-brand
-// viewer it is static brand text. Imports nothing from `motion`, and nothing
-// heavy, because Layout renders it on every route.
+// The workspace identity at the top of the sidebar: logo, brand, market and the
+// shortcut that opens the command palette. The palette itself decides nothing
+// about access; Layout passes it only what this login can already reach.
+// Imports nothing from `motion`, because Layout renders it on every route.
 
 export interface WorkspacePillProps {
   name:        string
   website?:    string | null
   logoUrl?:    string | null
+  /** The market, or how many locations are shown. */
+  market?:     string | null
   /** Group label shown to admins only (Active, Research, ...). */
   groupLabel?: string | null
-  /** Subtitle for a static identity. */
-  subtitle?:   string
-  /** When false the pill is plain text, not a button. */
-  interactive: boolean
   shortcut:    string
   expanded?:   boolean
   onOpen:      () => void
 }
 
 const WorkspacePill = forwardRef<HTMLButtonElement, WorkspacePillProps>(function WorkspacePill(p, ref) {
-  const logo = <BrandLogo name={p.name} website={p.website} logoUrl={p.logoUrl} sizeClass="w-9 h-9" roundedClass="rounded-lg" textClass="text-xs" />
-
-  if (!p.interactive) {
-    return (
-      <div className="mx-2 my-1.5 px-2 py-2 flex-shrink-0 sidebar-well">
-        <div className="flex items-center gap-2.5 px-1 py-1">
-          {logo}
-          <span className="min-w-0 text-left">
-            <span className="block text-sm font-medium text-ink truncate">{p.name}</span>
-            <span className="block text-meta text-ink-3">{p.subtitle ?? 'Your dashboard'}</span>
-          </span>
-        </div>
-      </div>
-    )
-  }
-
+  const under = [p.market, p.groupLabel].filter(Boolean).join(' · ')
   return (
     <div className="mx-2 my-1.5 px-2 py-2 flex-shrink-0 sidebar-well">
       <button
@@ -48,15 +30,17 @@ const WorkspacePill = forwardRef<HTMLButtonElement, WorkspacePillProps>(function
         aria-haspopup="dialog"
         aria-expanded={!!p.expanded}
         aria-keyshortcuts="Control+K Meta+K"
-        aria-label={`Workspace ${p.name}. Open the command palette`} /* copy: pending bg-copy */
-        className="side-row min-h-[44px] sm:min-h-0 gap-2.5"
+        aria-label={`${p.name}${under ? `, ${under}` : ''}. Switch or search`}
+        className="side-row min-h-[44px] gap-2.5"
       >
-        {logo}
+        <BrandLogo name={p.name} website={p.website} logoUrl={p.logoUrl} sizeClass="w-8 h-8" roundedClass="rounded-lg" textClass="text-xs" />
         <span className="flex-1 min-w-0 text-left">
-          <span className="block text-sm font-medium text-ink truncate">{p.name}</span>
-          {p.groupLabel && <span className="block text-meta text-ink-3 truncate">{p.groupLabel}</span>}
+          <span className="block text-sm font-medium text-ink truncate" title={p.name}>{p.name}</span>
+          <span className="flex items-center justify-between gap-2">
+            <span className="min-w-0 text-meta text-ink-3 truncate" title={under}>{under}</span>
+            <kbd className="hidden md:inline-block flex-shrink-0 text-[10px] leading-4 text-ink-3 border border-line-2 rounded-badge px-1 font-sans whitespace-nowrap">{p.shortcut}</kbd>
+          </span>
         </span>
-        <kbd className="hidden sm:inline-block flex-shrink-0 text-meta text-ink-3 border border-line-2 rounded-badge px-1.5 py-0.5 font-sans">{p.shortcut}</kbd>
       </button>
     </div>
   )

@@ -21,7 +21,15 @@ export default function EngineMatrix({
       {engines.length === 0 ? (
         <p className="m-0 mt-3 text-body text-ink-3">{/* copy: pending bg-copy */}No engines are active on this plan yet.</p>
       ) : (
-        <ul className="m-0 mt-3 p-0 list-none divide-y divide-line">
+        <>
+        <div className="mt-3 flex items-center gap-3 px-1 pb-2 border-b border-line text-meta text-ink-3" aria-hidden="true">
+          <span className="w-[5.5rem] sm:w-28 shrink-0">Engine</span>
+          <span className="flex-1 min-w-0">Named in</span>
+          <span className="w-12 shrink-0 text-right">Position</span>
+          <span className="w-8 shrink-0 text-center">Tone</span>
+          <span className="w-4 shrink-0" />
+        </div>
+        <ul className="m-0 p-0 list-none divide-y divide-line">
           {engines.map(e => {
             const pos = formatAvgPosition(e.avgPosition)
             const known = e.id in ENGINE_META
@@ -33,10 +41,10 @@ export default function EngineMatrix({
                 <button
                   type="button"
                   onClick={ev => onOpen(e.id, ev.currentTarget)}
-                  aria-label={`${e.label}: ${measured ? e.pct + ' percent named' : 'not measured yet'}${e.notice ? `, ${e.notice.label}` : ''}. Open details`}
-                  className="w-full text-left flex items-center gap-3 min-h-[56px] py-2 px-1 rounded-control hover:bg-surface-2 transition-colors duration-[180ms] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+                  aria-label={`${e.label}: ${measured ? e.pct + ' percent named' : 'not measured yet'}${e.notice ? `, ${e.notice.label}` : measured ? ', answering' : ''}. Open details`}
+                  className="w-full text-left flex items-center gap-3 min-h-[56px] py-2.5 px-1 rounded-control hover:bg-surface-2 transition-colors duration-[180ms] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
                 >
-                  <span className="w-28 shrink-0">
+                  <span className="w-[5.5rem] sm:w-28 shrink-0">
                     {known ? <EngineChip id={e.id as EngineId} interactive={false} /> : <Badge tone="neutral">{e.label}</Badge>}
                   </span>
                   <span className="flex-1 min-w-0">
@@ -46,20 +54,25 @@ export default function EngineMatrix({
                           <span className="block h-full rounded-full" style={{ width: `${e.pct}%`, backgroundColor: e.color }} />
                         </span>
                         <span className="mt-1 block text-meta text-ink-3 tabular-nums">
-                          {e.pct}% {/* copy: pending bg-copy */}named{BAND_LABEL[e.band] && !e.paused ? `, ${BAND_LABEL[e.band]}` : ''}
+                          {e.pct}%{BAND_LABEL[e.band] && !e.paused && <span className="hidden sm:inline">, {BAND_LABEL[e.band].toLowerCase()}</span>}
                         </span>
                       </>
                     ) : (
                       !e.notice && <span className="text-meta text-ink-3">{/* copy: pending bg-copy */}Not measured yet</span>
                     )}
-                    {e.notice && <Badge tone={e.paused ? 'neutral' : 'warn'} className="mt-1 !whitespace-normal">{e.notice.label}</Badge>}
+                    {measured && !e.notice && (
+                      <span className="mt-0.5 inline-flex items-center gap-1.5 text-meta text-ink-2">
+                        <span className="inline-block h-1.5 w-1.5 rounded-full bg-pos" aria-hidden="true" />Answering
+                      </span>
+                    )}
+                    {e.notice && <Badge tone={e.paused ? 'neutral' : 'warn'} className="mt-1 !h-auto min-h-5 py-0.5 !whitespace-normal">{e.notice.label}</Badge>}
                   </span>
                   <span className="shrink-0 text-meta text-ink-2 tabular-nums w-12 text-right" title="Average position when named">
                     {pos ?? <span className="text-ink-3">n/a</span>}
                   </span>
-                  <span className="shrink-0 w-4 flex justify-center">
+                  <span className="shrink-0 w-8 flex justify-center">
                     {e.sentiment ? (
-                      <span className={`inline-block rounded-full ${SENT_DOT[e.sentiment]}`} style={{ width: 10, height: 10 }} role="img" aria-label={SENT_WORD[e.sentiment]} />
+                      <span className={`inline-block rounded-full ${SENT_DOT[e.sentiment]}`} style={{ width: 10, height: 10 }} role="img" aria-label={SENT_WORD[e.sentiment]} title={SENT_WORD[e.sentiment]} />
                     ) : (
                       <span className="sr-only">No sentiment yet</span>
                     )}
@@ -70,6 +83,7 @@ export default function EngineMatrix({
             )
           })}
         </ul>
+        </>
       )}
     </section>
   )

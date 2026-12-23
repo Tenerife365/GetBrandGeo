@@ -14,12 +14,12 @@
   --surface: 16 17 22;   /* #101116 */
   --surface-2: 22 23 30;   /* #16171e */
   --surface-3: 29 30 39;   /* #1d1e27 */
-  --line: 35 36 43;   /* #23242b */
+  --line: 38 40 49;   /* #262831 */
   --line-2: 50 51 60;   /* #32333c */
   --edge: 102 106 117;   /* #666a75 */
-  --ink: 232 233 237;   /* #e8e9ed */
-  --ink-2: 155 161 172;   /* #9ba1ac */
-  --ink-3: 135 141 153;   /* #878d99 */
+  --ink: 240 241 246;   /* #f0f1f6 */
+  --ink-2: 168 173 184;   /* #a8adb8 */
+  --ink-3: 143 149 161;   /* #8f95a1 */
   --accent: 139 92 246;   /* #8b5cf6 */
   --accent-strong: 124 58 237;   /* #7c3aed */
   --accent-strong-hover: 109 40 217;   /* #6d28d9 */
@@ -41,23 +41,27 @@
   --dark-800: 16 17 22;
   --dark-700: 29 30 39;
   --dark-600: 50 51 60;
-  --text-base: 232 233 237;
-  --text-secondary: 155 161 172;
+  --text-base: 240 241 246;
+  --text-secondary: 168 173 184;
   --surface-nav: 10 11 14;
   --border-nav: 102 106 117;
   --surface-nav-active: 29 30 39;
-  --text-nav-active: 232 233 237;
-  --text-nav-idle: 155 161 172;
+  --text-nav-active: 240 241 246;
+  --text-nav-idle: 168 173 184;
   --rail-active: 167 139 250;
   --surface-bar: 10 11 14;
-  --grid-line: 35 36 43;
-  --axis-ink: 135 141 153;
+  --grid-line: 38 40 49;
+  --axis-ink: 143 149 161;
   --sentiment-positive: 132 204 22;
   --sentiment-neutral: 102 106 117;
   --sentiment-negative: 251 113 133;
 
-  /* Elevation, radius (spec 4.4). Dark carries depth by surface step, not shadow. */
-  --shadow-card: none;
+  /* Elevation, radius (spec 4.4). Dark carries depth by surface step plus a lit
+     top edge and a soft drop (2026-12-23). --shadow-lift is a card under the
+     pointer, --card-sheen the light that falls on the top of a card. */
+  --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 1px 2px rgb(0 0 0 / 0.35), 0 14px 32px -22px rgb(0 0 0 / 0.9);
+  --shadow-lift: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 2px 4px rgb(0 0 0 / 0.35), 0 20px 40px -20px rgb(0 0 0 / 0.95);
+  --card-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.022) 0, transparent 88px);
   --shadow-raised: 0 8px 24px -8px rgb(0 0 0 / 0.6);
   --radius-card: 12px;
   --radius-control: 8px;
@@ -277,7 +281,9 @@ html.light {
   --sentiment-neutral: 113 113 122;
   --sentiment-negative: 159 18 57;
 
-  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(99 102 241 / 0.10);
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 10px 28px -14px rgb(99 102 241 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(15 23 42 / 0.05), 0 18px 36px -16px rgb(99 102 241 / 0.22);
+  --card-sheen: linear-gradient(180deg, rgb(99 102 241 / 0.03) 0, transparent 88px);
   --shadow-raised: 0 8px 24px -8px rgb(9 9 15 / 0.14);
 
   /* Glass layer, light values (see the :root block). Light stops sit one step
@@ -287,16 +293,17 @@ html.light {
   --grad-end: 147 51 234;   /* #9333ea */
   --glow: 139 92 246;   /* #8b5cf6 */
   --grad-cyan: 8 145 178;   /* #0891b2, holds 3:1 as a stroke on white */
-  /* Clean-up pass 2026-11-17: light cards are flat white with a hairline
-     border and a whisper of shadow; no glow, no aura, no inset highlight. */
-  --glow-strength: 0;
+  /* Light depth (owner's brief 2026-12-23, replaces the flat pass of
+     2026-11-17): white cards on cool alabaster with a layered shadow, a faint
+     violet glow and the aura behind the hero card. */
+  --glow-strength: 0.16;
   --glass-fill-top: rgb(255 255 255);
-  --glass-fill-bottom: rgb(255 255 255);
+  --glass-fill-bottom: rgb(251 251 255);
   --glass-solid: 255 255 255;
   --glass-border: rgb(226 228 236);   /* #e2e4ec */
   --glass-border-strong: rgb(203 206 218);   /* #cbceda */
-  --glass-highlight: transparent;
-  --glass-shadow: 0 1px 3px rgb(15 23 42 / 0.03);
+  --glass-highlight: rgb(255 255 255);
+  --glass-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 10px 28px -14px rgb(99 102 241 / 0.14);
   --glass-tile: rgb(244 244 251 / 0.7);
   --glass-well: rgb(236 236 244 / 0.6);
   --glass-well-shadow: inset 0 1px 2px rgb(9 9 15 / 0.06), inset 0 0 0 1px rgb(9 9 15 / 0.06);
@@ -421,7 +428,7 @@ html.light {
 @layer base {
   html {
     /* Inter's own documented OpenType features (matches Linear's published
-       design-system values) — alternate single-story 'a'/'l' forms and a
+       design-system values), alternate single-story 'a'/'l' forms and a
        slashed zero so numeric tables (KPI values, engine counts) read
        unambiguously. DASHBOARD-UX-2026.md §8. */
     font-feature-settings: 'cv01' on, 'ss03' on, 'zero' on;
@@ -458,7 +465,7 @@ html.light {
 
 /* Thin themed scrollbars are the app DEFAULT, not an opt-in class. The
    .scrollbar-thin utility below had been applied to 1 of the 11 scroll
-   containers in the app — the left nav, the client switcher, the market picker
+   containers in the app, the left nav, the client switcher, the market picker
    and 7 others all fell back to the raw OS scrollbar. An opt-in that gets
    missed 10 times out of 11 is the wrong mechanism, so the styling moves here.
 
@@ -481,7 +488,7 @@ html.light {
    elements are the only thing that colours its scrollbar thumb. Measured
    (dashboard-visual-system.md A11 / audit F-23): Chrome ignores this block
    entirely and honours scrollbar-width/scrollbar-color above, so `width` and
-   `border-radius` here never take effect there — dropped rather than left as
+   `border-radius` here never take effect there, dropped rather than left as
    dead declarations that read as though they did something. */
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: rgb(var(--border-nav)); }
@@ -501,8 +508,7 @@ html.light {
   }
 }
 
-/* Card elevation (spec 4.7): one rule, no theme fork. --shadow-card is none in
-   dark and the two-layer lift in light. */
+/* Card elevation (spec 4.7): one rule, no theme fork. */
 .bg-dark-800.border.border-dark-700,
 .bg-dark-800.border.border-dark-700\/60,
 .bg-dark-800.rounded-xl,
@@ -513,7 +519,7 @@ html.light {
 /* Keyboard focus indicator (Master-Dashboard-Polish Phase 5, WCAG 2.4.7).
    Tailwind's preflight doesn't strip the native outline, but nothing in this
    app ever defined one either, so keyboard users got whatever the browser's
-   default happened to be — inconsistent, and low-contrast on the dark theme.
+   default happened to be, inconsistent, and low-contrast on the dark theme.
    :focus-visible (not :focus) so mouse/touch clicks don't show a ring, only
    real keyboard/AT navigation does. Brand-400 for contrast against both
    dark-900/dark-800 surfaces and light-mode surfaces.
@@ -542,7 +548,7 @@ select:focus-visible:focus-visible {
   outline-offset: 2px;
 }
 
-/* Skip-to-content link (WCAG 2.4.1) — visually hidden until keyboard-focused,
+/* Skip-to-content link (WCAG 2.4.1), visually hidden until keyboard-focused,
    then docked top-left above everything else. Pairs with the `sr-only
    focus:not-sr-only` classes on the link itself in Layout.tsx.
 
@@ -574,17 +580,17 @@ select:focus-visible:focus-visible {
   top: 0.75rem;
 }
 
-/* Global reduced-motion guard — belt-and-suspenders alongside Motion's own
+/* Global reduced-motion guard, belt-and-suspenders alongside Motion's own
    <MotionConfig reducedMotion="user"> in App.tsx (which handles every
    Motion-driven animation). This catches plain-CSS transitions and
    anywhere else in the app that animates via a raw CSS transition, matching
    the same standard already held on the marketing site (CLAUDE.md §7.4
-   Phase 4.5). Does not touch the :focus-visible outline or .skip-link — both
+   Phase 4.5). Does not touch the :focus-visible outline or .skip-link, both
    are instant/functional, not decorative motion. */
 @media (prefers-reduced-motion: reduce) {
   /* Tailwind's animate-pulse (skeleton loaders, DASHBOARD-UX-2026.md Phase C,
      and every page's older "pulsing text" loading state) is a plain @keyframes
-     opacity animation — not covered by Motion's <MotionConfig>. Freeze it to
+     opacity animation, not covered by Motion's <MotionConfig>. Freeze it to
      a static half-opacity state instead of stopping it dead at a random frame
      (which can otherwise land on invisible). */
   .animate-pulse {
@@ -617,13 +623,13 @@ select:focus-visible:focus-visible {
    (A1), gets a solid measurable divider (A2), and the active nav item moves
    off a bare 3px rail onto a raised solid fill (A3/A4) plus the rail (A6).
    Every value below is a lookup on the tokens declared in :root / html.light
-   above — nothing here is a new colour. */
+   above, nothing here is a new colour. */
 
 @layer utilities {
   .bg-surface-nav        { background-color: rgb(var(--surface-nav)); }
   .border-nav            { border-color: rgb(var(--border-nav)); }
   /* Decorative-only variant (§4.4): the time-filter bar's bottom border is not
-     the boundary WCAG 1.4.11's 3:1 applies to — that's the sidebar divider
+     the boundary WCAG 1.4.11's 3:1 applies to, that's the sidebar divider
      above. Custom class rather than Tailwind's `/40` opacity modifier because
      `border-nav` isn't a Tailwind-registered colour, so that modifier syntax
      would silently no-op. */
@@ -654,7 +660,7 @@ select:focus-visible:focus-visible {
   .border-sentiment-negative { border-color: rgb(var(--sentiment-negative)); }
 
   /* Fixed-opacity variants. Tailwind's `/NN` opacity-modifier syntax only
-     applies to utilities Tailwind itself generates from a theme colour — it
+     applies to utilities Tailwind itself generates from a theme colour, it
      silently no-ops on a hand-written class like the ones above, so soft
      tints/borders get their own named class instead of `bg-sentiment-positive/15`. */
   .bg-sentiment-positive-15     { background-color: rgb(var(--sentiment-positive) / 0.15); }
@@ -667,7 +673,7 @@ select:focus-visible:focus-visible {
   .hover\:border-sentiment-negative-40:hover { border-color: rgb(var(--sentiment-negative) / 0.4); }
 }
 
-/* Depth bleed (§4.1) — painted on the CANVAS side of the divider, never on the
+/* Depth bleed (§4.1), painted on the CANVAS side of the divider, never on the
    sidebar itself, so the divider alone carries the measured 3:1 and the bleed
    contributes nothing to any ratio. Its job is purely that the canvas reads as
    sitting behind the rail. Decays to nothing by 24px; never extend it and never
@@ -679,10 +685,10 @@ select:focus-visible:focus-visible {
    modifier class from Layout.tsx's navItemClass. Hand-authored (not composed
    from Tailwind utilities) because the active state needs two independently
    measurable cues plus a rail, and that composition doesn't survive being
-   spread across utility classes — see the spec's rail-hidden test in §4.2 for
+   spread across utility classes, see the spec's rail-hidden test in §4.2 for
    why background AND text both matter here, on different themes.
 
-   Inactive items are NOT dimmed — Layout.tsx's own comment on navItemClass
+   Inactive items are NOT dimmed, Layout.tsx's own comment on navItemClass
    records that they were deliberately brightened to stay distinct from the
    group headers, and this spec doesn't reopen that; the active state moved
    instead (§4.2, judgement call J6). */
@@ -737,7 +743,7 @@ select:focus-visible:focus-visible {
 
 /* Engine identity chip (§8.4, §13.4). 28px tall at 1280 (the floor is 24px,
    which it already clears). Below 768px it grows to 32px visible plus a 44px
-   tap area via a transparent inset pseudo-element — the chip itself doesn't
+   tap area via a transparent inset pseudo-element, the chip itself doesn't
    grow past 32px, only its hit area does. */
 .engine-chip {
   position: relative;
@@ -755,7 +761,7 @@ select:focus-visible:focus-visible {
 
 /* Mobile bottom nav item (§4.5). The rail moves from the left edge (desktop
    sidebar) to the TOP edge here, because the item is a vertical icon+label
-   stack — a left rail on a 60px-wide item reads as a divider between items,
+   stack, a left rail on a 60px-wide item reads as a divider between items,
    not a selection. */
 .mobile-nav-item {
   position: relative;
@@ -825,11 +831,12 @@ select:focus-visible:focus-visible {
 }
 @keyframes status-ping { 0% { transform: scale(0.6); opacity: 0.7; } 100% { transform: scale(1.8); opacity: 0; } }
 @keyframes reveal-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes drawer-in { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes reveal-fade { from { opacity: 0; } to { opacity: 1; } }
 @media (max-width: 767px) { .side-row { height: 44px; } }
 @media (prefers-reduced-motion: reduce) {
   .status-dot.is-live::after { animation: none; opacity: 0; }
-  .reveal, .reveal-row { animation: none; }
+  .reveal, .reveal-row, .drawer-in, .scrim-in { animation: none; }
 }
 
 /* Mobile drawer backdrop. A dimming scrim is neither surface nor ink, so it has
@@ -893,7 +900,19 @@ select:focus-visible:focus-visible {
   .card-interactive:focus-visible {
     transform: translateY(-2px);
     border-color: rgb(var(--accent-ink) / 0.45);
+    box-shadow: var(--shadow-lift);
   }
+  /* The one card surface: light falling on its top edge. Layered, so a card
+     with its own gradient keeps it. */
+  .bg-surface.shadow-card { background-image: var(--card-sheen); }
+  /* Figures keep their width while they count or change. */
+  .text-kpi, .text-display, .text-display-sm, table, dl { font-variant-numeric: tabular-nums; }
+  /* The score arc: a soft halo in the accent, stronger in dark. */
+  .dial-glow { filter: drop-shadow(0 0 10px rgb(var(--glow) / var(--glow-strength))); }
+  .stability-bar { background-image: linear-gradient(180deg, rgb(var(--grad-mid)) 0%, rgb(var(--grad-start)) 100%); }
+  /* Right side panel. */
+  .drawer-in { animation: drawer-in 220ms var(--ease-out); }
+  .scrim-in { animation: reveal-fade 180ms ease-out; }
 
   /* Radial accent aura behind the score card. It bleeds 8px sideways at most,
      inside the page gutter, so it cannot add a horizontal scroll. */
@@ -903,6 +922,9 @@ select:focus-visible:focus-visible {
     position: absolute;
     inset: -12px -8px -12px -8px;
     z-index: -1;
+    border-radius: 24px;
+    /* Softens the edge of the box, or the aura ends in a visible line. */
+    filter: blur(14px);
     pointer-events: none;
     background:
       radial-gradient(42% 70% at 16% 44%, rgb(var(--grad-mid) / var(--aura-a)) 0%, transparent 70%),

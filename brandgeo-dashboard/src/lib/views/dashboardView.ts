@@ -8,7 +8,7 @@
  * recent lists.
  */
 import { ENGINE_META, type EngineId } from '../planConfig'
-import { isNoAnswerRow, type AiVisibilityDimensions } from '../aiVisibilityScore'
+import { computeAiVisibilityScore, isNoAnswerRow, type AiVisibilityDimensions } from '../aiVisibilityScore'
 import {
   buildSnapshotView, mentionRate, averagePosition, engineRates, visibilityScore, hasAnyMeasurement,
   sentimentByEngine, engineFailures,
@@ -31,46 +31,127 @@ export interface DashboardHistoryRow {
   response_snippet: string | null
   /** Stored competitor list (JSON text). Read for the answer inspector only. */
   competitors_mentioned?: string | null
-  sentiment?: string | null
+  sentiment: string | null
 }
 
-// A single sparkline point. avg-position buckets can be null (a bucket with no
-// ranked mentions); the chart connects across those gaps.
-export interface SparkPoint { v: number | null }
+// Trends (2026-12-23). A trend is cut by TIME, never by row count: one run asks
+// every question within minutes, so slicing its rows would draw a line through
+// different questions and call it a trend.
+
+/** One equal slice of time. The rates are null when the slice holds too few checks to compare. */
+export interface TrendSlice { mentionRate: number | null; avgPosition: number | null; checks: number }
+
+export interface KpiTrends {
+  /** Real points only, oldest first. */
+  mentionRate: number[]
+  avgPosition: number[]
+  volume: number[]
+  prompts: number[]
+  /** Days the lines cover, for the caption. */
+  days: number
+}
+
+/** Days of history the Overview reads: two windows, and never under four weeks. */
+export function historyDays(periodDays: number | null | undefined): number | null {
+  return periodDays == null || !(periodDays > 0) ? null : Math.max(2 * periodDays, 28)
+}
+
+/** Weekly slices up to eight, then longer ones, never shorter than a day. */
+export function sliceCount(days: number): number {
+  if (days < 28) return Math.max(1, Math.min(7, Math.ceil(days)))
+  return days <= 90 ? Math.min(8, Math.round(days / 7)) : 12
+}
+
+export function buildTrend(
+  rows: ReadonlyArray<DeltaRow & { checked_at: string }>,
+  startMs: number,
+  nowMs: number,
+): TrendSlice[] {
+  const span = nowMs - startMs
+  if (!(span > 0)) return []
+  const n = sliceCount(span / DAY_MS)
+  const groups: DeltaRow[][] = Array.from({ length: n }, () => [])
+  for (const r of rows) {
+    const at = new Date(r.checked_at).getTime()
+    if (!Number.isFinite(at) || at < startMs || at > nowMs) continue
+    groups[Math.min(n - 1, Math.floor(((at - startMs) / span) * n))].push(r)
+  }
+  // Time before the first check is not a zero, it is nothing.
+  const first = groups.findIndex(g => g.length > 0)
+  if (first < 0) return []
+  const kept = groups.slice(first)
+  // A slice with a handful of re-asked questions cannot stand next to a full run.
+  const enough = Math.max(...kept.map(g => g.length)) * 0.2
+  return kept.map(g => ({
+    mentionRate: g.length >= enough ? rowsMentionRate(g) : null,
+    avgPosition: g.length >= enough ? rowsAvgPosition(g) : null,
+    checks: g.length,
+  }))
+}
+
+/** How many of today's active prompts already existed at the end of each slice. */
+export function buildPromptTrend(prompts: ReadonlyArray<{ created_at: string }>, startMs: number, nowMs: number): number[] {
+  const at = prompts.map(p => new Date(p.created_at).getTime()).filter(Number.isFinite)
+  if (at.length === 0 || !(nowMs > startMs)) return []
+  const n = sliceCount((nowMs - startMs) / DAY_MS)
+  const out = Array.from({ length: n }, (_, i) => at.filter(t => t <= startMs + ((i + 1) * (nowMs - startMs)) / n).length)
+  return out.slice(Math.max(0, out.findIndex(v => v > 0)))
+}
+
+// Four week stability
+
+export interface StabilityWeek { score: number | null; checked: number }
+export interface Stability {
+  /** Four rolling seven day weeks, oldest first. */
+  weeks: StabilityWeek[]
+  measured: number
+  low: number | null
+  high: number | null
+  /** 'building' until three weeks can be compared. */
+  state: 'steady' | 'moving' | 'building'
+}
+
+/** The same distance fixStates.ts calls a real change: smaller moves are noise. */
+export const STEADY_POINTS = 10
 
 /**
- * KPI trend sparklines: bucket the window's history rows into ~8 chronological
- * slices and derive one series per KPI card (mention rate %, average ranked
- * position, check volume). Moved here unchanged from Dashboard.tsx.
+ * The AI visibility score of each of the last four rolling weeks, from the
+ * newest answer per prompt and engine in that week. A week with answers for
+ * under half of `expected` has no score: a part run is not comparable.
  */
-export function buildKpiSparklines(rows: ReadonlyArray<{
-  checked_at: string
-  brand_mentioned: boolean
-  brand_position: number | null
-}>): { mentionRate: SparkPoint[]; avgPosition: SparkPoint[]; volume: SparkPoint[] } {
-  const BUCKETS = 8
-  const sorted = [...rows].sort(
-    (a, b) => new Date(a.checked_at).getTime() - new Date(b.checked_at).getTime(),
-  )
-  const mentionRateS: SparkPoint[] = []
-  const avgPositionS: SparkPoint[] = []
-  const volumeS: SparkPoint[] = []
-  if (sorted.length === 0) return { mentionRate: mentionRateS, avgPosition: avgPositionS, volume: volumeS }
-
-  const size = Math.max(1, Math.ceil(sorted.length / BUCKETS))
-  for (let i = 0; i < sorted.length; i += size) {
-    const chunk = sorted.slice(i, i + size)
-    const mentions = chunk.filter(r => r.brand_mentioned).length
-    mentionRateS.push({ v: Math.round((mentions / chunk.length) * 100) })
-    const posRows = chunk.filter(r => r.brand_mentioned && r.brand_position != null)
-    avgPositionS.push({
-      v: posRows.length > 0
-        ? posRows.reduce((s, r) => s + (r.brand_position ?? 0), 0) / posRows.length
-        : null,
-    })
-    volumeS.push({ v: chunk.length })
+export function buildStability(
+  rows: ReadonlyArray<DashboardHistoryRow>,
+  promptIds: ReadonlyArray<number>,
+  expected: number,
+  nowMs: number,
+): Stability {
+  const active = new Set(promptIds)
+  const weeks = [3, 2, 1, 0].map((back): StabilityWeek => {
+    const end = nowMs - back * 7 * DAY_MS
+    const start = end - 7 * DAY_MS
+    const map = new Map<number, Map<string, DashboardHistoryRow>>()
+    const engines = new Set<string>()
+    let checked = 0
+    for (const r of rows) {
+      const at = new Date(r.checked_at).getTime()
+      if (!active.has(r.prompt_id) || !(at > start && at <= end)) continue
+      const cell = map.get(r.prompt_id) ?? new Map<string, DashboardHistoryRow>()
+      const had = cell.get(r.llm)
+      if (!had) checked++
+      if (!had || r.checked_at > had.checked_at) cell.set(r.llm, r)
+      map.set(r.prompt_id, cell)
+      engines.add(r.llm)
+    }
+    if (checked === 0 || checked < expected / 2) return { score: null, checked }
+    return { score: computeAiVisibilityScore([...map.keys()], map, [...engines]).aiScore, checked }
+  })
+  const scores = weeks.map(w => w.score).filter((s): s is number => s !== null)
+  const low = scores.length ? Math.min(...scores) : null
+  const high = scores.length ? Math.max(...scores) : null
+  return {
+    weeks, measured: scores.length, low, high,
+    state: scores.length < 3 || low === null || high === null ? 'building' : high - low <= STEADY_POINTS ? 'steady' : 'moving',
   }
-  return { mentionRate: mentionRateS, avgPosition: avgPositionS, volume: volumeS }
 }
 
 export interface EngineBar {
@@ -288,10 +369,13 @@ export interface DashboardView {
   /** M10 and the windowed lists, from the paged history. Null while it has not loaded. */
   window: {
     checks: number
-    sparks: ReturnType<typeof buildKpiSparklines>
+    trends: KpiTrends
+    stability: Stability
+    /** Active prompts added inside the window. Null for all time. */
+    promptsAdded: number | null
     recentMentioned: RecentEntry[]
     recentNotMentioned: RecentEntry[]
-    /** The newest checks in the window, mentioned or not, up to 4. */
+    /** The newest checks in the window, mentioned or not, up to 5. */
     latest: RecentEntry[]
     /** Period over period. All null for all time or when a side is empty. */
     deltas: PeriodDeltas
@@ -349,7 +433,12 @@ export function buildDashboardView(input: {
   let win: DashboardView['window'] = null
   if (history) {
     const all = filterWindowRows(history, activeEngines)
-    const { current: kept, previous } = splitPeriods(all, periodDays, nowMs ?? Date.now())
+    const now = nowMs ?? Date.now()
+    const { current: kept, previous } = splitPeriods(all, periodDays, now)
+    const days = historyDays(periodDays)
+    const oldest = all.reduce((m, r) => Math.min(m, new Date(r.checked_at).getTime() || m), now)
+    const trendStart = days === null ? oldest : now - days * DAY_MS
+    const trend = buildTrend(all, trendStart, now)
     const textOf = new Map<number, string>()
     for (const p of prompts) textOf.set(p.id, p.text)
     const toEntry = (r: DashboardHistoryRow): RecentEntry => ({
@@ -366,10 +455,20 @@ export function buildDashboardView(input: {
     })
     win = {
       checks: kept.length,
-      sparks: buildKpiSparklines(kept),
+      trends: {
+        mentionRate: trend.map(s => s.mentionRate).filter((v): v is number => v !== null),
+        avgPosition: trend.map(s => s.avgPosition).filter((v): v is number => v !== null),
+        volume: trend.map(s => s.checks),
+        prompts: buildPromptTrend(activePrompts, trendStart, now),
+        days: Math.max(1, Math.round((now - trendStart) / DAY_MS)),
+      },
+      stability: buildStability(all, ids, sv.population.cells.length, now),
+      promptsAdded: periodDays == null || !(periodDays > 0)
+        ? null
+        : activePrompts.filter(p => new Date(p.created_at).getTime() >= now - periodDays * DAY_MS).length,
       recentMentioned: kept.filter(r => r.brand_mentioned).slice(0, 5).map(toEntry),
       recentNotMentioned: kept.filter(r => !r.brand_mentioned).slice(0, 5).map(toEntry),
-      latest: kept.slice(0, 4).map(toEntry),
+      latest: kept.slice(0, 5).map(toEntry),
       deltas: computePeriodDeltas(kept, previous),
       previousChecks: previous.length,
     }

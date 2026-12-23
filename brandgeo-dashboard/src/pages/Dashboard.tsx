@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { FileText, RefreshCw, TrendingUp, Target, Hash, Eye, Radar } from 'lucide-react'
 import { supabase, isDemoMode } from '../lib/supabase'
@@ -15,8 +16,8 @@ import { nextSeq, isStale } from '../lib/resultsGuards'
 import { readResultHistory } from '../lib/historyRead'
 import { formatAvgPosition } from '../lib/metrics'
 import {
-  buildDashboardView, DASHBOARD_HISTORY_COLUMNS, deltaDirection, lowestPillar,
-  type DashboardHistoryRow, type PeriodDeltas, type PillarKey, type SparkPoint,
+  buildDashboardView, DASHBOARD_HISTORY_COLUMNS, deltaDirection, historyDays, lowestPillar,
+  type DashboardHistoryRow, type PeriodDeltas, type PillarKey,
 } from '../lib/views/dashboardView'
 import LoadErrorCard from '../components/LoadErrorCard'
 import {
@@ -24,7 +25,7 @@ import {
   SkeletonHero, SkeletonReadout, SkeletonBlock, buttonClasses,
 } from '../components/ui'
 import OverviewHero from '../components/overview/OverviewHero'
-import KpiCard, { SPARK_MIN_POINTS, type KpiDelta } from '../components/overview/KpiCard'
+import KpiCard, { type KpiDelta } from '../components/overview/KpiCard'
 import EngineFilter from '../components/overview/EngineFilter'
 import RunLiveCheck, { RunBlockNotice } from '../components/overview/RunLiveCheck'
 import EngineMatrix from '../components/overview/EngineMatrix'
@@ -37,7 +38,9 @@ import InspectorDrawer, { type DrawerTarget } from '../components/overview/Inspe
 import { TRIAL_FIRST_ENGINES, useFirstRun } from '../lib/useFirstRun'
 import { useScheduledRetries } from '../lib/useScheduledRetries'
 import { useLocations } from '../lib/locationsContext'
-import { locationScopeLine } from '../lib/locations'
+import { locationLabel, locationScopeLine, promptLocationId } from '../lib/locations'
+import { PAGE_FILTER_SLOT_ID } from '../lib/pageFilterSlot'
+import { buildFixPrompt, type FixPromptCell, type FixPromptItem } from '../lib/fixPrompt'
 
 // Plain "X, Y and Z" join of the plan's real engine names, sourced from
 // ENGINE_META so it can never name an engine the plan does not run.
@@ -51,9 +54,6 @@ function joinEngineNames(ids: EngineId[]): string {
 
 // Staggered reveal index for the first four top-level blocks (CSS keyframe, no motion import).
 const rv = (i: number) => ({ '--i': i } as CSSProperties)
-
-const sparkNumbers = (pts: SparkPoint[] | undefined): number[] | undefined =>
-  pts ? pts.map(p => p.v).filter((v): v is number => v != null) : undefined
 
 /**
  * Top-of-page "what to do next" callout. Sourced from the persisted
@@ -83,7 +83,7 @@ export default function Dashboard() {
   })()
 
   const { snapshot, status, loadError, reload } = useResults()
-  const { locations, isMulti, selected } = useLocations()
+  const { locations, primary, isMulti, selected } = useLocations()
   const [history, setHistory] = useState<DashboardHistoryRow[] | null>(null)
   const [historyFailed, setHistoryFailed] = useState(false)
   const [topRecs, setTopRecs]     = useState<TopRec[]>([])
@@ -92,8 +92,14 @@ export default function Dashboard() {
   const [drawer, setDrawer] = useState<DrawerTarget | null>(null)
   const triggerRef = useRef<HTMLElement | null>(null)
 
+  // Layout's filter bar holds the engine pills on a wide screen (the slot is
+  // hidden on a phone, where the pills sit at the top of the page instead).
+  const [filterSlot, setFilterSlot] = useState<HTMLElement | null>(null)
+  useEffect(() => { setFilterSlot(document.getElementById(PAGE_FILTER_SLOT_ID)) }, [])
+
   // Window length in days (null is all time). The history read covers twice the
-  // window so the previous equal-length period can be compared.
+  // window so the previous equal-length period can be compared, and never less
+  // than the four weeks the stability strip and the trend lines need.
   const windowDays = timeRange === '7d' ? 7 : timeRange === '30d' ? 30 : timeRange === '90d' ? 90 : null
 
   // A client switch drops the engine filter, any open drawer and a stale notice.
@@ -111,13 +117,15 @@ export default function Dashboard() {
         .map(r => ({
           id: r.id, prompt_id: r.prompt_id, llm: r.llm, brand_mentioned: r.brand_mentioned,
           brand_position: r.brand_position, checked_at: r.checked_at, response_snippet: r.response_snippet,
+          competitors_mentioned: r.competitors_mentioned ?? null, sentiment: r.sentiment,
         }))
         .sort((a, b) => b.checked_at.localeCompare(a.checked_at) || b.id - a.id))
       return
     }
+    const readDays = historyDays(windowDays)
     const res = await readResultHistory<DashboardHistoryRow>(supabase, {
       clientId: activeClientId,
-      sinceIso: windowDays ? new Date(Date.now() - 2 * windowDays * 86_400_000).toISOString() : (getStartDate()?.toISOString() ?? null),
+      sinceIso: readDays ? new Date(Date.now() - readDays * 86_400_000).toISOString() : (getStartDate()?.toISOString() ?? null),
       columns: DASHBOARD_HISTORY_COLUMNS,
     })
     if (isStale(historySeq, seq)) return
@@ -192,10 +200,7 @@ export default function Dashboard() {
 
   const scoreData: { dimensions: AiVisibilityDimensions; aiScore: number } | null = view?.score ?? null
   const win = view?.window ?? null
-  const spark = win?.sparks ?? null
-  const avgPosSpark = spark && spark.avgPosition.filter(p => p.v != null).length >= 2
-    ? sparkNumbers(spark.avgPosition)
-    : undefined
+  const trends = win?.trends ?? null
   const checkedCount = view?.mention.checked ?? 0
 
   // A new account gets its first questions written for it, confirms them and
@@ -217,6 +222,34 @@ export default function Dashboard() {
     (id: number) => snapshot?.prompts.find(p => p.id === id)?.text ?? null,
     [snapshot],
   )
+
+  // The same text Fix This copies: same builder, same answers, same market line.
+  const buildFix = useCallback((item: FixPromptItem): string | null => {
+    if (!snapshot || !view) return null
+    const results = new Map<number, Map<string, FixPromptCell>>()
+    for (const c of view.cells) {
+      const row = results.get(c.prompt_id) ?? new Map<string, FixPromptCell>()
+      row.set(c.llm, c)
+      results.set(c.prompt_id, row)
+    }
+    const gapId = item.id.startsWith('prompt_gap:') ? Number(item.id.slice('prompt_gap:'.length)) : null
+    const prompt = gapId === null ? undefined : snapshot.activePrompts.find(p => p.id === gapId)
+    const own = prompt ? promptLocationId(prompt, primary?.id ?? null) : null
+    const shown = locations.filter(l => (own !== null ? l.id === own : selected.size === 0 || selected.has(l.id)))
+    const market = shown.length > 0
+      ? shown.map(l => locationLabel(l)).join(', ')
+      : activeClient?.default_market_id
+        ? locationLabel({ market_id: activeClient.default_market_id, region_id: activeClient.default_region_id ?? 'ALL' })
+        : null
+    return buildFixPrompt(item, {
+      brandName,
+      website: activeClient?.brand_website ?? null,
+      market,
+      engines: view.engineDetail.map(e => ({ id: e.id, label: e.label })),
+      prompts: snapshot.activePrompts.map(p => ({ id: p.id, text: p.text })),
+      results,
+    })
+  }, [snapshot, view, primary, locations, selected, activeClient, brandName])
 
   const openDrawer = (target: DrawerTarget, trigger: HTMLElement) => {
     triggerRef.current = trigger
@@ -276,6 +309,22 @@ export default function Dashboard() {
   const posDelta = deltaFor('avgPosition', n => signed(n))
   const checksDelta = deltaFor('checks', n => `${signed(n)}%`)
 
+  // Every card says how it compares: a change, or in one word why there is none.
+  const noChange = (kind: 'rate' | 'position'): { text: string; title: string } | null => {
+    if (!win) return null
+    if (windowDays === null) return { text: 'All time', title: 'All time has no earlier period to compare with' }
+    if (win.checks === 0) return { text: 'No new checks', title: `Nothing was checked in the last ${windowDays} days` }
+    if (win.previousChecks === 0) return { text: 'Baseline', title: 'First period with checks. The next one is compared with it' }
+    return kind === 'position' ? { text: 'Not ranked', title: 'No ranked mention in one of the two periods' } : null
+  }
+  const added = win?.promptsAdded ?? null
+  const promptsDelta: KpiDelta | null = added === null ? null
+    : added > 0 ? { direction: 'better', text: `+${added} new` } : { direction: 'flat', text: 'No change' }
+
+  const engineFilterPills = activeEngines.length > 1 && (
+    <EngineFilter engines={activeEngines} value={engineFilter} onChange={id => { setEngineFilter(id); clearBlockReason() }} />
+  )
+
   const engineLabel = engineFilter ? (ENGINE_META[engineFilter as EngineId]?.label ?? engineFilter) : null
 
   return (
@@ -312,9 +361,8 @@ export default function Dashboard() {
       <div className="space-y-4 md:space-y-6">
         <RunBlockNotice />
 
-        {activeEngines.length > 1 && (
-          <EngineFilter engines={activeEngines} value={engineFilter} onChange={id => { setEngineFilter(id); clearBlockReason() }} />
-        )}
+        {filterSlot && engineFilterPills && createPortal(engineFilterPills, filterSlot)}
+        {engineFilterPills && <div className={filterSlot ? 'md:hidden' : undefined}>{engineFilterPills}</div>}
 
         {/* Zero-data first run: never render a zero as though it were a
             measurement. No score, no label, no 0%. */}
@@ -357,12 +405,13 @@ export default function Dashboard() {
         )}
 
         {view.hasAnyMeasurement && scoreData && (
-          <div className="reveal" style={rv(0)}>
+          <div className="reveal hero-ambient-mesh" style={rv(0)}>
             <OverviewHero
               score={scoreData.aiScore}
               dimensions={scoreData.dimensions}
               cells={view.cells}
               lowest={lowest}
+              stability={historyFailed ? undefined : win ? win.stability : null}
               answer={view.mention.pct === null
                 ? 'Your brand has not been checked yet.'
                 : `Your brand is named in ${view.mention.pct}% of the AI answers checked${engineLabel ? ` on ${engineLabel}` : ''}.`}
@@ -414,7 +463,9 @@ export default function Dashboard() {
                 unit={view.mention.pct === null ? undefined : '%'}
                 sub={t.dash_statMentionRateSub}
                 delta={mentionDelta}
-                spark={sparkNumbers(spark?.mentionRate) ?? []}
+                tag={noChange('rate')}
+                spark={trends ? trends.mentionRate : null}
+                sparkDays={trends?.days} sparkLoading={!win && !historyFailed}
               />
               <KpiCard
                 icon={<Target size={16} />}
@@ -422,13 +473,20 @@ export default function Dashboard() {
                 value={formatAvgPosition(view.avgPosition)}
                 sub={t.dash_statAvgPosSub}
                 delta={posDelta}
-                spark={avgPosSpark ?? []}
+                tag={noChange('position')}
+                spark={trends ? trends.avgPosition : null}
+                sparkDays={trends?.days} sparkLoading={!win && !historyFailed}
+                lowerIsBetter
               />
               <KpiCard
                 icon={<Hash size={16} />}
                 label={t.dash_statPrompts}
                 value={view.promptCount}
                 sub={t.dash_statPromptsSub}
+                delta={promptsDelta}
+                tag={noChange('rate')}
+                spark={trends ? trends.prompts : null}
+                sparkDays={trends?.days} sparkLoading={!win && !historyFailed}
               />
               <KpiCard
                 icon={<Eye size={16} />}
@@ -437,12 +495,11 @@ export default function Dashboard() {
                 emptyLabel={historyFailed ? 'Unavailable' : 'Loading'}
                 sub="In the selected window"
                 delta={checksDelta}
-                spark={sparkNumbers(spark?.volume) ?? []}
+                tag={noChange('rate')}
+                spark={trends ? trends.volume : null}
+                sparkDays={trends?.days} sparkLoading={!win && !historyFailed}
               />
             </div>
-            {spark && (sparkNumbers(spark.volume) ?? []).length < SPARK_MIN_POINTS && (
-              <p className="m-0 mt-2 text-meta text-ink-3">Trend lines appear here once this period has more checks.</p>
-            )}
           </section>
         )}
 
@@ -469,6 +526,8 @@ export default function Dashboard() {
         cells={view.cells}
         engineDetail={view.engineDetail}
         promptText={promptText}
+        clientId={activeClientId}
+        buildFix={buildFix}
         triggerRef={triggerRef}
       />
     </Page>

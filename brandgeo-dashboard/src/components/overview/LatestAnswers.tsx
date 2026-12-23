@@ -33,16 +33,20 @@ export default function LatestAnswers({
                 onClick={e => onOpen(r, e.currentTarget)}
                 className="w-full text-left flex items-center gap-3 min-h-[56px] py-2 px-1 rounded-control hover:bg-surface-2 transition-colors duration-[180ms] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
               >
-                {r.llm in ENGINE_META
-                  ? <EngineChip id={r.llm as EngineId} interactive={false} />
-                  : <Badge tone="neutral">{r.llm}</Badge>}
                 <span className="flex-1 min-w-0">
-                  <span className="block text-body text-ink truncate">{r.text ?? `Prompt #${r.prompt_id}`}</span>
-                  <span className="block text-meta text-ink-3 tabular-nums">{formatDate(r.checked_at)}</span>
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="flex min-w-0 items-center gap-2">
+                      {r.llm in ENGINE_META
+                        ? <EngineChip id={r.llm as EngineId} interactive={false} />
+                        : <Badge tone="neutral">{r.llm}</Badge>}
+                      <span className="text-meta text-ink-3 tabular-nums whitespace-nowrap">{formatDate(r.checked_at)}</span>
+                    </span>
+                    <Badge tone={r.brand_mentioned ? 'pos' : 'neutral'} className="shrink-0" glyph={r.brand_mentioned ? <StatusGlyph kind="pos" size={12} /> : undefined}>
+                      {r.brand_mentioned ? 'Named' : 'Not named'}
+                    </Badge>
+                  </span>
+                  <span className="mt-0.5 block text-body text-ink line-clamp-2" title={r.text ?? undefined}>{r.text ?? `Prompt #${r.prompt_id}`}</span>
                 </span>
-                <Badge tone={r.brand_mentioned ? 'pos' : 'neutral'} glyph={r.brand_mentioned ? <StatusGlyph kind="pos" size={12} /> : undefined}>
-                  {/* copy: pending bg-copy */}{r.brand_mentioned ? 'Named' : 'Not named'}
-                </Badge>
                 <ChevronRight size={16} className="shrink-0 text-ink-3" aria-hidden="true" />
               </button>
             </li>

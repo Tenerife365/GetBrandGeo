@@ -160,7 +160,7 @@ export default function ClientReport() {
     if (isDemoMode) {
       setHistory(mockAIResults.map(r => ({
         id: r.id, prompt_id: r.prompt_id, llm: r.llm, brand_mentioned: r.brand_mentioned,
-        brand_position: r.brand_position, checked_at: r.checked_at, response_snippet: r.response_snippet,
+        brand_position: r.brand_position, checked_at: r.checked_at, response_snippet: r.response_snippet, sentiment: r.sentiment,
       })))
       return
     }

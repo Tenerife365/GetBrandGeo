@@ -45,6 +45,7 @@ import {
   type BadgeTone, type StatusKind,
 } from '../components/ui'
 import { formatDate } from '../lib/format'
+import MentionsTabs from '../components/MentionsTabs'
 import { useLocations } from '../lib/locationsContext'
 import { locationLabel, locationScopeLine } from '../lib/locations'
 
@@ -189,6 +190,7 @@ export default function BrandSentiment() {
     if (status === 'error') {
       return (
         <Page>
+          <MentionsTabs />
           <PageHeader title="Brand Sentiment" />
           <LoadErrorCard onRetry={() => reload()} />
         </Page>
@@ -214,6 +216,7 @@ export default function BrandSentiment() {
 
   return (
     <Page>
+      <MentionsTabs />
       <PageHeader
         title="Brand Sentiment"
         subtitle={isMulti ? locationScopeLine(locations.length, selected.size) : undefined}

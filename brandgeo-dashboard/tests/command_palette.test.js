@@ -77,6 +77,18 @@ check('flat order is workspaces, routes, actions', () => {
   assert.ok(kinds.lastIndexOf('route') < kinds.indexOf('action'))
 })
 
+check('locations: listed after workspaces, found by name, current flagged', () => {
+  const locations = [{ id: null, label: 'All locations', current: false }, { id: 9, label: 'Spain · Madrid', current: true }]
+  const s = buildPaletteSections({ ...base, locations })
+  assert.deepStrictEqual(s.flat.map(o => o.kind).filter((k, i, a) => a.indexOf(k) === i), ['workspace', 'location', 'route'])
+  assert.deepStrictEqual(buildPaletteSections({ ...base, locations, query: 'madrid' }).flat.map(o => [o.kind, o.id, o.current]), [['location', 9, true]])
+})
+
+check('a workspace is found by its market', () => {
+  const s = buildPaletteSections({ ...base, workspaces: [{ ...ws[0], market: 'Portugal' }, ws[1]], query: 'portu' })
+  assert.deepStrictEqual(s.workspaces.map(o => o.id), [1])
+})
+
 check('groupCounts hides empty groups and keeps the order', () => {
   const g = groupCounts(ws, ['active', 'free', 'test', 'research', 'archived'])
   assert.deepStrictEqual(g.map(x => x.key), ['active', 'free', 'research', 'archived'])

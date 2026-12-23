@@ -2,14 +2,15 @@
  * Account.tsx: the client's profile page (viewer or admin).
  * Header reads as the brand's own profile (logo + brand name + site + plan).
  * Shows plan-as-blocks with the current tier highlighted, subscription status +
- * billing dates (started / paid-until — manual for non-Stripe Managed clients,
+ * billing dates (started / paid-until, manual for non-Stripe Managed clients,
  * editable by admins), change-email, and a secure change-password flow.
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import {
   Mail, CreditCard, KeyRound, Loader2, Check, ShieldCheck, Globe, RefreshCw, Crown, Pencil, Gift, Trash2,
   Archive, AlertTriangle,
+  SearchCheck, ChevronRight,
 } from 'lucide-react'
 import { supabase, isDemoMode } from '../lib/supabase'
 import { useClient, type Client } from '../lib/clientContext'
@@ -42,9 +43,9 @@ const GRANT_TYPE_LABELS: Record<string, string> = {
   package: 'Package', internal_research: INTERNAL_RESEARCH_LABEL,
 }
 
-/** Plan ladder for the "plans as blocks" section — display prices only (source
+/** Plan ladder for the "plans as blocks" section, display prices only (source
  *  of truth for billing is Stripe / PRICING-STRATEGY-2026-07.md §2). 'pro' is
- *  deliberately excluded here (legacy, no new signups — see planConfig.ts) and
+ *  deliberately excluded here (legacy, no new signups, see planConfig.ts) and
  *  re-appended dynamically below ONLY for a client still on it, so existing Pro
  *  clients keep seeing their tier highlighted without it being offered to anyone
  *  else as an upgrade target. */
@@ -366,6 +367,19 @@ function LocationsSection({ plan, isAdmin, onUpgrade }: { plan: string; isAdmin:
 
 export default function Account() {
   const { activeClient, activeClientId, isAdmin, patchClient, refreshClients, activeBrandAccountKind } = useClient()
+  // A link to one part of the page (/account#integrations). Layout scrolls <main>
+  // to the top on a route change, so this runs just after it.
+  const { hash } = useLocation()
+  useEffect(() => {
+    const id = hash.slice(1)
+    if (!id) return
+    const timer = window.setTimeout(() => {
+      const el = document.getElementById(id)
+      const main = document.getElementById('main-content')
+      if (el && main) main.scrollTo({ top: main.scrollTop + el.getBoundingClientRect().top - main.getBoundingClientRect().top - 24 })
+    }, 80)
+    return () => window.clearTimeout(timer)
+  }, [hash])
   // Agency spec section 8, guard 1: self-serve billing only on a direct account.
   // 'agency', 'unknown' (loading or read error) and null (admin) all hide it.
   const selfServeBilling = activeBrandAccountKind === 'direct'
@@ -382,7 +396,7 @@ export default function Account() {
   const [email, setEmail] = useState('')
   const [sub, setSub] = useState<SubInfo | null>(null)
 
-  // billing dates (admin editor) — localDates overrides activeClient after a save
+  // billing dates (admin editor), localDates overrides activeClient after a save
   const [localDates, setLocalDates] = useState<{ started: string | null; paid: string | null } | null>(null)
   const [editingDates, setEditingDates] = useState(false)
   const [startedInput, setStartedInput] = useState('')
@@ -556,7 +570,7 @@ export default function Account() {
           body: JSON.stringify({ client_id: activeClientId }),
         })
         if (res.ok) setSub(await res.json())
-      } catch { /* function unavailable (e.g. dev) — just hide the date */ }
+      } catch { /* function unavailable (e.g. dev), just hide the date */ }
     })()
   }, [activeClientId])
 
@@ -618,9 +632,9 @@ export default function Account() {
   }
 
   /**
-   * null when no client record is loaded, NOT an em dash. The old '—' fallback was
+   * null when no client record is loaded, NOT an em dash. The old '-' fallback was
    * rendered straight into "{planLabel} plan" in the header, which read as the
-   * broken string "— plan" rather than as an absence (UI/UX audit 2026-07-30, F4).
+   * broken string "- plan" rather than as an absence (UI/UX audit 2026-07-30, F4).
    * Every consumer below now words its own empty case.
    */
   // An internal research workspace shows as that, never as the 'pro' plan it
@@ -638,7 +652,7 @@ export default function Account() {
   const hasStripe = !!activeClient?.stripe_customer_id
   // Show the legacy Pro block only for a client still on it (see PLAN_TIERS comment
   // above). Insert it where planConfig.ts's PLAN_ORDER puts it, before Enterprise,
-  // not appended last — otherwise currentIdx lands on the final block and Enterprise
+  // not appended last, otherwise currentIdx lands on the final block and Enterprise
   // stops reading as an upgrade for the one client type that can still be on Pro.
   const displayedTiers = activeClient?.plan === 'pro'
     ? PLAN_TIERS.flatMap(t => t.id === 'enterprise' ? [PRO_TIER_LEGACY, t] : [t])
@@ -714,7 +728,7 @@ export default function Account() {
 
   return (
     <div className="p-4 sm:p-6 md:p-10 max-w-3xl mx-auto">
-      {/* Header — brand identity: logo + name + site + plan */}
+      {/* Header, brand identity: logo + name + site + plan */}
       <div className="flex items-center gap-4 mb-8">
         <BrandLogo name={brandName} website={website} logoUrl={logo.logo_url} sizeClass="w-14 h-14" roundedClass="rounded-2xl" textClass="text-lg" />
         <div className="min-w-0">
@@ -798,7 +812,7 @@ export default function Account() {
           )}
         </div>
 
-        {/* Billing dates — client since / paid until (manual for non-Stripe clients) */}
+        {/* Billing dates, client since / paid until (manual for non-Stripe clients) */}
         <div className="flex flex-wrap items-center gap-x-10 gap-y-3 mb-5 pb-5 border-b border-dark-700">
           <div>
             <div className="text-[10px] uppercase tracking-wide text-slate-500 mb-0.5">Client since</div>
@@ -844,7 +858,7 @@ export default function Account() {
           </div>
         )}
 
-        {/* Plans as blocks — current highlighted, higher tiers upgradeable */}
+        {/* Plans as blocks, current highlighted, higher tiers upgradeable */}
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           {displayedTiers.map((tier, i) => {
             const isCurrent = tier.id === activeClient?.plan
@@ -899,6 +913,18 @@ export default function Account() {
         onUpgrade={selfServeBilling && currentIdx >= 0 && displayedTiers[currentIdx + 1] ? () => upgradeTo(displayedTiers[currentIdx + 1]) : undefined}
       />
 
+      {/* Integrations: Google AI Reality (Search Console) and MCP access. Both
+          left the sidebar on 2026-12-23; the page itself keeps its own route. */}
+      <h2 id="integrations" className="scroll-mt-6 text-heading text-ink mt-10 mb-4">Integrations</h2>
+      <Link to="/google-ai" className="card-interactive flex items-center gap-4 bg-surface border border-line rounded-card shadow-card p-5 mb-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ink">
+        <SearchCheck size={18} className="text-accent-ink flex-shrink-0" aria-hidden="true" />
+        <span className="flex-1 min-w-0">
+          <span className="block text-body font-semibold text-ink">Google AI Reality</span>
+          <span className="block text-meta text-ink-2">Connect Google Search Console and see how many of your Google clicks come from Google's AI features.</span>
+        </span>
+        <ChevronRight size={16} className="text-ink-3 flex-shrink-0" aria-hidden="true" />
+      </Link>
+
       {/* MCP access (docs/arch/mcp-access.md section 7.2). Placed after the plan
           blocks. Visible to an admin for any client, and to a viewer for their
           own; McpAccessSection itself hides in demo mode. */}
@@ -935,7 +961,7 @@ export default function Account() {
             )}
           </div>
 
-          {/* Login users on this account — so a wrong/test email (who a notification
+          {/* Login users on this account, so a wrong/test email (who a notification
               would go to) is visible without opening Supabase. */}
           <div className="mb-5">
             <div className="text-[10px] uppercase tracking-wide text-slate-500 mb-1.5">Users on this account (notifications go here)</div>
@@ -1043,7 +1069,7 @@ export default function Account() {
         </div>
       )}
 
-      {/* Promotions (admin, platform-wide — PRICING-STRATEGY-2026-07.md §8, §12 T2b) */}
+      {/* Promotions (admin, platform-wide, PRICING-STRATEGY-2026-07.md §8, §12 T2b) */}
       {isAdmin && <PromotionsPanel />}
 
       {/* Change email */}
@@ -1099,7 +1125,7 @@ export default function Account() {
         </div>
       </div>
 
-      {/* Danger zone (admin) — delete the whole account + its login user(s) */}
+      {/* Danger zone (admin), delete the whole account + its login user(s) */}
       {isAdmin && (
         <div className="bg-dark-800 rounded-xl p-6 mt-6 border border-red-500/20">
           <h2 className="text-sm font-semibold text-red-300 mb-1 flex items-center gap-2">

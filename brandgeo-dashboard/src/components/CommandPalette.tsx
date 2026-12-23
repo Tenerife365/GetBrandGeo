@@ -1,8 +1,8 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
-import { Search, Building2, CornerDownLeft, Lock, ArrowRight, Zap } from 'lucide-react'
+import { Search, Building2, MapPin, CornerDownLeft, Lock, ArrowRight, Zap } from 'lucide-react'
 import {
   buildPaletteSections, groupCounts, wrapIndex,
-  type PaletteWorkspace, type PaletteRoute, type PaletteAction, type PaletteOption, type WorkspaceGroupKey,
+  type PaletteWorkspace, type PaletteLocation, type PaletteRoute, type PaletteAction, type PaletteOption, type WorkspaceGroupKey,
 } from '../lib/commandPalette'
 
 // Command palette. Loaded lazily by Layout after the first open, inside its own
@@ -28,7 +28,10 @@ export interface CommandPaletteProps {
   routes:        PaletteRoute[]
   actions:       PaletteAction[]
   activeId:      number | null
+  /** Locations of the open workspace; empty when it has only one. */
+  locations:     PaletteLocation[]
   onSelectWorkspace: (id: number) => void
+  onSelectLocation:  (id: number | null) => void
   onNavigate:    (to: string) => void
   onAction:      (actionId: string) => void
 }
@@ -60,8 +63,8 @@ export default function CommandPalette(p: CommandPaletteProps) {
   }, [open])
 
   const sections = useMemo(
-    () => buildPaletteSections({ workspaces: p.workspaces, routes: p.routes, actions: p.actions, activeId: p.activeId, query, groupFilter }),
-    [p.workspaces, p.routes, p.actions, p.activeId, query, groupFilter],
+    () => buildPaletteSections({ workspaces: p.workspaces, routes: p.routes, actions: p.actions, locations: p.locations, activeId: p.activeId, query, groupFilter }),
+    [p.workspaces, p.routes, p.actions, p.locations, p.activeId, query, groupFilter],
   )
   const flat = sections.flat
   const chips = useMemo(() => groupCounts(p.workspaces, GROUP_ORDER), [p.workspaces])
@@ -85,6 +88,7 @@ export default function CommandPalette(p: CommandPaletteProps) {
   const choose = (o: PaletteOption | undefined) => {
     if (!o) return
     if (o.kind === 'workspace') p.onSelectWorkspace(o.id)
+    else if (o.kind === 'location') p.onSelectLocation(o.id)
     else if (o.kind === 'route') p.onNavigate(o.to)
     else p.onAction(o.actionId)
     onClose()
@@ -137,10 +141,11 @@ export default function CommandPalette(p: CommandPaletteProps) {
               className={`flex items-center gap-2.5 px-3 min-h-[44px] sm:min-h-[36px] text-base sm:text-sm cursor-pointer ${active ? 'bg-surface-2 text-ink' : 'text-ink-2'}`}
             >
               {o.kind === 'workspace' && <Building2 size={14} className="flex-shrink-0 text-ink-3" aria-hidden="true" />}
+              {o.kind === 'location' && <MapPin size={14} className="flex-shrink-0 text-ink-3" aria-hidden="true" />}
               {o.kind === 'route' && (o.locked ? <Lock size={13} className="flex-shrink-0 text-ink-3" aria-hidden="true" /> : <ArrowRight size={14} className="flex-shrink-0 text-ink-3" aria-hidden="true" />)}
               {o.kind === 'action' && <Zap size={14} className="flex-shrink-0 text-ink-3" aria-hidden="true" />}
               <span className="flex-1 min-w-0 truncate">{o.label}</span>
-              {o.kind === 'workspace' && o.current && <span className="text-meta text-accent-ink flex-shrink-0">Current</span>}
+              {(o.kind === 'workspace' || o.kind === 'location') && o.current && <span className="text-meta text-accent-ink flex-shrink-0">Current</span>}
               <span className="text-meta text-ink-3 flex-shrink-0">{o.hint}</span>
               {active && <CornerDownLeft size={12} className="hidden sm:block flex-shrink-0 text-ink-3" aria-hidden="true" />}
             </div>
@@ -170,8 +175,8 @@ export default function CommandPalette(p: CommandPaletteProps) {
             aria-controls={listId}
             aria-autocomplete="list"
             aria-activedescendant={flat[idx] ? optId(flat[idx]) : undefined}
-            aria-label="Search workspaces and pages" /* copy: pending bg-copy */
-            placeholder="Search workspaces and pages" /* copy: pending bg-copy */
+            aria-label="Search workspaces, locations and pages" /* copy: pending bg-copy */
+            placeholder="Search workspaces, locations and pages" /* copy: pending bg-copy */
             value={query}
             onChange={e => { setQuery(e.target.value); setIdx(0) }}
             autoComplete="off"
@@ -209,6 +214,7 @@ export default function CommandPalette(p: CommandPaletteProps) {
           className="relative flex-1 overflow-y-auto pb-2"
         >
           {renderGroup('Workspaces', sections.workspaces)}
+          {renderGroup('Locations', sections.locations)}
           {renderGroup('Go to', sections.routes)}
           {renderGroup('Actions', sections.actions)}
           {flat.length === 0 && (

@@ -167,9 +167,9 @@ check('view: engineDetail pct agrees with checked and mentioned', () => {
     eq(e.pct, Math.round((100 * e.mentioned) / e.checked))
   })
 })
-check('view: window.latest has at most 4 and is newest first', () => {
+check('view: window.latest has at most 5 and is newest first', () => {
   const v = D.buildDashboardView({ ...base, history: HIST, periodDays: null, nowMs: NOW2 })
-  if (v.window.latest.length > 4) throw new Error('too many')
+  if (v.window.latest.length > 5) throw new Error('too many')
   const at = v.window.latest.map(x => x.checked_at)
   eq(at, at.slice().sort().reverse())
 })
@@ -197,6 +197,105 @@ check('view: cells match the population', () => {
   const sv = M.buildSnapshotView(rows, F.activePromptIds, engines)
   eq(v.cells.length, sv.population.cells.length)
   eq(v.promptIds, sv.population.promptIds)
+})
+
+// trends: cut by time, never by row count
+check('historyDays: two windows, never under four weeks', () => {
+  eq([7, 30, 90, null, 0].map(D.historyDays), [28, 60, 180, null, null])
+})
+check('sliceCount: weekly up to eight, days when short', () => {
+  eq([0.02, 3, 14, 28, 60, 180].map(D.sliceCount), [1, 3, 7, 4, 8, 12])
+})
+check('trend: one run is one point, whatever its size', () => {
+  const rs = Array.from({ length: 40 }, (_, i) => row(1 + i / 10000, i % 2 === 0, 2))
+  eq(D.buildTrend(rs, NOW - 28 * DAY, NOW).length, 1)
+})
+check('trend: weekly points, oldest first, leading silence dropped', () => {
+  const rs = [row(1, true, 1), row(2, true, 3), row(8, true, 5), row(9, false), row(15, false), row(16, false)]
+  const t = D.buildTrend(rs, NOW - 28 * DAY, NOW)
+  eq(t.map(s => s.mentionRate), [0, 50, 100])
+  eq(t.map(s => s.avgPosition), [null, 5, 2])
+  eq(t.map(s => s.checks), [2, 2, 2])
+})
+check('trend: a slice with a few re-asked questions gives no rate', () => {
+  const full = Array.from({ length: 20 }, () => row(1, false)), few = [row(8, true, 1)]
+  eq(D.buildTrend([...full, ...few], NOW - 28 * DAY, NOW).map(s => s.mentionRate), [null, 0])
+})
+check('prompt trend counts what existed, and starts at the first', () => {
+  const ps = [{ created_at: iso(20) }, { created_at: iso(3) }]
+  eq(D.buildPromptTrend(ps, NOW - 28 * DAY, NOW), [1, 1, 2])
+  eq(D.buildPromptTrend([], NOW - 28 * DAY, NOW), [])
+})
+
+// stability
+const run = (d, named, n = 4) => Array.from({ length: n }, (_, i) => ({
+  id: d * 100 + i, prompt_id: i + 1, llm: 'gemini', brand_mentioned: i < named, brand_position: i < named ? 1 : null,
+  checked_at: iso(d), response_snippet: 'x', sentiment: i < named ? 'positive' : null,
+}))
+check('stability: four equal weeks are steady', () => {
+  const s = D.buildStability([...run(1, 2), ...run(8, 2), ...run(15, 2), ...run(22, 2)], [1, 2, 3, 4], 4, NOW)
+  eq([s.state, s.measured, s.low === s.high], ['steady', 4, true])
+})
+check('stability: a wide swing is moving, in date order', () => {
+  const s = D.buildStability([...run(1, 4), ...run(8, 2), ...run(15, 0)], [1, 2, 3, 4], 4, NOW)
+  eq(s.state, 'moving')
+  eq(s.weeks[0], { score: null, checked: 0 })
+  if (!(s.weeks[3].score > s.weeks[1].score)) throw new Error('order')
+})
+check('stability: a part run has no score and is never called zero', () => {
+  const s = D.buildStability([...run(1, 2), ...run(8, 0, 1)], [1, 2, 3, 4], 4, NOW)
+  eq([s.weeks[2].score, s.measured, s.state], [null, 1, 'building'])
+})
+check('stability: archived prompts stay out, newest answer wins', () => {
+  const s = D.buildStability([...run(1, 4), ...run(2, 0)], [1, 2], 2, NOW)
+  eq([s.weeks[3].checked, s.weeks[3].score > 0], [2, true])
+})
+
+// inspector fixes
+const X = L('views/inspectorFix.ts')
+const FP = L('fixPrompt.ts')
+const eng = (id, pct, mentioned = 1) => ({ id, label: id.toUpperCase(), pct, mentioned })
+check('answerFix: question gap when nobody names it, engine fix when someone does', () => {
+  const a = { prompt_id: 1, llm: 'gemini', brand_mentioned: false, text: 'best bakery' }
+  eq(X.answerFix(a, [cell('gemini', false), cell('chatgpt', false)], []).id, 'prompt_gap:1')
+  eq(X.answerFix(a, [cell('gemini', false), cell('chatgpt', true, 1)], [eng('gemini', 10)]).id, 'engine_missing:gemini')
+  eq(X.answerFix(a, [cell('gemini', false), cell('chatgpt', true, 1)], [eng('gemini', 60)]).id, 'engine_low:gemini')
+})
+check('answerFix: a named answer has nothing to fix', () => {
+  eq(X.answerFix({ prompt_id: 1, llm: 'gemini', brand_mentioned: true, brand_position: 1, text: 'q' }, [cell('gemini', true, 1)], []), null)
+  eq(X.answerFix({ prompt_id: 1, llm: 'gemini', brand_mentioned: true, brand_position: 5, text: 'q' }, [cell('gemini', true, 5)], []).id, 'ranking')
+})
+check('pillarFix: ids the fix builder knows, null when there is nothing to fix', () => {
+  const cs = [cell('gemini', false), cell('chatgpt', true, 5, 'neutral')]
+  for (const k of D.PILLAR_ORDER) {
+    const f = X.pillarFix(k, cs, [eng('gemini', 0, 0), eng('chatgpt', 100)])
+    if (k === 'sentiment') { eq(f, null); continue }
+    if (!FP.fixKindOf(f.id)) throw new Error(k + ' ' + f.id)
+  }
+  eq(X.pillarFix('recognition', [cell('gemini', true, 1)], []), null)
+  eq(X.pillarFix('recognition', [], []), null)
+})
+
+// stored sources
+const { parseSources } = L('answerSources.ts')
+check('sources: reads the stored shape, drops unsafe and repeated links', () => {
+  const s = parseSources([{ link: 'https://www.example.com/a', title: 'A' }, { link: 'https://www.example.com/a' }, { link: 'javascript:alert(1)' }, { title: 'no link' }, 'https://example.org/b'])
+  eq(s, [{ url: 'https://www.example.com/a', title: 'A', host: 'example.com' }, { url: 'https://example.org/b', title: 'example.org', host: 'example.org' }])
+  eq([null, 'x', {}, '[]'].map(v => parseSources(v).length), [0, 0, 0, 0])
+})
+
+// shell: seven core items, the rest in Settings or the admin console
+const fs = require('fs')
+const srcOf = f => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8').replace(/\r\n/g, '\n')
+check('sidebar: seven core routes in the agreed order', () => {
+  const l = srcOf('components/Layout.tsx')
+  const list = l.slice(l.indexOf('const nav:'), l.indexOf('// Short labels'))
+  eq([...list.matchAll(/to: '([^']+)'/g)].map(m => m[1]), ['/', '/ai-visibility', '/competitors', '/mentions', '/recommendations', '/prompts', '/seo'])
+})
+check('Google AI and MCP access are reachable from Settings, Integrations', () => {
+  const a = srcOf('pages/Account.tsx')
+  const at = a.indexOf('id="integrations"')
+  if (at < 0 || a.indexOf('to="/google-ai"') < at || a.indexOf('<McpAccessSection') < at) throw new Error('order')
 })
 
 console.log(`overview_redesign: ${passed} passed, ${failed} failed`)

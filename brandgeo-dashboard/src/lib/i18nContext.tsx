@@ -19,6 +19,7 @@ interface Strings {
   // Nav
   nav_overview:         string
   nav_mentions:         string
+  nav_mentionsSentiment: string
   nav_competitors:      string
   nav_prompts:          string
   nav_aiVisibility:     string
@@ -91,7 +92,7 @@ interface Strings {
   dash_recentGaps:      string
   dash_gapsDesc:        string
   dash_noGaps:          string
-  dash_noDataYet:       string  // shown when totalChecks === 0 (distinct from "no gaps found" — DASHBOARD-UX-2026.md §9.3)
+  dash_noDataYet:       string  // shown when totalChecks === 0 (distinct from "no gaps found", DASHBOARD-UX-2026.md §9.3)
   dash_noDataCta:       string
   dash_noMentionsCta:   string
   dash_statMentionRate: string
@@ -168,6 +169,7 @@ const STRINGS: Record<LangId, Strings> = {
   en: {
     nav_overview:        'Overview',
     nav_mentions:        'AI Mentions',
+    nav_mentionsSentiment: 'Mentions & Sentiment',
     nav_competitors:     'Competitors',
     nav_prompts:         'Prompts',
     nav_aiVisibility:    'AI Visibility',
@@ -307,6 +309,7 @@ const STRINGS: Record<LangId, Strings> = {
   es: {
     nav_overview:        'Resumen',
     nav_mentions:        'Menciones IA',
+    nav_mentionsSentiment: 'Menciones y sentimiento',
     nav_competitors:     'Competidores',
     nav_prompts:         'Preguntas',
     nav_aiVisibility:    'Visibilidad IA',
@@ -446,6 +449,7 @@ const STRINGS: Record<LangId, Strings> = {
   de: {
     nav_overview:        'Ubersicht',
     nav_mentions:        'KI-Erwahnungen',
+    nav_mentionsSentiment: 'Erwahnungen & Sentiment',
     nav_competitors:     'Wettbewerber',
     nav_prompts:         'Prompts',
     nav_aiVisibility:    'KI-Sichtbarkeit',
@@ -585,6 +589,7 @@ const STRINGS: Record<LangId, Strings> = {
   fr: {
     nav_overview:        'Apercu',
     nav_mentions:        'Mentions IA',
+    nav_mentionsSentiment: 'Mentions et sentiment',
     nav_competitors:     'Concurrents',
     nav_prompts:         'Prompts',
     nav_aiVisibility:    'Visibilite IA',
@@ -724,6 +729,7 @@ const STRINGS: Record<LangId, Strings> = {
   nl: {
     nav_overview:        'Overzicht',
     nav_mentions:        'AI-vermeldingen',
+    nav_mentionsSentiment: 'Vermeldingen & sentiment',
     nav_competitors:     'Concurrenten',
     nav_prompts:         'Prompts',
     nav_aiVisibility:    'AI-zichtbaarheid',
@@ -863,6 +869,7 @@ const STRINGS: Record<LangId, Strings> = {
   ro: {
     nav_overview:        'Prezentare generala',
     nav_mentions:        'Mentiuni AI',
+    nav_mentionsSentiment: 'Mentiuni si sentiment',
     nav_competitors:     'Competitori',
     nav_prompts:         'Prompturi',
     nav_aiVisibility:    'Vizibilitate AI',
@@ -1002,6 +1009,7 @@ const STRINGS: Record<LangId, Strings> = {
   pt: {
     nav_overview:        'Visao geral',
     nav_mentions:        'Mencoes IA',
+    nav_mentionsSentiment: 'Mencoes e sentimento',
     nav_competitors:     'Concorrentes',
     nav_prompts:         'Prompts',
     nav_aiVisibility:    'Visibilidade IA',
@@ -1141,6 +1149,7 @@ const STRINGS: Record<LangId, Strings> = {
   it: {
     nav_overview:        'Panoramica',
     nav_mentions:        'Menzioni IA',
+    nav_mentionsSentiment: 'Menzioni e sentiment',
     nav_competitors:     'Concorrenti',
     nav_prompts:         'Prompt',
     nav_aiVisibility:    'Visibilita IA',

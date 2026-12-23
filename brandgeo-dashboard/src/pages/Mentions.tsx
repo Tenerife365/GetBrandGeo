@@ -18,6 +18,7 @@ import {
   Page, PageHeader, HeroAnswer, Badge, Chip, ChipGroup, Select, DataList, StatusGlyph,
 } from '../components/ui'
 import { ENGINE_META, type EngineId } from '../lib/planConfig'
+import MentionsTabs from '../components/MentionsTabs'
 import { formatDate } from '../lib/format'
 import type { LLMName, PromptCategory } from '../types'
 import { useI18n, fmt } from '../lib/i18nContext'
@@ -128,6 +129,7 @@ export default function Mentions() {
     if (status === 'error') {
       return (
         <Page>
+          <MentionsTabs />
           <PageHeader title={t.men_title} />
           <LoadErrorCard onRetry={() => reload()} />
         </Page>
@@ -186,6 +188,7 @@ export default function Mentions() {
 
   return (
     <Page>
+      <MentionsTabs />
       <PageHeader
         title={t.men_title}
         subtitle={isMulti ? locationScopeLine(locations.length, selected.size) : undefined}

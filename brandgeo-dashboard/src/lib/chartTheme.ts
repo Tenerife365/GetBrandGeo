@@ -1,14 +1,14 @@
 /**
  * src/lib/chartTheme.ts
- * Theme-aware palette for the Recharts "chrome" — gridlines, axis ticks,
- * tooltip, and the sentiment ramp — per
+ * Theme-aware palette for the Recharts "chrome", gridlines, axis ticks,
+ * tooltip, and the sentiment ramp, per
  * docs/design/dashboard-visual-system.md §9.1.
  *
  * Why this exists: Recharts writes SVG presentation attributes and does not
  * reliably resolve `rgb(var(--token))` strings, so it sits completely outside
  * the `html.light` CSS-variable overrides that theme the rest of the app.
  * Every chart therefore reads its resolved hexes from this one module instead
- * of hardcoding them inline — before this existed, BrandSentiment.tsx alone
+ * of hardcoding them inline, before this existed, BrandSentiment.tsx alone
  * used two different axis-tick colours in two charts on the same screen, and
  * light mode rendered a near-black tooltip on a white page because nothing
  * could theme it.
@@ -19,7 +19,7 @@
  * a colour. tests/tokens_sync.test.js fails if a hex here drifts from index.css.
  *
  * Engine colours are NOT here. They live in ENGINE_META (planConfig.ts) and do
- * not fork by theme (§8.2, judgement call J1) — every chart keys its engine
+ * not fork by theme (§8.2, judgement call J1), every chart keys its engine
  * fills off ENGINE_META[id].chartColor directly, never off this module.
  */
 import { useTheme } from './themeContext'
@@ -49,11 +49,11 @@ export interface ChartTheme {
 }
 
 const DARK: ChartTheme = {
-  gridLine: '#23242b',
-  axisInk: '#878d99',
+  gridLine: '#262831',
+  axisInk: '#8f95a1',
   tooltipSurface: '#16171e',
   tooltipBorder: '#32333c',
-  tooltipInk: '#e8e9ed',
+  tooltipInk: '#f0f1f6',
   cardSurface: '#101116',
   sentimentPositive: '#84cc16',
   sentimentNeutral: '#666a75',
