@@ -448,6 +448,25 @@ export function engineHealth(
   return out
 }
 
+/** Per engine: active prompts with an attempt, and how many newest attempts failed. */
+export function engineFailures(
+  rows: ReadonlyArray<ResultRow>,
+  activePromptIds: readonly number[],
+  activeEngines: readonly string[],
+): Map<string, { latest: number; failed: number }> {
+  const prompts = new Set(activePromptIds)
+  const engines = new Set(activeEngines)
+  const tally = new Map<string, { latest: number; failed: number }>()
+  for (const r of rows) {
+    if (!r.is_latest || !engines.has(r.llm) || !prompts.has(r.prompt_id)) continue
+    const t = tally.get(r.llm) ?? { latest: 0, failed: 0 }
+    t.latest++
+    if (r.status === 'error') t.failed++
+    tally.set(r.llm, t)
+  }
+  return tally
+}
+
 /**
  * Engines paused right now for this client: the newest attempt failed on every
  * active prompt that has an attempt on that engine. Automatic in both
@@ -459,18 +478,8 @@ export function pausedEngines(
   activePromptIds: readonly number[],
   activeEngines: readonly string[],
 ): Set<string> {
-  const prompts = new Set(activePromptIds)
-  const engines = new Set(activeEngines)
-  const tally = new Map<string, { latest: number; failed: number }>()
-  for (const r of rows) {
-    if (!r.is_latest || !engines.has(r.llm) || !prompts.has(r.prompt_id)) continue
-    const t = tally.get(r.llm) ?? { latest: 0, failed: 0 }
-    t.latest++
-    if (r.status === 'error') t.failed++
-    tally.set(r.llm, t)
-  }
   const out = new Set<string>()
-  tally.forEach((t, llm) => { if (t.latest > 0 && t.failed === t.latest) out.add(llm) })
+  engineFailures(rows, activePromptIds, activeEngines).forEach((t, llm) => { if (t.latest > 0 && t.failed === t.latest) out.add(llm) })
   return out
 }
 

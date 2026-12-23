@@ -4,7 +4,7 @@ import { Badge } from '../ui'
 import { ENGINE_META, type EngineId } from '../../lib/planConfig'
 import { formatAvgPosition } from '../../lib/metrics'
 import type { EngineDetail } from '../../lib/views/dashboardView'
-import { BAND_LABEL, PAUSED_LABEL, PAUSED_NOTE } from './blockCopy'
+import { BAND_LABEL } from './blockCopy'
 
 const SENT_DOT: Record<string, string> = { positive: 'bg-pos', neutral: 'bg-ink-3', negative: 'bg-neg' }
 const SENT_WORD: Record<string, string> = { positive: 'Mostly positive', neutral: 'Mostly neutral', negative: 'Mostly negative' }
@@ -26,14 +26,14 @@ export default function EngineMatrix({
             const pos = formatAvgPosition(e.avgPosition)
             const known = e.id in ENGINE_META
             const measured = e.pct !== null
-            // Paused: the newest check failed on every prompt. The row stays
-            // readable but slightly greyed, and says so without naming a cause.
+            // The newest check left questions unanswered: the row says so without
+            // naming a cause. The bar is greyed only when no question got an answer.
             return (
-              <li key={e.id} className={e.paused ? 'opacity-60' : undefined} title={e.paused ? PAUSED_NOTE : undefined}>
+              <li key={e.id} title={e.notice?.note}>
                 <button
                   type="button"
                   onClick={ev => onOpen(e.id, ev.currentTarget)}
-                  aria-label={`${e.label}: ${measured ? e.pct + ' percent named' : 'not measured yet'}${e.paused ? `, ${PAUSED_NOTE}` : ''}. Open details`}
+                  aria-label={`${e.label}: ${measured ? e.pct + ' percent named' : 'not measured yet'}${e.notice ? `, ${e.notice.label}` : ''}. Open details`}
                   className="w-full text-left flex items-center gap-3 min-h-[56px] py-2 px-1 rounded-control hover:bg-surface-2 transition-colors duration-[180ms] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
                 >
                   <span className="w-28 shrink-0">
@@ -42,16 +42,17 @@ export default function EngineMatrix({
                   <span className="flex-1 min-w-0">
                     {measured ? (
                       <>
-                        <span className="block h-2 rounded-full bg-surface-3 overflow-hidden" aria-hidden="true">
+                        <span className={`block h-2 rounded-full bg-surface-3 overflow-hidden${e.paused ? ' opacity-50' : ''}`} aria-hidden="true">
                           <span className="block h-full rounded-full" style={{ width: `${e.pct}%`, backgroundColor: e.color }} />
                         </span>
                         <span className="mt-1 block text-meta text-ink-3 tabular-nums">
-                          {e.pct}% {/* copy: pending bg-copy */}named, {e.paused ? PAUSED_LABEL : (BAND_LABEL[e.band] ?? '')}
+                          {e.pct}% {/* copy: pending bg-copy */}named{BAND_LABEL[e.band] && !e.paused ? `, ${BAND_LABEL[e.band]}` : ''}
                         </span>
                       </>
                     ) : (
-                      <span className="text-meta text-ink-3">{e.paused ? PAUSED_LABEL : <>{/* copy: pending bg-copy */}Not measured yet</>}</span>
+                      !e.notice && <span className="text-meta text-ink-3">{/* copy: pending bg-copy */}Not measured yet</span>
                     )}
+                    {e.notice && <Badge tone={e.paused ? 'neutral' : 'warn'} className="mt-1 !whitespace-normal">{e.notice.label}</Badge>}
                   </span>
                   <span className="shrink-0 text-meta text-ink-2 tabular-nums w-12 text-right" title="Average position when named">
                     {pos ?? <span className="text-ink-3">n/a</span>}

@@ -11,7 +11,7 @@ import type { AiVisibilityDimensions } from '../aiVisibilityScore'
 import type { FixResultMap } from '../fixItems'
 import {
   buildSnapshotView, visibilityScore, competitorStats, mentionRate, engineRates, categoryRates,
-  cellViewRows, engineHealth, engineErrorSinceByEngine, newestErrorAtByEngine, pausedEngines,
+  cellViewRows, engineHealth, engineErrorSinceByEngine, newestErrorAtByEngine, pausedEngines, engineFailures,
   type ResultRow, type EngineHealth, type EngineRate, type CategoryRate,
 } from '../metrics'
 import {
@@ -43,6 +43,8 @@ export interface AiVisibilityData {
   rates: EngineRate[]
   /** Engines whose newest check failed on every prompt: shown greyed as "Paused". */
   pausedEngines: Set<string>
+  /** engine -> active prompts attempted, and how many newest attempts failed. */
+  engineFailures: Map<string, { latest: number; failed: number }>
   categoryStats: CategoryRate[]
   score: { dimensions: AiVisibilityDimensions; aiScore: number }
   competitorFreq: CompetitorFreqRow[]
@@ -86,6 +88,7 @@ export function buildAiVisibilityData(input: {
     cells: sv.population.cells,
     rates: engineRates(sv.population, sv.errorEngines),
     pausedEngines: pausedEngines(rows, ids, activeEngines),
+    engineFailures: engineFailures(rows, ids, activeEngines),
     categoryStats: categoryRates(sv.population, activePrompts),
     score: visibilityScore(sv.population, sv.results),
     competitorFreq,
@@ -145,7 +148,7 @@ export function buildAiVisibilityCsvRows(input: {
       const answered = state === 'mentioned' || state === 'absent'
       const names = answered
         ? parseRankedCompetitors(cur?.competitors_mentioned)
-            .filter(x => isLikelyCompanyName(x?.name))
+            .filter(x => isLikelyCompanyName(x?.name, x?.pos))
             .map(x => toDisplayName(x.name))
             .join('; ')
         : ''

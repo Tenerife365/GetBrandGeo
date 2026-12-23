@@ -349,7 +349,7 @@ export default function ClientReport() {
                     <tr key={e.id} className="break-inside-avoid">
                       <td className={TD}>{e.label}</td>
                       <td className={`${TD} tabular-nums`}>
-                        {e.pct === null ? (e.paused ? 'Paused' : 'Not checked yet') : `${e.pct}% (${e.mentioned} of ${e.checked})`}
+                        {e.pct === null ? (e.notice?.label ?? 'Not checked yet') : `${e.pct}% (${e.mentioned} of ${e.checked})${e.notice ? `, ${e.notice.label.toLowerCase()}` : ''}`}
                       </td>
                       <td className={`${TD} tabular-nums`}>{formatAvgPosition(e.avgPosition) ?? 'Not ranked'}</td>
                       <td className={TD}>{e.sentiment ? TONE_WORD[e.sentiment] : 'No mentions'}</td>

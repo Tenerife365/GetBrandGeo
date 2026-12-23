@@ -11,9 +11,10 @@ import { ENGINE_META, type EngineId } from '../planConfig'
 import { isNoAnswerRow, type AiVisibilityDimensions } from '../aiVisibilityScore'
 import {
   buildSnapshotView, mentionRate, averagePosition, engineRates, visibilityScore, hasAnyMeasurement,
-  sentimentByEngine, pausedEngines,
+  sentimentByEngine, engineFailures,
   type ResultRow, type RateStat, type EngineBand,
 } from '../metrics'
+import { engineNotice, type EngineNotice } from '../engineNotice'
 import type { AIResult, Prompt } from '../../types'
 
 /** Columns read by readResultHistory for the Overview window. */
@@ -108,6 +109,8 @@ export interface EngineDetail {
   band: EngineBand
   /** The newest check failed on every prompt: shown greyed as "Paused". */
   paused: boolean
+  /** Set when the newest check left questions unanswered on this engine. */
+  notice: EngineNotice | null
   /** Dominant tone among answers that name the brand. Null when none do. */
   sentiment: SentimentTone | null
 }
@@ -325,8 +328,10 @@ export function buildDashboardView(input: {
   periodDays?: number | null
   /** Clock for the window split. Defaults to Date.now(); tests pass a fixed one. */
   nowMs?: number
+  /** engine -> time of its queued follow-up check (useScheduledRetries). */
+  retries?: ReadonlyMap<string, string>
 }): DashboardView {
-  const { rows, activePrompts, prompts, activeEngines, history, periodDays, nowMs } = input
+  const { rows, activePrompts, prompts, activeEngines, history, periodDays, nowMs, retries } = input
   const ids = activePrompts.map(p => p.id)
   const sv = buildSnapshotView(rows, ids, activeEngines)
   const mention = mentionRate(sv.population)
@@ -371,9 +376,10 @@ export function buildDashboardView(input: {
   }
 
   const sent = sentimentByEngine(sv.population)
-  const paused = pausedEngines(rows, ids, activeEngines)
+  const failures = engineFailures(rows, ids, activeEngines)
   const engineDetail: EngineDetail[] = engineRates(sv.population, sv.errorEngines).map(e => {
     const s = sent[e.engine]
+    const f = failures.get(e.engine) ?? { latest: 0, failed: 0 }
     let tone: SentimentTone | null = null
     if (s && s.total > 0) {
       const top = Math.max(s.positive, s.neutral, s.negative)
@@ -389,7 +395,8 @@ export function buildDashboardView(input: {
       pct: e.pct,
       avgPosition: e.avgPosition,
       band: e.band,
-      paused: paused.has(e.engine),
+      paused: f.latest > 0 && f.failed === f.latest,
+      notice: engineNotice({ ...f, hasEarlier: e.checked > 0, retryAt: retries?.get(e.engine), now: nowMs }),
       sentiment: tone,
     }
   })

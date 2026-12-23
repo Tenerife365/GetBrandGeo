@@ -49,7 +49,7 @@ check('each engine is judged on its own', () => {
 
 check('viewer copy for the paused state names no cause', () => {
   const files = [
-    'src/lib/aiVisibilityCopy.ts', 'src/components/overview/blockCopy.ts', 'src/pages/AuditReport.tsx',
+    'src/lib/aiVisibilityCopy.ts', 'src/lib/engineNotice.ts', 'src/pages/AuditReport.tsx',
   ].map(f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8'))
   const pausedLines = files.join('\n').split('\n').filter(l => /paused/i.test(l) && !/^\s*(\/\/|\*)/.test(l))
   assert.ok(pausedLines.length >= 5, 'paused copy present')

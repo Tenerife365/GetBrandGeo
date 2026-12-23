@@ -45,6 +45,8 @@ import { toCsv, csvFilename, downloadCsv } from '../lib/csv'
 import { promptCategoryLabel } from '../lib/promptCategories'
 import SharedEmptyState from '../components/EmptyState'
 import { formatDate, formatRelativeOrDate, formatRatio } from '../lib/format'
+import { engineNotice } from '../lib/engineNotice'
+import { useScheduledRetries } from '../lib/useScheduledRetries'
 import PromptResultCell from '../components/PromptResultCell'
 import {
   Card, Meter, Badge, StatusGlyph, Page, PageHeader, HeroAnswer, SectionHeader,
@@ -411,6 +413,12 @@ export default function AIVisibility() {
   // Engines whose newest check failed on every prompt: card, matrix column and
   // cells are shown slightly greyed with a "Paused" label. Clears on the next ok row.
   const pausedSet = data?.pausedEngines ?? EMPTY_PAUSED
+  // One line for an engine whose newest check left questions unanswered.
+  const retries = useScheduledRetries(activeClientId, snapshot?.loadedAt)
+  const noticeOf = (engineId: string) => {
+    const f = data?.engineFailures.get(engineId)
+    return f ? engineNotice({ ...f, hasEarlier: !!engineHealth.get(engineId as LLMName)?.lastOkAt, retryAt: retries.get(engineId) }) : null
+  }
   // Raw rows for the active engines and prompts. The per-cell view model in
   // promptPerformance.ts is built from these.
   const rawRows: PerfRow[] = data?.cellRows ?? NO_ROWS
@@ -2145,14 +2153,16 @@ export default function AIVisibility() {
                   const isMeasured = !e.isUnavailable && e.status !== 'NOT_MEASURED'
                   // A failed engine run is never shown to a viewer as an error.
                   // The card keeps its last results (the score already reads
-                  // only ok rows) and carries one quiet "Pending update"
+                  // only ok rows) and carries one quiet status
                   // control whose explainer says what is shown and that we
                   // retry. An admin also sees the raw code, never in demo.
                   const isPartialStale = isMeasured && !e.lastAttemptFailed && (staleCountByEngine.get(e.id) ?? 0) > 0
                   // Paused (newest check failed on every prompt): the card is
                   // slightly greyed and the pill reads "Paused". No cause is named.
                   const dim = e.isPaused ? ' opacity-60' : ''
-                  const staleText = e.isPaused
+                  const notice = noticeOf(e.id)
+                  const pillLabel = notice?.label ?? (e.isPaused ? AIV_COPY.pausedLabel : AIV_COPY.stalePill)
+                  const staleText = notice?.kind === 'retry' ? notice.note : e.isPaused
                     ? (e.lastOkAt && !e.isUnavailable ? AIV_COPY.pausedNote : AIV_COPY.pausedNoResultNote)
                     : e.isUnavailable
                     ? staleNoResultExplainer()
@@ -2243,16 +2253,16 @@ export default function AIVisibility() {
                             }}
                             aria-expanded={staleOpen}
                             aria-controls={stalePopId}
-                            aria-label={`${e.isPaused ? AIV_COPY.pausedLabel : AIV_COPY.stalePill}: ${e.label}`}
+                            aria-label={`${pillLabel}: ${e.label}`}
                             className="inline-flex items-center gap-1.5 max-w-full min-h-[24px] -ml-1 px-1 rounded-md text-meta text-ink-2 hover:text-ink hover:bg-surface-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent transition-colors"
                           >
                             <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${e.isPaused ? 'bg-ink-3' : 'bg-warn'}`} aria-hidden="true" />
-                            <span className="text-left leading-tight">{e.isPaused ? AIV_COPY.pausedLabel : AIV_COPY.stalePill}</span>
+                            <span className="text-left leading-tight">{pillLabel}</span>
                           </button>
                           <div
                             id={stalePopId}
                             role="region"
-                            aria-label={`${e.isPaused ? AIV_COPY.pausedLabel : AIV_COPY.stalePill}: ${e.label}`}
+                            aria-label={`${pillLabel}: ${e.label}`}
                             hidden={!staleOpen}
                             className={`absolute ${staleAlign === 'right' ? 'right-0' : 'left-0'} top-full z-20 mt-1 w-56 max-w-[calc(100vw-2rem)] p-3 rounded-lg bg-surface-2 border border-edge shadow-raised text-meta text-ink-2 leading-snug`}
                           >
@@ -2842,17 +2852,18 @@ export default function AIVisibility() {
                             <div className="px-3 py-2.5 label-caps self-center sticky left-10 z-[1] bg-surface-2 shadow-[1px_0_0_rgb(var(--line))]">{t.aiv_prompt}</div>
                             {activeLLMs.map(llm => {
                               const paused = pausedSet.has(llm.id)
+                              const notice = noticeOf(llm.id)
                               return (
                                 <div
                                   key={llm.id}
-                                  className={`px-1 py-2 flex flex-col items-center justify-center gap-1${paused ? ' opacity-60' : ''}`}
-                                  title={paused ? AIV_COPY.pausedNote : undefined}
+                                  className="px-1 py-2 flex flex-col items-center justify-center gap-1"
+                                  title={notice?.note}
                                 >
-                                  <span className="w-6 h-6 rounded-badge bg-surface ring-1 ring-inset ring-line flex items-center justify-center">
+                                  <span className={`w-6 h-6 rounded-badge bg-surface ring-1 ring-inset ring-line flex items-center justify-center${paused ? ' opacity-60' : ''}`}>
                                     <img src={llm.logoUrl} alt="" aria-hidden="true" className="w-4 h-4 object-contain" />
                                   </span>
                                   <span className="text-meta font-medium text-ink-2 text-center leading-tight">{llm.label}</span>
-                                  {paused && <span className="text-meta leading-tight text-ink-3">{AIV_COPY.pausedLabel}</span>}
+                                  {notice && <span className="text-meta leading-tight text-ink-3 text-center">{notice.label}</span>}
                                 </div>
                               )
                             })}
