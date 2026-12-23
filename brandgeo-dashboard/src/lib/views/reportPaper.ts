@@ -202,18 +202,18 @@ function buildFixes(brand: string, questions: PaperQuestion[], engines: PaperEng
   return out.slice(0, MAX_FIXES)
 }
 
-// Heights in CSS pixels at A4 less the margins, on the safe side: the footer
+// Heights in CSS pixels at A4 less the margins, measured on printed pages: the footer
 // says "page 3 of 4", so what is given to a sheet has to fit on it.
-const SHEET_PX = 900
-const LINE_PX = 21
+const SHEET_PX = 935
+const LINE_PX = 20.5
 const lines = (text: string, perLine: number) => Math.max(1, Math.ceil(text.length / perLine))
-const rowPx = (q: PaperQuestion) => 14 + LINE_PX * Math.max(lines(shortQuestion(q.text), 42), lines(q.others.join(', '), 26))
-const TABLE_HEAD_PX = 110
+const rowPx = (q: PaperQuestion) => 12 + LINE_PX * Math.max(lines(shortQuestion(q.text), 42), lines(q.others.join(', '), 26))
+const TABLE_HEAD_PX = 95
 
 function paperPages(questions: PaperQuestion[], excerpts: PaperExcerpt[], fixes: PaperFix[]): Pick<ReportPaperModel, 'shown' | 'excerpts' | 'appendix'> {
   let left = SHEET_PX - TABLE_HEAD_PX
-  if (fixes.length) left -= 55
-  for (const f of fixes) left -= 14 + LINE_PX * (lines(f.title, 78) + (f.why ? lines(f.why, 84) : 0) + lines(f.action, 84))
+  if (fixes.length) left -= 45
+  for (const f of fixes) left -= 12 + LINE_PX * (lines(f.title, 90) + (f.why ? lines(f.why, 97) : 0) + lines(f.action, 97))
   const shown: PaperQuestion[] = []
   for (const q of questions.slice(0, PAPER_QUESTION_LIMIT)) {
     left -= rowPx(q)
@@ -221,9 +221,9 @@ function paperPages(questions: PaperQuestion[], excerpts: PaperExcerpt[], fixes:
     shown.push(q)
   }
   const kept: PaperExcerpt[] = []
-  left -= 55
+  left -= 45
   for (const x of excerpts) {
-    left -= 12 + LINE_PX * lines(x.text, 84) + 18 * lines(`${x.engine}, asked ${shortQuestion(x.question)}`, 95)
+    left -= 12 + LINE_PX * lines(x.text, 95) + 18 * lines(`${x.engine}, asked ${shortQuestion(x.question)}`, 95)
     if (left < 0) break
     kept.push(x)
   }

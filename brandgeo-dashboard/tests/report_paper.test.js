@@ -64,6 +64,10 @@ check('excerpts: real words around the name, never from an answer that used Goog
   ])
   eq(paper([[1, 'gemini', 0, [A], `${A} is popular.`], [2, 'google_ai', 0, [A], `${A} is popular.`]]).excerpts, [])
 })
+check('six questions, three fixes and two excerpts fit on page 3', () => {
+  const x = paper([1, 2, 3, 4, 5, 6].flatMap(q => ['chatgpt', 'claude'].map(e => [q, e, 0, [A, B], `${A} is the one most people start with, because the bank feed works on day one and the report is easy to read.`])))
+  eq([x.shown.length, x.fixes.length, x.excerpts.length, x.appendix.length], [6, 3, 2, 0])
+})
 check('excerpts: a long answer is cut at a word and says so', () => {
   const t = 'Start here. ' + 'filler words go on '.repeat(40) + `then ${A} appears. ` + 'more text follows '.repeat(40)
   const x = P.excerptAround(t, A, 200)
