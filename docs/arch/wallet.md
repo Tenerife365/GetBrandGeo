@@ -319,7 +319,7 @@ Covering the tools he listed (about EUR 305) takes about 1,300 checks. Covering 
 - `_cost.js` is unchanged: correcting its Google price would loosen the budgets of old plans, so that is a decision of its own.
 - Switch: `WALLET_TOPUPS=open` in Netlify. Without it only an admin can pay, which is how the first real EUR 15 is tested.
 
-**Expiry** (built 2026-12-22 on `feat/wallet-expiry`, not live): `db/supabase-wallet-expiry-2026-12-22.sql`, `wallet-expiry.js`, a line on the
+**Expiry** (live since 2026-12-23, `e73791a`; the daily job is not scheduled yet): `db/supabase-wallet-expiry-2026-12-22.sql`, `wallet-expiry.js`, a line on the
 Account page. What is left of each credit is worked out from the ledger (`wallet_lots`), never stored: the balance is what is left of the newest
 credits. Rules:
 - All credit, paid or free, can be used until the end of the day 12 months after it was added (UTC). The oldest goes first.

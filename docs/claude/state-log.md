@@ -9,13 +9,14 @@ Published on his "Publish it", typed in BG-Master. Website only, `416818f`, live
 - One line in the "For agencies" list. The report carries "Measured with BrandGEO", so it is never called white-label.
 - The client-overlap promise is still not made: it waits for his answer.
 
-### 2026-12-22 (third): prepaid credit expires after 12 months (built, NOT LIVE)
+### 2026-12-22 (third): prepaid credit expires after 12 months (LIVE 2026-12-23)
 
-Asked for by C-Suite in BG-Master ("take the next item that needs no answer"). On `feat/wallet-expiry`. Migration not applied, nothing pushed.
+Asked for by C-Suite in BG-Master ("take the next item that needs no answer"). Shipped on his "Ship it", typed in BG-Master
+on 2026-12-23: migration applied and read back, then `e73791a`, first dashboard build of that day.
 
 - Closes what the terms promise and the code did not do: 12 months, oldest first, an email at least 30 days before, the date on the
   Account page. Rules are in `docs/arch/wallet.md`, step B. No wallet holds paid credit yet, so nobody is affected.
-- Order: migration, read back, push. Cron and watch row with the first top-up.
+- STILL OFF: the daily job. Its cron job and watch row (foot of the SQL file) are set with the first top-up.
 - Tests on a local Postgres: `tests/db/wallet_expiry.test.js` 12, and the older wallet tests. The Account page line was not seen in a browser.
 - Cited sources in the free audit are on hold for his word.
 
