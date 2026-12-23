@@ -9,7 +9,7 @@ Branch `feat/q5-proof`, local commits, no push. Nothing sends an email. The func
 - **`scripts/monday-scoreboard.ts`**: three numbers and the Q1 gate (go, pivot, stop) in one command. Read only. Engine completion is
   planned answers against stored ones, from `collection_jobs`, so an engine that was never asked shows up too. Money, calls and waiting
   leads come from a private ledger file, because no table holds them. A missing source prints `[DATA_GAP]`, never 0.
-  First run on 23 December: 922 of 923 planned answers in 7 days. Test: `tests/monday_scoreboard.test.js`, 14 checks, invented data.
+  First run on 23 December: 922 of 923 planned answers in 7 days. Test: `tests/monday_scoreboard.test.js`, 17 checks, invented data.
 - **`scripts/warm-harvest-audit.sql`**: four SELECTs for account status, latest result, same-question change between two periods, and
   free accounts that never signed in.
 - **Prospect PDF with your own questions:** `audit-domain.js` takes `questions` (1 to 10) from internal callers, for full reports only.

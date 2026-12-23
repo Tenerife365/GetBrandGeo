@@ -1,5 +1,5 @@
 -- Warm pipeline audit. Read only: four SELECTs, run one at a time in the Supabase SQL editor.
--- Put the account ids in the list of each query. Never save ids with names in this file: the repository is public.
+-- Put the account ids in the list of each query. With the 0 left in, a query returns nothing: that is not a result. Never save ids with names in this file: the repository is public.
 -- "Linked or named" is the product's own flag (ai_results.brand_mentioned). It also counts a link to the brand's own site.
 
 -- 1. Where does each account stand? One row per account.
@@ -19,12 +19,14 @@ with newest as (
   where r.client_id in (0) and r.status = 'ok'     -- account ids
     and r.checked_at > now() - interval '35 days'
   order by r.prompt_id, r.llm, r.checked_at desc, r.id desc)
-select client_id, llm, count(*) filter (where brand_mentioned) as linked_or_named, count(*) as questions,
+select client_id, llm, count(*) filter (where brand_mentioned) as linked_or_named, count(*) as questions_answered,
        min(checked_at)::date as oldest, max(checked_at)::date as newest
 from newest group by 1, 2 order by 1, 2;
 
 -- 3. Did the share rise? Only questions answered in BOTH windows by the same engine count, so new or stopped
 --    questions cannot move it. Each question first gets its own average, so one with more checks does not weigh more.
+--    Set the four dates to two periods in which the account was measured. Stopped questions stay in when both have answers.
+--    Check first that no brand name was added in between: old answers were counted with the old names.
 --    A rise here is a difference between two periods. It has no control group: it never proves the cause.
 with w as (
   select date '2026-08-01' as a_from, date '2026-09-01' as a_to, date '2026-12-01' as b_from, date '2027-01-01' as b_to),
@@ -40,7 +42,7 @@ q as (
 select client_id, llm, count(*) as same_questions,
        round(100 * avg(a), 1) as before_pct, round(100 * avg(b), 1) as after_pct,
        count(*) filter (where b > a) as questions_up, count(*) filter (where b < a) as questions_down,
-       max(cardinality(a_days)) as days_before, max(cardinality(b_days)) as days_after
+       min(cardinality(a_days)) as fewest_days_before, min(cardinality(b_days)) as fewest_days_after
 from q where a is not null and b is not null
 group by 1, 2 order by 1, 2;
 

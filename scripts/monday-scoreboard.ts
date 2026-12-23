@@ -14,7 +14,7 @@
  *   agency_call     agency           (empty)          a real conversation or walkthrough with an agency
  *   cash_software   customer         EUR received     first payment for software or a pilot. A refund is negative
  *   cash_renewal    customer         EUR received     the same customer pays for software again
- *   cash_service    customer         EUR received     work by hand
+ *   cash_service    customer         EUR received     work by hand for BrandGEO. Retainers of other businesses stay out
  *   agency_on       agency           EUR a month      a paying agency starts. 0 during a pilot: a pilot is not repeatable
  *   other_on        customer         EUR a month      any other paying software customer starts
  *   off             agency/customer  (empty)          it stopped paying
@@ -29,6 +29,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 
 const DAY = 86_400_000
+const WORKING = 2 * 3_600_000
 export const TARGET = 98                 // percent of planned answers
 export const GATE = { from: '2027-01-01', to: '2027-03-31', agencies: 5, mrr: 2000, serviceCash: 3000, cash: 1500, calls: 5 }
 const KINDS = ['checked', 'leads_over_24h', 'agency_call', 'cash_software', 'cash_renewal', 'cash_service', 'agency_on', 'other_on', 'off', 'brand_on', 'brand_off'] as const
@@ -44,7 +45,10 @@ export type Num = { value: number } | { gap: string }
 
 const gap = (reason: string): Num => ({ gap: reason })
 /** Postgres prints a time without a zone. It is UTC. */
-const ms = (t: string): number => Date.parse(/(Z|[+-]\d\d(:?\d\d)?)$/.test(t) ? t : `${t.replace(' ', 'T')}Z`)
+const ms = (t: string): number => {
+  const s = String(t).replace(' ', 'T')
+  return Date.parse(/T.*[+-]\d\d$/.test(s) ? `${s}:00` : /(Z|T.*[+-]\d\d:?\d\d)$/.test(s) ? s : `${s}Z`)
+}
 const dayOf = (now: number): string => new Date(now).toISOString().slice(0, 10)
 
 /** Throws on the first line that cannot be used: a skipped payment would print a wrong sum. */
@@ -56,13 +60,17 @@ export function readLedger(text: string): Line[] {
     if (!raw.trim() || raw.startsWith('#')) return
     const bad = (why: string) => new Error(`line ${i + 2}: ${why}`)
     if (raw.includes('"')) throw bad('no quotation marks, and no comma in a name')
-    const [date = '', kind = '', who = '', value = ''] = raw.split(',').map(c => c.trim())
+    const cols = raw.split(',').map(c => c.trim())
+    const [date = '', kind = '', who = '', value = '', note = ''] = cols
+    if (cols.length > 5) throw bad('too many commas: none in names, notes or amounts')
     if (!/^\d{4}-\d\d-\d\d$/.test(date) || Number.isNaN(Date.parse(date)) || dayOf(Date.parse(date)) !== date) throw bad(`"${date}" is not a date like 2027-01-04`)
     const k = KINDS.find(x => x === kind)
     if (!k) throw bad(`"${kind}" is not a known kind`)
     if (!NO_NAME.includes(k) && !who) throw bad(`${k} needs a name in "who"`)
     if ((k === 'brand_on' || k === 'brand_off') && !/^\d+$/.test(who)) throw bad('"who" must be the account id')
     if (NEEDS_VALUE.includes(k) && !/^-?\d+(\.\d{1,2})?$/.test(value)) throw bad(`${k} needs a number like 750 or 750.50`)
+    // 1,500 or 750,50 would arrive here as 1 or 750, with the rest as the note.
+    if (NEEDS_VALUE.includes(k) && /^\d+$/.test(note)) throw bad(`is the amount ${value} or ${value},${note}? Write 1500 or 750.50, without a comma`)
     const n = Number(value || 0)
     if (n < 0 && !k.startsWith('cash_')) throw bad('only a payment can be negative')
     out.push({ date, kind: k, who: who.toLowerCase(), value: n })
@@ -70,31 +78,40 @@ export function readLedger(text: string): Line[] {
   return out.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
 }
 
-/** Planned answers of the last 7 days, one per question, engine and day. A later retry within 48 hours counts as answered. */
+/**
+ * Planned answers of the last 7 days, one per question, engine and day. A retry within 48 hours counts as answered,
+ * but an answer that belongs to the next planned check does not repair the one before.
+ */
 export function cells(db: Db, now: number): Map<number, { planned: number; answered: number }> {
   const answers = new Map<string, number[]>()
   for (const a of db.answers) {
     const k = `${a.prompt_id}|${a.llm}`
     const list = answers.get(k); if (list) list.push(ms(a.checked_at)); else answers.set(k, [ms(a.checked_at)])
   }
-  const seen = new Set<string>(), out = new Map<number, { planned: number; answered: number }>()
+  const seen = new Set<string>(), plan = new Map<string, { client: number; at: number }[]>()
   for (const j of [...db.jobs].sort((a, b) => ms(a.created_at) - ms(b.created_at))) {
     const at = ms(j.created_at)
+    if (Number.isNaN(at) || !Array.isArray(j.engines)) throw new Error('a planned check has no usable time or engine list')
     if (at < now - 7 * DAY || at > now) continue
     // A second try at a question that failed. The first one is counted already.
     if (j.retry) continue
-    // Not due yet: no failure. Everything else that has no answer is one, also a job that never started.
-    if (j.status !== 'done' && j.scheduled_for && ms(j.scheduled_for) > now) continue
+    // Not due yet, or at work right now: no failure. Everything else without an answer is one, also a job that never started.
+    if (j.status !== 'done' && ((j.scheduled_for && ms(j.scheduled_for) > now) || at > now - WORKING)) continue
     for (const e of new Set(j.engines)) {
       const key = `${j.prompt_id}|${e}`, cell = `${key}|${dayOf(at)}`
       if (seen.has(cell)) continue
       seen.add(cell)
-      const c = out.get(j.client_id) ?? { planned: 0, answered: 0 }
-      c.planned++
-      if ((answers.get(key) ?? []).some(t => t >= at && t <= at + 2 * DAY)) c.answered++
-      out.set(j.client_id, c)
+      const list = plan.get(key); if (list) list.push({ client: j.client_id, at }); else plan.set(key, [{ client: j.client_id, at }])
     }
   }
+  const out = new Map<number, { planned: number; answered: number }>()
+  for (const [key, list] of plan) list.forEach(({ client, at }, i) => {
+    const end = Math.min(at + 2 * DAY, list[i + 1]?.at ?? Infinity)
+    const c = out.get(client) ?? { planned: 0, answered: 0 }
+    c.planned++
+    if ((answers.get(key) ?? []).some(t => t >= at && t < end)) c.answered++
+    out.set(client, c)
+  })
   return out
 }
 
@@ -106,18 +123,21 @@ function active(lines: Line[], day: string, on: Kind[], off: Kind): Map<string, 
 }
 
 export interface Board {
-  completion: Num; leadsWaiting: Num; conversations: Num; cash7: Num; brandsClean: Num; brandsAll: Num
+  completion: Num; planned: string; leadsWaiting: Num; conversations: Num; cash7: Num; brandsClean: Num; brandsAll: Num
   gate: { agencies: Num; mrr: Num; cash: Num; serviceCash: Num; renewals: Num; calls: Num; verdict: string }
 }
 
+const NO_BRANDS = 'the ledger has no brand_on line'
+
 export function board(db: Db | string, ledger: Line[] | string, now: number): Board {
   const today = dayOf(now), weekAgo = dayOf(now - 7 * DAY)
-  const stale = typeof db !== 'string' && Math.abs(now - ms(db.taken_at)) > DAY ? `the database export is from ${db.taken_at.slice(0, 10)}` : null
-  const perClient = typeof db === 'string' || stale ? null : cells(db, now)
-  const dbGap = typeof db === 'string' ? db : stale ?? ''
-  let completion = gap(dbGap)
+  const stale = typeof db !== 'string' && !(Math.abs(now - ms(db.taken_at)) <= DAY) ? `the database export is from ${String(db.taken_at).slice(0, 10)}` : null
+  let perClient: ReturnType<typeof cells> | null = null, dbGap = typeof db === 'string' ? db : stale ?? ''
+  if (typeof db !== 'string' && !stale) try { perClient = cells(db, now) } catch (e) { dbGap = (e as Error).message }
+  let completion = gap(dbGap), planned = ''
   if (perClient) {
     const all = [...perClient.values()].reduce((s, c) => ({ planned: s.planned + c.planned, answered: s.answered + c.answered }), { planned: 0, answered: 0 })
+    if (all.planned) planned = `, ${all.answered} of ${all.planned} answers`
     // Rounded down: 97.96 must not read as 98.
     completion = all.planned ? { value: Math.floor(1000 * all.answered / all.planned) / 10 } : gap('no check was planned in the last 7 days: look at the schedule')
   }
@@ -128,9 +148,9 @@ export function board(db: Db | string, ledger: Line[] | string, now: number): Bo
   const ledgerGap = typeof ledger === 'string' ? ledger : future ? `the ledger has a line dated ${future.date}, after today`
     : !last ? 'the ledger has no "checked" line' : last < dayOf(now - DAY) ? `the ledger was last confirmed on ${last}` : null
   const own = (n: () => number): Num => (ledgerGap ? gap(ledgerGap) : { value: n() })
-  const sum = (ks: Kind[], from: string) => Math.round(100 * lines.filter(l => ks.includes(l.kind) && l.date >= from).reduce((s, l) => s + l.value, 0)) / 100
+  const sum = (ks: Kind[], from: string, to = today) => Math.round(100 * lines.filter(l => ks.includes(l.kind) && l.date >= from && l.date <= to).reduce((s, l) => s + l.value, 0)) / 100
   const CASH: Kind[] = ['cash_software', 'cash_renewal', 'cash_service']
-  const calls = (from: string) => new Set(lines.filter(l => l.kind === 'agency_call' && l.date >= from).map(l => l.who)).size
+  const calls = (from: string, to = today) => new Set(lines.filter(l => l.kind === 'agency_call' && l.date >= from && l.date <= to).map(l => l.who)).size
   // The last 7 days without today's first hours twice: strictly after the same day last week.
   const from7 = dayOf(Date.parse(weekAgo) + DAY)
 
@@ -141,16 +161,16 @@ export function board(db: Db | string, ledger: Line[] | string, now: number): Bo
   const brands = [...active(lines, today, ['brand_on'], 'brand_off').keys()].map(Number)
   const clean = (id: number) => { const c = perClient?.get(id); return !!c && c.planned > 0 && 100 * c.answered / c.planned >= TARGET }
 
-  const paying = active(lines, today, ['agency_on', 'other_on'], 'off')
+  const paying = active(lines, today < GATE.to ? today : GATE.to, ['agency_on', 'other_on'], 'off')
   const g = {
     agencies: own(() => [...paying.values()].filter(l => l.kind === 'agency_on').length),
     mrr: own(() => [...paying.values()].reduce((s, l) => s + l.value, 0)),
-    cash: own(() => sum(CASH, GATE.from)), serviceCash: own(() => sum(['cash_service'], GATE.from)),
-    renewals: own(() => lines.filter(l => l.kind === 'cash_renewal' && l.value > 0 && l.date >= GATE.from).length), calls: own(() => calls(GATE.from)),
+    cash: own(() => sum(CASH, GATE.from, GATE.to)), serviceCash: own(() => sum(['cash_service'], GATE.from, GATE.to)),
+    renewals: own(() => lines.filter(l => l.kind === 'cash_renewal' && l.value > 0 && l.date >= GATE.from && l.date <= GATE.to).length), calls: own(() => calls(GATE.from, GATE.to)),
   }
   return {
-    completion, leadsWaiting, conversations: own(() => calls(from7)), cash7: own(() => sum(CASH, from7)),
-    brandsClean: ledgerGap ? gap(ledgerGap) : perClient ? { value: brands.filter(clean).length } : gap(dbGap), brandsAll: own(() => brands.length),
+    completion, planned, leadsWaiting, conversations: own(() => calls(from7)), cash7: own(() => sum(CASH, from7)),
+    brandsClean: ledgerGap ? gap(ledgerGap) : !brands.length ? gap(NO_BRANDS) : perClient ? { value: brands.filter(clean).length } : gap(dbGap), brandsAll: !ledgerGap && !brands.length ? gap(NO_BRANDS) : own(() => brands.length),
     gate: { ...g, verdict: verdict(g) },
   }
 }
@@ -159,7 +179,7 @@ export function verdict(g: Omit<Board['gate'], 'verdict'>): string {
   const v = Object.fromEntries(Object.entries(g).map(([k, n]) => [k, 'value' in n ? n.value : null])) as Record<keyof typeof g, number | null>
   if (Object.values(v).some(n => n === null)) return '[DATA_GAP]'
   const { agencies, mrr, cash, serviceCash, renewals, calls } = v as Record<keyof typeof g, number>
-  if (agencies >= GATE.agencies || mrr >= GATE.mrr) return 'GO: scale'
+  if (agencies >= GATE.agencies || mrr >= GATE.mrr) return mrr > 0 ? 'GO: scale' : 'GO: scale, but on pilots only. Nothing repeats yet'
   if (serviceCash >= GATE.serviceCash && renewals === 0) return 'PIVOT: boutique agency tooling'
   if (cash < GATE.cash && calls < GATE.calls) return 'STOP: park the product'
   return 'NO RULE FITS: the founder decides'
@@ -170,11 +190,11 @@ const mark = (n: Num, ok: (v: number) => boolean): string => ('gap' in n ? '' : 
 
 export function text(b: Board, now: number): string {
   const left = Math.round((Date.parse(GATE.to) - Date.parse(dayOf(now))) / DAY), g = b.gate
-  const when = now < Date.parse(GATE.from) ? 'counting starts on 1 January 2027' : left > 0 ? `if today were 31 March 2027, ${left} days left` : 'final reading'
+  const when = now < Date.parse(GATE.from) ? 'counting starts on 1 January 2027' : left > 0 ? `as if it closed today, ${left} days left` : 'final reading'
   const gaps = [...new Set([b.completion, b.leadsWaiting, b.conversations, b.cash7, b.brandsClean, ...Object.values(g).filter((x): x is Num => typeof x !== 'string')].flatMap(n => ('gap' in n ? [n.gap] : [])))]
   return [
     `BrandGEO, Monday numbers, ${dayOf(now)}`, '',
-    `1. Reliability and SLA     engine completion, 7 days: ${show(b.completion, '%')} (target ${TARGET}%)${mark(b.completion, v => v >= TARGET)}`,
+    `1. Reliability and SLA     engine completion, 7 days: ${show(b.completion, '%')} (target ${TARGET}%${b.planned})${mark(b.completion, v => v >= TARGET)}`,
     `                           leads waiting over 24 h:   ${show(b.leadsWaiting)} (target 0)${mark(b.leadsWaiting, v => v === 0)}`,
     `2. Pipeline velocity       agency conversations, 7 days: ${show(b.conversations)}`,
     `3. Cash and workspaces     new cash, 7 days: ${show(b.cash7, 'EUR')}`,

@@ -37,6 +37,18 @@ const ok = (name, fn) => { fn(); n++; console.log('  ok  ', name) }
     assert.strictEqual(one(db([job(1, ['a'], { status: 'pending', scheduled_for: at(-1) })], [])), undefined)
     assert.deepStrictEqual(one(db([job(1, ['a'], { status: 'pending' })], [])), { planned: 1, answered: 0 })
   })
+  ok('the answer of the next check does not repair the one before', () => {
+    const jobs = [job(1, ['a'], { created_at: at(4) }), job(1, ['a'], { created_at: at(3) })]
+    assert.deepStrictEqual(one(db(jobs, [ans(1, 'a', at(2, 23))])), { planned: 2, answered: 1 })
+  })
+  ok('a job at work right now is no failure', () => {
+    assert.strictEqual(one(db([job(1, ['a'], { status: 'running', created_at: at(0, 1), scheduled_for: null })], [])), undefined)
+    assert.deepStrictEqual(one(db([job(1, ['a'], { status: 'running', created_at: at(0, 3), scheduled_for: null })], [])), { planned: 1, answered: 0 })
+  })
+  ok('a planned check without a time is a gap with its reason, not a crash', () => {
+    assert.match(S.board(db([job(1, ['a'], { created_at: null })], []), led(), now).completion.gap, /no usable time/)
+    assert.strictEqual(one(db([job(1, ['a'], { created_at: '2027-01-29 08:00:00+00' })], [ans(1, 'a', '2027-01-29T08:01:00+00:00')])).answered, 1)
+  })
   ok('a time without a zone is read as UTC', () => {
     const plain = (t) => t.slice(0, 23)
     assert.strictEqual(one(db([job(1, ['a'], { created_at: plain(at(3)) })], [ans(1, 'a', plain(at(3, -1)).replace('T', ' '))])).answered, 1)
@@ -45,7 +57,7 @@ const ok = (name, fn) => { fn(); n++; console.log('  ok  ', name) }
     const jobs = Array.from({ length: 49 }, (_, i) => job(i, ['a']))
     const b = S.board(db(jobs, jobs.slice(1).map((j) => ans(j.prompt_id, 'a'))), led(), now)
     assert.deepStrictEqual(b.completion, { value: 97.9 })
-    assert.match(S.text(b, now), /97\.9% \(target 98%\) {2}BELOW TARGET/)
+    assert.match(S.text(b, now), /97\.9% \(target 98%, 48 of 49 answers\) {2}BELOW TARGET/)
   })
   ok('no planned check, or an old export, is a gap and never 0 or 100 percent', () => {
     assert.match(S.board(db([], []), led(), now).completion.gap, /schedule/)
@@ -67,7 +79,7 @@ const ok = (name, fn) => { fn(); n++; console.log('  ok  ', name) }
     assert.ok(!/\b0 of|EUR 0\b/.test(S.text(b, now)))
   })
   ok('a ledger line that cannot be read stops the ledger with its number', () => {
-    for (const [l, why] of [['2027-02-30,checked', /not a date/], ['2027-02-01,cash,North,5', /known kind/], ['2027-02-01,cash_software,,5', /needs a name/], ['2027-02-01,cash_software,North,"1,000"', /quotation/], ['2027-02-01,cash_software,North,1.000 EUR', /needs a number/], ['2027-02-01,agency_on,North,-5', /negative/], ['2027-02-01,brand_on,North', /account id/]]) {
+    for (const [l, why] of [['2027-02-30,checked', /not a date/], ['2027-02-01,cash,North,5', /known kind/], ['2027-02-01,cash_software,,5', /needs a name/], ['2027-02-01,cash_software,North,"1,000"', /quotation/], ['2027-02-01,cash_software,North,1.000 EUR', /needs a number/], ['2027-02-01,cash_service,North,1,500', /1 or 1,500/], ['2027-02-01,cash_service,North,750,50,paid', /too many commas/], ['2027-02-01,agency_on,North,-5', /negative/], ['2027-02-01,brand_on,North', /account id/]]) {
       assert.throws(() => S.readLedger(`${head}${l}`), (e) => /^line 2: /.test(e.message) && why.test(e.message), l)
     }
     assert.throws(() => S.readLedger('date;kind;who;value;note'), /line 1/)
@@ -76,7 +88,9 @@ const ok = (name, fn) => { fn(); n++; console.log('  ok  ', name) }
   ok('the gate: go, pivot, stop, and the case no rule covers', () => {
     const v = (...l) => S.board('x', led(...l), now).gate.verdict
     const five = ['a', 'b', 'c', 'd', 'e'].map((a) => `2027-01-10,agency_on,${a},0`)
-    assert.match(v(...five), /^GO/)
+    assert.match(v(...five), /^GO.*pilots only/)
+    assert.match(S.board('x', led('2027-01-05,agency_call,a'), now).brandsAll.gap, /brand_on/)
+    assert.deepStrictEqual(S.board('x', S.readLedger(`${head}2027-05-03,checked\n2027-04-02,cash_service,z,9000`), Date.parse('2027-05-03T08:00:00Z')).gate.cash, { value: 0 })
     assert.doesNotMatch(v(...five, '2027-01-20,off,e'), /^GO/)
     assert.match(v('2027-01-10,agency_on,a,900', '2027-01-10,other_on,z,1100'), /^GO/)
     assert.match(v('2027-01-10,cash_service,z,3000'), /^PIVOT/)
@@ -100,7 +114,7 @@ const ok = (name, fn) => { fn(); n++; console.log('  ok  ', name) }
     fs.writeFileSync(path.join(dir, 'l.csv'), `${head}2027-02-01,checked\n2027-02-01,leads_over_24h,,2\n2027-01-05,brand_on,1\n`)
     fs.writeFileSync(path.join(dir, 'd.json'), JSON.stringify([{ board: db([job(1, ['a'])], [ans(1, 'a')]) }]))
     const full = run('--ledger', 'l.csv', '--in', 'd.json')
-    assert.match(full.stdout, /completion, 7 days: 100% \(target 98%\) {2}ok/)
+    assert.match(full.stdout, /completion, 7 days: 100% \(target 98%, 1 of 1 answers\) {2}ok/)
     assert.match(full.stdout, /over 24 h: {3}2 \(target 0\) {2}BELOW TARGET/)
     assert.match(full.stdout, /weekly check: 1 of 1/)
     assert.ok(!full.stdout.includes('[DATA_GAP]'))

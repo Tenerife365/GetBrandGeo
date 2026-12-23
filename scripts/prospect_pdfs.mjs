@@ -181,6 +181,8 @@ async function main() {
   const all = readList(readFileSync(list, 'utf8'))
   if (all.length > MAX_ROWS) throw new Error(`At most ${MAX_ROWS} lines in one run`)
   const todo = all.filter((r) => !existsSync(join(out, fileName(r))))
+  const old = args.includes('--questions') ? all.length - todo.length : 0
+  if (old) console.log(`${old} already there and kept as they are. If you changed their questions, delete the PDF first.`)
   // Every file is read before the first question is asked, so a list never stops halfway for a missing file.
   const folder = args.includes('--questions') ? opt('--questions', '') : null
   if (folder !== null && (!folder || folder.startsWith('--'))) throw new Error('Name the folder after --questions')
