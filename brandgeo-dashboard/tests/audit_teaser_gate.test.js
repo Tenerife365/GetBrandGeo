@@ -192,7 +192,9 @@ check('no top_gaps, no competitor_flags, no dimensions, no engine_results', () =
 
 // Ruling 2026-12-20: ONE question is open before the email. Everything else in
 // this section is asserted on the payload WITHOUT that one row.
-const { open_prompts: openRows, ...lockedRest } = locked
+// Ruling 2026-12-23: the TEXT of every answered question is in front too, as a
+// plain list. Its outcome is not, and the list is asserted on its own below.
+const { open_prompts: openRows, questions, ...lockedRest } = locked
 const restJson = JSON.stringify(lockedRest)
 const OPEN_QUESTION = 'best karting tracks in Romania'
 
@@ -211,8 +213,25 @@ check('no prompt text anywhere else in the serialized body', () => {
   assert.strictEqual(restJson.includes(OPEN_QUESTION), false, 'the open question leaked outside open_prompts')
   for (const f of FLAGS) {
     if (f.prompt === OPEN_QUESTION) continue
-    assert.strictEqual(lockedJson.includes(f.prompt), false, `prompt text leaked: "${f.prompt}"`)
+    assert.strictEqual(restJson.includes(f.prompt), false, `prompt text leaked: "${f.prompt}"`)
   }
+})
+
+check('questions are bare texts, in order, with no outcome beside them', () => {
+  assert.deepStrictEqual(questions, ['best karting tracks in Romania', 'family-friendly karting venues'])
+})
+
+check('web_search is true only when Gemini searched for every answer', () => {
+  const web = (rows) => buildReportPayload({ ...AUDIT, engine_results: rows }, { canSeeFullReport: false }).web_search
+  const g = (grounded) => ({ prompt: 'q', engine: 'gemini', grounded })
+  assert.deepStrictEqual([web([g(true), g(true)]), web([g(true), g(false)]), web([g(undefined)]), web([]), web(null)], [true, false, false, false, false])
+})
+
+check('no email is promised while the switch is off', () => {
+  const was = process.env.AUDIT_REPORT_EMAIL
+  const on = (v) => { if (v === undefined) delete process.env.AUDIT_REPORT_EMAIL; else process.env.AUDIT_REPORT_EMAIL = v; return buildReportPayload(AUDIT, { canSeeFullReport: false }).report_email }
+  assert.deepStrictEqual([on(undefined), on(''), on('true'), on('on')], [false, false, false, true])
+  on(was)
 })
 
 check('no per-flag engine attribution in the serialized body', () => {
@@ -238,8 +257,9 @@ check('the names alone cannot be re-joined to an engine', () => {
   // count plus a name list often reconstructs the pairing by arithmetic.
   const keys = Object.keys(locked).sort()
   assert.deepStrictEqual(keys, [
-    'ai_score', 'category', 'competitor_count', 'competitor_names',
-    'domain', 'engine_states', 'gap_count', 'low_confidence', 'open_prompts', 'status', 'unlocked',
+    'ai_score', 'brand_name', 'category', 'checked_at', 'competitor_count', 'competitor_names',
+    'domain', 'engine_states', 'gap_count', 'low_confidence', 'open_prompts', 'questions', 'report_email',
+    'status', 'unlocked', 'web_search',
   ], `unexpected key set in the free payload: ${keys.join(', ')}`)
 })
 

@@ -18,9 +18,9 @@
 
 [build.environment]
   NODE_VERSION = "22"
-  # SUPABASE_URL is the public project URL — intentionally embedded in the frontend bundle.
+  # SUPABASE_URL is the public project URL, intentionally embedded in the frontend bundle.
   # VITE_SUPABASE_URL (same value) is inlined by Vite, so Netlify's scanner flags it.
-  # INDEXNOW_KEY is an IndexNow verification key — by that protocol's own design it MUST be
+  # INDEXNOW_KEY is an IndexNow verification key, by that protocol's own design it MUST be
   # public (published at https://getbrandgeo.com/<key>.txt), and the literal value also sits
   # in that .txt file inside this repo, which is what the scanner is actually catching. Not a
   # real secret leak, same category of false positive as SUPABASE_URL above.
@@ -196,7 +196,7 @@
   timeout = 26
 
 # ── Stripe self-serve auto-provisioning webhook (STRIPE-WEBHOOK-SPEC.md) ──────
-# Fast DB writes + one Stripe API read; 15s is plenty. Must NOT call _auth.js —
+# Fast DB writes + one Stripe API read; 15s is plenty. Must NOT call _auth.js,
 # authenticated by Stripe signature verification instead.
 [functions."stripe-webhook"]
   timeout = 15
@@ -248,7 +248,7 @@
   timeout = 26
 
 # S21 admin Revenue page. Pages every Stripe invoice on the account (affiliate
-# attribution needs a customer's full history, not just the requested month —
+# attribution needs a customer's full history, not just the requested month,
 # docs/arch/revenue-report-data-contract.md §4) plus refunds, customers,
 # promotion codes and coupons, and two paged Supabase reads. The inherited 10s
 # default is not enough (backlog: "three functions call external APIs on the
@@ -280,8 +280,12 @@
 [functions."unlock-audit-report"]
   timeout = 15
 
+# Prospect PDF of an agency. Waits for audit-domain, which writes the questions.
+[functions."prospect-report"]
+  timeout = 26
+
 # run-full-audit-background is a Netlify Background Function (the `-background`
-# filename suffix triggers this automatically) — it gets up to 15 minutes and
+# filename suffix triggers this automatically), it gets up to 15 minutes and
 # doesn't take a `timeout` setting the way synchronous functions above do.
 
 # Retention for prospect_audits / prospect_leads is now a direct pg_cron SQL job
@@ -310,7 +314,7 @@
   timeout = 26
 
 # collection-worker-background is a Netlify Background Function (the `-background`
-# filename suffix gives it up to 15 minutes automatically) — like
+# filename suffix gives it up to 15 minutes automatically), like
 # run-full-audit-background, it does NOT take a `timeout` setting.
 
 # explee-import-background (docs/arch/explee-lead-import.md) is a Background
@@ -322,7 +326,7 @@
 [functions."explee-import-background"]
   node_bundler = "esbuild"
 
-# ── Manual "notify Google now" trigger (CLAUDE.md — Google Indexing API) ─────
+# ── Manual "notify Google now" trigger (CLAUDE.md, Google Indexing API) ─────
 # One outbound call to Google; gated by FORCE_INDEX_KEY (see the file's own
 # header comment for the real limits of what this API actually guarantees).
 [functions."force-index"]
@@ -331,12 +335,12 @@
 # ── Public site chat assistant (ASSISTANT-SPEC.md) ───────────────────────────
 # Proxies Claude Haiku; the function's own internal Haiku timeout is 18s, so it
 # MUST have more than Netlify's default 10s or a slightly-slow model call (or a
-# cold start) gets killed mid-flight and returns a non-JSON 502 — which the
+# cold start) gets killed mid-flight and returns a non-JSON 502, which the
 # widget can only surface as a generic error. 26s gives the 18s call full room.
 [functions."assistant"]
   timeout = 26
 
-# Lead capture — fast DB write + parallel HubSpot/Resend calls; 15s is plenty.
+# Lead capture, fast DB write + parallel HubSpot/Resend calls; 15s is plenty.
 [functions."assistant-lead"]
   timeout = 15
 
@@ -419,7 +423,7 @@
 
 # seo-crawl: records a crawl run then fires the background worker fire-and-forget.
 # Fast; the actual crawl happens in seo-crawl-background (a Netlify Background
-# Function — the `-background` suffix gives it up to 15 min, no timeout entry).
+# Function, the `-background` suffix gives it up to 15 min, no timeout entry).
 [functions."seo-crawl"]
   timeout = 15
 

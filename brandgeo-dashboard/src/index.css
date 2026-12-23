@@ -1197,6 +1197,12 @@ select:focus-visible:focus-visible {
   .recessed-input { transition: none; }
 }
 
+/* The cover of the printed report. */
+.report-cover {
+  border: 1px solid rgb(var(--accent) / 0.25);
+  background-image: linear-gradient(135deg, rgb(var(--accent-tint)) 0%, rgb(var(--surface)) 70%);
+}
+
 /* Client report (/report). Bars and badges are backgrounds, which browsers drop
    when printing unless asked to keep them. */
 @page { size: A4; margin: 14mm; }
@@ -1207,4 +1213,8 @@ select:focus-visible:focus-visible {
   .report-screen { background: none; min-height: 0; }
   .report-paper { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .report-paper thead { display: table-header-group; }
+  /* One sheet, one page: 297mm less the margins and a little slack, so the
+     footer sits at the bottom and rounding never adds an empty page. */
+  .report-sheet { min-height: 266mm; }
+  .report-sheet + .report-sheet { break-before: page; }
 }

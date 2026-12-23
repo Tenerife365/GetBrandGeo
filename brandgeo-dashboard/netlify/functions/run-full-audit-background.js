@@ -2,7 +2,7 @@
  * run-full-audit-background.js
  * Netlify Background Function (the `-background` filename suffix is what
  * makes Netlify run this asynchronously for up to 15 minutes instead of the
- * normal 26s function limit — no extra netlify.toml config needed for that
+ * normal 26s function limit, no extra netlify.toml config needed for that
  * part, it's filename-triggered). Does the actual FULL-depth audit work:
  * fan out every generated prompt across all 5 live engines, score, store.
  *
@@ -13,7 +13,7 @@
  * ASSUMPTION FLAGGED FOR CONSTANTIN: this assumes Netlify Background
  * Functions are available on the current plan/site. If they're not (or
  * behave differently than expected), FULL-depth audits will get stuck in
- * 'generating_prompts'/'collecting' — SCREENING depth (the default for every
+ * 'generating_prompts'/'collecting', SCREENING depth (the default for every
  * public/site-widget call) does NOT depend on this at all, it runs
  * synchronously in audit-domain.js. Worth a quick real test (see the
  * CLAUDE.md §10 handoff notes) before relying on FULL depth in production.
@@ -27,7 +27,7 @@ const { withoutGoogleText } = require('./_open_answer')
 const { buildAuditContext, withTimeout, ALL_CALLERS, FULL_ENGINES } = require('./_prospect_engines')
 const { computeAuditScore, buildResultMap, computeEngineStates, computeGapsAndFlags, enginesWithResults } = require('./_score')
 
-const PER_CALL_TIMEOUT = 60000   // generous — background functions aren't racing a 26s wall
+const PER_CALL_TIMEOUT = 40000   // someone is waiting for the PDF: a slower engine is left out and said so
 
 // FAIL CLOSED (2026-11-08), same contract as _cron_auth.js. Until then an
 // unset INTERNAL_AUDIT_KEY ACCEPTED every caller and only warned to a log, so a
@@ -79,11 +79,11 @@ exports.handler = async (event) => {
     return { statusCode: 404, body: JSON.stringify({ error: 'Audit not found' }) }
   }
 
-  // Idempotency guard — if this audit has already moved past
+  // Idempotency guard, if this audit has already moved past
   // 'generating_prompts', don't reprocess (protects against a retried/duplicate
   // trigger burning API budget twice on the same audit).
   if (audit.status !== 'generating_prompts') {
-    console.log(`[FullAudit/${invId}] audit ${auditId} already status=${audit.status} — skipping`)
+    console.log(`[FullAudit/${invId}] audit ${auditId} already status=${audit.status}, skipping`)
     return { statusCode: 200, body: JSON.stringify({ skipped: true, status: audit.status }) }
   }
 
@@ -93,7 +93,7 @@ exports.handler = async (event) => {
     const domain = audit.domain
     // FIX 2026-07-16 (see audit-domain.js's matching comment): brand identity
     // for an anonymous prospect used to be synthesized as [domain.split('.')[0]]
-    // ONLY — a single domain-root token, which fails to match a real brand
+    // ONLY, a single domain-root token, which fails to match a real brand
     // name whenever it diverges from the domain root, producing a false
     // ai_score: 0 even when the brand is genuinely, repeatedly cited.
     // audit-domain.js already extracts+builds the real alias list before
@@ -136,7 +136,7 @@ exports.handler = async (event) => {
       const { text, errorCode, detail, grounded } = result.value || {}
       if (errorCode || !text) {
         // #109: log WHY. Dropped engines are now reported 'unavailable', not
-        // 'missing' (see _score.js) — we never claim an engine doesn't know a
+        // 'missing' (see _score.js), we never claim an engine doesn't know a
         // prospect when the truth is we failed to ask it.
         console.warn(`[FullAudit/${invId}] ${engine} failed on prompt ${promptId}: ${errorCode || 'no text'} ${detail || ''}`)
         continue
@@ -188,7 +188,7 @@ exports.handler = async (event) => {
     // when we simply never got an answer. Fail loudly instead.
     const heardFrom = enginesWithResults(promptIds, resultMap, engines)
     if (heardFrom.length === 0) {
-      console.error(`[FullAudit/${invId}] every engine failed for ${domain} — refusing to publish a 0/100 scorecard`)
+      console.error(`[FullAudit/${invId}] every engine failed for ${domain}, refusing to publish a 0/100 scorecard`)
       await supabase.from('prospect_audits').update({
         status: 'error',
         error_message: 'Could not reach the AI engines for this audit. Please try again shortly.',

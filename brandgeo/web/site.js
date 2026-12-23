@@ -76,6 +76,11 @@
   //   Body:    { "token": ..., "email": ..., "honeypot": "" }
   //   200 OK:  server emails the full report and captures the lead.
   //
+  //   2026-12-23 (Prompt 3): five questions, one open. `questions` lists their
+  //   texts, `web_search` says Gemini searched for every answer, `report_email`
+  //   says unlocking also sends the link. All optional: an older server leaves
+  //   them out, and the card then shows the lock without the question list.
+  //
   //   CORS: _prospect_guard.js:19 allowlists https://getbrandgeo.com,
   //   https://www.getbrandgeo.com and https://app.getbrandgeo.com. The
   //   marketing site's own CSP must also list app.getbrandgeo.com in
@@ -123,7 +128,17 @@
     // audit-domain.js:34). A request count, not an answered count -- safe to
     // state even when fewer cells actually returned an answer, per
     // docs/copy/audit-score-presentation-2026-08-14.md section 2.1.
-    var SCREENING_PROMPT_COUNT = 4;
+    var SCREENING_PROMPT_COUNT = 5;
+
+    // Google Analytics events. ga4-init.js adds the tag only after Accept, so
+    // without that nothing is recorded, not even in the queue. Never the domain,
+    // the address or the token: only what kind of result it was.
+    function track(name, params) {
+      try {
+        if (!window.gtag || !document.querySelector('script[src*="googletagmanager.com/gtag/js"]')) return;
+        window.gtag('event', name, params || {});
+      } catch (e) { /* counting never breaks the check */ }
+    }
 
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, function(c) {
@@ -335,7 +350,7 @@
           if (headlineBlock) {
             headlineBlock.innerHTML =
               '<div class="audit-headline" id="auditHeadline">' + namedCount + ' of ' + stateIds.length +
-                (stateIds.length === 1 ? ' AI engine' : ' AI engines') + ' named you, at least once, across ' + SCREENING_PROMPT_COUNT + ' buyer questions.</div>' +
+                (stateIds.length === 1 ? ' AI engine' : ' AI engines') + ' named you, at least once, across ' + (questionsOf(rep).length || SCREENING_PROMPT_COUNT) + ' buyer questions.</div>' +
               '<div id="auditHeadlineSub" style="font-family:var(--mono);font-size:var(--da);color:var(--t2);' +
                 'line-height:1.45;margin-top:3px">See the exact questions below.</div>';
           }
@@ -367,7 +382,12 @@
         }
       }
 
-      if (namesEl && names.length) {
+      var opened = setAuditOpen(rep);
+
+      // With an open answer the visitor already sees one company named, and the
+      // count of all of them sits behind the email. Without one, the names are
+      // the only evidence there is, so they stay in front.
+      if (namesEl && names.length && !opened) {
         var shown = [];
         for (var k = 0; k < names.length; k++) shown.push(escapeHtml(names[k]));
         var more = total > names.length ? ', and ' + (total - names.length) + ' more' : '';
@@ -382,10 +402,63 @@
         namesEl.hidden = false;
       }
 
-      var opened = setAuditOpen(rep);
       if (wrap && ((states && Object.keys(states).length) || names.length || opened)) wrap.hidden = false;
       setAuditGap(rep, names.length, opened);
+      setAuditLocked(rep, total, opened);
     }
+
+    function questionsOf(rep) {
+      return Array.isArray(rep.questions) ? rep.questions.filter(function(q) { return typeof q === 'string' && q; }) : [];
+    }
+
+    // What the email opens, right under the open answer. Real questions, real
+    // counts; the hidden part is drawn as plain bars, never as blurred text, so
+    // there is no made-up answer behind it and nothing to read in the source.
+    function lockedCard(title, sub) {
+      return '<li style="border:1px solid var(--bd2);border-radius:10px;padding:10px 12px;list-style:none">' +
+        '<div style="display:flex;gap:10px;justify-content:space-between;align-items:baseline">' +
+          '<span style="font-size:var(--da);font-weight:600;line-height:1.45;overflow-wrap:anywhere;min-width:0">' + escapeHtml(title) + '</span>' +
+          '<span style="font-family:var(--mono);font-size:var(--m);color:var(--t3);flex-shrink:0">Locked</span></div>' +
+        (sub
+          ? '<div style="font-size:var(--da);color:var(--t2);line-height:1.45;margin-top:3px">' + escapeHtml(sub) + '</div>'
+          : '<div aria-hidden="true" style="display:flex;gap:6px;margin-top:8px;filter:blur(3px)">' +
+              '<i style="height:9px;width:34%;border-radius:5px;background:var(--ac);opacity:.55"></i>' +
+              '<i style="height:9px;width:48%;border-radius:5px;background:var(--bd2)"></i></div>') +
+        '</li>';
+    }
+
+    function setAuditLocked(rep, companies, opened) {
+      var el = document.getElementById('auditLocked');
+      if (!el) return;
+      var all = questionsOf(rep);
+      var open = opened ? (openPrompt || (rep.open_prompts || [])[0] || {}).question : null;
+      var rest = all.filter(function(q) { return q !== open; });
+      var cards = '';
+      for (var i = 0; i < rest.length; i++) cards += lockedCard(rest[i]);
+      if (companies > 0) {
+        cards += lockedCard('Share of voice', (companies === 1 ? 'One company was' : companies + ' companies were') +
+          ' named where you were not. See how often each one appears.');
+      }
+      cards += lockedCard('PDF summary', 'Your score, who Gemini names question by question, and what to fix first.');
+      el.innerHTML = '<ul style="display:grid;gap:8px;margin:0;padding:0" aria-label="In the full report">' + cards + '</ul>';
+      el.hidden = false;
+
+      var gap = document.getElementById('auditGap');
+      if (gap && !rep.low_confidence) gap.hidden = true;
+      else if (gap) gap.textContent = 'We could read little of your homepage, so the questions are a best guess.';
+      var head = document.getElementById('auditUnlockHead');
+      if (head && all.length) head.textContent = 'Unlock the full ' + all.length + '-prompt Gemini report and downloadable PDF';
+      var micro = document.getElementById('auditMicro');
+      if (micro) micro.textContent = (rep.web_search === true ? 'Real Gemini web-search check' : 'Real Gemini check') + ' \u00b7 No credit card \u00b7 Ready in seconds.';
+      if (rep.report_email === true) {
+        unlockLabel = 'Send My Report';
+        var btn = auditResult.querySelector('.audit-email-btn');
+        if (btn && !btn.disabled) btn.textContent = unlockLabel;
+      }
+    }
+
+    // The button says "send" only when the server says an email really goes out.
+    var unlockLabel = 'Open My Report';
 
     // One real question, readable in full before the email (ruling 2026-12-20,
     // header of get-audit-report.js). `open_prompts` is absent on an older
@@ -414,7 +487,7 @@
       }
       var label = 'font-family:var(--mono);font-size:var(--m);color:var(--t3);line-height:1.45';
       el.innerHTML =
-        '<div style="' + label + '">One of the questions, open to you</div>' +
+        '<div style="' + label + '">One buyer question, open to you</div>' +
         '<div style="font-size:var(--b);font-weight:600;line-height:1.45;margin:4px 0 8px">' + escapeHtml(p.question) + '</div>' +
         '<div style="' + label + '">' + verdict + (p.complete ? ' The answer:' : ' From the answer:') + '</div>' +
         '<div' + (p.complete ? ' tabindex="0" role="region" aria-label="The full answer"' : '') +
@@ -429,7 +502,7 @@
       }
       el.hidden = false;
       var sub = document.getElementById('auditHeadlineSub');
-      if (sub) sub.textContent = 'One of the questions is open below.';
+      if (sub) sub.textContent = 'One full answer is open below.';
       return true;
     }
 
@@ -504,6 +577,7 @@
         : 'Scored against buyer-question answers.';
       // The email row inside the result is now the next step, so the hero
       // button steps down to "check another domain".
+      unlockLabel = 'Open My Report';
       auditBtn.classList.add('is-secondary');
       auditBtn.innerHTML = 'Check another &rarr;';
       auditResult.innerHTML =
@@ -564,18 +638,15 @@
           (category ? 'Scored against the brands AI names in ' + escapeHtml(category) + '.'
                     : 'Scored across the engines your customers ask.') +
         '</div>' +
+        '<div id="auditLocked" style="margin:0 0 14px" hidden></div>' +
+        '<div id="auditUnlockHead" style="font-size:var(--b);font-weight:600;line-height:1.45;margin:0 0 8px">Unlock the full Gemini report and downloadable PDF</div>' +
         '<form class="audit-email-row" id="auditEmailForm" novalidate>' +
           '<input type="email" id="auditEmail" placeholder="you@company.com" aria-label="Your email" required>' +
-          // "Show me", not "Email me". No email is sent on unlock and none ever
-          // was; see the AUDIT_REPORT_URL note above. The label now describes
-          // what the button does. If the unlock email is ever built, this and
-          // the success copy below are the two strings to change back.
-          '<button type="submit" class="audit-email-btn">Show me the full breakdown &rarr;</button>' +
+          // The label follows the server: see unlockLabel above.
+          '<button type="submit" class="audit-email-btn">' + unlockLabel + '</button>' +
         '</form>' +
-        // "One-time report" implied a delivery. The report opens in the browser
-        // instead, so say that. The no-spam line stays true: the address is
-        // kept as a lead (prospect_leads), it is simply not mailed a report.
-        '<div class="audit-fine-print">Opens in your browser. No spam, unsubscribe any time.</div>' +
+        '<div class="audit-fine-print" id="auditMicro">Real Gemini check \u00b7 No credit card \u00b7 Ready in seconds.</div>' +
+        '<div class="audit-fine-print">Opens in your browser. We keep your address as a contact: no spam, unsubscribe any time. <a href="/privacy.html" style="color:inherit;text-decoration:underline">Privacy</a></div>' +
         // The forward step the success path never had (C1b, funnel audit F3).
         // redirectToSignup() was called from exactly one place in this file, the
         // error handler inside startAudit(), so a visitor whose audit FAILED was
@@ -601,7 +672,7 @@
           '<a class="audit-forward-link" href="' + signupUrl(domain) + '">' +
           'start a free account for ' + escapeHtml(domain) + ' &rarr;</a>' +
         '</div>' +
-        '<div class="audit-status is-error" id="auditEmailError" hidden></div>';
+        '<div class="audit-status is-error" id="auditEmailError" role="alert" hidden></div>';
 
       animateAuditScore(score);
 
@@ -619,11 +690,12 @@
         var errEl = document.getElementById('auditEmailError');
         var email = emailInput ? emailInput.value.trim() : '';
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          if (errEl) { errEl.textContent = 'Enter a valid email address.'; errEl.hidden = false; }
           if (emailInput) emailInput.focus();
           return;
         }
         var submitBtn = form.querySelector('.audit-email-btn');
-        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sending…'; }
+        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Opening…'; }
         if (errEl) errEl.hidden = true;
 
         fetchWithTimeout(AUDIT_UNLOCK_ENDPOINT, {
@@ -645,17 +717,19 @@
           // `token` is the one from the audit that is already in scope; the
           // response echoes it back (unlock-audit-report.js:63) and is preferred
           // only so a future server-side token rotation cannot break this.
+          track('free_check_email_submitted');
           var reportToken = (data && data.token) || token;
           var reportUrl = AUDIT_REPORT_URL + encodeURIComponent(reportToken);
           auditResult.innerHTML =
             '<div class="audit-success">Your full AI Visibility report for ' +
             '<strong>' + escapeHtml(domain) + '</strong> is ready. ' +
-            '<a class="audit-success-link" href="' + reportUrl + '">Open it now &rarr;</a></div>';
+            '<a class="audit-success-link" href="' + reportUrl + '">Open it now &rarr;</a>' +
+            (data && data.emailed ? ' We also sent the link to your email.' : '') + '</div>';
           setTimeout(function() { window.location.href = reportUrl; }, 900);
         }).catch(function() {
           // Must match the label rendered above, or a failed attempt silently
           // rewrites the button to a promise the product does not keep.
-          if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Show me the full breakdown →'; }
+          if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = unlockLabel; }
           if (errEl) {
             errEl.textContent = 'Something went wrong sending that. Try again, or start your full audit instead.';
             errEl.hidden = false;
@@ -684,6 +758,7 @@
       startSkeletonProgress();
       setButtonScanning(true);
       recordAuditAttempt();
+      track('free_check_started');
 
       fetchWithTimeout(AUDIT_ENDPOINT, {
         method: 'POST',
@@ -712,6 +787,7 @@
         }
         setButtonScanning(false);
         openPrompt = data.open_prompt || null;
+        track('free_check_completed', { answer_shown: !!openPrompt, brand_named: !!(openPrompt && openPrompt.brand_mentioned) });
         renderAuditResult(val, score, data.token, teaser.category);
         // Second call: the evidence. The score and the domain are already on
         // screen, so a failure here degrades to the card as it looked before

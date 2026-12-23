@@ -3,18 +3,18 @@
  * Public entrypoint for the Instant Audit Engine (SALES-ENGINE.md §2,
  * CLAUDE.md §10 Component A). Creates a prospect audit for an arbitrary
  * domain and either:
- *   - runs it to completion synchronously (SCREENING depth — fast/cheap
+ *   - runs it to completion synchronously (SCREENING depth, fast/cheap
  *     enough to fit Netlify's 26s function limit, see the engine choice
  *     rationale in _prospect_engines.js), or
  *   - kicks off run-full-audit-background.js and returns immediately
- *     (FULL depth — 5 engines x 6 prompts can't fit in 26s).
+ *     (FULL depth, 5 engines x 6 prompts can't fit in 26s).
  *
  * POST body: { domain: string, depth?: 'screening'|'full', email?: string, honeypot?: string }
- * Headers:   X-Internal-Key (optional — Prospect Radar / internal callers,
+ * Headers:   X-Internal-Key (optional, Prospect Radar / internal callers,
  *            see the internal-endpoint contract note at the bottom of this file)
  *
  * PUBLIC (non-internal) callers are always forced to 'screening' depth,
- * regardless of what they request — SALES-ENGINE.md §5: "the full audit
+ * regardless of what they request, SALES-ENGINE.md §5: "the full audit
  * only for prospects the human greenlights or inbound leads who convert",
  * never a raw anonymous visitor. Only internal callers may request 'full'.
  */
@@ -32,7 +32,7 @@ const {
   guardPublicRequest, checkMonthlyBudget, checkGlobalHourlyLimit, generateToken, isPlausibleDomain, normalizeDomain, isInternalCaller,
 } = require('./_prospect_guard')
 
-const SCREENING_PROMPT_COUNT = 4   // within SALES-ENGINE.md §5's "3-5 prompts" screening spec
+const SCREENING_PROMPT_COUNT = 5   // one question open, four behind the email (Prompt 3, 2026-12-23; was 4)
 const FAST_TIMEOUT = 22000         // per-call ceiling inside the synchronous screening path
 
 // The screening path must finish inside Netlify's 26 s function wall
@@ -81,18 +81,18 @@ exports.handler = async (event) => {
   const budget = await checkMonthlyBudget(supabase)
   if (!budget.withinBudget) {
     console.warn(`[Audit] monthly budget reached: €${budget.spent}/€${budget.budget}`)
-    return { statusCode: 429, headers, body: JSON.stringify({ error: 'Instant audits are temporarily paused for this month — please check back soon, or contact us directly.' }) }
+    return { statusCode: 429, headers, body: JSON.stringify({ error: 'Instant audits are temporarily paused for this month. Please check back soon, or contact us directly.' }) }
   }
 
   // Global hourly circuit breaker (same spirit as _auth.js's 150-row/hr
-  // per-client limit) — catches a fast burst the monthly budget check alone
+  // per-client limit), catches a fast burst the monthly budget check alone
   // wouldn't stop in time. Internal callers (Radar, site widget backend) are
-  // exempt — they're expected to run controlled batches, not anonymous spikes.
+  // exempt, they're expected to run controlled batches, not anonymous spikes.
   if (!internal) {
     const hourly = await checkGlobalHourlyLimit(supabase)
     if (!hourly.withinLimit) {
       console.warn(`[Audit] global hourly limit reached: ${hourly.count}/${hourly.limit}`)
-      return { statusCode: 429, headers, body: JSON.stringify({ error: 'Instant audits are experiencing high demand right now — please try again in a few minutes.' }) }
+      return { statusCode: 429, headers, body: JSON.stringify({ error: 'Instant audits are experiencing high demand right now. Please try again in a few minutes.' }) }
     }
   }
 
@@ -120,7 +120,7 @@ exports.handler = async (event) => {
   const estimatedCost = estimateAuditCost(engines, promptsToRun.length)
 
   // FIX 2026-07-16: brand identity for an anonymous prospect used to be
-  // synthesized as [domain.split('.')[0]] ONLY — a single domain-root token.
+  // synthesized as [domain.split('.')[0]] ONLY, a single domain-root token.
   // That fails to match a real brand name whenever it diverges from the
   // domain root (e.g. gokickflip.com -> "Kickflip"), confirmed on 4 real
   // domains where the brand was genuinely named/ranked in engine responses
@@ -128,7 +128,7 @@ exports.handler = async (event) => {
   // a false ai_score: 0. generateAuditPrompts() now also extracts the real
   // brand name (from og:site_name / title / meta, one already-happening LLM
   // call, no new network round-trip); buildProspectAliases() turns that into
-  // a small, deduped multi-entry alias list — mirroring how real clients'
+  // a small, deduped multi-entry alias list, mirroring how real clients'
   // brand_aliases (CLAUDE.md §3) hold multiple name variants, not one guess.
   // Falls back to [domain-root] alone if no brand name was extracted, same
   // as before. See _prospect_prompts.js for the full rationale.
@@ -151,7 +151,8 @@ exports.handler = async (event) => {
     generated_prompts: promptsAll,
     engines_used: engines,
     estimated_cost_eur: estimatedCost,
-    requester_ip_hash: ipHash,
+    // prospect-report.js names the account it acts for, already hashed.
+    requester_ip_hash: internal && /^[a-f0-9]{64}$/.test(String(body.requester || '')) ? body.requester : ipHash,
     created_at: nowIso,
     updated_at: nowIso,
   }
@@ -176,7 +177,7 @@ exports.handler = async (event) => {
     return { statusCode: 500, headers, body: JSON.stringify({ error: 'Could not start audit. Please try again.' }) }
   }
 
-  // ── 2a. FULL depth — hand off to the background function and return now ───
+  // ── 2a. FULL depth, hand off to the background function and return now ───
   if (depth === 'full') {
     try {
       const base = process.env.URL || 'https://app.getbrandgeo.com'
@@ -185,7 +186,7 @@ exports.handler = async (event) => {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            // Self-to-self call — proves to run-full-audit-background.js that
+            // Self-to-self call, proves to run-full-audit-background.js that
             // this trigger came from audit-domain.js and not an arbitrary
             // public POST to the background function's own URL (Netlify
             // background functions are routable the same as any other
@@ -193,7 +194,7 @@ exports.handler = async (event) => {
             'X-Internal-Key': process.env.INTERNAL_AUDIT_KEY || '',
           },
           // Thread the already-computed brand identity through to the FULL-depth
-          // worker (fix 2026-07-16, see the comment above prospectAliases) — it
+          // worker (fix 2026-07-16, see the comment above prospectAliases), it
           // has the identical false-zero-score bug at its own analyseResponse()
           // call site, and re-deriving this there would mean a second, wasteful
           // LLM call plus a third copy of the extraction logic.
@@ -203,13 +204,13 @@ exports.handler = async (event) => {
       )
     } catch (e) {
       console.error(`[Audit/${invId}] failed to trigger background run:`, e.message)
-      // Row stays 'generating_prompts' — get-audit-report.js surfaces this as
+      // Row stays 'generating_prompts', get-audit-report.js surfaces this as
       // still-running rather than erroring, and it can be manually re-triggered.
     }
     return { statusCode: 200, headers, body: JSON.stringify({ token: inserted.token, status: 'collecting' }) }
   }
 
-  // ── 2b. SCREENING depth — run to completion now, synchronously ────────────
+  // ── 2b. SCREENING depth, run to completion now, synchronously ────────────
   const ctx = buildAuditContext(domain)
   const jobs = []
   for (const p of promptsToRun) {
@@ -257,7 +258,7 @@ exports.handler = async (event) => {
 
     let analysis
     try {
-      // No real client_aliases exist for an audited prospect — synthesize a
+      // No real client_aliases exist for an audited prospect, synthesize a
       // config from the domain plus the extracted real brand name (fix
       // 2026-07-16, see prospectAliases above), same shape analyseResponse
       // already expects (brand_aliases[] + brand_website).
@@ -309,12 +310,12 @@ exports.handler = async (event) => {
   const promptIds = promptsToRun.map(p => p.id)
 
   // #109: if EVERY engine failed we have no evidence at all. Publishing a
-  // "0/100" scorecard here would be the worst possible outcome — we'd be telling
+  // "0/100" scorecard here would be the worst possible outcome, we'd be telling
   // a prospect no AI engine knows them, on the basis of zero data, in the one
   // asset used to open a sales conversation. Fail loudly instead.
   const heardFrom = enginesWithResults(promptIds, resultMap, engines)
   if (heardFrom.length === 0) {
-    console.error(`[Audit/${invId}] every engine failed for ${domain} — refusing to publish a 0/100 scorecard`)
+    console.error(`[Audit/${invId}] every engine failed for ${domain}, refusing to publish a 0/100 scorecard`)
     await supabase.from('prospect_audits').update({
       status: 'error',
       error_message: 'Could not reach the AI engines for this audit. Please try again shortly.',
@@ -367,7 +368,7 @@ exports.handler = async (event) => {
  *            and to bypass the public per-IP rate limit; omit entirely for
  *            normal public/site-widget calls, which are always 'screening')
  * Body:    { "domain": "example.com", "depth": "screening" | "full" }
- *          (depth is ignored — forced to 'screening' — unless the internal
+ *          (depth is ignored, forced to 'screening', unless the internal
  *          key is present)
  *
  * Response (screening, synchronous):

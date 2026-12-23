@@ -14,9 +14,6 @@ import {
 } from './dashboardView'
 import type { Prompt } from '../../types'
 
-/** Rows shown per question list. The rest are counted, never dropped silently. */
-export const REPORT_PROMPT_LIMIT = 12
-
 export interface ReportPrompt {
   id: number
   text: string
@@ -126,9 +123,10 @@ export function periodSentence(p: ReportPeriod): string {
 }
 
 /** The browser proposes the page title as the PDF file name. */
-export function reportTitle(brandName: string, now: Date): string {
+export function reportTitle(brandName: string, now: Date, agency = ''): string {
   const pad = (n: number) => String(n).padStart(2, '0')
   const day = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
-  const safe = brandName.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim() || 'Brand'
-  return `${safe} AI visibility report ${day}`
+  const safe = (v: string) => v.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim()
+  const brand = safe(brandName) || 'Brand'
+  return safe(agency) ? `${safe(agency)} AI Visibility Assessment for ${brand} ${day}` : `${brand} AI visibility report ${day}`
 }

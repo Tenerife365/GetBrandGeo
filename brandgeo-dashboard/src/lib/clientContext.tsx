@@ -47,7 +47,7 @@ interface ClientCtx {
   // affordances with no change at the call site. This is PRESENTATION ONLY:
   // it mints no token, changes no role, and every Netlify function still
   // decides on the real JWT via requireAuth({ adminOnly: true }). A viewer
-  // gains nothing from this flag existing — it can only ever take away.
+  // gains nothing from this flag existing, it can only ever take away.
   isAdmin:           boolean
   // The true role; the toggle + banner read it, and this provider also reads it
   // to derive canSwitchClient (a real admin in "View as user" gets no switcher).
@@ -63,6 +63,8 @@ interface ClientCtx {
   // null for a real admin. Demo mode reads 'direct'.
   activeBrandAccountKind: 'direct' | 'agency' | 'unknown' | null
   viewingAsUser:     boolean
+  /** May open Prospect PDF. Mirrors prospect-report.js, which decides. */
+  canMakeProspectReports: boolean
   setViewingAsUser:  (v: boolean) => void
   loading:           boolean
   needsOnboarding:   boolean            // authed but no profile yet -> /welcome onboarding
@@ -92,6 +94,7 @@ const Ctx = createContext<ClientCtx>({
   accountAccess:           null,
   activeBrandAccountKind:  null,
   viewingAsUser:           false,
+  canMakeProspectReports:  false,
   setViewingAsUser:        () => {},
   loading:                 true,
   needsOnboarding:         false,
@@ -124,14 +127,14 @@ export function ClientProvider({ children }: { children: ReactNode }) {
 
   // Always holds the LIVE active client id. init() (below) is re-run by the
   // onAuthStateChange listener, which Supabase fires on tab-focus/token-refresh
-  // as well as real sign-ins — i.e. after almost any interaction. Reading a
+  // as well as real sign-ins, i.e. after almost any interaction. Reading a
   // stale mount-time snapshot there snapped the admin back to the first client
   // (BpR, id 1) on every such re-run; init() now reads this ref instead so the
   // user's current in-session selection always wins. (Fix 2026-07-18.)
   const activeClientIdRef = useRef(activeClientId)
   useEffect(() => { activeClientIdRef.current = activeClientId }, [activeClientId])
 
-  // Derived from activeClient — recomputed whenever activeClient changes
+  // Derived from activeClient, recomputed whenever activeClient changes
   const activeEngines = activeClient
     ? getActiveEngines(activeClient.plan, activeClient.engines_enabled)
     : DEFAULT_ENGINES
@@ -212,7 +215,7 @@ export function ClientProvider({ children }: { children: ReactNode }) {
           .order('id')
 
         if (clientsErr) {
-          // New columns (plan, engines_enabled) may not exist yet — fallback to base columns
+          // New columns (plan, engines_enabled) may not exist yet, fallback to base columns
           console.warn('[ClientCtx] full select failed (run DB migration):', clientsErr.message)
           const { data: fallback } = await supabase
             .from('clients')
@@ -247,7 +250,7 @@ export function ClientProvider({ children }: { children: ReactNode }) {
               if (l.role === 'owner' || l.role === 'member') roles[l.client_id as number] = l.role
             }
           }
-        } catch { /* table missing / not linked — single brand */ }
+        } catch { /* table missing / not linked, single brand */ }
         setMemberRoles(roles)
 
         // The caller's own account_members row joined to accounts; null on any error.
@@ -294,7 +297,7 @@ export function ClientProvider({ children }: { children: ReactNode }) {
 
     // Re-run on real sign-in/sign-out transitions. Without this listener,
     // isAdmin/clients only ever populate from the very first time this
-    // Provider mounts — logging out and back in client-side (no full page
+    // Provider mounts, logging out and back in client-side (no full page
     // reload) never re-triggers the effect above, so the sidebar's client
     // switcher silently disappears and stays gone for the rest of the tab's
     // life. Found + fixed 2026-07-09 (task #107).
@@ -433,6 +436,7 @@ export function ClientProvider({ children }: { children: ReactNode }) {
       accountAccess,
       activeBrandAccountKind,
       viewingAsUser,
+      canMakeProspectReports: isAdmin ? !viewingAsUser : accountAccess?.kind === 'agency',
       setViewingAsUser: (v: boolean) => setViewingAsUserState(isAdmin ? v : false),
       loading,
       needsOnboarding,

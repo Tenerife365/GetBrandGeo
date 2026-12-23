@@ -500,7 +500,7 @@ class SwitcherBoundary extends Component<{ fallback: ReactNode; children: ReactN
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate()
-  const { activeClientId, activeClient, setActiveClientId, clients, isAdmin, isRealAdmin, viewingAsUser, setViewingAsUser, updateClientCategory, canSwitchClient, activeBrandAccountKind } = useClient()
+  const { activeClientId, activeClient, setActiveClientId, clients, isAdmin, isRealAdmin, viewingAsUser, setViewingAsUser, updateClientCategory, canSwitchClient, activeBrandAccountKind, canMakeProspectReports } = useClient()
   const { theme, toggle } = useTheme()
   const { lang, setLang, t } = useI18n()
   const { collecting, progress, stopCollection, lastRunOutcome } = useCollection()
@@ -732,6 +732,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const paletteRoutes: PaletteRoute[] = [
     ...nav.map(i => ({ to: i.to, label: i.label, section: 'Workspace', locked: i.locked })),
     { to: '/sentiment', label: t.nav_sentiment, section: 'Workspace' },
+    ...(canMakeProspectReports ? [{ to: '/prospect-report', label: 'Prospect PDF', section: 'Workspace', keywords: ['agency', 'report', 'pitch'] }] : []),
     { to: '/google-ai', label: 'Google AI Reality', section: 'Integrations', keywords: ['search console', 'google'] },
     { to: '/account#integrations', label: 'MCP access', section: 'Integrations', keywords: ['api key', 'integrations'] },
     { to: settingsItem.to, label: settingsItem.label, section: 'Account', keywords: ['profile', 'plan', 'locations'] },

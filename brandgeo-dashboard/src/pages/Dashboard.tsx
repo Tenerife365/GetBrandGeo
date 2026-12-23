@@ -69,7 +69,7 @@ interface TopRec {
 }
 
 export default function Dashboard() {
-  const { activeClientId, activeClient, activeEngines, isRealAdmin } = useClient()
+  const { activeClientId, activeClient, activeEngines, isRealAdmin, canMakeProspectReports } = useClient()
   // clientContext rebuilds this array on every render, so memo deps use a
   // stable string key instead of the array identity.
   const activeEnginesKey = activeEngines.join(',')
@@ -349,6 +349,11 @@ export default function Dashboard() {
             {view.hasAnyMeasurement && (
               <Link to="/report" className={buttonClasses('secondary')}>
                 <FileText size={16} aria-hidden="true" /> PDF report
+              </Link>
+            )}
+            {canMakeProspectReports && (
+              <Link to="/prospect-report" className={buttonClasses('secondary')}>
+                <Target size={16} aria-hidden="true" /> Prospect PDF
               </Link>
             )}
             {refreshButton}

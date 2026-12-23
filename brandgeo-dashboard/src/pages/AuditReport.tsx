@@ -14,10 +14,12 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { Loader2, AlertTriangle, TrendingUp, Mail, ArrowRight } from 'lucide-react'
+import { Loader2, AlertTriangle, TrendingUp, Mail, ArrowRight, Download, Lock } from 'lucide-react'
 import { SentimentDot } from '../components/ScoreBadge'
 import BrandGeoMark from '../components/BrandGeoLogo'
 import { ENGINE_META } from '../lib/planConfig'
+import { auditReportView, buildReportPaper } from '../lib/views/reportPaper'
+import { reportPath } from '../lib/prospectReport'
 
 type ReportStatus = 'pending' | 'generating_prompts' | 'collecting' | 'ready' | 'error'
 
@@ -37,6 +39,10 @@ interface TeaserReport {
   competitor_names: string[]
   competitor_count: number
   open_prompts?: OpenPrompt[]
+  /** Text of every question that got an answer. Its outcome stays behind the email. */
+  questions?: string[]
+  web_search?: boolean
+  report_email?: boolean
 }
 
 interface EngineResult {
@@ -62,6 +68,9 @@ interface FullReport {
   engine_results: EngineResult[]
   top_gaps: Gap[]
   competitor_flags: { engine: string; prompt: string; competitor_name: string }[]
+  questions?: string[]
+  brand_name?: string | null
+  checked_at?: string | null
 }
 
 interface PendingReport { status: Exclude<ReportStatus, 'ready'>; domain: string; error_message?: string }
@@ -99,10 +108,7 @@ const STATE_PHRASE: Record<string, string> = {
   unavailable: 'paused',
 }
 
-// SCREENING_PROMPT_COUNT (audit-domain.js:34). Safe to hardcode here: this is
-// a request count, not an answered count, and the public audit is always
-// forced to screening depth (audit-domain.js:74). Per copy deck section 2.1,
-// reused identically in section 2.2's teaser fraction.
+// Only for a report from a server that does not send `questions` yet.
 const SCREENING_PROMPT_COUNT = 4
 
 // How many of the checked engines named the brand at least once. 'know' and
@@ -124,7 +130,7 @@ function PreemptText({ engineCount }: { engineCount: number }) {
   return (
     <>
       Search your own name and you already show up. That's not what we tested here.
-      {' '}We asked {engineCount} AI engines the kind of question a buyer types before
+      {' '}We asked {engineCount} AI {engineCount === 1 ? 'engine' : 'engines'} the kind of question a buyer types before
       they've ever heard of you, not your name, and checked who got named back.
     </>
   )
@@ -355,7 +361,7 @@ export default function AuditReport() {
             </div>
             <h1 className="text-lg font-semibold text-white mb-1">AI Visibility Score (screening sample)</h1>
             <p className="text-sm text-slate-300 mb-4">
-              {engineNamedFraction(report.engine_states).named} of {engineNamedFraction(report.engine_states).total} AI engines named you, at least once, across {SCREENING_PROMPT_COUNT} buyer questions.
+              {engineNamedFraction(report.engine_states).named} of {engineNamedFraction(report.engine_states).total} AI {engineNamedFraction(report.engine_states).total === 1 ? 'engine' : 'engines'} named you, at least once, across {report.questions?.length || SCREENING_PROMPT_COUNT} buyer questions.
             </p>
             <p className="text-sm text-slate-400 text-left bg-dark-700/60 border border-dark-600 rounded-lg p-4 mb-4">
               <PreemptText engineCount={engineNamedFraction(report.engine_states).total} />
@@ -392,7 +398,7 @@ export default function AuditReport() {
             )}
             {(report.open_prompts ?? []).map(p => (
               <div key={`${p.engine}:${p.question}`} className="text-left bg-dark-700/60 border border-dark-600 rounded-lg p-4 mb-4">
-                <div className="text-xs text-slate-400 mb-1">One of the questions, open to you</div>
+                <div className="text-xs text-slate-400 mb-1">One buyer question, open to you</div>
                 <p className="text-sm font-semibold text-white mb-2">{p.question}</p>
                 <p className="text-xs text-slate-400 mb-1">
                   {engineLabel(p.engine)} {p.brand_mentioned ? 'named you' : p.named ? `named ${p.named}, not you` : 'did not name you'}
@@ -400,11 +406,10 @@ export default function AuditReport() {
                 <p className="text-sm text-slate-300 break-words">{p.answer.replace(/\*\*/g, '')}{/[.!?]$/.test(p.answer) ? '' : '\u2026'}</p>
               </div>
             ))}
-            <p className="text-sm text-slate-400 mb-6">
-              {report.gap_count > 0
-                ? `We found ${report.gap_count} visibility gap${report.gap_count === 1 ? '' : 's'}. See exactly where AI assistants aren't finding you.`
-                : `Enter your email to see the full per-engine breakdown.`}
-            </p>
+            <LockedList report={report} />
+            <h2 className="text-base font-semibold text-white mb-3">
+              Unlock the full {report.questions?.length ? `${report.questions.length}-prompt ` : ''}Gemini report and downloadable PDF
+            </h2>
             {report.low_confidence && (
               <p className="text-xs text-amber-400/80 mb-4">
                 We couldn't fully analyse your homepage, so this is a lower-confidence estimate. The full report will still show exactly what we checked.
@@ -430,14 +435,17 @@ export default function AuditReport() {
                 className="w-full flex items-center justify-center gap-2 bg-accent-strong hover:bg-accent-strong-hover disabled:opacity-60 text-on-accent font-medium py-2.5 rounded-lg text-sm transition-colors"
               >
                 {unlocking ? <Loader2 size={16} className="animate-spin" /> : null}
-                See my full breakdown
+                {report.report_email ? 'Send My Report' : 'Open My Report'}
               </button>
+              <p className="text-xs text-slate-400">
+                Real Gemini {report.web_search ? 'web-search ' : ''}check · No credit card · Ready in seconds.
+              </p>
             </form>
           </div>
         )}
 
         {report && report.status === 'ready' && report.unlocked && (
-          <FullReportView report={report} />
+          <FullReportView report={report} token={token ?? ''} />
         )}
         </>
         )}
@@ -446,20 +454,43 @@ export default function AuditReport() {
   )
 }
 
-function FullReportView({ report }: { report: FullReport }) {
+/** What the email opens: the other questions, the share of voice and the PDF. */
+function LockedList({ report }: { report: TeaserReport }) {
+  const open = report.open_prompts?.[0]?.question
+  const rest = (report.questions ?? []).filter(q => q !== open)
+  const n = report.competitor_count
+  const cards: { title: string; sub?: string }[] = [
+    ...rest.map(title => ({ title })),
+    ...(n > 0 ? [{ title: 'Share of voice', sub: `${n === 1 ? 'One company was' : `${n} companies were`} named where you were not. See how often each one appears.` }] : []),
+    { title: 'PDF summary', sub: 'Your score, who Gemini names question by question, and what to fix first.' },
+  ]
+  return (
+    <ul aria-label="In the full report" className="m-0 mb-5 p-0 list-none space-y-2 text-left">
+      {cards.map(c => (
+        <li key={c.title} className="bg-dark-700/60 border border-dark-600 rounded-lg p-3">
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="min-w-0 break-words text-sm font-semibold text-white">{c.title}</span>
+            <span className="shrink-0 flex items-center gap-1 text-xs text-slate-400"><Lock size={12} aria-hidden="true" /> Locked</span>
+          </div>
+          {c.sub
+            ? <p className="m-0 mt-1 text-sm text-slate-400">{c.sub}</p>
+            // Plain bars, not blurred text: there is no answer here to read.
+            : <div aria-hidden="true" className="mt-2 flex gap-1.5 blur-[3px]">
+                <span className="h-2 w-1/3 rounded-full bg-accent/60" />
+                <span className="h-2 w-1/2 rounded-full bg-dark-600" />
+              </div>}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function FullReportView({ report, token }: { report: FullReport; token: string }) {
   const mentionedCount = report.engine_results.filter(r => r.brand_mentioned).length
   const cellsChecked = report.engine_results.length
-  // For a screening-depth report the denominator is the fixed
-  // SCREENING_PROMPT_COUNT, not the distinct prompt_ids actually present in
-  // engine_results. If both engines dropped the same prompt, that Set would
-  // read 3 instead of 4, and this line would then disagree with the teaser
-  // card above (line ~296), which always states SCREENING_PROMPT_COUNT
-  // because it has no per-prompt data to derive a smaller number from. A
-  // full-depth report has no such fixed count to fall back to, so it keeps
-  // deriving from the actual results.
-  const promptCount = report.depth === 'full'
-    ? new Set(report.engine_results.map(r => r.prompt_id)).size
-    : SCREENING_PROMPT_COUNT
+  // Counted from the answers, so it always agrees with the list below.
+  const promptCount = report.questions?.length || new Set(report.engine_results.map(r => r.prompt_id)).size
+  const share = buildReportPaper(auditReportView(report).view, { brandName: report.brand_name || report.domain }).share
   // 'screening sample' is the copy deck's approved qualifier
   // (docs/copy/audit-score-presentation-2026-08-14.md section on Direction C),
   // ruled specifically because a 4-prompt, 2-engine screening sample cannot
@@ -468,8 +499,8 @@ function FullReportView({ report }: { report: FullReport }) {
   // so a full report gets its own honest word instead of inheriting the
   // screening qualifier it never earned.
   const depthLabel = report.depth === 'full' ? 'full audit' : 'screening sample'
-  // Derived, not hardcoded. A screening run is engines x SCREENING_PROMPT_COUNT
-  // (2 x 4 = 8), a full run is up to five engines x six prompts, so a fixed
+  // Derived, not hardcoded. A screening run is one engine and a few questions,
+  // a full run is up to five engines x six prompts, so a fixed
   // "of 8" would print a false, self-contradicting line on a full-depth audit
   // where most engines failed ("full audit" above a sentence describing the
   // screening shape). engines_used and promptCount are both already on this
@@ -491,6 +522,16 @@ function FullReportView({ report }: { report: FullReport }) {
             {cellsChecked} of {expectedCells} answers came back ({report.engines_used.length} engine{report.engines_used.length === 1 ? '' : 's'}, {promptCount} question{promptCount === 1 ? '' : 's'}). The missing ones are not counted against you.
           </p>
         )}
+      </div>
+
+      <div className="bg-brand-500/10 border border-brand-500/20 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center gap-3">
+        <p className="m-0 grow text-sm text-slate-300">The same report on three pages, ready to share.</p>
+        <Link
+          to={reportPath(token, '', true)}
+          className="inline-flex items-center justify-center gap-1.5 bg-accent-strong hover:bg-accent-strong-hover text-on-accent font-medium py-2.5 px-5 rounded-lg text-sm transition-colors"
+        >
+          <Download size={16} aria-hidden="true" /> Download the PDF
+        </Link>
       </div>
 
       {/* Copy deck section 2.4, the shared pre-empt block. Placed directly
@@ -536,6 +577,18 @@ function FullReportView({ report }: { report: FullReport }) {
             paused and are excluded from your score, so they are not counted against you.
           </p>
         )}
+      </div>
+
+      <div className="bg-dark-800 border border-dark-700 rounded-xl p-5">
+        <h2 className="text-sm font-semibold text-slate-300 mb-3">Share of voice</h2>
+        <ul className="m-0 p-0 list-none space-y-2">
+          {share.map(s => (
+            <li key={`${s.you}-${s.name}`} className="flex justify-between gap-3 text-sm">
+              <span className={`min-w-0 break-words ${s.you ? 'font-semibold text-white' : 'text-slate-300'}`}>{s.name}</span>
+              <span className="shrink-0 tabular-nums text-slate-400">{s.answers} of {cellsChecked} answers</span>
+            </li>
+          ))}
+        </ul>
       </div>
 
       {/* Top gaps */}

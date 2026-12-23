@@ -5,7 +5,7 @@
  * origin/CORS, internal-caller auth, per-IP rate limit, monthly spend
  * ceiling, and domain-format/bot-guard validation.
  *
- * Deliberately separate from _auth.js — that module verifies a real Supabase
+ * Deliberately separate from _auth.js, that module verifies a real Supabase
  * JWT for the authenticated dashboard app; these functions are public by
  * design (anonymous visitors, the site widget, and headless automation all
  * need to call them without logging in), so the checks here are different in
@@ -53,14 +53,20 @@ function isInternalCaller(event) {
   return !!process.env.INTERNAL_AUDIT_KEY && key === process.env.INTERNAL_AUDIT_KEY
 }
 
-/** SHA-256(ip + server-side pepper) — used only to rate-limit, never stored/exposed as a real IP (GDPR minimisation, CLAUDE.md §11/SALES-ENGINE.md §5). */
+/** SHA-256(ip + server-side pepper), used only to rate-limit, never stored/exposed as a real IP (GDPR minimisation, CLAUDE.md §11/SALES-ENGINE.md §5). */
 function hashIp(event) {
   const ip = (event.headers['x-nf-client-connection-ip'] || event.headers['x-forwarded-for'] || 'unknown').split(',')[0].trim()
   const pepper = process.env.IP_HASH_PEPPER || 'brandgeo-dev-pepper-change-in-prod'
   return crypto.createHash('sha256').update(`${ip}:${pepper}`).digest('hex')
 }
 
-/** Basic domain-format validation — rejects obvious junk without needing a real DNS lookup. */
+/** The same column, for an account instead of a visitor (prospect-report.js). */
+function hashRequester(key) {
+  const pepper = process.env.IP_HASH_PEPPER || 'brandgeo-dev-pepper-change-in-prod'
+  return crypto.createHash('sha256').update(`requester:${key}:${pepper}`).digest('hex')
+}
+
+/** Basic domain-format validation, rejects obvious junk without needing a real DNS lookup. */
 function isPlausibleDomain(input) {
   if (typeof input !== 'string') return false
   const d = input.trim().toLowerCase()
@@ -78,9 +84,9 @@ function normalizeDomain(input) {
  * Full guard for the public audit-creation endpoint. Returns either
  * { response } (caller must return it immediately) or { origin, headers, ipHash, internal }.
  * honeypotField: value of a hidden form field that legitimate users/JS never
- * fill in — simple bot-guard without pulling in a CAPTCHA service. If your
+ * fill in, simple bot-guard without pulling in a CAPTCHA service. If your
  * embed form doesn't have one yet, pass '' (fails open on this one check
- * only — origin + rate-limit + domain-format still apply).
+ * only, origin + rate-limit + domain-format still apply).
  */
 async function guardPublicRequest(event, supabase, { honeypotField = '' } = {}) {
   const origin = event.headers['origin'] || event.headers['Origin'] || ''
@@ -94,10 +100,10 @@ async function guardPublicRequest(event, supabase, { honeypotField = '' } = {}) 
   }
 
   if (honeypotField) {
-    // A hidden field got filled in — almost certainly a bot form-filler.
+    // A hidden field got filled in, almost certainly a bot form-filler.
     // Return a generic-looking success shape rather than an error, so the
     // bot doesn't learn its submission was rejected (standard honeypot practice).
-    console.warn('[ProspectGuard] honeypot triggered — silently dropping request')
+    console.warn('[ProspectGuard] honeypot triggered, silently dropping request')
     return { response: { statusCode: 202, headers: corsHeaders(origin), body: JSON.stringify({ token: null, status: 'pending' }) } }
   }
 
@@ -122,7 +128,7 @@ async function guardPublicRequest(event, supabase, { honeypotField = '' } = {}) 
  * Monthly prospecting-spend ceiling (SALES-ENGINE.md §5). Configurable via
  * PROSPECTING_MONTHLY_BUDGET_EUR env var; defaults to €200/mo per the
  * kickoff spec. Sums estimated_cost_eur across this calendar month rather
- * than maintaining a separate running counter — one source of truth,
+ * than maintaining a separate running counter, one source of truth,
  * consistent with how Usage.tsx derives cost from ai_results on the fly
  * instead of a duplicated tally.
  */
@@ -142,11 +148,11 @@ async function checkMonthlyBudget(supabase) {
 
 /**
  * Global hourly circuit breaker, same spirit as _auth.js's 150-row/hr
- * per-client limit — but scoped globally (there's no client_id for an
+ * per-client limit, but scoped globally (there's no client_id for an
  * anonymous prospect). This exists specifically to catch a fast burst (bug,
  * script, coordinated abuse) that the monthly budget check alone would let
  * through for the first several minutes before enough cost has accumulated
- * to trip it. GLOBAL_HOURLY_LIMIT is deliberately generous — it's a circuit
+ * to trip it. GLOBAL_HOURLY_LIMIT is deliberately generous, it's a circuit
  * breaker for runaway abuse, not the primary cost control (that's the
  * monthly budget + per-IP daily cap above).
  */
@@ -167,7 +173,7 @@ function generateToken() {
 
 module.exports = {
   corsHeaders, preflight, err,
-  isInternalCaller, hashIp, isPlausibleDomain, normalizeDomain,
+  isInternalCaller, hashIp, hashRequester, isPlausibleDomain, normalizeDomain,
   guardPublicRequest, checkMonthlyBudget, checkGlobalHourlyLimit, generateToken,
   PUBLIC_ALLOWED_ORIGINS, IP_RATE_LIMIT_PER_DAY, GLOBAL_HOURLY_LIMIT,
 }

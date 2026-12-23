@@ -14,7 +14,8 @@
  *         low_confidence, gap_count, engine_states,
  *         competitor_names: string[], competitor_count,
  *         open_prompts: [{ question, engine, answer, brand_mentioned,
- *         named }] }                                       - teaser (no email yet)
+ *         named }], questions: string[], web_search, report_email,
+ *         brand_name, checked_at }                         - teaser (no email yet)
  *   200 { status: 'ready', unlocked: true, ...everything above plus
  *         dimensions, engine_results, top_gaps, competitor_flags,
  *         depth, engines_used }                            - full (unlocked/internal)
@@ -92,6 +93,13 @@
  * asked, with its Search Suggestions. The visitor gets it once, in the reply of
  * audit-domain.js. Rules and switch: _open_answer.js.
  *
+ * AMENDED 2026-12-23 (Founder, Prompt 3: show the locked cards for the other
+ * questions). `questions` lists the TEXT of every question that got an answer.
+ * What stays behind the email is the outcome of each: who was named and whether
+ * the visitor was. The name set beside a question list still pairs nothing.
+ * `web_search` is true only when Gemini searched for every answer, and
+ * `report_email` only when unlocking also sends the link by email.
+ *
  * No new API call, no new query, no new stored column. `competitor_names` is
  * derived at read time from the `competitor_flags` this function already selects
  * (`select('*')`), so the eight existing rows gain the field with no migration,
@@ -101,9 +109,10 @@
 const { createClient } = require('@supabase/supabase-js')
 const { corsHeaders, preflight, err, isInternalCaller } = require('./_prospect_guard')
 const { openPrompts, withoutGoogleText } = require('./_open_answer')
+const { reportEmailOn } = require('./_report_email')
 
-// Screening depth runs at most 4 prompts x 1 engine since 2026-11-30 (it was
-// 2 engines), so at most 4 flags and 4 distinct names on a new public audit;
+// Screening depth runs at most 5 prompts x 1 engine since 2026-12-23 (4 before,
+// on 2 engines until 2026-11-30), so at most 5 flags and 5 distinct names on a new public audit;
 // older rows carry up to 8. The cap never bites on a public audit.
 // It exists so a FULL-depth row (6 prompts x 5 engines = up to 30 flags) cannot
 // make an ungated payload grow without bound. `competitor_count` always reports
@@ -141,6 +150,17 @@ function distinctCompetitorNames(competitorFlags) {
   return names
 }
 
+/** Every question that got an answer, once, in the order it was asked. */
+function answeredQuestions(engineResults) {
+  const rows = Array.isArray(engineResults) ? engineResults : []
+  return [...new Set(rows.map((r) => (r && typeof r.prompt === 'string' ? r.prompt.trim() : '')).filter(Boolean))]
+}
+
+function searchedForAll(engineResults) {
+  const gemini = (Array.isArray(engineResults) ? engineResults : []).filter((r) => r && r.engine === 'gemini')
+  return gemini.length > 0 && gemini.every((r) => r.grounded === true)
+}
+
 /**
  * The whole gate, as one pure function of a stored audit row. Split out of the
  * handler so the split can be tested without a database or a live token -
@@ -166,6 +186,11 @@ function buildReportPayload(audit, { canSeeFullReport }) {
     competitor_names: allNames.slice(0, MAX_TEASER_COMPETITORS),
     competitor_count: allNames.length,
     open_prompts: openPrompts(audit),
+    questions: answeredQuestions(audit.engine_results),
+    web_search: searchedForAll(audit.engine_results),
+    report_email: reportEmailOn(),
+    brand_name: audit.brand_name || null,
+    checked_at: audit.created_at || null,
   }
 
   if (!canSeeFullReport) return { ...shared, unlocked: false }

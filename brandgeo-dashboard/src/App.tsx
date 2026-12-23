@@ -21,6 +21,8 @@ const Invite = lazy(() => import('./pages/Invite'))
 const Signup = lazy(() => import('./pages/Signup'))
 const Welcome = lazy(() => import('./pages/Welcome'))
 const Dashboard = lazy(() => import('./pages/Dashboard'))
+const AuditPdf = lazy(() => import('./pages/AuditPdf'))
+const ProspectReport = lazy(() => import('./pages/ProspectReport'))
 const ClientReport = lazy(() => import('./pages/ClientReport'))
 const Mentions = lazy(() => import('./pages/Mentions'))
 const Competitors = lazy(() => import('./pages/Competitors'))
@@ -261,12 +263,12 @@ function DemoLoginInterceptor() {
 
 export default function App() {
   return (
-    // reducedMotion="user" — the SINGLE reduced-motion switch for the whole
+    // reducedMotion="user", the SINGLE reduced-motion switch for the whole
     // app (DASHBOARD-UX-2026.md §3/§7). Every motion.* component anywhere in
     // the tree automatically snaps to its final state with no transform/
     // opacity animation when the OS has prefers-reduced-motion set, with zero
     // per-component logic. Layout animations (height/position, e.g. Phase D's
-    // expand/collapse) still run — only the decorative transform/opacity
+    // expand/collapse) still run, only the decorative transform/opacity
     // motion is suppressed, which is the correct behavior per WCAG 2.3.3.
     <MotionConfig reducedMotion="user">
     <ThemeProvider>
@@ -282,18 +284,20 @@ export default function App() {
             <Routes>
               <Route path="/login" element={<DemoLoginInterceptor />} />
               <Route path="/signup" element={<Signup />} />
-              {/* Post-auth onboarding — authed but not yet provisioned. No Layout,
+              {/* Post-auth onboarding, authed but not yet provisioned. No Layout,
                   and NOT behind OnboardGate (that would loop). */}
               <Route path="/welcome" element={<PrivateRoute><Welcome /></PrivateRoute>} />
               <Route path="/reset-password" element={<ResetPassword />} />
               {/* Public landing page for the 30 day invite email. Makes no call on load. */}
               <Route path="/invite" element={<Invite />} />
-              {/* Public, unauthenticated — Instant Audit Engine (SALES-ENGINE.md §2, CLAUDE.md §10) */}
+              {/* Public, unauthenticated, Instant Audit Engine (SALES-ENGINE.md §2, CLAUDE.md §10) */}
               {/* MCP stage 3 consent page. Own session check (sends to
                   /login?next=...), so NOT behind PrivateRoute, OnboardGate or Layout. */}
               <Route path="/oauth/authorize" element={<OAuthAuthorize />} />
               <Route path="/audit" element={<AuditRequest />} />
               <Route path="/audit/:token" element={<AuditReport />} />
+              {/* The same audit as a printable report. Public, the token is the key. */}
+              <Route path="/audit/:token/report" element={<AuditPdf />} />
               {/* Affiliate module (docs/affiliates/README.md). The portal has its
                   own shell and its own gate: see AffiliateRoute above. The join
                   page is public, the single-use token in the URL is the credential.
@@ -307,6 +311,7 @@ export default function App() {
               <Route path="/" element={<PrivateRoute><OnboardGate><Layout><RouteView><Dashboard /></RouteView></Layout></OnboardGate></PrivateRoute>} />
               {/* Printable client report: no Layout, so the page is the paper. */}
               <Route path="/report" element={<PrivateRoute><OnboardGate><RouteView><ClientReport /></RouteView></OnboardGate></PrivateRoute>} />
+              <Route path="/prospect-report" element={<PrivateRoute><OnboardGate><Layout><RouteView><ProspectReport /></RouteView></Layout></OnboardGate></PrivateRoute>} />
               <Route path="/mentions" element={<PrivateRoute><OnboardGate><Layout><RouteView><Mentions /></RouteView></Layout></OnboardGate></PrivateRoute>} />
               <Route path="/competitors" element={<PrivateRoute><OnboardGate><Layout><RouteView><Competitors /></RouteView></Layout></OnboardGate></PrivateRoute>} />
               <Route path="/prompts" element={<PrivateRoute><OnboardGate><Layout><RouteView><Prompts /></RouteView></Layout></OnboardGate></PrivateRoute>} />
