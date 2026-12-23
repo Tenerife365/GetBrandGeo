@@ -9,7 +9,7 @@ He made the key and saved it in Netlify himself, then said "now" for the deploy:
 - Checked with audit 134 of our own site: four Gemini answers, no error. One of the four used Google Search, against four of four in audits
   132 and 133. Cause not known, the function logs were empty.
 - To check on the next scheduled collection: the `model` column of `ai_results`. A `/ungrounded` ending means the Search request failed.
-- Keep the old key until the new project shows the requests on its usage page.
+- He saw the requests on the usage page of the new project the same day. The old key goes after the check above.
 
 ### 2026-12-23 (fourth): marketing terms no longer count as companies (LIVE)
 
