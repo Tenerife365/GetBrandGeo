@@ -2,15 +2,19 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
-### 2026-12-23 (third): Google Search Suggestions in the free audit (built, NOT LIVE)
+### 2026-12-23 (third): Google Search Suggestions in the free audit (LIVE)
 
-On `feat/google-suggestions`, asked for by C-Suite. Waits for his go: one dashboard build and a website push, together.
+Asked for by C-Suite, published on his "Yes, put it live", typed in BG-Master: `b8ea33a`, second and last dashboard build of the day.
 
 - The open answer now reaches the visitor once, in the reply of `audit-domain.js`: the whole text, with Google's suggestions block
   under it, unchanged. Neither is stored. The report link no longer carries the text of a Gemini answer that used search.
 - No usable suggestions block: that answer is not shown. Switch: `SHOW_GOOGLE_ANSWER` in `_open_answer.js`.
 - The line about the full breakdown no longer promises the engines' wording: the report page never showed it.
-- Checked with made-up answers in headless Chrome, 1280 and 375 px. Not checked with a real Gemini reply.
+- Checked live with one real audit of our own site (audit 132): full answer with Google's block under it, nothing of either stored, and
+  the report link carries no text.
+- Open: that audit said Gemini named "Generative Engine Optimization, not you". That is a term, not a company.
+- Open, his decision: the 39 answer texts stored before this (13 audits), and who checks Google's ban on analysing such answers. The
+  free audit and the Gemini collector both score them.
 
 ### 2026-12-23 (second): the promise to agencies (standing ruling)
 
