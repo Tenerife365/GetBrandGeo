@@ -231,8 +231,9 @@ async function suite() {
         // effect keeps its order.
         const ownLinkWrites = (list) => (MODE === 'link' ? list.filter((x) => !x.startsWith('client_invite_links:')) : list)
         assert.deepStrictEqual(ownLinkWrites(sideEffects(b.db)), sideEffects(a.db), 'side-effect order')
-        // Every column identical except brand_aliases ...
-        assert.deepStrictEqual(strip(b.db.rows('clients'), ['id', 'created_at', 'last_refresh_at', 'brand_aliases']), strip(a.db.rows('clients'), ['id', 'created_at', 'last_refresh_at', 'brand_aliases']), 'clients rows except brand_aliases')
+        // Every column identical except brand_aliases, and onboarding_complete,
+        // which the wizard sets since 2026-12-23 (pinned in section 2) ...
+        assert.deepStrictEqual(strip(b.db.rows('clients'), ['id', 'created_at', 'last_refresh_at', 'brand_aliases', 'onboarding_complete']), strip(a.db.rows('clients'), ['id', 'created_at', 'last_refresh_at', 'brand_aliases', 'onboarding_complete']), 'clients rows except brand_aliases')
         // ... and brand_aliases differs ONLY by the aliases rule of 5.4.
         const ra = a.db.rows('clients')
         const rb = b.db.rows('clients')
@@ -280,7 +281,11 @@ async function suite() {
     }
     const c = db.rows('clients')[0]
     assert.deepStrictEqual(Object.keys(strip([c])[0]).filter((k) => !['stripe_customer_id', 'stripe_subscription_id'].includes(k)).sort(),
-      ['brand_aliases', 'brand_website', 'default_market_id', 'default_region_id', 'known_competitors', 'name', 'plan', 'refresh_cadence', 'slug'].sort())
+      ['brand_aliases', 'brand_website', 'default_market_id', 'default_region_id', 'known_competitors', 'name', 'onboarding_complete', 'plan', 'refresh_cadence', 'slug'].sort())
+    // Set up by us: its login is not asked for a website on the first visit.
+    assert.strictEqual(c.onboarding_complete, true)
+    const bare = await runScenario(newWizard.handler, wizardBody({ brand_website: '', prompts: [] }), {})
+    assert.strictEqual(bare.db.rows('clients')[0].onboarding_complete, false, 'nothing to check yet: the login is asked')
     assert.strictEqual(c.last_refresh_at.length, 24)
     assert.strictEqual(db.rows('user_profiles')[0].role, 'viewer')
     const ev = db.rows('client_events')[0]
@@ -627,7 +632,7 @@ async function linkCases(viewerInput, ctxFor, iso, addUser) {
     const rows = db.rows('client_invite_links')
     assert.strictEqual(rows.length, 1)
     assert.deepStrictEqual([rows[0].user_id, rows[0].client_id, rows[0].source, rows[0].created_by, rows[0].revoked_at, rows[0].accepted_at], [r.userId, r.client.id, 'explee-import', null, null, null])
-    assert.strictEqual(Date.parse(rows[0].expires_at) - Date.parse(rows[0].created_at), 7 * 24 * 3600 * 1000)
+    assert.strictEqual(Date.parse(rows[0].expires_at) - Date.parse(rows[0].created_at), 30 * 24 * 3600 * 1000)
     assert.strictEqual(db.rows('client_events')[0].meta.invite_channel, 'brandgeo')
   })
   await check('the wizard passes its source and actor into the row', async () => {

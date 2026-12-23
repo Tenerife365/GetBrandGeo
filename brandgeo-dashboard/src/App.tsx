@@ -286,7 +286,7 @@ export default function App() {
                   and NOT behind OnboardGate (that would loop). */}
               <Route path="/welcome" element={<PrivateRoute><Welcome /></PrivateRoute>} />
               <Route path="/reset-password" element={<ResetPassword />} />
-              {/* Public landing page for the 7 day invite email. Makes no call on load. */}
+              {/* Public landing page for the 30 day invite email. Makes no call on load. */}
               <Route path="/invite" element={<Invite />} />
               {/* Public, unauthenticated — Instant Audit Engine (SALES-ENGINE.md §2, CLAUDE.md §10) */}
               {/* MCP stage 3 consent page. Own session check (sends to

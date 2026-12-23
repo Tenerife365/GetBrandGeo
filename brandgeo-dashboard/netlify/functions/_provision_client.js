@@ -7,7 +7,7 @@
  *   1. clients insert (refresh_cadence through refreshCadenceFor, last_refresh_at
  *      stamped at creation)
  *   2. inviteUserByEmail to /reset-password (BrandGEO channel: generateLink,
- *      then 2b, our 7 day invite email; see below)
+ *      then 2b, our 30 day invite email; see below)
  *   3. user_profiles insert
  *   3b. (2026-11-13) add_client_locations, only when the request names extra
  *      locations (docs/arch/multi-location-collection.md 5.4); location
@@ -44,10 +44,10 @@
  * provisionViewerClient always writes 'viewer'; provisionAdminWizardClient is
  * for the admin-gated wizard only.
  *
- * 7 day invite link (2026-11-13, docs/arch/invite-link-7-days.md 6.4): for a
+ * 30 day invite link (2026-11-13, docs/arch/invite-link-7-days.md 6.4): for a
  * viewer login, when channelReady says the BrandGEO channel can run, step 2
  * creates the user with generateLink (which sends nothing) and step 2b emails
- * our own 7 day link through deliverInvite, before onStep('invite'), so every
+ * our own 30 day link through deliverInvite, before onStep('invite'), so every
  * later step keeps its meaning ("an email went out"). The channel is chosen
  * before Check B and before the user exists; when it cannot run (admin role,
  * kill switch, no Resend key, table missing) step 2 is today's exact
@@ -351,7 +351,7 @@ async function provision(supabase, input, ctx, role) {
     }
   }
 
-  // ── 7 day invite link: the channel, chosen BEFORE Check B ────────────────
+  // ── 30 day invite link: the channel, chosen BEFORE Check B ────────────────
   // (docs/arch/invite-link-7-days.md 6.4) so the rule below still holds: no
   // awaited call sits between Check B and the call that creates the user.
   // Never throws; false runs today's exact invite line.
@@ -433,7 +433,7 @@ async function provision(supabase, input, ctx, role) {
     return fail(stage, 'db_error', message, { userId: user.id, inviteSent: true })
   }
 
-  // ── 2b. the BrandGEO invite email (7 day link), before the invite step ───
+  // ── 2b. the BrandGEO invite email (30 day link), before the invite step ───
   // Only on the generateLink branch. deliverInvite issues our token, emails
   // it through Resend, and falls back to today's Supabase invite when Resend
   // refuses or times out. rotate false: generateLink above just created the
@@ -499,7 +499,7 @@ async function provision(supabase, input, ctx, role) {
     // only the client this call inserted is deleted.
     console.error(`[provision] profile for client ${client.id} already existed; the user is not ours, not deleted`)
     if (useLink) {
-      // Server review LOW-1: the 7 day row step 2b issued is bound to the
+      // Server review LOW-1: the 30 day row step 2b issued is bound to the
       // client deleted below (and cascades with it), and generateLink rotated
       // the person's token, so send today's invite once, exactly as the "not
       // ours" restore above does. A failure is logged by status only and

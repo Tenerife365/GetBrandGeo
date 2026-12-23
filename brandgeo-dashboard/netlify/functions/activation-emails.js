@@ -2,7 +2,7 @@
  * activation-emails.js -- daily cron, x-cron-key. Four emails that bring a person
  * back to the step they stopped at:
  *
- *   invite_reminder   invited, never in, link ran out     -> a new 7 day link
+ *   invite_reminder   invited, never in, link ran out     -> a new 30 day link
  *   setup_unfinished  no confirmation, brand or questions -> that step
  *   results_ready     first answers arrived after they left
  *   inactive_week     away 7 days, new answers since
@@ -59,7 +59,7 @@ function compose(row, inviteUrl = null) {
           heading: `Set up your login for ${brand}`,
           paragraphs: [
             `You were invited to BrandGEO, which checks whether AI assistants name ${brand} when people ask them for advice.`,
-            'The link we sent before has run out. This is a new one, and it works for 7 days. You choose a password and you are in.',
+            'The link we sent before has run out. This is a new one, and it works for 30 days. You choose a password and you are in.',
           ],
           cta: { label: 'Set up my login', url: inviteUrl },
           footerNote: 'If this invite is not for you, you can ignore this email.',
@@ -87,7 +87,7 @@ function compose(row, inviteUrl = null) {
           heading: 'Your account has no brand yet',
           paragraphs: [
             'You have a BrandGEO login, but no website is connected to it, so there is nothing to check.',
-            'Add your website and we will write the first questions and run the first check for you.',
+            'Add your website and we will write the first questions. You confirm them, and the first check starts.',
           ],
           cta: { label: 'Add my website', url: `${APP_URL}/welcome` },
         },
@@ -96,15 +96,15 @@ function compose(row, inviteUrl = null) {
     case 'setup_unfinished:no_questions':
       return {
         mail: {
-          subject: `${brand} has no questions to check yet`,
-          heading: `Add the first questions for ${brand}`,
+          subject: 'Your first BrandGEO check has not started',
+          heading: 'Choose your first questions',
           paragraphs: [
-            'BrandGEO asks AI assistants the questions your customers ask, then shows you who they name. Your account has no active question yet, so nothing has been checked.',
-            'Three to five questions are enough to start.',
+            'BrandGEO asks AI assistants the questions your customers ask, then shows you who they name. No question is confirmed in your account yet, so nothing has been checked.',
+            'Open your dashboard to confirm the questions we suggest, or write your own. Three to five are enough.',
           ],
-          cta: { label: 'Add questions', url: `${APP_URL}/prompts` },
+          cta: { label: 'Choose my questions', url: `${APP_URL}/` },
         },
-        card: { title: 'Add your first questions', body: 'Nothing has been checked yet, because there is no active question. Three to five are enough to start.', cta_label: 'Add questions', cta_url: '/prompts' },
+        card: { title: 'Choose your first questions', body: 'Nothing has been checked yet, because no question is confirmed. Three to five are enough to start.', cta_label: 'Write my own', cta_url: '/prompts' },
       }
     case 'results_ready':
       return {
@@ -122,8 +122,8 @@ function compose(row, inviteUrl = null) {
     case 'inactive_week':
       return {
         mail: {
-          subject: `${many(answers, 'new answer', 'new answers')} about ${brand}'s market`,
-          heading: 'Since your last visit',
+          subject: `${many(answers, 'new answer', 'new answers')} for ${brand} since your last visit`,
+          heading: 'New since your last visit',
           paragraphs: [
             `We collected ${many(answers, 'new answer', 'new answers')} from AI assistants since you were last here. ${namedText}`,
             'Open your dashboard to read them and see what changed.',

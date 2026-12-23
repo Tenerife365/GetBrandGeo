@@ -1,6 +1,6 @@
 /**
  * invite_link_client.test.js - pins src/lib/inviteLink.ts, the pure half of the
- * 7 day invite link on the dashboard (spec docs/arch/invite-link-7-days.md,
+ * 30 day invite link on the dashboard (spec docs/arch/invite-link-7-days.md,
  * sections 6.5 and 10), and the places where the page and the panel must stay
  * clean.
  *

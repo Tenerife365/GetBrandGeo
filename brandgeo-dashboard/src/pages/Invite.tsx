@@ -1,5 +1,5 @@
 /**
- * Invite: public landing page for the 7 day invite email (spec
+ * Invite: public landing page for the 30 day invite email (spec
  * docs/arch/invite-link-7-days.md, sections 3 and 6.5).
  *
  * The email links to /invite#t=<token>. Opening the page makes NO function
@@ -40,7 +40,7 @@ const DEAD_END: Record<'invalid' | 'expired' | 'replaced' | 'used' | 'error', { 
   },
   expired: {
     heading: 'This invite has expired',
-    body: 'Invite links work for 7 days. We can email you a new one now.',
+    body: 'Invite links work for 30 days. We can email you a new one now.',
   },
   replaced: {
     heading: 'A newer invite was sent',

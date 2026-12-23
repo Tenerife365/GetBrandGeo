@@ -17,6 +17,8 @@ export interface Client {
   default_region_id: string | null
   stripe_customer_id: string | null
   category:          string   // active | free | test | research | archived (admin switcher grouping)
+  /** False until setup is finished. A paid checkout creates the client without a website. */
+  onboarding_complete?: boolean
   brand_website:     string | null   // powers the brand logo fallback (favicon services) app-wide
   // Stored brand logo (db/supabase-client-logo-2026-11-30.sql, client-logo.js).
   // Optional so demo fixtures and the degraded fallback rows need not carry it.
@@ -101,7 +103,7 @@ const Ctx = createContext<ClientCtx>({
   refreshClients:          async () => {},
 })
 
-const CLIENT_SELECT = 'id, name, slug, plan, engines_enabled, default_market_id, default_region_id, stripe_customer_id, category, brand_website, created_at, subscription_started_at, paid_until, plan_source, plan_grant_until, plan_grant_note, social_channel_limit, logo_url, logo_source, logo_checked_at'
+const CLIENT_SELECT = 'id, name, slug, plan, engines_enabled, default_market_id, default_region_id, stripe_customer_id, category, brand_website, onboarding_complete, created_at, subscription_started_at, paid_until, plan_source, plan_grant_until, plan_grant_note, social_channel_limit, logo_url, logo_source, logo_checked_at'
 // Members never read the internal grant label (agency spec 6.1).
 const MEMBER_CLIENT_SELECT = CLIENT_SELECT.replace(' plan_grant_note,', '')
 

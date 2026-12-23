@@ -54,7 +54,7 @@
  * created_at is at most OURS_SKEW_MS before the call. A user that is not ours
  * is never bound and never deleted. When the SQL step fails, a user that is
  * ours and has no profile is deleted; anything else is kept. The invite email
- * (the 7 day BrandGEO link, source 'agency-admin', through deliverInvite) is
+ * (the 30 day BrandGEO link, source 'agency-admin', through deliverInvite) is
  * sent only after the SQL step committed.
  *
  * Never logged: an email address, a token, a link.

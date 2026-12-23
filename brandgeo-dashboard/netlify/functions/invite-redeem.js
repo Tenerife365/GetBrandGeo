@@ -15,7 +15,7 @@
  *   -> 403 { error } foreign Origin; 405 not POST
  *
  * The emailed token is checked against sha256 in public.client_invite_links
- * and is NOT consumed here: it dies on acceptance, 7 days, a newer issue or a
+ * and is NOT consumed here: it dies on acceptance, 30 days, a newer issue or a
  * revoke. Each press mints a new Supabase token with
  * auth.admin.generateLink({ type: 'invite' }) for the auth user the row is
  * bound to, using that user's STORED address, never anything from the

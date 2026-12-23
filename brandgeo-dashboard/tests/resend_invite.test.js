@@ -48,7 +48,7 @@ function installModule(resolvedPath, exportsObj) {
 }
 installModule(require.resolve('@supabase/supabase-js', { paths: [FN] }), { createClient() { return db } })
 
-// 7 day invite link (docs/arch/invite-link-7-days.md section 10): the Resend
+// 30 day invite link (docs/arch/invite-link-7-days.md section 10): the Resend
 // sender is stubbed on the cached _email.js module, which _invite_link.js reads
 // at call time. Every call is recorded with its order; emailImpl sets the answer.
 const emailMod = require(path.join(FN, '_email.js'))
@@ -154,7 +154,7 @@ function installGoTrue(d, seedUsers) {
       const u = g.users.get(uid)
       return u ? { data: { user: { ...u } }, error: null } : { data: { user: null }, error: { status: 404, message: 'User not found' } }
     },
-    // generateLink (added for the 7 day link, section 10): sends nothing. An
+    // generateLink (added for the 30 day link, section 10): sends nothing. An
     // accepted login answers 422 email_exists; an existing pending one gets a
     // new confirmation_token and invited_at (the rotation); an unknown address
     // CREATES a user, as GoTrue does.
@@ -257,9 +257,9 @@ async function main() {
   assert.deepStrictEqual(r.body.counts, { total: 7, pending: 3, accepted: 2 })
   // CHANGED ON PURPOSE (spec section 10): 1440, the owner's 86400 s, not 60.
   assert.strictEqual(r.body.link_ttl_minutes, 1440)
-  assert.strictEqual(r.body.invite_link_days, 7)
+  assert.strictEqual(r.body.invite_link_days, 30)
   assert.ok(!('auth_users_truncated' in r.body))
-  ok('order pending first by invited_at desc, then the rest with null invited_at last; admin and null-client profiles excluded; counts; ttl 1440; invite_link_days 7')
+  ok('order pending first by invited_at desc, then the rest with null invited_at last; admin and null-client profiles excluded; counts; ttl 1440; invite_link_days 30')
   const byId = Object.fromEntries(inv.map((i) => [i.user_id, i]))
   // CHANGED ON PURPOSE (spec section 10): the key set gains the three link fields.
   assert.deepStrictEqual(Object.keys(byId[U1]).sort(), ['accepted', 'accepted_at', 'category', 'client_id', 'client_name', 'email', 'first_invited_at', 'invited_at', 'link_channel', 'link_expires_at', 'link_last_pressed_at', 'plan', 'role', 'status', 'user_id'])
@@ -528,7 +528,7 @@ async function main() {
   console.log(`\n${passed} checks passed`)
 }
 
-// ── 7 day invite link (docs/arch/invite-link-7-days.md 6.3 and section 10) ──
+// ── 30 day invite link (docs/arch/invite-link-7-days.md 6.3 and section 10) ──
 const HOUR = 3600 * 1000
 const DAY = 24 * HOUR
 const LINKS = 'client_invite_links'
@@ -597,7 +597,7 @@ async function linkSections() {
   assert.strictEqual(r.body.channel, 'brandgeo')
   assert.strictEqual(r.body.delivery, 'email')
   assert.strictEqual(r.body.previous_link_revoked, true)
-  assert.strictEqual(Date.parse(r.body.link_expires_at) - Date.parse(r.body.invited_at), 7 * DAY)
+  assert.strictEqual(Date.parse(r.body.link_expires_at) - Date.parse(r.body.invited_at), 30 * DAY)
   assert.ok(!('invite_url' in r.body))
   assert.ok(!/no-store/.test(String(r.headers['Cache-Control'] || '')), 'only the copy answer carries no-store')
   assert.strictEqual(sentEmails.length, 1)
@@ -612,7 +612,7 @@ async function linkSections() {
   assert.deepStrictEqual(ev10[0].meta, { source: 'resend-invite', user_id: U1, via: 'user_id', channel: 'brandgeo', delivery: 'email', invite_link_id: activeLinks()[0].id })
   assert.ok(!JSON.stringify(ev10[0]).includes('@'), 'no address in the audit row')
   assert.ok(!JSON.stringify(ev10[0]).includes(activeLinks()[0].token_hash), 'no hash in the audit row')
-  ok('email: channel brandgeo, 7 days, previous_link_revoked true, one Resend email to the stored address, then one rotation; audit meta with channel, delivery and the link id')
+  ok('email: channel brandgeo, 30 days, previous_link_revoked true, one Resend email to the stored address, then one rotation; audit meta with channel, delivery and the link id')
 
   r = await call({ action: 'list' })
   by = Object.fromEntries(r.body.invites.map((i) => [i.user_id, i]))

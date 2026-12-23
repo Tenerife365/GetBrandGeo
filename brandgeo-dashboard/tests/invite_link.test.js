@@ -1,5 +1,5 @@
 /**
- * invite_link.test.js: netlify/functions/_invite_link.js, the 7 day invite
+ * invite_link.test.js: netlify/functions/_invite_link.js, the 30 day invite
  * link (docs/arch/invite-link-7-days.md section 10, items 1 to 13).
  *
  * _email.js is replaced in require.cache (the way affiliate_test_env.js
@@ -130,7 +130,7 @@ async function main() {
     const h = hashInviteToken(t)
     assert.ok(/^[0-9a-f]{64}$/.test(h))
     assert.strictEqual(h, crypto.createHash('sha256').update(t).digest('hex'))
-    assert.strictEqual(INVITE_LINK_DAYS, 7)
+    assert.strictEqual(INVITE_LINK_DAYS, 30)
     assert.strictEqual(SEND_TIMEOUT_MS, 8000)
     assert.ok(!INVITE_TOKEN_RE.test('a'.repeat(42)) && !INVITE_TOKEN_RE.test('a'.repeat(44)) && !INVITE_TOKEN_RE.test('a'.repeat(42) + '+'))
     ok('43 chars, the shape regex, 1,000 distinct draws; hash is 64 lowercase hex equal to node sha256')
@@ -146,7 +146,7 @@ async function main() {
     ok('token in the fragment only, no query')
   }
 
-  section('3. issue supersedes, 7 days from one clock, no token stored')
+  section('3. issue supersedes, 30 days from one clock, no token stored')
   {
     const db = fresh()
     db.seed(T, [{ user_id: USER_ID, client_id: 10, token_hash: 'a'.repeat(64), source: 'onboard-client', created_at: '2026-11-10T09:00:00.000Z', expires_at: '2026-11-17T09:00:00.000Z' }])
@@ -157,14 +157,14 @@ async function main() {
     assert.strictEqual(active(db).length, 1)
     const row = active(db)[0]
     assert.strictEqual(row.created_at, FN_NOW.toISOString(), 'created_at written by the function, not the table default')
-    assert.strictEqual(Date.parse(row.expires_at) - Date.parse(row.created_at), 7 * 24 * 3600 * 1000)
+    assert.strictEqual(Date.parse(row.expires_at) - Date.parse(row.created_at), 30 * 24 * 3600 * 1000)
     assert.strictEqual(r.expiresAt, row.expires_at); assert.strictEqual(r.issuedAt, row.created_at); assert.strictEqual(r.linkId, row.id)
     assert.strictEqual(row.source, 'resend-invite'); assert.strictEqual(row.created_by, ADMIN_ACTOR); assert.strictEqual(row.client_id, 10)
     const token = tokenFromUrl(sent[0].cta.url)
     assert.strictEqual(row.token_hash, hashInviteToken(token))
     for (const v of Object.values(row)) assert.ok(!String(v).includes(token), 'no column holds the token')
     remember(db)
-    ok('earlier active row superseded; new row expires exactly 7 days after its created_at, both from args.now; only the hash stored')
+    ok('earlier active row superseded; new row expires exactly 30 days after its created_at, both from args.now; only the hash stored')
   }
 
   section('4. viewer, email, rotate false')
@@ -470,7 +470,7 @@ async function main() {
     assert.strictEqual(sent[0].paragraphs[0], 'You have been invited to BrandGEO, where you can see how AI engines describe your brand.')
     assert.strictEqual(sent[1].paragraphs[0], 'You have been invited to BrandGEO, where you can see how AI engines describe your brand.')
     assert.strictEqual(sent[2].paragraphs[0], 'You have been invited to see how AI engines describe Acme Widgets Test.')
-    assert.strictEqual(sent[2].paragraphs[1], 'Choose a password to open your dashboard. This link works for 7 days.')
+    assert.strictEqual(sent[2].paragraphs[1], 'Choose a password to open your dashboard. This link works for 30 days.')
     assert.strictEqual(sent[2].cta.label, 'Set up my login')
     assert.strictEqual(sent[2].footerNote, 'If you did not expect this email, you can ignore it. Nothing happens until you choose a password.')
     secrets.add(EMAIL)

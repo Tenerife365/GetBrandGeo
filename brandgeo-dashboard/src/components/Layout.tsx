@@ -17,6 +17,7 @@ import WorkspacePill from './WorkspacePill'
 import { isTypingTarget, type PaletteWorkspace, type PaletteRoute, type PaletteAction } from '../lib/commandPalette'
 import BrandGeoMark from './BrandGeoLogo'
 import ClientBanner from './ClientBanner'
+import WebsiteStep from './WebsiteStep'
 import Badge from './ui/Badge'
 import SegmentedControl from './ui/SegmentedControl'
 import Combobox from './ui/Combobox'
@@ -1367,6 +1368,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         )}
 
         <main ref={mainRef} id="main-content" tabIndex={-1} className="flex-1 overflow-auto scrollbar-thin pb-20 md:pb-0 focus:outline-none">
+          {!affiliateMode && <WebsiteStep />}
           {!affiliateMode && <ClientBanner />}
           {children}
         </main>

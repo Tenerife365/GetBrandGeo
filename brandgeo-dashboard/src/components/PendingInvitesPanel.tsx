@@ -18,7 +18,7 @@
  * state only (never storage, never a log line, never a URL) and is cleared on
  * close, on reload and when the panel unmounts.
  *
- * Every English literal added for the 7 day invite link was reviewed in
+ * Every English literal added for the 30 day invite link was reviewed in
  * docs/copy/pending-strings-2026-11-16.md (rows PI01 to PI27).
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -124,7 +124,7 @@ const SENT_LOCK_MS = 60_000
 const UNNAMED_CLIENT = 'Unnamed client'
 const COPY_LINK_LABEL = 'Copy link' // C-P4
 const COPY_CONFIRM = 'This creates a new link. The link in the last invite email stops working. Continue?' // C-P5
-const SENT_BRANDGEO = 'Invite sent. The link works for 7 days.' // C-P7
+const SENT_BRANDGEO = 'Invite sent. The link works for 30 days.' // C-P7
 const SENT_SUPABASE = 'Invite sent. The link works for 24 hours.' // C-P7
 const PREVIOUS_MAY_WORK = 'The previous email link may still work for up to 24 hours.' // C-P8
 const MSG_SEND_FAILED = 'Could not send the invite. Please try again.'

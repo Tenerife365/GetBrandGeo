@@ -30,9 +30,12 @@ import RunLiveCheck, { RunBlockNotice } from '../components/overview/RunLiveChec
 import EngineMatrix from '../components/overview/EngineMatrix'
 import TopUpNudge from '../components/overview/TopUpNudge'
 import FirstRunHero from '../components/overview/FirstRunHero'
+import FirstQuestions from '../components/overview/FirstQuestions'
+import { WebsiteDialog } from '../components/WebsiteStep'
 import LatestAnswers from '../components/overview/LatestAnswers'
 import InspectorDrawer, { type DrawerTarget } from '../components/overview/InspectorDrawer'
-import { useFirstRun } from '../lib/useFirstRun'
+import { TRIAL_FIRST_ENGINES, useFirstRun } from '../lib/useFirstRun'
+import { useScheduledRetries } from '../lib/useScheduledRetries'
 import { useLocations } from '../lib/locationsContext'
 import { locationScopeLine } from '../lib/locations'
 
@@ -150,6 +153,7 @@ export default function Dashboard() {
     [snapshot, engineFilter],
   )
 
+  const retries = useScheduledRetries(activeClientId, snapshot?.loadedAt)
   const view = useMemo(() => snapshot
     ? buildDashboardView({
         rows: shownRows,
@@ -158,8 +162,9 @@ export default function Dashboard() {
         activeEngines: shownEngines,
         history: historyInScope,
         periodDays: windowDays,
+        retries,
       })
-    : null, [snapshot, shownRows, shownEngines, historyInScope, windowDays])
+    : null, [snapshot, shownRows, shownEngines, historyInScope, windowDays, retries])
 
   // "What to do next": reads the SAME persisted advice Recommendations.tsx
   // shows. One embedded read (the run and its recommendations together), so
@@ -193,13 +198,20 @@ export default function Dashboard() {
     : undefined
   const checkedCount = view?.mention.checked ?? 0
 
-  // A new account gets its first questions and first check without a click.
-  const { phase: firstRun, picked } = useFirstRun({
+  // A new account gets its first questions written for it, confirms them and
+  // sees its first check.
+  const { phase: firstRun, proposal, confirm } = useFirstRun({
     clientId: activeClientId,
     wanted: !isDemoMode && !isRealAdmin && !!snapshot && snapshot.allRows.length === 0,
-    hasPrompts: (snapshot?.prompts.length ?? 0) > 0,
+    hasPrompts: !!snapshot?.prompts.some(p => p.is_active),
     refresh: () => reload({ quiet: true }),
   })
+
+  const firstEngines: EngineId[] = activeClient?.plan === 'wallet_trial' ? [...TRIAL_FIRST_ENGINES] : activeEngines
+  const [siteOpen, setSiteOpen] = useState(false)
+  useEffect(() => setSiteOpen(false), [activeClientId])
+  const canAddSite = !isDemoMode && !isRealAdmin && !!snapshot && snapshot.prompts.length === 0 && snapshot.allRows.length === 0
+    && !!activeClient && !activeClient.brand_website?.trim() && activeClient.category !== 'research'
 
   const promptText = useCallback(
     (id: number) => snapshot?.prompts.find(p => p.id === id)?.text ?? null,
@@ -279,7 +291,7 @@ export default function Dashboard() {
               </Link>
             )}
             {refreshButton}
-            <RunLiveCheck onRun={runLiveCheck} disabled={activeEngines.length === 0 || firstRun === 'asking' || firstRun === 'preparing'} hideProgress={firstRun === 'checking' && !view.hasAnyMeasurement} />
+            <RunLiveCheck onRun={runLiveCheck} disabled={activeEngines.length === 0 || firstRun === 'asking' || firstRun === 'preparing' || firstRun === 'confirm'} hideProgress={firstRun === 'checking' && !view.hasAnyMeasurement} />
           </div>
         }
       />
@@ -290,9 +302,12 @@ export default function Dashboard() {
       <p className="sr-only" role="status">
         {/* copy: pending bg-copy */}
         {firstRun === 'preparing' ? 'Choosing the questions your buyers ask.'
+          : firstRun === 'confirm' ? 'Your first questions are ready. Confirm or change them to start.'
           : firstRun === 'checking' ? 'Checking your first questions. Your score appears here when the answers are in.'
             : firstRun === 'done' && view.hasAnyMeasurement ? 'Your first score is ready.' : ''}
       </p>
+
+      {siteOpen && <WebsiteDialog clientId={activeClientId} onClose={() => setSiteOpen(false)} />}
 
       <div className="space-y-4 md:space-y-6">
         <RunBlockNotice />
@@ -308,10 +323,14 @@ export default function Dashboard() {
           <FirstRunHero
             clientId={activeClientId}
             phase={firstRun}
-            engines={joinEngineNames(activeEngines)}
+            engines={joinEngineNames(firstEngines)}
             site={activeClient?.brand_website || null}
             prompts={snapshot.allActivePrompts}
           />
+        )}
+        {!view.hasAnyMeasurement && firstRun === 'confirm' && proposal && (
+          <FirstQuestions key={activeClientId} proposal={proposal} engines={joinEngineNames((proposal.engines as EngineId[] | undefined) ?? firstEngines)}
+            site={activeClient?.brand_website || null} onChangeSite={() => setSiteOpen(true)} onConfirm={confirm} />
         )}
         {!view.hasAnyMeasurement && (firstRun === 'idle' || firstRun === 'done') && (
           <div className="reveal" style={rv(0)}>
@@ -328,15 +347,13 @@ export default function Dashboard() {
             }}
             answer=""
           />
+          {/* Someone who said they have no website, or gave it later. */}
+          {canAddSite && (
+            <p className="mt-3 mb-0 text-center">
+              <button type="button" onClick={() => setSiteOpen(true)} className={buttonClasses('tertiary', 'sm')}>Add your website, and we write the first questions</button>
+            </p>
+          )}
           </div>
-        )}
-
-        {view.hasAnyMeasurement && firstRun === 'done' && picked && (
-          <p className="m-0 text-body text-ink-2">
-            {/* copy: pending bg-copy */}
-            {picked === 'site' ? 'We picked these questions from your website.' : 'We picked these questions for you.'}{' '}
-            <Link to="/prompts" className="text-accent-ink underline underline-offset-2">Change them any time</Link>
-          </p>
         )}
 
         {view.hasAnyMeasurement && scoreData && (

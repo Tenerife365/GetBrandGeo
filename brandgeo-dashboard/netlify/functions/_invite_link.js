@@ -1,6 +1,6 @@
 /**
  * _invite_link.js
- * BrandGEO's own 7 day invite link (docs/arch/invite-link-7-days.md,
+ * BrandGEO's own 30 day invite link (docs/arch/invite-link-7-days.md,
  * sections 2 to 4 and 6.1). Shared by resend-invite.js and
  * _provision_client.js (admin wizard and lead import); invite-redeem.js uses
  * the token helpers and isAccepted.
@@ -30,7 +30,7 @@
 const crypto = require('crypto')
 const emailMod = require('./_email')
 
-const INVITE_LINK_DAYS = 7
+const INVITE_LINK_DAYS = 30
 const INVITE_TOKEN_RE = /^[A-Za-z0-9_-]{43}$/
 // Bound on one Resend POST. The tests shorten it by assigning
 // module.exports.SEND_TIMEOUT_MS; deliverInvite reads the export at call time.
@@ -117,7 +117,7 @@ function inviteEmail(clientName, url) {
       name
         ? `You have been invited to see how AI engines describe ${name}.` // copy: pending bg-copy
         : 'You have been invited to BrandGEO, where you can see how AI engines describe your brand.', // copy: pending bg-copy
-      'Choose a password to open your dashboard. This link works for 7 days.', // copy: pending bg-copy
+      'Choose a password to open your dashboard. This link works for 30 days.', // copy: pending bg-copy
     ],
     cta: { label: 'Set up my login', url }, // copy: pending bg-copy
     footerNote: 'If you did not expect this email, you can ignore it. Nothing happens until you choose a password.', // copy: pending bg-copy
@@ -321,7 +321,7 @@ async function deliverInvite(supabase, args) {
   }
   if (!channelEnabled() || (!copy && !resendKeyPresent())) {
     if (copy) return failure('link_unavailable')
-    // A forwarded 7 day link is still cut off while the channel is off.
+    // A forwarded 30 day link is still cut off while the channel is off.
     const sup = await supersedeActive(supabase, user.id, nowFn, { wantIds: a.restoreOnFailure === true })
     if (!sup.ok) console.error(`[invite-link] user ${user.id}: best effort supersede failed (${errTag(sup.error)})`)
     const res = await fallbackInvite(supabase, user, nowFn)
@@ -395,7 +395,7 @@ async function deliverInvite(supabase, args) {
     return brandgeo(revoked)
   }
   console.error(`[invite-link] link ${row.id} user ${user.id}: email not sent (${sent.category}, status ${sent.status}); using the Supabase invite`)
-  // If this write fails the row stays active and the panel shows a 7 day
+  // If this write fails the row stays active and the panel shows a 30 day
   // link nobody received (accepted, re-read INFO); the fallback still runs.
   if (a.restoreOnFailure === true) {
     // Access may have been withdrawn during the send: then nothing reopens.

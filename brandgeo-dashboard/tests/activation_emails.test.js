@@ -224,7 +224,7 @@ test('every email renders, with correct small numbers and no dashes', async () =
     texts.push(all)
   }
   const has = (t) => assert.ok(texts.some((x) => x.includes(t)), t)
-  ;['collected 1 answer from', 'It does not name Borealis', 'It names Borealis', '1 of them names Borealis', 'All of them name Borealis', 'None of them names Borealis', '4 of them name Borealis', '1 new answer about'].forEach(has)
+  ;['collected 1 answer from', 'It does not name Borealis', 'It names Borealis', '1 of them names Borealis', 'All of them name Borealis', 'None of them names Borealis', '4 of them name Borealis', '1 new answer for'].forEach(has)
   assert.strictEqual(compose(row(2, 'other')), null)
   const odd = compose(row(2, 'invite_reminder', { client_name: 'A\r\nBcc: x <b>' }), 'https://x')
   assert.ok(!/[\r\n]/.test(odd.mail.subject)); assert.ok(!renderShell(odd.mail).includes('<b>'))

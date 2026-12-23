@@ -6,7 +6,7 @@
  *
  * Two channels (docs/arch/invite-link-7-days.md, 2026-11-13):
  *   - BrandGEO channel, for viewer logins: our own token, emailed through
- *     Resend by _invite_link.js deliverInvite. The link lives 7 days.
+ *     Resend by _invite_link.js deliverInvite. The link lives 30 days.
  *   - Supabase channel, everything else and every fallback: Supabase's own
  *     invite email. Its link lives 24 hours (the project's "Email OTP
  *     expiration" is 86400 s, owner statement 2026-11-13).
@@ -30,7 +30,7 @@
  *          delivery, link_expires_at, previous_link_revoked?, invite_url? }
  *     user_id is the key; client_id alone resolves the one pending viewer of
  *     that client; both together must agree. delivery 'copy' sends no email
- *     and returns the 7 day link once as invite_url (Cache-Control: no-store).
+ *     and returns the 30 day link once as invite_url (Cache-Control: no-store).
  *
  *   { email }  (legacy, no action; the Onboard wizard's last step)
  *     -> same body as resend. Any role. Resolved against EXISTING auth users
@@ -51,7 +51,7 @@
  * sentence echoes an email address taken from the request body.
  *
  * Added 2026-07-09 (onboarding-gaps pass); list, guards and audit added
- * 2026-11-11 (pending invites); the 7 day link added 2026-11-13.
+ * 2026-11-11 (pending invites); the 30 day link added 2026-11-13.
  */
 
 const { createClient } = require('@supabase/supabase-js')
@@ -211,7 +211,7 @@ exports.handler = async (event) => {
 // ── list ───────────────────────────────────────────────────────────────────
 
 /**
- * The active 7 day link rows (neither revoked nor accepted, expired ones
+ * The active 30 day link rows (neither revoked nor accepted, expired ones
  * included), keyed by user id, newest first wins. -> Map | null on a read error.
  * Reads every active row and keeps the listed viewers in memory: at most one
  * active row exists per user, and no id list goes into a URL.

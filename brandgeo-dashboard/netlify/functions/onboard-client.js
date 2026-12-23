@@ -170,6 +170,8 @@ exports.handler = async (event) => {
     locations,
     allow_over_cap: allow_over_cap === true,
     role: userRole,
+    // Set up by us: its login is not asked for a website (first-run.js).
+    onboarding_complete: !!brand_website || (Array.isArray(prompts) && prompts.length > 0),
   }, {
     actor: auth.user.id,
     source: 'onboard-client',
