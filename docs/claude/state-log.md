@@ -2,6 +2,15 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-23 (fifth): new Gemini key (LIVE)
+
+He made the key and saved it in Netlify himself, then said "now" for the deploy: `b180796`, fourth dashboard build of the day.
+
+- Checked with audit 134 of our own site: four Gemini answers, no error. One of the four used Google Search, against four of four in audits
+  132 and 133. Cause not known, the function logs were empty.
+- To check on the next scheduled collection: the `model` column of `ai_results`. A `/ungrounded` ending means the Search request failed.
+- Keep the old key until the new project shows the requests on its usage page.
+
 ### 2026-12-23 (fourth): marketing terms no longer count as companies (LIVE)
 
 `8f0f5f9`, on his "Yes, fix it" and "push it now", typed in BG-Master. Third dashboard build of 23 Dec: he chose to go over the 2 a day.
