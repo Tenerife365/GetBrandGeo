@@ -176,6 +176,31 @@ test('batch script: reads the list, names files Windows accepts', async () => {
   assert.throws(() => B.readList('domain,agency\na.example.com,'), /Line 2/)
   assert.strictEqual(B.fileName({ domain: 'a.example.com', agency: 'A/B: "SEO"' }), 'A B SEO - a.example.com.pdf')
 })
+test('batch script: questions nobody checked, or that name the brand, are refused', async () => {
+  const { readQuestions: q } = await import(pathToFileURL(path.join(__dirname, '..', '..', 'scripts', 'prospect_pdfs.mjs')).href)
+  const ten = Array.from({ length: 10 }, (_, i) => `Which supplier fits case ${i}?`)
+  assert.deepStrictEqual(q(`\uFEFF# checked 5 January\r\n${ten.join('\r\n')}\r\n\r\n# a note`, 'acme.example.com'), ten)
+  assert.throws(() => q(ten.join('\n'), 'acme.example.com'), /not "# checked"/)
+  assert.throws(() => q(`# checked\n${ten.join('\n')}\nWhich supplier is eleventh?`, 'acme.example.com'), /found 11/)
+  assert.throws(() => q(`# checked\n${ten[0]}\n${ten[0].toUpperCase()}`, 'acme.example.com'), /twice/)
+  assert.throws(() => q('# checked\nIs A.C.M.E. any good for me?', 'acme.example.com'), /names the brand/)
+  assert.throws(() => q('# checked\nshort', 'acme.example.com'), /8 to 300/)
+})
+test('own questions: only for the internal key and a full report, asked as written', async () => {
+  const audit = require(path.join(FN, 'audit-domain.js')).handler
+  const run = async (body, key = 'test-key') => { const r = await audit({ httpMethod: 'POST', headers: key ? { 'x-internal-key': key, origin: 'https://getbrandgeo.com' } : { origin: 'https://getbrandgeo.com' }, body: JSON.stringify({ domain: 'acme.example.com', depth: 'full', ...body }) }); return r }
+  const mine = ['Which supplier fits a small shop?', 'Who repairs  bikes on Sunday?']
+  global.fetch = async (url, o) => { calls.push({ url: String(url), body: o && o.body }); return { ok: false, status: 503, headers: { get: () => '' }, text: async () => '', json: async () => ({}) } }
+  for (const bad of [[], 'text', ['short'], [mine[0], mine[0]], Array.from({ length: 11 }, (_, i) => `Which supplier fits case ${i}?`), [mine[0], 7]]) assert.strictEqual((await run({ questions: bad })).statusCode, 400)
+  assert.strictEqual((await run({ questions: mine, depth: 'screening' })).statusCode, 400)
+  assert.strictEqual(db.tables.prospect_audits.length, 0)
+  const done = await run({ questions: mine })
+  assert.deepStrictEqual([done.statusCode, JSON.parse(done.body).own_questions], [200, 2])
+  const row = db.tables.prospect_audits[0]
+  assert.deepStrictEqual(row.generated_prompts, [{ id: 0, text: mine[0] }, { id: 1, text: 'Who repairs bikes on Sunday?' }])
+  assert.strictEqual(row.depth, 'full')
+  assert.ok(calls.some((c) => /run-full-audit-background/.test(c.url)))
+})
 
 ;(async () => {
   let failed = 0

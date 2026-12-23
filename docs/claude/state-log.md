@@ -2,6 +2,22 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-23 (eleventh): Monday numbers, warm pipeline audit, own questions for prospect PDFs (LOCAL, NOT LIVE)
+
+Branch `feat/q5-proof`, local commits, no push. Nothing sends an email. The function change needs one dashboard build.
+
+- **`scripts/monday-scoreboard.ts`**: three numbers and the Q1 gate (go, pivot, stop) in one command. Read only. Engine completion is
+  planned answers against stored ones, from `collection_jobs`, so an engine that was never asked shows up too. Money, calls and waiting
+  leads come from a private ledger file, because no table holds them. A missing source prints `[DATA_GAP]`, never 0.
+  First run on 23 December: 922 of 923 planned answers in 7 days. Test: `tests/monday_scoreboard.test.js`, 14 checks, invented data.
+- **`scripts/warm-harvest-audit.sql`**: four SELECTs for account status, latest result, same-question change between two periods, and
+  free accounts that never signed in.
+- **Prospect PDF with your own questions:** `audit-domain.js` takes `questions` (1 to 10) from internal callers, for full reports only.
+  `scripts/prospect_pdfs.mjs --questions <folder>` sends them. A person must write `# checked` in each file, and a question that names
+  the brand is refused. Against an app without this change the script stops instead of asking other questions.
+- **Found, not fixed:** an account with empty `brand_aliases` can never be counted as named, because the matcher reads aliases and the
+  website only, not `clients.name`. One customer account is affected. The data fix waits for his word.
+
 ### 2026-12-23 (tenth): citation counts and the tools of a controlled experiment (LOCAL, NOTHING RUNS BY ITSELF)
 
 Branch `feat/q5-proof`, on top of `feat/q4-website`, local commits, no push. Scripts and one test only: no page, function or table changes.

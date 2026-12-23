@@ -821,7 +821,18 @@ async function generateClientPrompts(domain, { count = 5, countryName = null, co
   }
 }
 
+const MAX_OWN_QUESTIONS = 10
+
+/** Questions written by a person: the cleaned list, or null when any of them cannot be used. */
+function checkedQuestions(input) {
+  if (!Array.isArray(input) || !input.length || input.length > MAX_OWN_QUESTIONS) return null
+  const out = input.map((q) => (typeof q === 'string' ? q.replace(/\s+/g, ' ').trim() : ''))
+  if (out.some((q) => q.length < 8 || q.length > 300)) return null
+  return new Set(out.map((q) => q.toLowerCase())).size === out.length ? out : null
+}
+
 module.exports = {
+  checkedQuestions, MAX_OWN_QUESTIONS,
   generateAuditPrompts, getOrGenerateAuditPrompts, fetchHomepageSignal, buildProspectAliases,
   sanitizeRecoveredBrandName, isDistinctiveLeadWord, GENERIC_LEAD_WORDS, PROMPT_COUNT,
   fetchHomepageSignalAbortable, generateClientPrompts,
