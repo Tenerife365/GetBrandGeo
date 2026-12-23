@@ -2,6 +2,25 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-23 (ninth): website for agencies, Radar off the public prices, lean index (BUILT, NOT LIVE)
+
+Branch `feat/q4-website`, on top of `feat/q3-conversion`, local commits, no push. 198 website files change; `deploy.php` stops at 200, so
+check `truncated` in `deploy-status.json` after the push and rebase nothing onto it.
+
+- **Homepage.** Seven sections, one call to action, `#free-audit` and `#brandInput` kept. `#contact` is now the agency walkthrough form.
+  The hero numbers are the same real, anonymised client data (628 of 742 answers).
+- **Radar** is closed to new customers. `plans.json` marks it `"public": false`; `gen_pricing.py` and `check_plans.py` keep it off the page.
+  `PLAN_ORDER`, checkout and terms are untouched. In the dashboard only a client on Radar sees the tier; locked engines name Essentials.
+- **One free check.** Gemini only, under 60 seconds. The multi-engine "free audit in 48 hours" is gone from all pages and article sources.
+- **Index policy.** `scripts/index-policy.json` lists 156 pages with `noindex, follow`; `scripts/index_policy.py` writes the tag and the
+  sitemap (46 addresses), `--check` verifies. To bring a page back, delete its line and run it. `build_articles.py` and
+  `publish_article.py` call `stamp()`.
+- **Redirects.** `/terms`, `/privacy`, `/cookies`, `/pricing`; `news/radar-plan-launch/` to `/news/`; `index-new.html` to `/`. Read back after
+  the push: no Apache on this PC.
+- **Phones.** One rule in `site.js`: the bar fits, wide tables scroll in their own box, footer links wrap. All 46 indexed pages fit at 390 px.
+- **Checks.** 335 JSON-LD blocks parse, all site checks and 103 test files pass, no dashes left on the site. An independent review found 12
+  points: 10 fixed, one left as minor (keyboard focus of scrolling tables), one waits for the founder.
+
 ### 2026-12-23 (eighth): agency PDF, prospect PDF, free check unlock (BUILT, NOT LIVE)
 
 Branch `feat/q3-conversion`, on top of `feat/q2-dashboard`, local commits, no push. The website part (`site.js`) works with the old and the
