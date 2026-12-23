@@ -2,6 +2,18 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-23 (fourth): marketing terms no longer count as companies (built, NOT LIVE)
+
+On `fix/audit-term-names`, his "Yes, fix it". Dashboard push, so not before 24 Dec, and it needs his go.
+
+- Cause: the answer opens with the term in bold, the extraction takes bold names, and the model gate (`_competitor_filter.js`) should
+  drop it but does not always. A second audit of the same site dropped it.
+- Fix: `PRACTICE_NAMES` in `_analysis.js`, whole-name match, for the free audit and the paid collector.
+- Every stored name was checked against the list: 9 past entries in clients 2 and 82 and 2 in audit 132 are such terms, no company is hit.
+  They are still stored.
+- Not covered: terms of other fields. The general fix is one line in the gate's prompt. It has to be tried on the model it runs on first,
+  and the Claude CLI login on this PC has expired.
+
 ### 2026-12-23 (third): Google Search Suggestions in the free audit (LIVE)
 
 Asked for by C-Suite, published on his "Yes, put it live", typed in BG-Master: `b8ea33a`, second and last dashboard build of the day.

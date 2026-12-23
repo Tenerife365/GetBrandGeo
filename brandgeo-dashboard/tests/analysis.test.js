@@ -791,4 +791,17 @@ console.log('known competitors in prose (2026-12-20):')
   check('empty and broken entries are ignored', known('People often mention Profuse there.', ['', null, ' ', 'a']), [])
 }
 
+// A live audit of 2026-12-23 said "Gemini named Generative Engine Optimization,
+// not you". Same shape as that answer, with invented companies.
+{
+  console.log('practice names are not companies:')
+  const names = (text, known = []) => JSON.parse(analyseResponse(text, { brand_aliases: ['Acme Corp'], brand_website: 'acme.example', known_competitors: known }).competitors_mentioned || '[]').map((c) => c.name)
+  const intro = 'Tracking your presence in AI answers, often called **Generative Engine Optimization (GEO)**, **Answer Engine Optimization (AEO)** or **LLMO**, matters more each year.'
+  check('only terms: nobody was named', names(intro), [])
+  check('terms and tools: the tools stay', names(`${intro}\n\n* **RankHill**: tracks answers.\n* **Profuse SEO**: tracks sources.`), ['RankHill', 'Profuse SEO'])
+  for (const n of ['GEO', 'AEO', 'AI-SEO', 'AI SEO', 'Search Engine Optimisation', 'Search Engine Marketing']) check(`"${n}" is not a company`, isCompanyName(n), false)
+  for (const n of ['GEO Group', 'Surfer SEO', 'Search Engine People', 'Harbor Property Management', 'Optimization Partners']) check(`"${n}" is a company`, isCompanyName(n), true)
+  check('a client who lists GEO as a rival still gets it', names('Buyers in this field also compare GEO before they decide.', ['GEO']), ['GEO'])
+}
+
 console.log(`\nAll ${passed} assertions passed.`)

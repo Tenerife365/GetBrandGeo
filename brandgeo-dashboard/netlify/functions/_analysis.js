@@ -655,6 +655,21 @@ function isCertificationName(name) {
   return false
 }
 
+// Names of a practice, not of a company (2026-12-23). An answer about AI
+// visibility opens with "**Generative Engine Optimization (GEO)**", and the model
+// gate in _competitor_filter.js keeps it now and then: a live audit said "Gemini
+// named Generative Engine Optimization, not you". The WHOLE name has to match, so
+// "Surfer SEO" and "Key Property Management" are untouched. A company a client
+// lists under one of these names is still found (scanForKnownCompetitors).
+const PRACTICE_NAMES = new Set([
+  'search engine optimization', 'generative engine optimization', 'answer engine optimization',
+  'ai search optimization', 'ai optimization', 'llm optimization', 'large language model optimization',
+  'search engine marketing', 'seo', 'geo', 'aeo', 'llmo', 'ai seo',
+])
+function isPracticeName(name) {
+  return PRACTICE_NAMES.has(String(name).toLowerCase().replace(/optimisation/g, 'optimization').replace(/[\s-]+/g, ' ').trim())
+}
+
 function isCompanyName(name) {
   if (!name || name.length < 2 || name.length > 60) return false
   const lower = name.toLowerCase()
@@ -662,6 +677,7 @@ function isCompanyName(name) {
   if (NOT_A_COMPANY.some(t => lower.includes(t))) return false
   // A certification/standard is not a competitor (round 4, finding 1).
   if (isCertificationName(name)) return false
+  if (isPracticeName(name)) return false
   // Must contain at least one letter.
   if (!/[a-zA-ZăâîșțÎȘȚĂÂ]/.test(name)) return false
 
