@@ -12,6 +12,8 @@
   # A build without cache gets CACHED_COMMIT_REF equal to COMMIT_REF, so the
   # diff is always empty and the build would be cancelled. That happened on
   # 2026-10-22 after a month with no dashboard build. Build in that case.
+  # A changed environment variable reaches the functions only with a new deploy,
+  # and a normal redeploy may be skipped here: deploy without cache.
   ignore = "[ \"$CACHED_COMMIT_REF\" = \"$COMMIT_REF\" ] && exit 1; git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- ."
 
 [build.environment]
