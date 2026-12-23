@@ -50,8 +50,12 @@ def main():
             fails.append(f"{i}: name {p['name']} but planConfig label {lab.get(i)}")
 
     raw = open(G.PAGE, "rb").read().decode("utf-8").replace("\r\n", "\n")
-    # prices on the cards
+    shown = G.public(d)
     for p in d["plans"]:
+        if p not in shown and ("BrandGEO " + p["name"] in raw or 'data-checkout="%s"' % p["id"] in raw):
+            fails.append(f"{p['id']}: not public in plans.json but index.html still offers it")
+    # prices on the cards
+    for p in shown:
         m = re.search(r'<div class="plan-name">BrandGEO ' + re.escape(p["name"]) + r'</div>(.*?)<div class="plan-sub-row">', raw, re.S)
         if not m:
             fails.append(f"{p['id']}: no pricing card named BrandGEO {p['name']}")
@@ -89,8 +93,8 @@ def main():
     else:
         body = re.findall(r"<tbody>(.*?)</tbody>", tbls[0], re.S)
         rows = len(re.findall(r"<tr\b", body[0])) if body else 0
-        if rows != len(d["plans"]):
-            fails.append(f"table has {rows} body rows, want {len(d['plans'])}")
+        if rows != len(shown):
+            fails.append(f"table has {rows} body rows, want {len(shown)}")
         cells = set(x.replace(",", "") for x in re.findall(r"\d[\d,]*", _html.unescape(re.sub(r"<[^>]+>", " ", tbls[0]))))
         ld = "".join(re.findall(r'<script type="application/ld\+json">(.*?)</script>', raw, re.S))
         prices = set(re.findall(r'"price": "(\d+)"', ld))

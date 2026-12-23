@@ -16,11 +16,11 @@
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7f7fc">
   <meta name="msapplication-TileColor" content="#8b5cf6">
   <meta name="msapplication-TileImage" content="mstile-150x150.png">
-  <title>BrandGEO | AI Visibility Monitoring Platform</title>
-  <meta name="description" content="See whether AI engines name your brand: five engines on Growth, seven on Growth PRO and above, from ChatGPT and Gemini to Grok and Google AI Overviews.">
+  <title>BrandGEO | AI Visibility Monitoring for SEO and Digital Agencies</title>
+  <meta name="description" content="AI visibility monitoring for SEO and digital agencies: five engines on Growth, seven on Growth PRO and above, and client PDFs with your agency name.">
   <link rel="canonical" href="https://getbrandgeo.com/">
-  <meta property="og:title" content="BrandGEO: Be the brand AI recommends">
-  <meta property="og:description" content="See whether AI engines name your brand: five engines on Growth, seven on Growth PRO and above, from ChatGPT and Gemini to Grok and Google AI Overviews.">
+  <meta property="og:title" content="BrandGEO: show clients where AI recommends their competitors">
+  <meta property="og:description" content="AI visibility monitoring for SEO and digital agencies: five engines on Growth, seven on Growth PRO and above, and client PDFs with your agency name.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://getbrandgeo.com/">
   <meta property="og:image" content="https://getbrandgeo.com/images/og-home-2026-12.png">
@@ -131,7 +131,6 @@
         "description": "BrandGEO is an AI visibility monitoring platform. It sends the questions buyers ask to up to seven AI engines and shows whether a brand is named: five engines on Growth (ChatGPT, Gemini, Claude, Perplexity and Google AI Mode) and seven engines on Growth PRO and above, which add Grok and Google AI Overviews.",
         "offers": [
           {"@type": "Offer", "name": "BrandGEO Free", "url": "https://getbrandgeo.com/#pricing", "price": "0", "priceCurrency": "EUR"},
-          {"@type": "Offer", "name": "BrandGEO Radar", "url": "https://getbrandgeo.com/#pricing", "price": "29", "priceCurrency": "EUR", "priceSpecification": {"@type": "UnitPriceSpecification", "price": "29", "priceCurrency": "EUR", "unitText": "MONTH"}},
           {"@type": "Offer", "name": "BrandGEO Essentials", "url": "https://getbrandgeo.com/#pricing", "price": "99", "priceCurrency": "EUR", "priceSpecification": {"@type": "UnitPriceSpecification", "price": "99", "priceCurrency": "EUR", "unitText": "MONTH"}},
           {"@type": "Offer", "name": "BrandGEO Growth", "url": "https://getbrandgeo.com/#pricing", "price": "299", "priceCurrency": "EUR", "priceSpecification": {"@type": "UnitPriceSpecification", "price": "299", "priceCurrency": "EUR", "unitText": "MONTH"}},
           {"@type": "Offer", "name": "BrandGEO Growth PRO", "url": "https://getbrandgeo.com/#pricing", "price": "449", "priceCurrency": "EUR", "priceSpecification": {"@type": "UnitPriceSpecification", "price": "449", "priceCurrency": "EUR", "unitText": "MONTH"}}
@@ -148,11 +147,11 @@
        Inter 400/500/600 is the interface between them. Inter 700/800/900 are
        dropped from the request; the page-wide weight cap is 600. -->
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/home.f7f144a1.css">
+  <link rel="stylesheet" href="/assets/home.25a7b464.css">
   <script src="ga4-init.js?v=20260729d"></script>
 </head>
 <body>
-<!-- build: 2026-08-07 live-instrument preview -->
+<!-- build: 2026-12-24 agency page, seven sections -->
 
 <!-- Engine marks (spec 5): single-path monochrome pathdata from the Simple
      Icons set (CC0), self-hosted inline as a symbol sprite. Nominative use to
@@ -175,10 +174,7 @@
   </symbol>
 </svg>
 
-<!-- NAV (spec 2.1): text links, News dropped from the homepage nav.
-     "Done for you" route added 2026-08-14 per PLAN-2026-08-13 section 8:
-     get-found-online.html was linked from the homepage 0 times. Nav links hide
-     below 640px, so the mobile route lives in section 10's lead. -->
+<!-- NAV (spec 2.1). Links hide below 640px and move into the drawer site.js builds. -->
 <nav>
   <a href="/" class="logo">
     <img src="logo-nav.png" alt="BrandGEO" style="height:32px;width:auto;display:block;">
@@ -186,108 +182,58 @@
   </a>
   <div style="display:flex;align-items:center;">
     <a href="#how">How it works</a>
+    <a href="#agencies">For agencies</a>
     <a href="#pricing">Pricing</a>
-    <a href="/get-found-online.html">Done for you</a>
     <a href="/blog.html">Research</a>
-    <a href="/faq.html">FAQ</a>
-    <a href="https://app.getbrandgeo.com/signup" class="nav-cta">Get started</a>
-    <!-- The moon/sun emoji glyphs are replaced by inline SVG icons.
-         site.js still writes the emoji on init and on click; instrument.js
-         re-renders the SVG immediately after, same button, same aria-label,
-         so site.js is not functionally altered. The markup default below is
-         the no-JS state. -->
+    <a href="https://app.getbrandgeo.com">Log in</a>
+    <a href="#free-audit" class="nav-cta">Free check</a>
+    <!-- site.js writes a moon/sun emoji on init and on click; instrument.js
+         re-renders this SVG right after. The markup below is the no-JS state. -->
     <button class="theme-toggle" id="themeBtn" aria-label="Toggle light/dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
   </div>
 </nav>
 
-<!-- HERO: the live instrument.
-     `id="free-audit"` is the site-wide CTA target (90+ inbound pages) and
-     `id="brandInput"` is the field site.js focuses on the hash. Both are
-     load-bearing; never rename either. -->
+<!-- 1 HERO. `id="free-audit"` is the site-wide CTA target (300+ inbound links)
+     and `id="brandInput"` is the field site.js focuses on the hash. Never rename
+     either. The free check asks one engine, Gemini (SCREENING_ENGINES in
+     _prospect_engines.js); it took 14 seconds on average and 22 at most when
+     measured, so "in 60 seconds" holds. -->
 <section class="hero" id="free-audit">
   <div class="hero-bg">
     <div class="hero-grid"></div>
     <div class="hero-orb"></div>
   </div>
   <div class="hero-split">
-    <!-- LEFT: the control panel. The connector now lives inside .hero-visual
-         as an input port anchored to the card (see .port-line). -->
     <div class="hero-copy">
-      <!-- ICP naming 2026-08-14: eyebrow carries the buyer, not the category.
-           Segment evidence: docs/growth/outbound/icp-evidence-machine-and-sequence-2026-08-14.md
-           section 1.2 (C1 primary: niche B2B, 2-50 people) and the measured
-           brand-size split (small/niche brands score 0, large 50-61;
-           legal practice mgmt n=5 mean 19.6 vs email marketing n=11 mean 53.5).
-           Eyebrow hard cap: one line at 375px, mono 12px, .14em tracking. -->
-      <div class="eyebrow">01 &middot; For niche B2B brands</div>
-      <h1>Are AI models recommending <em>your brand</em>, or your competitors?</h1>
-      <!-- GSC directive getbrandgeo-2026-11-29 Task A, approved by the founder
-           2026-11-30: one plain line naming what BrandGEO is, in the words
-           /what-is-brandgeo.html already uses (its first paragraph). -->
-      <p class="quick-answer">BrandGEO is an AI visibility monitoring platform. It sends the questions your buyers ask to up to seven AI engines and shows whether your brand is named: five engines on Growth, seven engines on Growth PRO and above. The free plan checks one engine, Gemini, with no card.</p>
-      <!-- "under a minute" re-verified at build: one real screening audit
-           measured 17.6s end to end over the public endpoint, 2026-08-07.
-           "most often invisible" is measured: 31 of 63 audited domains scored
-           exactly 0, every large brand audited scored 33-61, every small brand
-           scored 0; all 31 zero-score audits carry at least one named
-           competitor (same doc, section 1.2). -->
-      <p class="hero-sub">See what the top AI engines tell your buyers when they ask about your category. Small and niche brands are most often invisible in those answers while a competitor gets named. Type your domain and get a scored answer in under a minute.</p>
+      <div class="hero-pill">For SEO &amp; Digital Marketing Agencies</div>
+      <h1>Show clients where AI <em>recommends their competitors.</em> Sell the fix as a monthly retainer.</h1>
+      <p class="quick-answer">BrandGEO is an AI visibility monitoring platform for agencies. It asks up to seven AI engines, with web search on, what your clients' buyers ask, in 61 markets. You see who each engine names and how the answers change week to week, then save it as a PDF with your agency name on the cover.</p>
       <div class="search-wrap">
         <div class="search-inner">
-          <input type="text" id="brandInput" placeholder="yourcompany.com" aria-label="Enter your brand or domain">
+          <input type="text" id="brandInput" placeholder="clientdomain.com" aria-label="Enter a client domain">
           <input type="text" id="auditHp" name="company_website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
-          <button class="search-btn" id="auditBtn">Check my visibility &rarr;</button>
+          <button class="search-btn" id="auditBtn">Test a client domain &rarr;</button>
         </div>
       </div>
-      <!-- Capability line, verified against code 2026-11-17. The free check is
-           SCREENING_ENGINES (gemini, perplexity) in _prospect_engines.js, forced
-           for public callers at audit-domain.js:74. ChatGPT, Claude, Grok and
-           Google AI come from PLAN_ENGINES in planConfig.ts (Grok and AI
-           Overviews Growth PRO up). The JSON-LD audit is _seo_crawl.js signals
-           (parse check, schema types, FAQPage), Radar up per FEATURE_MIN_PLAN.
-           Nothing in the product reads or writes llms.txt; do not claim it. -->
-      <p class="hero-cap">Asks live AI engines, not just your HTML. Free check: Gemini. Plans add Perplexity, ChatGPT, Claude, Grok, Google AI and a JSON-LD schema audit.</p>
       <div class="audit-status" id="auditStatus" aria-live="polite"></div>
       <div class="hero-trust">
-        <span class="ht-item">Free instant check</span>
-        <span class="ht-item">Results in under a minute</span>
-        <span class="ht-item">No credit card required</span>
+        <span class="ht-item">Free check on Gemini</span>
+        <span class="ht-item">Result in 60 seconds</span>
+        <span class="ht-item">No credit card</span>
       </div>
-      <p class="hero-demo">Not ready to type a domain? <a href="/demo.html">Explore the demo</a> with real results, no login.</p>
+      <p class="hero-demo"><a href="#contact">Book a 15-min agency pilot walkthrough</a></p>
     </div>
-    <!-- RIGHT: the instrument screen.
-         REVISION 2026-08-07 (founder): the sample figures are replaced by REAL
-         client data, client anonymized. Source: orchestrator-pulled Supabase
-         ai_results export for one BrandGEO client, status ok, retired meta
-         engine excluded, collection window 2026-07-21 to 2026-08-07.
-         Per engine (mentions/answers): Gemini 6/6 (100.0), Google AI Mode 6/6
-         (100.0), ChatGPT 11/14 (78.6), Perplexity 7/9 (77.8), Claude 12/19
-         (63.2), Grok 2/5 (40.0), Google AI Overviews 2/6 (33.3). Overall
-         46/65 = 70.8% mention rate; best list position reached is #1 on every
-         engine with a mention. Build check re-run: 6+6+11+7+12+2+2 = 46,
-         6+6+14+9+19+5+6 = 65, 46/65 = 70.8%. Ring dial fraction:
-         213.63 x (1 - 46/65) = 62.45. The headline metric is the MENTION
-         RATE; the dashboard's 0-100 score formula is deliberately not
-         reproduced here. Never print the client's domain anywhere on this
-         page. Refresh procedure: re-pull the same export, restamp the window
-         in the frame header, the run scope, this comment, and every
-         data-final attribute below. All of spec 3's mechanics apply: the
-         once-only replay, the mono voice, the manual replay control, the
-         run-yours link into #brandInput. The markup below IS the completed
-         state (no-JS and reduced-motion fallback). -->
+    <!-- REAL client data, client and competitors anonymised. ai_results of one
+         client, status ok, Meta excluded, 2026-11-20 to 2026-12-19, re-counted
+         2026-12-23 (mentions/answers): ChatGPT 46/56, Gemini 261/280, Claude
+         140/168, Perplexity 46/65, Grok 51/62, Google AI Mode 41/55, Google AI
+         Overviews 43/56. Overall 628/742 = 84.6%. Ring: 213.63 x (1 - 628/742)
+         = 32.82. Competitor shares are of the same 742 answers. Never print the
+         client, the city, the sector or a competitor name. To refresh: re-count,
+         restamp this comment, the frame header, the PDF cover, every data-final
+         here, and DOMAIN and STAMP_REST in instrument.js. The markup IS the
+         completed state (no JS, reduced motion). -->
     <div class="hero-visual">
-      <svg class="port-line" viewBox="0 0 44 12" aria-hidden="true">
-        <defs>
-          <linearGradient id="portGrad" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="#7c3aed" stop-opacity="0"/>
-            <stop offset="60%" stop-color="#8b5cf6" stop-opacity=".75"/>
-            <stop offset="100%" stop-color="#a78bfa" stop-opacity=".9"/>
-          </linearGradient>
-        </defs>
-        <line class="pl-base" x1="0" y1="6" x2="40" y2="6" stroke="url(#portGrad)"/>
-        <line class="nl-flow" x1="0" y1="6" x2="40" y2="6"/>
-        <line class="pl-port" x1="42.5" y1="1.5" x2="42.5" y2="10.5"/>
-      </svg>
       <div class="iwrap">
         <div class="frame icard" id="previewCard">
           <div class="fticks" aria-hidden="true">
@@ -297,16 +243,16 @@
             <svg class="ft ft-br"><path d="M10.25,0.75 L0.75,0.75 L0.75,10.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
           </div>
           <div class="frame-head">
-            <span class="frame-label">Client measurement</span>
-            <span class="frame-stamp"><span id="repStamp">2026-07-21 to 2026-08-07</span><span class="led" id="repLed"></span></span>
+            <span class="frame-label">Client dashboard</span>
+            <span class="frame-stamp"><span id="repStamp">2026-11-20 to 2026-12-19</span><span class="led" id="repLed"></span></span>
           </div>
-          <div class="run-line" id="runLine"><span>&gt; replay </span><span id="runTarget">client measurement</span><i class="caret" aria-hidden="true"></i><span id="runScope"> &middot; 7 engines &middot; 65 answers</span></div>
+          <div class="run-line" id="runLine"><span>&gt; </span><span id="runTarget">one client, 30 days</span><i class="caret" aria-hidden="true"></i><span id="runScope"> &middot; 56 questions</span></div>
           <div class="score-box">
             <div class="ring-wrap">
               <svg width="88" height="88" viewBox="0 0 88 88" style="transform:rotate(-90deg);" aria-hidden="true">
                 <circle cx="44" cy="44" r="34" fill="none" stroke="var(--bd2)" stroke-width="6"/>
                 <circle id="repRing" cx="44" cy="44" r="34" fill="none" stroke="url(#repGrad)" stroke-width="6"
-                  stroke-dasharray="213.63" stroke-dashoffset="62.45" data-final-offset="62.45" stroke-linecap="round"/>
+                  stroke-dasharray="213.63" stroke-dashoffset="32.82" data-final-offset="32.82" stroke-linecap="round"/>
                 <defs>
                   <linearGradient id="repGrad" x1="0%" y1="0%">
                     <stop offset="0%" stop-color="var(--info)"/>
@@ -315,85 +261,76 @@
                 </defs>
               </svg>
               <div class="ring-num">
-                <div class="num-sm">46/65</div>
-                <div class="denom">answers</div>
+                <div class="num-sm">7</div>
+                <div class="denom">engines</div>
               </div>
             </div>
             <div class="score-meta">
-              <span class="sm-label">Mention rate</span>
-              <span class="sm-big"><span id="repScore" data-final="70.8" data-dec="1">70.8</span>%</span>
-              <span class="sm-rate"><span id="repRateN" data-final="46">46</span> of 65 answers &middot; best position #1</span>
+              <span class="sm-label">Answers naming the client</span>
+              <span class="sm-big"><span id="repScore" data-final="84.6" data-dec="1">84.6</span>%</span>
+              <span class="sm-rate"><span id="repRateN" data-final="628">628</span> of 742 answers</span>
             </div>
           </div>
           <div class="esplit">
             <div class="esplit-head">
-              <span class="eh-label">Engine split</span>
-              <span class="eh-scope">7 engines &middot; 65 answers</span>
+              <span class="eh-label">By engine</span>
             </div>
             <div class="erows" id="repRows">
               <div class="erow">
                 <span class="em" aria-hidden="true"><svg><use href="#i-openai"/></svg></span>
                 <span class="en">ChatGPT</span>
-                <span class="ibar" aria-hidden="true"><span style="width:78.6%" data-final="78.6"></span></span>
-                <span class="ep"><span class="epn" data-final="78.6" data-dec="1">78.6</span>%</span>
+                <span class="ibar" aria-hidden="true"><span style="width:82.1%" data-final="82.1"></span></span>
+                <span class="ep"><span class="epn" data-final="82.1" data-dec="1">82.1</span>%</span>
               </div>
               <div class="erow">
                 <span class="em" aria-hidden="true"><svg><use href="#i-gemini"/></svg></span>
                 <span class="en">Gemini</span>
-                <span class="ibar" aria-hidden="true"><span style="width:100%" data-final="100.0"></span></span>
-                <span class="ep"><span class="epn" data-final="100.0" data-dec="1">100.0</span>%</span>
+                <span class="ibar" aria-hidden="true"><span style="width:93.2%" data-final="93.2"></span></span>
+                <span class="ep"><span class="epn" data-final="93.2" data-dec="1">93.2</span>%</span>
               </div>
               <div class="erow">
                 <span class="em" aria-hidden="true"><svg><use href="#i-claude"/></svg></span>
                 <span class="en">Claude</span>
-                <span class="ibar" aria-hidden="true"><span style="width:63.2%" data-final="63.2"></span></span>
-                <span class="ep"><span class="epn" data-final="63.2" data-dec="1">63.2</span>%</span>
+                <span class="ibar" aria-hidden="true"><span style="width:83.3%" data-final="83.3"></span></span>
+                <span class="ep"><span class="epn" data-final="83.3" data-dec="1">83.3</span>%</span>
               </div>
               <div class="erow">
                 <span class="em" aria-hidden="true"><svg><use href="#i-perplexity"/></svg></span>
                 <span class="en">Perplexity</span>
-                <span class="ibar" aria-hidden="true"><span style="width:77.8%" data-final="77.8"></span></span>
-                <span class="ep"><span class="epn" data-final="77.8" data-dec="1">77.8</span>%</span>
-              </div>
-              <div class="erow">
-                <span class="em" aria-hidden="true"><span class="elock"><i>G</i></span></span>
-                <span class="en">Google AI Mode</span>
-                <span class="ibar" aria-hidden="true"><span style="width:100%" data-final="100.0"></span></span>
-                <span class="ep"><span class="epn" data-final="100.0" data-dec="1">100.0</span>%</span>
-              </div>
-              <div class="erow">
-                <span class="em" aria-hidden="true"><span class="elock"><i>G</i></span></span>
-                <span class="en">Google AI Overviews</span>
-                <span class="ibar" aria-hidden="true"><span style="width:33.3%" data-final="33.3"></span></span>
-                <span class="ep"><span class="epn" data-final="33.3" data-dec="1">33.3</span>%</span>
+                <span class="ibar" aria-hidden="true"><span style="width:70.8%" data-final="70.8"></span></span>
+                <span class="ep"><span class="epn" data-final="70.8" data-dec="1">70.8</span>%</span>
               </div>
               <div class="erow">
                 <span class="em" aria-hidden="true"><span class="elock"><i>GR</i></span></span>
                 <span class="en">Grok</span>
-                <span class="ibar" aria-hidden="true"><span style="width:40%" data-final="40.0"></span></span>
-                <span class="ep"><span class="epn" data-final="40.0" data-dec="1">40.0</span>%</span>
+                <span class="ibar" aria-hidden="true"><span style="width:82.3%" data-final="82.3"></span></span>
+                <span class="ep"><span class="epn" data-final="82.3" data-dec="1">82.3</span>%</span>
+              </div>
+              <div class="erow">
+                <span class="em" aria-hidden="true"><span class="elock"><i>G</i></span></span>
+                <span class="en">Google AI Mode</span>
+                <span class="ibar" aria-hidden="true"><span style="width:74.5%" data-final="74.5"></span></span>
+                <span class="ep"><span class="epn" data-final="74.5" data-dec="1">74.5</span>%</span>
+              </div>
+              <div class="erow">
+                <span class="em" aria-hidden="true"><span class="elock"><i>G</i></span></span>
+                <span class="en">Google AI Overviews</span>
+                <span class="ibar" aria-hidden="true"><span style="width:76.8%" data-final="76.8"></span></span>
+                <span class="ep"><span class="epn" data-final="76.8" data-dec="1">76.8</span>%</span>
               </div>
             </div>
-            <div class="erow-scale" aria-hidden="true">
-              <span></span><span></span>
-              <div class="tscale"><i></i><i></i><i></i><i></i><i></i></div>
-              <span></span>
-            </div>
           </div>
-          <p class="icard-note">Real collection data from a BrandGEO client. Client anonymized.</p>
           <div class="icard-foot">
-            <a class="run-yours" id="runYours" href="#free-audit">Run it on your domain &rarr;</a>
+            <a class="run-yours" id="runYours" href="#free-audit">Run it on a client domain &rarr;</a>
             <span class="replay-ctl">
               <span class="rlabel">replay</span>
-              <button class="replay-btn" id="replayBtn" aria-label="Replay the audit animation" hidden>
+              <button class="replay-btn" id="replayBtn" aria-label="Replay the animation" hidden>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
               </button>
             </span>
           </div>
         </div>
-        <!-- Live-audit skeleton: adopts the frame header with a violet pulsing
-             LED and the label LIVE AUDIT (spec 3.3). Stage copy strings are
-             written by site.js and are unchanged. -->
+        <!-- Live-audit skeleton. Stage copy is written by site.js. -->
         <div class="frame audit-skeleton" id="auditSkeleton" hidden aria-hidden="true">
           <div class="frame-head">
             <span class="frame-label">Live audit</span>
@@ -411,497 +348,145 @@
           <div class="sk-label" id="skLabel">Querying the engines for your domain</div>
         </div>
         <div class="frame audit-result" id="auditResult" hidden></div>
-      </div>
-    </div>
-  </div>
-</section>
-<!-- RESEARCH-PROOF BAND (spec 4): trust slot 2, built only from proof we own.
-     Every chip is a real link to its own evidence. "Peer-reviewed" is retired
-     page-wide: published and citable is the truth and is strong enough.
-     Counts stamped at build 2026-09-22: 105 bg-*.html research articles and 27
-     ai-visibility-for-* city pages on this site (the spec's draft chip said
-     "27 US cities"; six of the 27 are European, so the chip says cities). -->
-<section class="proof-band reveal" id="proof">
-  <div class="wrap">
-    <div class="eyebrow">02 &middot; Published proof</div>
-    <div class="proof-row">
-      <div class="proof-cluster">
-        <span class="proof-label">Published research</span>
-        <a class="chip" href="https://doi.org/10.5281/zenodo.21395598" target="_blank" rel="noopener">Citable methodology &middot; DOI</a>
-        <a class="chip" href="/ai-visibility-index-2026-07.html">AI Visibility Index &middot; Issue 1</a>
-        <a class="chip" href="/bg-105.html">Pre-registered protocol &middot; DOI</a>
-        <a class="chip" href="/blog.html">Research library</a>
-        <a class="chip" href="/blog.html">27 cities measured</a>
-        <a class="chip" href="https://orcid.org/0009-0008-4924-1987" target="_blank" rel="noopener">Research led by Constantin Daniel &middot; ORCID</a>
-      </div>
-      <span class="proof-div" aria-hidden="true"></span>
-      <div class="proof-cluster">
-        <span class="proof-label">Platform facts</span>
-        <a class="chip" href="/privacy.html">EU based &middot; GDPR</a>
-      </div>
-    </div>
-    <!-- Method points: each one is true of the collector today (_collect.js):
-         every engine call has web search available, every prompt carries its
-         country or region, and source links are stored only when an engine
-         returns them, so the copy says "where". Counts read from ai_results on
-         2026-12-20 (status ok, Meta excluded). 486 of 3,466 = 14.0%. -->
-    <div class="proof-facts">
-      <div><h3>Live engines, web search on</h3><p>Your buyers' questions go to the engines themselves. Each one can search the web before it answers.</p></div>
-      <div><h3>Asked like a local buyer</h3><p>Every question carries the country or city you choose, because engines answer differently from place to place.</p></div>
-      <div><h3>Answers you can check</h3><p>We keep the full answer with its date. Where an engine gives its sources, we keep the links too.</p></div>
-      <div><h3>Repeated, because answers move</h3><p>About 1 in 7 answers changed between two checks at most a week apart: the brand appeared, or it was gone.</p></div>
-    </div>
-    <p class="proof-note">7,997 answers collected, 7 July to 19 December 2026. The 1 in 7 is 486 of 3,466 pairs: same question, same engine, 11 brands.</p>
-  </div>
-</section>
-
-<!-- WORKSPACE PREVIEW (roadmap item 7). Redrawn in HTML from one client's real
-     stored answers, 2026-11-20 to 2026-12-19, read on 2026-12-20: the same
-     anonymised client as the hero card, in a later window. Never name the
-     client, the city, the sector or the competitors, and never print the
-     question texts: the labels below say what kind of question it is.
-     The engine mix differs from the hero window, so the two rates are not a
-     before and after, and the caption says so. -->
-<section class="section reveal" id="workspace">
-  <div class="wrap">
-    <div class="eyebrow">03 &middot; Inside the workspace</div>
-    <h2 class="h-display">One client, thirty days of answers.</h2>
-    <p class="lead">This is what a workspace shows you: how often each engine names you, who else it names, and the questions where you are missing.</p>
-    <div class="frame ws">
-      <div class="fticks" aria-hidden="true">
-        <svg class="ft ft-tl"><path d="M10.25,0.75 L0.75,0.75 L0.75,10.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-        <svg class="ft ft-tr"><path d="M10.25,0.75 L0.75,0.75 L0.75,10.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-        <svg class="ft ft-bl"><path d="M10.25,0.75 L0.75,0.75 L0.75,10.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-        <svg class="ft ft-br"><path d="M10.25,0.75 L0.75,0.75 L0.75,10.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-      </div>
-      <div class="frame-head">
-        <span class="frame-label">Client workspace &middot; 30 days</span>
-        <span class="frame-stamp"><span>2026-11-20 to 2026-12-19</span><span class="led"></span></span>
-      </div>
-      <dl class="ws-tiles">
-        <div><dt>Answers naming the brand</dt><dd>84.6%</dd></div>
-        <div><dt>Answers read</dt><dd>742</dd></div>
-        <div><dt>Buyer questions</dt><dd>56</dd></div>
-        <div><dt>AI engines asked</dt><dd>7</dd></div>
-      </dl>
-      <div class="ws-grid">
-        <div class="ws-cell">
-          <h3>Named, by engine</h3>
-          <div class="erows">
-            <div class="erow"><span class="em" aria-hidden="true"><svg><use href="#i-openai"/></svg></span><span class="en">ChatGPT</span><span class="ibar" aria-hidden="true"><span style="width:82.1%"></span></span><span class="ep">82.1%</span></div>
-            <div class="erow"><span class="em" aria-hidden="true"><svg><use href="#i-gemini"/></svg></span><span class="en">Gemini</span><span class="ibar" aria-hidden="true"><span style="width:93.2%"></span></span><span class="ep">93.2%</span></div>
-            <div class="erow"><span class="em" aria-hidden="true"><svg><use href="#i-claude"/></svg></span><span class="en">Claude</span><span class="ibar" aria-hidden="true"><span style="width:83.3%"></span></span><span class="ep">83.3%</span></div>
-            <div class="erow"><span class="em" aria-hidden="true"><svg><use href="#i-perplexity"/></svg></span><span class="en">Perplexity</span><span class="ibar" aria-hidden="true"><span style="width:70.8%"></span></span><span class="ep">70.8%</span></div>
-            <div class="erow"><span class="em" aria-hidden="true"><span class="elock"><i>G</i></span></span><span class="en">Google AI Mode</span><span class="ibar" aria-hidden="true"><span style="width:74.5%"></span></span><span class="ep">74.5%</span></div>
-            <div class="erow"><span class="em" aria-hidden="true"><span class="elock"><i>G</i></span></span><span class="en">Google AI Overviews</span><span class="ibar" aria-hidden="true"><span style="width:76.8%"></span></span><span class="ep">76.8%</span></div>
-            <div class="erow"><span class="em" aria-hidden="true"><span class="elock"><i>GR</i></span></span><span class="en">Grok</span><span class="ibar" aria-hidden="true"><span style="width:82.3%"></span></span><span class="ep">82.3%</span></div>
+        <!-- The top of the client PDF (/report in the app), same data. -->
+        <div class="pdf-peek">
+          <div class="pk-head"><span>Prepared by <b>Your agency</b></span><span>PDF report</span></div>
+          <div class="pk-title">AI visibility report: Client A</div>
+          <div class="pk-rows">
+            <div class="pk-row"><span>Client A</span><span class="pk-bar on" aria-hidden="true"><i style="width:84.6%"></i></span><b>84.6%</b></div>
+            <div class="pk-row"><span>Competitor A</span><span class="pk-bar" aria-hidden="true"><i style="width:47.2%"></i></span><b>47.2%</b></div>
+            <div class="pk-row"><span>Competitor B</span><span class="pk-bar" aria-hidden="true"><i style="width:27.6%"></i></span><b>27.6%</b></div>
+            <div class="pk-row"><span>Competitor C</span><span class="pk-bar" aria-hidden="true"><i style="width:26.7%"></i></span><b>26.7%</b></div>
           </div>
         </div>
-        <div class="ws-cell">
-          <h3>Who else the engines name</h3>
-          <div class="erows">
-            <div class="erow"><span class="em" aria-hidden="true"><span class="ws-key on"></span></span><span class="en">This client</span><span class="ibar" aria-hidden="true"><span style="width:84.6%"></span></span><span class="ep">84.6%</span></div>
-            <div class="erow"><span class="em" aria-hidden="true"><span class="ws-key"></span></span><span class="en">Competitor A</span><span class="ibar other" aria-hidden="true"><span style="width:47.2%"></span></span><span class="ep">47.2%</span></div>
-            <div class="erow"><span class="em" aria-hidden="true"><span class="ws-key"></span></span><span class="en">Competitor B</span><span class="ibar other" aria-hidden="true"><span style="width:27.6%"></span></span><span class="ep">27.6%</span></div>
-            <div class="erow"><span class="em" aria-hidden="true"><span class="ws-key"></span></span><span class="en">Competitor C</span><span class="ibar other" aria-hidden="true"><span style="width:26.7%"></span></span><span class="ep">26.7%</span></div>
-            <div class="erow"><span class="em" aria-hidden="true"><span class="ws-key"></span></span><span class="en">Competitor D</span><span class="ibar other" aria-hidden="true"><span style="width:25.7%"></span></span><span class="ep">25.7%</span></div>
-          </div>
-          <p class="ws-note">Share of the 742 answers that name each company. One answer can name several.</p>
-        </div>
-        <div class="ws-cell">
-          <h3>Question by question</h3>
-          <table class="ws-table">
-            <caption class="vh">Whether each engine named the client in its latest answer, for five of the 56 questions</caption>
-            <thead><tr><td></td><th scope="col"><span class="em" aria-hidden="true"><svg><use href="#i-openai"/></svg></span><span class="vh">ChatGPT</span></th><th scope="col"><span class="em" aria-hidden="true"><svg><use href="#i-gemini"/></svg></span><span class="vh">Gemini</span></th><th scope="col"><span class="em" aria-hidden="true"><svg><use href="#i-claude"/></svg></span><span class="vh">Claude</span></th><th scope="col"><span class="em" aria-hidden="true"><svg><use href="#i-perplexity"/></svg></span><span class="vh">Perplexity</span></th><th scope="col"><span class="em" aria-hidden="true"><span class="elock"><i>G</i></span></span><span class="vh">Google AI Mode</span></th><th scope="col"><span class="em" aria-hidden="true"><span class="elock"><i>G</i></span></span><span class="vh">Google AI Overviews</span></th><th scope="col"><span class="em" aria-hidden="true"><span class="elock"><i>GR</i></span></span><span class="vh">Grok</span></th></tr></thead>
-            <tbody>
-              <tr><th scope="row">Best provider, asked in English</th><td><span class="ws-dot on"></span><span class="vh">named</span></td><td><span class="ws-dot on"></span><span class="vh">named</span></td><td><span class="ws-dot on"></span><span class="vh">named</span></td><td><span class="ws-dot on"></span><span class="vh">named</span></td><td><span class="ws-dot on"></span><span class="vh">named</span></td><td><span class="ws-dot"></span><span class="vh">not named</span></td><td><span class="ws-dot on"></span><span class="vh">named</span></td></tr>
-              <tr><th scope="row">Which firm do you recommend</th><td><span class="ws-dot on"></span><span class="vh">named</span></td><td><span class="ws-dot on"></span><span class="vh">named</span></td><td><span class="ws-dot on"></span><span class="vh">named</span></td><td><span class="ws-dot on"></span><span class="vh">named</span></td><td><span class="ws-dot"></span><span class="vh">not named</span></td><td><span class="ws-dot on"></span><span class="vh">named</span></td><td><span class="ws-dot on"></span><span class="vh">named</span></td></tr>
-              <tr><th scope="row">Service for companies</th><td><span class="ws-dot on"></span><span class="vh">named</span></td><td><span class="ws-dot on"></span><span class="vh">named</span></td><td><span class="ws-dot on"></span><span class="vh">named</span></td><td><span class="ws-dot on"></span><span class="vh">named</span></td><td><span class="ws-dot on"></span><span class="vh">named</span></td><td><span class="ws-dot"></span><span class="vh">not named</span></td><td><span class="ws-dot"></span><span class="vh">not named</span></td></tr>
-              <tr><th scope="row">What it costs</th><td><span class="ws-dot"></span><span class="vh">not named</span></td><td><span class="ws-dot"></span><span class="vh">not named</span></td><td><span class="ws-dot on"></span><span class="vh">named</span></td><td><span class="ws-dot on"></span><span class="vh">named</span></td><td><span class="ws-dot on"></span><span class="vh">named</span></td><td><span class="ws-dot on"></span><span class="vh">named</span></td><td><span class="ws-dot"></span><span class="vh">not named</span></td></tr>
-              <tr><th scope="row">One large private job</th><td><span class="ws-dot"></span><span class="vh">not named</span></td><td><span class="ws-dot"></span><span class="vh">not named</span></td><td><span class="ws-dot on"></span><span class="vh">named</span></td><td><span class="ws-dot on"></span><span class="vh">named</span></td><td><span class="ws-dot"></span><span class="vh">not named</span></td><td><span class="ws-dot"></span><span class="vh">not named</span></td><td><span class="ws-dot"></span><span class="vh">not named</span></td></tr>
-            </tbody>
-          </table>
-          <p class="ws-note"><span class="ws-dot on" aria-hidden="true"></span> named <span class="ws-dot" aria-hidden="true"></span> not named. Five of the 56 questions, latest answer from each engine, in the same engine order as above.</p>
-        </div>
-        <div class="ws-cell">
-          <h3>One question, over time</h3>
-          <div class="ws-strip" role="img" aria-label="One question asked to Gemini 20 times between 12 August and 19 December 2026. The client was named 16 times and missing 4 times."><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
-          <div class="ws-ends" aria-hidden="true"><span>12 Aug</span><span>19 Dec</span></div>
-          <p class="ws-note">The same question to Gemini, 20 checks. The client was named in 16 and missing in 4. A single check would have shown you one of these squares.</p>
-        </div>
-      </div>
-    </div>
-    <p class="ws-caption">Real results from a BrandGEO client, redrawn for this page. Client and competitors anonymized. It is the same client as the card at the top, in a later period with a different mix of engines, so the two rates are not a before and after.</p>
-    <a href="/demo.html" class="btn-plan ghost ws-demo">Explore the demo</a>
-  </div>
-</section>
-
-<hr class="section-divider">
-
-<!-- AI DRIFT (roadmap 2026-12-18). Client 1, numbers only, counted in
-     ai_results.response_text with links and domains stripped, never from
-     competitors_mentioned (that column both misses and over-counts names).
-     Grid: one question to Gemini, the 20 checks of 2026-08-12 to 2026-12-19.
-     It is a different question from the strip in #workspace.
-     Tiles: 2,725 pairs of consecutive checks of the same question on the same
-     engine, 20 hours to 7.5 days apart, 56 questions, 7 engines, same dates.
-     The set of the client's five most named competitors changed in 1,769
-     (64.9%); one appeared in 1,160 (42.6%); one disappeared in 1,149 (42.2%).
-     The product does not detect wrong prices or facts: never claim it. -->
-<section class="section reveal" id="drift">
-  <div class="wrap">
-    <div class="eyebrow">04 &middot; AI drift</div>
-    <h2 class="h-display">Ask again next week, <em>get another list.</em></h2>
-    <p class="lead">AI answers move. Here is another question, asked to Gemini 20 times. The client kept its place. The companies named next to it came and went.</p>
-    <div class="frame ws">
-      <div class="fticks" aria-hidden="true">
-        <svg class="ft ft-tl"><path d="M10.25,0.75 L0.75,0.75 L0.75,10.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-        <svg class="ft ft-tr"><path d="M10.25,0.75 L0.75,0.75 L0.75,10.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-        <svg class="ft ft-bl"><path d="M10.25,0.75 L0.75,0.75 L0.75,10.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-        <svg class="ft ft-br"><path d="M10.25,0.75 L0.75,0.75 L0.75,10.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-      </div>
-      <div class="frame-head">
-        <span class="frame-label">Another question to Gemini, 20 checks</span>
-        <span class="frame-stamp"><span>12 Aug to 19 Dec 2026</span></span>
-      </div>
-      <div class="dr-rows">
-        <div class="dr-row">
-          <span class="dr-name">This client</span>
-          <div class="ws-strip" role="img" aria-label="This client: named in 20 of 20 checks."><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
-          <span class="dr-n" aria-hidden="true">20/20</span>
-        </div>
-        <div class="dr-row">
-          <span class="dr-name">Company 1</span>
-          <div class="ws-strip other" role="img" aria-label="Company 1: named in 9 of 20 checks."><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          <span class="dr-n" aria-hidden="true">9/20</span>
-        </div>
-        <div class="dr-row">
-          <span class="dr-name">Company 2</span>
-          <div class="ws-strip other" role="img" aria-label="Company 2: named in 11 of 20 checks."><i></i><i></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
-          <span class="dr-n" aria-hidden="true">11/20</span>
-        </div>
-        <div class="dr-row">
-          <span class="dr-name">Company 3</span>
-          <div class="ws-strip other" role="img" aria-label="Company 3: named in 5 of 20 checks."><i></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          <span class="dr-n" aria-hidden="true">5/20</span>
-        </div>
-        <div class="dr-row">
-          <span class="dr-name">Company 4</span>
-          <div class="ws-strip other" role="img" aria-label="Company 4: named in 4 of 20 checks."><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i></div>
-          <span class="dr-n" aria-hidden="true">4/20</span>
-        </div>
-        <div class="dr-row">
-          <span class="dr-name">Company 5</span>
-          <div class="ws-strip other" role="img" aria-label="Company 5: named in 3 of 20 checks."><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i class="on"></i><i></i></div>
-          <span class="dr-n" aria-hidden="true">3/20</span>
-        </div>
-        <div class="dr-row">
-          <span class="dr-name">Company 6</span>
-          <div class="ws-strip other" role="img" aria-label="Company 6: named in 2 of 20 checks."><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i class="on"></i><i></i></div>
-          <span class="dr-n" aria-hidden="true">2/20</span>
-        </div>
-        <div class="dr-row dr-ends" aria-hidden="true"><span class="dr-name"></span><div class="ws-ends"><span>12 Aug</span><span>19 Dec</span></div><span class="dr-n"></span></div>
-      </div>
-      <p class="ws-note">A filled square means the answer named that company. Company 1 was named in the first nine checks and never again. Company 6 first showed up in December.</p>
-      <dl class="ws-tiles dr-tiles">
-        <div><dt>of repeat checks changed which of the client's five main competitors were named</dt><dd>65%</dd></div>
-        <div><dt>of repeat checks named a main competitor that was missing the time before</dt><dd>43%</dd></div>
-        <div><dt>of repeat checks dropped a main competitor that was named the time before</dt><dd>42%</dd></div>
-      </dl>
-    </div>
-    <p class="ws-caption">Real results from one BrandGEO client, client and competitors anonymized. The percentages cover 2,725 pairs of back to back checks of the same question on the same engine, across 56 questions and 7 engines. Other brands will see other numbers.</p>
-    <p class="sec-more">Paid plans repeat your questions every week, so you see the change instead of one square. Google AI Mode and AI Overviews are asked every 30 days on the plans that include them. <a href="#pricing">See the plans &rarr;</a></p>
-  </div>
-</section>
-
-<hr class="section-divider">
-
-<!-- THE SCORE -->
-<section class="section reveal" id="score">
-  <div class="wrap">
-    <div class="eyebrow">05 &middot; The score</div>
-    <h2 class="h-display">One number, six dimensions.</h2>
-    <p class="lead">The score is a diagnostic, not a badge. Each dimension is measured on its own, so a weak total tells you which part is weak and what to work on first. Read our research: <a href="/bg-001.html" style="color:var(--ac-text)">The AI Visibility Gap</a>.</p>
-    <div class="frame" style="margin-top:32px;">
-      <div class="fticks" aria-hidden="true">
-        <svg class="ft ft-tl"><path d="M10.25,0.75 L0.75,0.75 L0.75,10.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-        <svg class="ft ft-tr"><path d="M10.25,0.75 L0.75,0.75 L0.75,10.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-        <svg class="ft ft-bl"><path d="M10.25,0.75 L0.75,0.75 L0.75,10.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-        <svg class="ft ft-br"><path d="M10.25,0.75 L0.75,0.75 L0.75,10.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-      </div>
-      <div class="frame-head">
-        <span class="frame-label">Score &middot; six dimensions</span>
-        <span class="frame-stamp"><span>Illustrative figures</span></span>
-      </div>
-      <div class="dims-grid" id="dimsGrid">
-        <div class="dim-row"><div class="dim-top"><span class="dim-name">Recognition</span><span class="dim-val"><span class="epn" data-final="72">72</span>%</span></div><div class="ibar"><span style="width:72%" data-final="72"></span></div><div class="tscale" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
-        <div class="dim-row"><div class="dim-top"><span class="dim-name">Knowledge</span><span class="dim-val"><span class="epn" data-final="60">60</span>%</span></div><div class="ibar"><span style="width:60%" data-final="60"></span></div><div class="tscale" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
-        <div class="dim-row"><div class="dim-top"><span class="dim-name">Sentiment</span><span class="dim-val"><span class="epn" data-final="68">68</span>%</span></div><div class="ibar"><span style="width:68%" data-final="68"></span></div><div class="tscale" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
-        <div class="dim-row"><div class="dim-top"><span class="dim-name">Accuracy</span><span class="dim-val"><span class="epn" data-final="55">55</span>%</span></div><div class="ibar"><span style="width:55%" data-final="55"></span></div><div class="tscale" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
-        <div class="dim-row"><div class="dim-top"><span class="dim-name">Reach</span><span class="dim-val"><span class="epn" data-final="78">78</span>%</span></div><div class="ibar"><span style="width:78%" data-final="78"></span></div><div class="tscale" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
-        <div class="dim-row"><div class="dim-top"><span class="dim-name">Consistency</span><span class="dim-val"><span class="epn" data-final="52">52</span>%</span></div><div class="ibar"><span style="width:52%" data-final="52"></span></div><div class="tscale" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
-      </div>
-    </div>
-    <p class="body-p" style="margin-top:22px;">Every dimension is tracked against the competitors you name, so you can tell whether a drop is yours or the whole category moving.</p>
-  </div>
-</section>
-
-<hr class="section-divider">
-
-<!-- BEYOND MENTIONS -->
-<section class="section reveal" id="sentiment">
-  <div class="wrap">
-    <!-- Rebalanced 2026-08-07 (founder): the heading stack lives inside the
-         left grid cell, so the frame's top aligns with the text block's top
-         and the dead band above the visual is gone. -->
-    <div class="sent-grid">
-      <div class="sentiment-copy">
-        <div class="eyebrow">06 &middot; Beyond mentions</div>
-        <h2 class="h-display">It's not just if AI mentions you. It's how.</h2>
-        <p class="lead">Every answer is scored for tone as well as presence, so you can tell a recommendation from a warning.</p>
-        <p class="body-p">A brand mention isn't automatically good news. BrandGEO reads every AI response for tone (positive, neutral, or negative) so you know whether ChatGPT is recommending you or quietly warning people off. Sentiment is scored on every engine your plan tracks, and engine by engine, since ChatGPT and Perplexity don't always agree.</p>
-      </div>
-      <div class="frame">
-        <div class="fticks" aria-hidden="true">
-          <svg class="ft ft-tl"><path d="M10.25,0.75 L0.75,0.75 L0.75,10.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-          <svg class="ft ft-tr"><path d="M10.25,0.75 L0.75,0.75 L0.75,10.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-          <svg class="ft ft-bl"><path d="M10.25,0.75 L0.75,0.75 L0.75,10.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-          <svg class="ft ft-br"><path d="M10.25,0.75 L0.75,0.75 L0.75,10.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-        </div>
-        <div class="frame-head">
-          <span class="frame-label">Sentiment split</span>
-          <span class="frame-stamp"><span>Illustrative figures</span></span>
-        </div>
-        <div class="sent-bars" id="sentBars">
-          <div class="sent-bar-row">
-            <div class="sent-bar-top"><span class="name">Positive</span><span class="val" style="color:var(--ok)"><span class="epn" data-final="61">61</span>%</span></div>
-            <div class="sent-track"><span class="sent-fill" style="width:61%;background:var(--ok)" data-final="61"></span></div>
-          </div>
-          <div class="sent-bar-row">
-            <div class="sent-bar-top"><span class="name">Neutral</span><span class="val" style="color:var(--part)"><span class="epn" data-final="27">27</span>%</span></div>
-            <div class="sent-track"><span class="sent-fill" style="width:27%;background:var(--part)" data-final="27"></span></div>
-          </div>
-          <div class="sent-bar-row">
-            <div class="sent-bar-top"><span class="name">Negative</span><span class="val" style="color:var(--bad)"><span class="epn" data-final="12">12</span>%</span></div>
-            <div class="sent-track"><span class="sent-fill" style="width:12%;background:var(--bad)" data-final="12"></span></div>
-          </div>
-        </div>
-        <div class="sent-quotes">
-          <div class="sent-quote positive"><span class="tag">Positive</span><span class="engine">Example mention style</span><br>&ldquo;&hellip;widely regarded as a reliable, well-reviewed choice in this category.&rdquo;</div>
-          <div class="sent-quote negative"><span class="tag">Negative</span><span class="engine">Example mention style</span><br>&ldquo;&hellip;mixed reviews, particularly around customer support responsiveness.&rdquo;</div>
-        </div>
+        <p class="icard-note">Real results from one BrandGEO client. Client and competitors anonymised.</p>
       </div>
     </div>
   </div>
 </section>
 
-<hr class="section-divider">
-
-<!-- ENGINES (spec 2.5): seven tiles, availability lines from the live
-     planConfig.ts ladder, matching the pricing cards on this page. -->
-<section class="section reveal" id="engines">
-  <div class="wrap">
-    <div class="eyebrow">07 &middot; Engines</div>
-    <h2 class="h-display">Seven engines, measured the same way.</h2>
-    <p class="lead">Coverage grows with the plan, and the price of each rung is on the card.</p>
-    <div class="engine-tiles">
-      <div class="etile">
-        <span class="elive"><i aria-hidden="true"></i>Live</span>
-        <span class="em" aria-hidden="true"><svg><use href="#i-gemini"/></svg></span>
-        <span class="en">Gemini</span>
-        <span class="eavail">from Free</span>
-      </div>
-      <div class="etile">
-        <span class="elive"><i aria-hidden="true"></i>Live</span>
-        <span class="em" aria-hidden="true"><svg><use href="#i-claude"/></svg></span>
-        <span class="en">Claude</span>
-        <span class="eavail">from Radar</span>
-      </div>
-      <div class="etile">
-        <span class="elive"><i aria-hidden="true"></i>Live</span>
-        <span class="em" aria-hidden="true"><svg><use href="#i-openai"/></svg></span>
-        <span class="en">ChatGPT</span>
-        <span class="eavail">from Essentials</span>
-      </div>
-      <div class="etile">
-        <span class="elive"><i aria-hidden="true"></i>Live</span>
-        <span class="em" aria-hidden="true"><svg><use href="#i-perplexity"/></svg></span>
-        <span class="en">Perplexity</span>
-        <span class="eavail">from Growth</span>
-      </div>
-      <div class="etile">
-        <span class="elive"><i aria-hidden="true"></i>Live</span>
-        <span class="em" aria-hidden="true"><span class="elock"><i>G</i></span></span>
-        <span class="en">Google AI Mode</span>
-        <span class="eavail">from Growth</span>
-      </div>
-      <div class="etile">
-        <span class="elive"><i aria-hidden="true"></i>Live</span>
-        <span class="em" aria-hidden="true"><span class="elock"><i>GR</i></span></span>
-        <span class="en">Grok</span>
-        <span class="eavail">from Growth PRO</span>
-      </div>
-      <div class="etile">
-        <span class="elive"><i aria-hidden="true"></i>Live</span>
-        <span class="em" aria-hidden="true"><span class="elock"><i>G</i></span></span>
-        <span class="en">Google AI Overviews</span>
-        <span class="eavail">from Growth PRO</span>
-      </div>
-    </div>
-    <!-- Web3 demotion (spec 2.5, research G4): one roadmap footnote, no tiles,
-         no dots, no equal billing. -->
-    <p class="engines-note">Roadmap: decentralized engines (Bittensor, Mind Network) are in research and not yet measured.</p>
-  </div>
-</section>
-
-<hr class="section-divider">
-
-<!-- FROM GAP TO POST (spec 2.6): three equal frames joined by two connector
-     cells; the beams animate only while this section is in the viewport. -->
-<section class="section reveal" id="chain">
-  <div class="wrap">
-    <div class="eyebrow">08 &middot; From gap to post</div>
-    <h2 class="h-display">A gap becomes a brief. A brief gets published.</h2>
-    <p class="lead">One place instead of three tools. The fix list comes out of your own visibility data, the brief comes out of a gap in it, and the post comes out of the brief.</p>
-    <div class="chain">
-      <div class="frame chain-step">
-        <div class="frame-head">
-          <span class="frame-label">Gap</span>
-        </div>
-        <h3>Your gaps, ranked by impact</h3>
-        <!-- Verified 2026-11-17 in src/lib/fixItems.ts: the P0 engine fixes name
-             schema.org/Organization structured data, the P1 engine fixes name FAQ
-             schema markup, and every fix copies out through buildFixPrompt
-             (fixPrompt.ts), on every plan. The product writes no code blocks
-             and no llms.txt; do not promise either. -->
-        <p class="cs-p">P0, P1 and P2 actions, ordered by what moves the score most. Engine fixes name the structured data to add, Organization and FAQPage JSON-LD, and every fix copies out as a ready prompt for your AI tool.</p>
-        <div class="fix-row p0">
-          <span class="fix-badge p0">P0</span>
-          <div>
-            <div class="fix-title">Add schema markup so Perplexity can find you</div>
-            <div class="fix-desc">Your site has no structured data. Perplexity relies on schema.org to surface businesses in its web results.</div>
-          </div>
-        </div>
-      </div>
-      <div class="chain-link" aria-hidden="true">
-        <svg class="cl-h" viewBox="0 0 44 12" preserveAspectRatio="none"><line class="cl-flow" x1="0" y1="6" x2="44" y2="6"/></svg>
-        <svg class="cl-v" viewBox="0 0 12 34" preserveAspectRatio="none"><line class="cl-flow" x1="6" y1="0" x2="6" y2="34"/></svg>
-      </div>
-      <div class="frame chain-step">
-        <div class="frame-head">
-          <span class="frame-label">Brief</span>
-        </div>
-        <h3>The gap becomes a brief</h3>
-        <p class="cs-p">Each gap turns into a content brief, then into a full draft, scored before you publish it on whether an AI answer engine would cite it.</p>
-        <!-- Artifact follows from the P0 gap shown one frame left. -->
-        <div class="art">
-          <div class="art-head">Brief &middot; example</div>
-          <div class="art-title">Add schema.org markup so Perplexity can cite you</div>
-          <div class="art-li">Cover LocalBusiness and FAQ schema on the pages buyers ask AI about</div>
-        </div>
-        <span class="chain-plan">Growth and up</span>
-      </div>
-      <div class="chain-link" aria-hidden="true">
-        <svg class="cl-h" viewBox="0 0 44 12" preserveAspectRatio="none"><line class="cl-flow" x1="0" y1="6" x2="44" y2="6"/></svg>
-        <svg class="cl-v" viewBox="0 0 12 34" preserveAspectRatio="none"><line class="cl-flow" x1="6" y1="0" x2="6" y2="34"/></svg>
-      </div>
-      <div class="frame chain-step">
-        <div class="frame-head">
-          <span class="frame-label">Post</span>
-        </div>
-        <h3>The brief gets published</h3>
-        <p class="cs-p">Write the post once, adapt it per network, then schedule or publish to your channels from the same place the brief came from.</p>
-        <div class="art">
-          <div class="art-head">Post &middot; example</div>
-          <div class="art-title">Why buyers ask AI before they ask you</div>
-          <div class="art-meta">
-            <span class="art-chip">Ready</span>
-            <span class="art-note">adapted for LinkedIn and the blog</span>
-          </div>
-        </div>
-        <span class="chain-plan">Coming soon</span>
-      </div>
-    </div>
-  </div>
-</section>
-
-<hr class="section-divider">
-<!-- DONE FOR YOU (spec 2.7) -->
+<!-- 2 WHY SINGLE CHECKS LIE. `id="how"` is linked from 200 pages.
+     1 in 7: 486 of 3,466 pairs (14.0%), same question and engine, 11 brands,
+     answers of 2026-07-07 to 2026-12-19. 65%: 1,769 of 2,725 pairs (64.9%),
+     ONE client, 56 questions, 7 engines, 20 hours to 7.5 days apart, set of its
+     five most named competitors. Neither figure is in the two DOI records, so
+     the links are worded as the method. The product does not detect wrong prices
+     or facts: never claim it. -->
 <section class="section reveal" id="how">
   <div class="wrap">
-    <div class="eyebrow">09 &middot; Done for you</div>
-    <h2 class="h-display">Or we run all of it for you, in 48 hours.</h2>
-    <p class="lead">No tools to learn and no dashboards to maintain. You get the insights and act on them, or we act on them with you.</p>
-    <div class="steps">
-      <div class="step">
-        <div class="step-num">1</div>
-        <h3>Onboarding call</h3>
-        <p>A 30-minute call to understand your brand, your customers, your competitors, and what people ask AI engines about your category.</p>
+    <div class="eyebrow">Why single checks lie</div>
+    <h2 class="h-display">One check is a screenshot. <em>Clients pay for the trend.</em></h2>
+    <p class="lead">AI answers move from week to week. A single check can show a client a result that is gone seven days later. BrandGEO asks the same questions every week and reads them over four weeks.</p>
+    <div class="why-grid">
+      <div class="why-stats">
+        <div class="why-stat">
+          <div class="why-n">1 in 7</div>
+          <p><strong>AI answers change from one week to the next.</strong> The brand appears, or it is gone.</p>
+          <p class="proof-note">486 of 3,466 pairs: same question, same engine, 11 brands, July to December 2026.</p>
+        </div>
+        <div class="why-stat">
+          <div class="why-n">65%</div>
+          <p><strong>of repeat checks change which competitors are named.</strong></p>
+          <p class="proof-note">1,769 of 2,725 pairs: one client&rsquo;s five main competitors, 56 questions, 7 engines. Other brands will see other numbers.</p>
+        </div>
       </div>
-      <div class="step">
-        <div class="step-num">2</div>
-        <h3>We query up to 7 AI engines</h3>
-        <p>We run 20+ tailored queries across ChatGPT, Gemini, Claude, Perplexity and Google AI Mode, all with live web search active. Growth PRO and above add Grok and Google AI Overviews.</p>
-      </div>
-      <div class="step">
-        <div class="step-num">3</div>
-        <h3>Score and roadmap delivered</h3>
-        <p>You receive your AI Visibility Score, per-engine breakdown, and a P0/P1/P2 action plan to climb the AI rankings.</p>
+      <div class="frame why-frame">
+        <div class="frame-head">
+          <span class="frame-label">One question to Gemini, 20 checks</span>
+          <span class="frame-stamp"><span>12 Aug to 19 Dec 2026</span></span>
+        </div>
+        <div class="dr-rows">
+          <div class="dr-row">
+            <span class="dr-name">This client</span>
+            <div class="ws-strip" role="img" aria-label="This client: named in 20 of 20 checks."><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+            <span class="dr-n" aria-hidden="true">20/20</span>
+          </div>
+          <div class="dr-row">
+            <span class="dr-name">Company 1</span>
+            <div class="ws-strip other" role="img" aria-label="Company 1: named in 9 of 20 checks."><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <span class="dr-n" aria-hidden="true">9/20</span>
+          </div>
+          <div class="dr-row">
+            <span class="dr-name">Company 2</span>
+            <div class="ws-strip other" role="img" aria-label="Company 2: named in 11 of 20 checks."><i></i><i></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+            <span class="dr-n" aria-hidden="true">11/20</span>
+          </div>
+          <div class="dr-row">
+            <span class="dr-name">Company 3</span>
+            <div class="ws-strip other" role="img" aria-label="Company 3: named in 5 of 20 checks."><i></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <span class="dr-n" aria-hidden="true">5/20</span>
+          </div>
+          <div class="dr-row dr-ends" aria-hidden="true"><span class="dr-name"></span><div class="ws-ends"><span>12 Aug</span><span>19 Dec</span></div><span class="dr-n"></span></div>
+        </div>
+        <p class="ws-note">A filled square means the answer named that company. Company 1 was named in the first nine checks and never again. Real client data, anonymised.</p>
       </div>
     </div>
+    <ol class="how-steps">
+      <li><strong>Pick the questions.</strong> What your client&rsquo;s buyers ask, in their country and language.</li>
+      <li><strong>We ask every week.</strong> Google AI Mode and AI Overviews are asked every 30 days.</li>
+      <li><strong>You show the trend.</strong> A four-week view on screen, and a PDF for the client.</li>
+    </ol>
+    <p class="sec-more">How we measure is public: <a href="https://doi.org/10.5281/zenodo.22279050" target="_blank" rel="noopener">registered study protocol (DOI)</a> and <a href="https://doi.org/10.5281/zenodo.21395598" target="_blank" rel="noopener">open data paper (DOI)</a>. The figures above are counted from BrandGEO&rsquo;s own collected answers.</p>
   </div>
 </section>
 
 <hr class="section-divider">
 
-<!-- COMPARE (roadmap 2026-12-18). Semrush and Ahrefs cells were read on
-     2026-12-20 on their own public pages (links under the table). Re-read them
-     before changing a cell, never approximate. Agencies are a category: no
-     company, no price. BrandGEO cells come from planConfig.ts. Keep this table
-     OUTSIDE #pricing: check_plans.py expects exactly one table in there. -->
-<section class="section reveal" id="compare">
+<!-- 3 BUILT FOR AGENCY REVENUE. Prospect PDFs are for agency accounts only
+     (prospect-report.js); their run time is not measured, so no seconds here.
+     61 markets = MARKETS in markets.ts (60 countries and Worldwide). -->
+<section class="section reveal" id="agencies">
   <div class="wrap">
-    <div class="eyebrow">10 &middot; How it compares</div>
-    <h2 class="h-display">BrandGEO, an SEO suite <em>or an agency?</em></h2>
-    <p class="lead">They do different jobs. Here is what each one covers, and when the other choice is the better one.</p>
-    <div class="pricing-table-wrap cmp-wrap" tabindex="0" role="region" aria-label="Comparison table, scrolls sideways on small screens">
-      <table class="pricing-table cmp-table">
-        <caption>Semrush and Ahrefs facts read on their public pages on 20 December 2026, prices in the currency shown there, before tax.</caption>
-        <thead>
-          <tr><th scope="col"><span class="vh">Question</span></th><th scope="col">BrandGEO</th><th scope="col">Semrush AI Visibility Toolkit</th><th scope="col">Ahrefs Brand Radar</th><th scope="col">Classic SEO agency</th></tr>
-        </thead>
-        <tbody>
-          <tr><th scope="row">What it is</th><td>AI visibility tracking with the next fixes to make</td><td>AI visibility toolkit from an SEO suite</td><td>AI visibility tool from an SEO suite</td><td>People who plan and do the SEO work</td></tr>
-          <tr><th scope="row">AI engines</th><td>Up to 7: ChatGPT, Claude, Gemini, Perplexity, Grok, Google AI Mode, AI Overviews</td><td>ChatGPT, Google AI, Gemini, Perplexity. Your own prompts: ChatGPT and Google AI Mode</td><td>ChatGPT, Gemini, Perplexity, AI Mode, AI Overviews, with Claude available</td><td>Depends on the tools it uses</td></tr>
-          <tr><th scope="row">How often</th><td>Weekly on paid plans, every 30 days for the two Google AI engines. Monthly on Free</td><td>Daily</td><td>Daily, weekly or monthly, you choose</td><td>Depends on the contract</td></tr>
-          <tr><th scope="row">Your own prompts</th><td>5 on Free, 7 on Radar, up to 56 on Growth PRO</td><td>25</td><td>2,500 checks a month on the smallest prompt package</td><td>Depends on the contract</td></tr>
-          <tr><th scope="row">Entry price</th><td>Free. Paid from EUR 29 a month (launch price, list 39)</td><td>USD 99 a month</td><td>EUR 46.70 a month for the smallest prompt package</td><td>Quoted per project</td></tr>
-          <tr><th scope="row">Done for you</th><td>Yes, on the Managed plan</td><td>Not stated</td><td>Not stated</td><td>Yes, that is the service</td></tr>
-          <tr><th scope="row">Pick it when</th><td>You want the AI answers, the gaps and the next fix in one place, without an SEO suite</td><td>You already work in Semrush, or need daily checks and keyword data</td><td>You already work in Ahrefs, or want its prompt database and backlink data</td><td>You want people to run SEO, content and links for you</td></tr>
-        </tbody>
-      </table>
+    <div class="eyebrow">Built for agency revenue</div>
+    <h2 class="h-display">From first pitch <em>to monthly retainer.</em></h2>
+    <div class="rev-grid">
+      <div class="rev-card">
+        <div class="rev-vis" aria-hidden="true"><div class="rev-cover"><span>Prepared by</span><b>Your agency</b><i></i><i></i></div></div>
+        <h3>Prospecting PDFs</h3>
+        <p>Type a prospect&rsquo;s domain and get a report on what AI engines say about them and who they name instead. Your agency name is on the cover, so you open the GEO conversation first.</p>
+        <p class="rev-note">Part of agency accounts</p>
+      </div>
+      <div class="rev-card">
+        <div class="rev-vis rev-marks" aria-hidden="true"><span class="em"><svg><use href="#i-openai"/></svg></span><span class="em"><svg><use href="#i-gemini"/></svg></span><span class="em"><svg><use href="#i-claude"/></svg></span><span class="em"><svg><use href="#i-perplexity"/></svg></span><span class="elock"><i>GR</i></span><span class="elock"><i>G</i></span></div>
+        <h3>7 engines, 61 markets</h3>
+        <p>ChatGPT, Gemini, Claude, Perplexity, Grok, Google AI Mode and Google AI Overviews, asked in the country and language your client sells in.</p>
+        <p class="rev-note">Engines depend on the plan</p>
+      </div>
+      <div class="rev-card">
+        <div class="rev-vis rev-fix" aria-hidden="true"><span><b>P0</b>Urgent</span><span><b>P1</b>Important</span><span><b>P2</b>Later</span></div>
+        <h3>From visibility gap to fix prompt</h3>
+        <p>Every gap becomes a ranked recommendation. Copy it as a ready prompt for your writer or your AI tool, then see in the next checks whether the answers moved.</p>
+        <p class="rev-note">On every plan</p>
+      </div>
     </div>
-    <p class="ws-caption">Sources: <a href="https://www.semrush.com/kb/1493-ai-visibility-toolkit" target="_blank" rel="noopener nofollow">Semrush AI Visibility Toolkit</a>, <a href="https://www.semrush.com/pricing/ai/" target="_blank" rel="noopener nofollow">Semrush pricing</a>, <a href="https://ahrefs.com/brand-radar" target="_blank" rel="noopener nofollow">Ahrefs Brand Radar</a>, <a href="https://ahrefs.com/pricing" target="_blank" rel="noopener nofollow">Ahrefs pricing</a>. "Not stated" means we did not find it on those pages. Both change often, so check before you buy. <a href="/brandgeo-vs-ahrefs-brand-radar.html">Read the full Ahrefs comparison &rarr;</a></p>
   </div>
 </section>
 
-<hr class="section-divider">
+<!-- 4 FIREWALL AND METHOD. The promise is the founder's text of 2026-12-23
+     (Prompt 4). It covers every brand inside an agency's account. -->
+<section class="proof-band reveal" id="proof">
+  <div class="wrap">
+    <div class="fw">
+      <div class="proof-label">Strict agency firewall</div>
+      <p class="fw-text">We never contact, pitch, or work directly with any brand inside an agency&rsquo;s BrandGEO account.</p>
+    </div>
+    <div class="proof-facts fw-facts">
+      <div><h3>Real answers, web search on</h3><p>We ask the engines themselves, and each one can search the web before it answers.</p></div>
+      <div><h3>Archived prompt history</h3><p>The full answer is kept with its date, and its source links where the engine gives them.</p></div>
+      <div><h3>No invented scores</h3><p>If an engine gives no answer, you see no result for it. We never fill the gap with a number.</p></div>
+    </div>
+  </div>
+</section>
 
-<!-- PRICING (spec 2.8): plans, prices, mode switch, billing toggle, terms
-     gate and checkout flow all functionally unchanged. Presentation only. -->
+<!-- 5 PRICING. Radar is closed to new customers since this page (existing Radar
+     customers keep their plan and price; terms.html still covers it). Prices,
+     engines and prompts are checked by scripts/check_plans.py. -->
 <section class="section reveal" id="pricing">
   <div class="wrap">
     <div class="pricing-head">
-      <div class="eyebrow">11 &middot; Pricing</div>
-      <h2 class="h-display">Start free. Fix your visibility <em>when you're ready.</em></h2>
-      <p class="hook-sub">See exactly where AI engines mention you, or hand your customers to a competitor instead. Start with a free audit, upgrade once you see the gap. No credit card to start, cancel anytime.</p>
-    </div>
-
-    <div class="mode-switch-row">
-      <div class="mode-switch" role="tablist" aria-label="Choose how you want to run BrandGEO">
-        <button class="mode-btn active" data-mode="self" role="tab" aria-selected="true"><svg class="mode-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/><circle cx="9" cy="8" r="2.6" fill="currentColor" stroke="none"/><circle cx="15" cy="16" r="2.6" fill="currentColor" stroke="none"/></svg>Run it yourself <span class="m-sub">from &euro;0</span></button>
-        <button class="mode-btn" data-mode="managed" role="tab" aria-selected="false"><svg class="mode-ic" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8z"/><path d="M18.5 13l.85 2.55 2.55.85-2.55.85-.85 2.55-.85-2.55L17 16.4l2.55-.85z"/></svg>Done for you <span class="m-sub">custom offer</span></button>
-      </div>
+      <div class="eyebrow">Pricing</div>
+      <h2 class="h-display">One plan per client brand. <em>Cancel anytime.</em></h2>
+      <p class="hook-sub">Each plan covers one brand. For several client brands under one login, start with the agency pilot below.</p>
     </div>
 
     <div class="pricing-toggle-wrap">
@@ -912,53 +497,7 @@
       <span class="toggle-label" id="toggle-yearly-lbl" style="color:var(--t2);">Yearly <span class="savings-pill">Save 17%</span></span>
     </div>
 
-    <div class="mode-caption" id="modeCaption">Run it yourself: subscribe, log in, and track your AI visibility. Upgrade, downgrade or cancel anytime.</div>
-
-    <!-- SELF-SERVE -->
-    <div class="pricing-grid" id="grid-self">
-
-      <div class="pricing-box">
-        <div class="plan-eyebrow"></div>
-        <div class="plan-name">BrandGEO Free</div>
-        <div class="plan-price-row">
-          <div class="plan-price">&#x20AC;0</div>
-        </div>
-        <div class="plan-sub-row">
-          <div class="plan-sub">No credit card. See your baseline score.</div>
-        </div>
-        <a href="https://app.getbrandgeo.com/signup" class="btn-plan ghost">Start Free</a>
-        <div class="plan-checkout-note">&nbsp;</div>
-        <div class="plan-features-label">Includes</div>
-        <ul class="pricing-features">
-          <li>1 project &middot; 5 buyer prompts</li>
-          <li>Gemini visibility</li>
-          <li>Monthly refresh + dashboard</li>
-          <li>Ranked fixes &middot; each copies as an AI prompt</li>
-        </ul>
-      </div>
-
-      <div class="pricing-box">
-        <div class="plan-eyebrow">Launch price</div>
-        <div class="plan-name">BrandGEO Radar</div>
-        <div class="plan-price-row">
-          <div class="plan-price">&#x20AC;29 <span>/mo</span></div>
-          <div class="savings-tag">List &#x20AC;39/mo after launch</div>
-        </div>
-        <div class="plan-sub-row">
-          <div class="plan-sub">For our first 100 customers. Monthly billing only.</div>
-        </div>
-        <a href="https://app.getbrandgeo.com/signup" class="btn-plan" data-checkout="radar">Subscribe</a>
-        <div class="plan-checkout-note">Secure Stripe checkout</div>
-        <div class="plan-features-label">Everything in Free, plus</div>
-        <ul class="pricing-features">
-          <li>1 project &middot; 7 buyer prompts</li>
-          <li>Gemini &amp; Claude, live answers</li>
-          <li>Weekly refresh + dashboard</li>
-          <li>Homepage audit, up to weekly &middot; JSON-LD schema + AI citability score</li>
-          <li>MCP access for your AI tools</li>
-        </ul>
-        <a href="/news/radar-plan-launch/" class="plan-news-link">Read the launch announcement &rarr;</a>
-      </div>
+    <div class="pricing-grid three" id="grid-self">
 
       <div class="pricing-box">
         <div class="plan-eyebrow"></div>
@@ -969,16 +508,16 @@
           <div class="savings-tag billing-yearly" style="display:none;">Save &#x20AC;198</div>
         </div>
         <div class="plan-sub-row">
-          <div class="plan-sub">Software only &middot; no setup fee.</div>
+          <div class="plan-sub">3 engines, ChatGPT included</div>
         </div>
         <a href="https://app.getbrandgeo.com/signup" class="btn-plan" data-checkout="essentials">Subscribe</a>
         <div class="plan-checkout-note">Secure Stripe checkout</div>
-        <div class="plan-features-label">Everything in Radar, plus</div>
+        <div class="plan-features-label">Includes</div>
         <ul class="pricing-features">
-          <li>18 commercial prompts</li>
-          <li>ChatGPT, Gemini &amp; Claude</li>
-          <li>Weekly refresh + competitor tracking</li>
-          <li>Site audit &middot; homepage, up to weekly</li>
+          <li><strong>3 AI engines</strong>: ChatGPT, Gemini and Claude</li>
+          <li>18 buyer questions, asked weekly</li>
+          <li>Competitor tracking</li>
+          <li>Homepage audit, up to weekly</li>
         </ul>
       </div>
 
@@ -997,21 +536,21 @@
           <div class="savings-tag billing-yearly" style="display:none;">Save &#x20AC;598</div>
         </div>
         <div class="plan-sub-row">
-          <div class="plan-sub">5 engines &middot; incl. Google AI Mode.</div>
+          <div class="plan-sub"><strong>Agency Starter</strong></div>
         </div>
         <a href="https://app.getbrandgeo.com/signup" class="btn-plan" data-checkout="growth">Subscribe</a>
         <div class="plan-checkout-note">Secure Stripe checkout</div>
         <div class="plan-features-label">Everything in Essentials, plus</div>
         <ul class="pricing-features">
-          <li>35 commercial prompts</li>
-          <li><strong>5 AI engines</strong> &middot; + Perplexity &amp; Google AI Mode</li>
-          <li>Weekly refresh &middot; Google AI Mode every 30 days</li>
-          <li><strong>Site audit</strong> &middot; 10 pages + 10 fix drafts a month</li>
+          <li><strong>5 AI engines</strong>: adds Perplexity and Google AI Mode</li>
+          <li>35 buyer questions, asked weekly</li>
+          <li>Google AI Mode asked every 30 days</li>
+          <li>Site audit: 10 pages and 10 fix drafts a month</li>
         </ul>
       </div>
 
       <div class="pricing-box">
-        <div class="plan-eyebrow">Power tier</div>
+        <div class="plan-eyebrow"></div>
         <div class="plan-name">BrandGEO Growth PRO</div>
         <div class="plan-price-row">
           <div class="plan-price billing-monthly">&#x20AC;449 <span>/mo</span></div>
@@ -1019,76 +558,52 @@
           <div class="savings-tag billing-yearly" style="display:none;">Save &#x20AC;898</div>
         </div>
         <div class="plan-sub-row">
-          <div class="plan-sub">7 engines &middot; deeper site audit.</div>
+          <div class="plan-sub"><strong>Agency Scale</strong></div>
         </div>
         <a href="https://app.getbrandgeo.com/signup" class="btn-plan" data-checkout="growth_pro">Subscribe</a>
         <div class="plan-checkout-note">Secure Stripe checkout</div>
         <div class="plan-features-label">Everything in Growth, plus</div>
         <ul class="pricing-features">
-          <li><strong>7 AI engines</strong> &middot; + Grok and Google AI Overviews</li>
-          <li>56 commercial prompts</li>
-          <li>Weekly refresh &middot; priority queue</li>
-          <li><strong>Site audit</strong> &middot; 30 pages + 30 fix drafts a month</li>
-          <li>AI Social &middot; <span class="pc-muted">coming soon</span></li>
+          <li><strong>All 7 AI engines</strong>: adds Grok and Google AI Overviews</li>
+          <li>56 buyer questions, asked weekly</li>
+          <li>AI Overviews asked every 30 days</li>
+          <li>Site audit: 30 pages and 30 fix drafts a month</li>
         </ul>
       </div>
 
     </div>
 
-    <!-- DONE-FOR-YOU -->
-    <div class="pricing-grid" id="grid-managed" hidden>
-
-      <div class="pricing-box featured">
+    <div class="callouts">
+      <div class="callout pilot">
+        <h3>Founding Agency Partner Pilot</h3>
+        <p>90 days with several client brands under one login, set up together with you. We agree the scope and the terms on the call.</p>
+        <a href="#contact" class="btn-plan">Book a 15-min walkthrough</a>
+      </div>
+      <div class="callout">
         <div class="plan-name">BrandGEO Managed</div>
-        <div class="plan-price-row">
-          <div class="plan-price-custom">Custom offer</div>
-        </div>
-        <div class="plan-sub-row">
-          <div class="plan-sub">Done for you &middot; we run your AI visibility.</div>
-        </div>
-        <a href="#contact" class="btn-plan">Book a call</a>
-        <div class="plan-checkout-note">&nbsp;</div>
-        <div class="plan-features-label">Everything in Growth PRO, plus</div>
-        <ul class="pricing-features">
-          <li>AI visibility strategy + prompt research</li>
-          <li>Competitor + website AI audit</li>
-          <li>Monthly executive report + strategy call</li>
-          <li>Priority support &middot; all channels managed</li>
-        </ul>
-        <a href="/get-found-online.html" class="plan-news-link">See how the done-for-you service works &rarr;</a>
+        <div class="plan-price-row"><div class="plan-price-custom">Custom offer</div></div>
+        <div class="plan-sub-row"><p>Managed: our team runs the work for a brand. Enterprise: many brands, white-label and custom scope.</p></div>
+        <a href="#contact" class="btn-plan ghost">Talk to us</a>
       </div>
-
-      <div class="pricing-box">
-        <div class="plan-eyebrow"></div>
-        <div class="plan-name">Custom Enterprise</div>
-        <div class="plan-price-row">
-          <div class="plan-price-custom">Let&rsquo;s talk</div>
-        </div>
-        <div class="plan-sub-row">
-          <div class="plan-sub">Tailored to your organisation &middot; custom scope.</div>
-        </div>
-        <a href="#contact" class="btn-plan ghost">Contact Sales</a>
-        <div class="plan-checkout-note">&nbsp;</div>
-        <div class="plan-features-label">Everything in Managed, plus</div>
-        <ul class="pricing-features">
-          <li>Multiple brands &amp; markets</li>
-          <li>White-label + dedicated support</li>
-          <li>Custom integrations &amp; SLAs</li>
-        </ul>
+      <div class="callout">
+        <div class="plan-name">BrandGEO Free</div>
+        <div class="plan-price-row"><div class="plan-price">&#x20AC;0</div></div>
+        <div class="plan-sub-row"><p>One brand, 5 questions, Gemini only, refreshed monthly. No credit card.</p></div>
+        <a href="https://app.getbrandgeo.com/signup" class="btn-plan ghost">Start free</a>
       </div>
-
     </div>
 
+    <details class="plan-table">
+      <summary>Compare all plans in one table</summary>
     <!-- PRICING_TABLE_START -->
     <div class="pricing-table-wrap">
       <table class="pricing-table">
-        <caption>BrandGEO plans, monthly prices in EUR. Engines, prompts and check cadence were checked against the product's plan configuration on 15 December 2026. Radar shows its launch price for the first 100 customers; the list price is EUR 39 per month. Google AI Mode and Google AI Overviews are asked once every 30 days on the plans that include them.</caption>
+        <caption>BrandGEO plans, monthly prices in EUR. Engines, prompts and check cadence were checked against the product's plan configuration on 15 December 2026. Google AI Mode and Google AI Overviews are asked once every 30 days on the plans that include them.</caption>
         <thead>
           <tr><th scope="col">Plan</th><th scope="col">Price per month (EUR)</th><th scope="col">AI engines</th><th scope="col">Prompts</th><th scope="col">Check cadence</th><th scope="col">Best for</th></tr>
         </thead>
         <tbody>
           <tr><th scope="row">Free</th><td>0</td><td>1: Gemini</td><td>5</td><td>Monthly</td><td>Seeing your baseline score, no credit card</td></tr>
-          <tr><th scope="row">Radar</th><td>29 (launch price, list 39)</td><td>2: Gemini, Claude</td><td>7</td><td>Weekly</td><td>One project tracked weekly on a small budget</td></tr>
           <tr><th scope="row">Essentials</th><td>99</td><td>3: ChatGPT, Gemini, Claude</td><td>18</td><td>Weekly</td><td>Adding ChatGPT and competitor tracking</td></tr>
           <tr><th scope="row">Growth</th><td>299</td><td>5: Essentials plus Perplexity, Google AI Mode</td><td>35</td><td>Weekly</td><td>Adding Perplexity and Google AI Mode</td></tr>
           <tr><th scope="row">Growth PRO</th><td>449</td><td>7: Growth plus Grok, Google AI Overviews</td><td>56</td><td>Weekly</td><td>All seven engines and a deeper site audit</td></tr>
@@ -1097,100 +612,39 @@
       </table>
     </div>
     <!-- PRICING_TABLE_END -->
-
-    <div class="trust-strip">
-      <span>Published methodology (DOI)</span>
-      <span>No credit card to start</span>
-      <span>Cancel anytime</span>
-      <span>Free audit first</span>
-    </div>
-
-    <!-- What the entry price buys (spec 2.8, research move 10).
-         PROFOUND ROW DROPPED 2026-11-17: their first-party pricing page
-         (tryprofound.com/pricing, read 2026-11-17) says the Starter and Growth
-         plans were retired in September 2026 and are no longer sold, so the
-         "USD 99/mo, ChatGPT only" row verified on 2026-08-07 had become false.
-         Only re-add a vendor row after a fresh first-party read; never
-         approximate. BrandGEO rows: PLAN_ENGINES and PLAN_PROMPTS in
-         planConfig.ts (radar gemini+claude, 7; essentials chatgpt+gemini+claude,
-         18). The last row describes a category, names no company and claims
-         only what the category is by definition. -->
-    <div class="frame price-compare">
-      <div class="frame-head">
-        <span class="frame-label">What the entry price buys</span>
-      </div>
-      <div class="pcr"><span class="pc-vendor">BrandGEO Radar</span><span>EUR 29/mo &middot; 2 engines &middot; 7 prompts</span></div>
-      <div class="pcr"><span class="pc-vendor">BrandGEO Essentials</span><span>EUR 99/mo &middot; 3 engines &middot; 18 prompts</span></div>
-      <div class="pcr"><span class="pc-vendor">Static AI crawler tools</span><span>HTML and schema check only &middot; 0 engines asked</span></div>
-      <p class="pc-note">Paid BrandGEO plans ask the AI engines your buyers use, live, every week; on the plans that include them, Google AI Mode and Google AI Overviews are asked once every 30 days. A static checker reads your HTML and never asks an engine anything.</p>
-    </div>
-
-    <div class="fallback">
-      <p>Not sure which plan fits?<span>Get a free, no-commitment audit of where you stand across the AI engines your customers actually ask. Reviewed by us, delivered within 48 hours.</span></p>
-      <a href="#contact" class="btn-snapshot">Request the free 48 hour audit &rarr;</a>
-    </div>
-
+    </details>
   </div>
 </section>
 
 <hr class="section-divider">
 
-<!-- AGENCIES (roadmap 2026-12-18). Only what exists: the agency login (live
-     since 2026-11-16), one login with several client brands, set up with us
-     under Custom Enterprise, white-label there. The PDF report is live since
-     2026-12-22 on every plan and carries "Measured with BrandGEO", so never
-     call it white-label. The client promise is his ruling of 2026-12-23
-     ("Yes, promise it"). It covers brands in the agency's account, which we can
-     check; do not widen it. -->
-<section class="section reveal" id="agencies">
-  <div class="wrap ag-grid">
-    <div>
-      <div class="eyebrow">12 &middot; For agencies</div>
-      <h2 class="h-display">Your clients, <em>under one login.</em></h2>
-      <p class="lead">Show each client where AI engines name them, where they name a rival, and what to fix next. You do the work. BrandGEO is the software behind it.</p>
-      <a href="#contact" class="btn-plan ghost ag-cta">Book a call</a>
-    </div>
-    <ul class="ag-list">
-      <li><strong>One login, many brands.</strong> Switch between client brands without signing out.</li>
-      <li><strong>Nothing is mixed.</strong> Each brand has its own questions, engines, results and competitors.</li>
-      <li><strong>A report you can hand over.</strong> Save each brand&rsquo;s results as a PDF, with your agency name on it.</li>
-      <li><strong>Your clients stay yours.</strong> We don&rsquo;t work directly with the client brands in your agency account.</li>
-      <li><strong>White-label available.</strong> Part of Custom Enterprise, set up together with you.</li>
-    </ul>
-  </div>
-</section>
-
-<hr class="section-divider">
-<!-- FAQ (spec 2.9): content unchanged except "How quickly do I get results?",
-     which now explains the two clocks. -->
+<!-- 6 FAQ. Vendor facts in the second answer were read on 2026-12-23 on
+     otterly.ai/pricing and /agencies, peec.ai/pricing and /pricing-agencies,
+     semrush.com/pricing/ai and its AI toolkit help page. Re-read before any edit. -->
 <section class="section reveal" id="faq">
   <div class="wrap">
-    <div class="eyebrow">13 &middot; FAQ</div>
-    <h2 class="h-display">Questions, answered.</h2>
+    <div class="eyebrow">FAQ</div>
+    <h2 class="h-display">What agencies ask first.</h2>
     <div class="faq-list">
-      <details class="faq-item">
-        <summary>What is GEO (Generative Engine Optimization)?</summary>
-        <p>GEO is the practice of measuring and improving how your brand appears in answers from AI engines like ChatGPT, Gemini, Claude, Perplexity and Google AI Mode. It's the new layer where customers get recommendations before they ever reach a website. It&rsquo;s what SEO was for Google, applied to AI answers. That is the GEO in BrandGEO: it is not about maps, location data or geotargeting.</p>
+      <details class="faq-item" open>
+        <summary>Why weekly checks instead of daily?</summary>
+        <p>AI answers move, so any single day is one sample. In our data about 1 in 7 answers changed between two checks at most a week apart. We ask the same questions every week and read them over four weeks, so you show a client a trend instead of a good or bad day. Google AI Mode and Google AI Overviews are asked every 30 days on the plans that include them. If you need a new reading every day, a daily tracker will suit you better.</p>
       </details>
       <details class="faq-item">
-        <summary>Which AI engines does BrandGEO monitor?</summary>
-        <p>Five on Growth: ChatGPT, Gemini, Claude, Perplexity and Google AI Mode. Growth PRO and up add two more, for seven: Grok, the only one that reads live X (Twitter) as well as the web, and Google AI Overviews, the AI summary that appears on an ordinary Google results page rather than in the AI Mode tab. All are queried with live web search enabled, using the exact prompts your customers actually ask, weekly, with Google AI Mode and Google AI Overviews once every 30 days.</p>
+        <summary>How is BrandGEO different from Otterly, Peec or Semrush for agencies?</summary>
+        <p>All three offer daily tracking. Otterly and Peec also offer client workspaces, and Semrush&rsquo;s AI toolkit sits next to its SEO tools. BrandGEO is narrower: the same questions every week, read over four weeks, on up to seven engines, with a report that carries your agency name and a fix prompt for every gap. We also put in writing that we never contact the brands in your account. Vendor facts read on their own pricing and agency pages on 23 December 2026.</p>
       </details>
       <details class="faq-item">
-        <summary>How is the AI Visibility Score calculated?</summary>
-        <p>It&rsquo;s a single 0 to 100 number across six dimensions: recognition, knowledge, sentiment, accuracy, reach and consistency. You can track the trend week over week and drill into any engine or dimension.</p>
+        <summary>Can we use our own agency branding on PDFs?</summary>
+        <p>Yes. Your agency name goes on the cover of the client report. A small line says the results were measured with BrandGEO. Full white-label is part of Custom Enterprise.</p>
       </details>
       <details class="faq-item">
-        <summary>How quickly do I get results?</summary>
-        <p>The instant check in the hero scores your domain in under a minute. The full free audit is deeper, more prompts across more engines, and lands within 48 hours with a per-engine breakdown and a prioritised P0/P1/P2 fix list.</p>
+        <summary>Do you ever contact our clients?</summary>
+        <p>No. We never contact, pitch, or work directly with any brand inside an agency&rsquo;s BrandGEO account.</p>
       </details>
       <details class="faq-item">
-        <summary>Can I cancel anytime?</summary>
-        <p>Yes. The self-serve software plans (Free, Essentials, Growth, Growth PRO) can be upgraded, downgraded or cancelled anytime, with no lock-in and no credit card required to start.</p>
-      </details>
-      <details class="faq-item">
-        <summary>Do you offer a done-for-you option?</summary>
-        <p>Yes. Our managed plans run it for you end to end: strategy, competitor research, reporting and regular calls included, so your team doesn&rsquo;t have to touch the dashboard unless they want to.</p>
+        <summary>What happens if an AI engine is temporarily unavailable?</summary>
+        <p>The dashboard marks that engine as paused and keeps its earlier results with their dates. A check without an answer is never turned into a score, and the other engines carry on as normal.</p>
       </details>
     </div>
     <p class="faq-more"><a href="/faq.html">See all FAQs &rarr;</a></p>
@@ -1199,98 +653,44 @@
 
 <hr class="section-divider">
 
-<!-- THE 48 HOUR AUDIT (spec 2.10): renamed to kill the two-free-audits
-     confusion. "More prompts, more engines" is measured: the full audit runs
-     5 engines x 6 prompts against the screening check's 2 engines x 4 prompts
-     (audit-domain.js / _prospect_engines.js, verified at build). Form fields,
-     formsubmit action and hidden inputs unchanged. -->
+<!-- 7 FINAL CTA. `id="contact"` is linked from 120+ pages. No booking tool
+     exists, so the walkthrough is asked for with this form (formsubmit action
+     and field names name, email, company, message unchanged). -->
 <section id="contact" class="section reveal">
-  <div class="wrap">
-  <div class="contact-inner">
-    <div class="eyebrow">14 &middot; The 48 hour audit</div>
-    <h2 class="h-display">Request the deeper, done-for-you audit.</h2>
-    <p class="lead">The instant check up top takes a minute. This one takes us up to 48 hours: more prompts, more engines, reviewed and delivered as a report with a fix list. And if you run a small business and would rather have the whole thing handled for you, <a href="/get-found-online.html" style="color:var(--ac-text);text-decoration:underline;">see how the done-for-you service works</a>.</p>
-    <form class="audit-form" action="https://formsubmit.co/contact@getbrandgeo.com" method="POST">
-      <input type="hidden" name="_subject" value="New BrandGEO Audit Request">
+  <div class="wrap final-grid">
+    <div>
+      <div class="eyebrow">Start here</div>
+      <h2 class="h-display">Test one client domain. <em>See who AI names instead.</em></h2>
+      <p class="lead">The free check asks Gemini what buyers ask and answers in under 60 seconds. Then bring the result to a 15-minute walkthrough, and we show you the agency setup on a brand you choose.</p>
+      <a href="#free-audit" class="btn-snapshot">Test a client domain &rarr;</a>
+    </div>
+    <form class="audit-form frame" action="https://formsubmit.co/contact@getbrandgeo.com" method="POST">
+      <h3>Book a 15-min agency walkthrough</h3>
+      <input type="hidden" name="_subject" value="New BrandGEO agency walkthrough request">
       <input type="hidden" name="_captcha" value="false">
       <input type="hidden" name="_next" value="https://getbrandgeo.com/thanks.html">
       <div>
         <label for="name">Full name</label>
-        <input type="text" id="name" name="name" placeholder="Your name" required>
+        <input type="text" id="name" name="name" autocomplete="name" required>
       </div>
       <div>
-        <label for="email">Business email</label>
-        <input type="email" id="email" name="email" placeholder="you@company.com" required>
+        <label for="email">Work email</label>
+        <input type="email" id="email" name="email" autocomplete="email" placeholder="you@agency.com" required>
       </div>
       <div>
-        <label for="company">Company / brand name</label>
-        <input type="text" id="company" name="company" placeholder="Your company" required>
+        <label for="company">Agency or company</label>
+        <input type="text" id="company" name="company" autocomplete="organization" required>
       </div>
       <div>
-        <label for="industry">Industry</label>
-        <select id="industry" name="industry">
-          <option value="">Select your industry</option>
-          <option>Technology &amp; SaaS</option>
-          <option>Catering &amp; Events</option>
-          <option>Hospitality &amp; Hotels</option>
-          <option>Food &amp; Beverage</option>
-          <option>Professional Services</option>
-          <option>E-commerce &amp; Retail</option>
-          <option>Real Estate</option>
-          <option>Healthcare</option>
-          <option>Other</option>
-        </select>
+        <label for="message">Good times for a call, and anything else (optional)</label>
+        <textarea id="message" name="message"></textarea>
       </div>
-      <div>
-        <label for="message">Anything else? (optional)</label>
-        <textarea id="message" name="message" placeholder="Tell us about your brand, competitors, or goals&hellip;"></textarea>
-      </div>
-      <button type="submit" class="submit-btn">Send my free audit request &rarr;</button>
+      <button type="submit" class="submit-btn">Ask for a walkthrough &rarr;</button>
+      <p class="rev-note">We reply by email with a time.</p>
     </form>
   </div>
-  </div>
 </section>
 
-<hr class="section-divider">
-
-<!-- LATEST (spec 2.11): three cards, the three newest dated items at build
-     time. Founder default 2026-08-07: the Radar launch news plus the two
-     newest BG articles. All three carry the on-page date 2026-08-01. -->
-<section class="section reveal" id="latest">
-  <div class="wrap">
-    <div class="eyebrow">15 &middot; Latest</div>
-    <h2 class="h-display">Fresh from the research desk.</h2>
-    <div class="latest-grid">
-      <a href="/news/radar-plan-launch/" class="latest-card">
-        <div class="latest-card-top">
-          <span class="latest-tag">News</span>
-          <span class="latest-date">2026-08-01</span>
-        </div>
-        <h3>BrandGEO launches Radar, a &#x20AC;29 entry tier, and moves its free plan off ChatGPT</h3>
-        <p>Radar carries Gemini and Claude, 7 buyer prompts and a weekly refresh, at &#x20AC;29 a month for the first 100 customers.</p>
-      </a>
-      <a href="/bg-034.html" class="latest-card">
-        <div class="latest-card-top">
-          <span class="latest-tag">Research</span>
-          <span class="latest-date">2026-08-01</span>
-        </div>
-        <h3>The multilingual AI visibility checklist</h3>
-        <p>Nine things that decide whether an AI engine can answer about your brand in both of your customers' languages.</p>
-      </a>
-      <a href="/bg-033.html" class="latest-card">
-        <div class="latest-card-top">
-          <span class="latest-tag">Research</span>
-          <span class="latest-date">2026-08-01</span>
-        </div>
-        <h3>How to check whether AI recommends your brand in your customers' language</h3>
-        <p>A step by step method for testing local-language answers, plus the three mistakes that invalidate the result.</p>
-      </a>
-    </div>
-    <div class="latest-more">
-      <a href="/blog.html">See all research and news &rarr;</a>
-    </div>
-  </div>
-</section>
 
 <!-- FOOTER (spec 2.12): structure and links unchanged; collapse fix applied;
      emoji retired. -->
@@ -1329,9 +729,10 @@
         <li><a href="#how">How it works</a></li>
         <li><a href="#pricing">Pricing</a></li>
         <li><a href="/demo.html">Demo</a></li>
+        <li><a href="/get-found-online.html">Done for you</a></li>
         <li><a href="#agencies">For agencies</a></li>
         <li><a href="https://app.getbrandgeo.com" target="_blank" rel="noopener">Dashboard</a></li>
-        <li><a href="#contact">Free audit</a></li>
+        <li><a href="#free-audit">Free domain check</a></li>
         <li><a href="/faq.html">FAQ</a></li>
         <li><a href="/blog.html">Research Blog</a></li>
         <li><a href="https://doi.org/10.5281/zenodo.21395598" target="_blank" rel="noopener">Published Study (DOI)</a></li>
@@ -1355,7 +756,7 @@
         <li><a href="/support.html">Support</a></li>
         <li><a href="mailto:contact@getbrandgeo.com">contact@getbrandgeo.com</a></li>
         <li><a href="https://www.linkedin.com/company/79409681" target="_blank" rel="noopener">LinkedIn</a></li>
-        <li><a href="#contact">Request a call</a></li>
+        <li><a href="#contact">Book a walkthrough</a></li>
       </ul>
     </div>
 
@@ -1427,7 +828,7 @@
      loaded: the canvas mesh is retired (spec 1.4). Both tags are external
      same-origin files because the CSP forbids inline scripts. -->
 <script src="site.js?v=2026-12-24a"></script>
-<script src="instrument.js?v=2026-08-07a"></script>
+<script src="instrument.js?v=2026-12-24a"></script>
 <!-- Affiliate referral capture (docs/affiliates/README.md). Reads ?ref= off a
      partner link, keeps it consent-aware, and forwards it into signup and
      checkout. Loaded last so it can decorate links site.js has built. -->

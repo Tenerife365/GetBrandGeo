@@ -65,7 +65,9 @@ def main():
     need = [f"{WORDS[g]} engines on Growth", f"{WORDS[gp]} ", "Growth PRO and above"]
     for key in ("sentence", "hero", "short"):
         s = facts[key]
-        for n in need:
+        # The hero line names the ceiling only ("up to seven AI engines", checked below); the plan
+        # split stands in the pricing cards right under it since the agency page of 2026-12-24.
+        for n in need if key != "hero" else ["up to %s AI engines" % WORDS[top]]:
             if n not in s:
                 fails.append(f"facts.json {key} lacks '{n}' (planConfig: Growth {g}, Growth PRO {gp})")
         m = re.search(r"up to (\w+) AI engines", s)

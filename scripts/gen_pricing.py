@@ -32,6 +32,11 @@ def load():
         return json.load(fh)
 
 
+def public(d):
+    """The plans a new customer can see. Radar closed to new customers in December 2026."""
+    return [p for p in d["plans"] if p.get("public", True)]
+
+
 def fmt_eur(n):
     return f"{n:,}"
 
@@ -59,7 +64,7 @@ def price_cell(p):
 
 def table_html(d):
     labels = d["engine_labels"]
-    plans = d["plans"]
+    plans = public(d)
     radar = next((p for p in plans if p["id"] == "radar"), None)
     cap = (f"BrandGEO plans, monthly prices in {d['currency']}. Engines, prompts and check cadence were checked "
            f"against the product's plan configuration on {d['checked_on_text']}.")
@@ -93,7 +98,7 @@ def table_html(d):
 
 def offers_lines(d):
     out = []
-    for p in d["plans"]:
+    for p in public(d):
         if p.get("price_custom"):
             continue  # no published price, so no Offer
         o = {"@type": "Offer", "name": "BrandGEO " + p["name"], "url": "https://getbrandgeo.com/#pricing",

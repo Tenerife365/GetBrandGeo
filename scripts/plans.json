@@ -1,5 +1,5 @@
 {
-  "_note": "GBG-GEO-05. One source for the home pricing table and the SoftwareApplication Offers. Engines, prompts and cadence are copied from brandgeo-dashboard/src/lib/planConfig.ts (PLAN_ENGINES, PLAN_PROMPTS, PLAN_REFRESH_CADENCE, PLAN_LABELS); prices are the ones the live home pricing cards show. scripts/check_plans.py fails when either disagrees. Write the page with scripts/gen_pricing.py.",
+  "_note": "GBG-GEO-05. One source for the home pricing table and the SoftwareApplication Offers. Engines, prompts and cadence are copied from brandgeo-dashboard/src/lib/planConfig.ts (PLAN_ENGINES, PLAN_PROMPTS, PLAN_REFRESH_CADENCE, PLAN_LABELS); prices are the ones the live home pricing cards show. scripts/check_plans.py fails when either disagrees. A plan with public false is closed to new customers: it stays checked against planConfig.ts and never appears on the page. Write the page with scripts/gen_pricing.py.",
   "checked_on": "2026-12-15",
   "checked_on_text": "15 December 2026",
   "currency": "EUR",
@@ -17,6 +17,7 @@
     },
     {
       "id": "radar",
+      "public": false,
       "name": "Radar",
       "price_month": 29,
       "price_list_month": 39,

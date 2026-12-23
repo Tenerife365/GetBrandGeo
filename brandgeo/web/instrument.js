@@ -91,8 +91,8 @@
     // The replay narrates a recorded client measurement (founder revision
     // 2026-08-07). The typewriter must never suggest the demo input produced
     // this card, so it types the measurement's name, not a domain.
-    var DOMAIN = 'client measurement';
-    var STAMP_REST = '2026-07-21 to 2026-08-07';
+    var DOMAIN = 'one client, 30 days';
+    var STAMP_REST = '2026-11-20 to 2026-12-19';
     var STAMP_RUN = 'running replay';
     var RING_FINAL = parseFloat(ring ? ring.getAttribute('data-final-offset') : '0') || 0;
     var RING_ZERO = 213.63;
