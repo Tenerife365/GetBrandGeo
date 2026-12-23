@@ -29,6 +29,7 @@
 const { analyseResponse } = require('./_analysis')
 const { classifyCompetitors } = require('./_competitor_filter')
 const { costForRow } = require('./_cost')
+const { describeFailure, refusedUnbilled, callWithRetries } = require('./_engine_errors')
 
 // ─── Geographic / language context ───────────────────────────────────────────
 // Identical across all three collectors. Without geo context, API calls from the
@@ -90,8 +91,16 @@ function buildSystemContext(cfg, marketLabel, regionLabel) {
 function withTimeout(promise, ms) {
   return Promise.race([
     promise,
-    new Promise((_, reject) => setTimeout(() => reject(new Error(`timeout after ${ms}ms`)), ms)),
+    new Promise((_, reject) => setTimeout(() => reject(Object.assign(new Error(`timeout after ${ms}ms`), { timedOut: true })), ms)),
   ])
+}
+
+/**
+ * A provider's body as JSON. During an outage a gateway answers with an HTML
+ * page; reading that as JSON used to throw, and the row then said "timeout".
+ */
+async function readJson(r) {
+  try { return await r.json() } catch { return { error: { message: 'non-JSON response' }, notJson: true } }
 }
 
 // ─── Gemini — Google Search grounding + systemInstruction for geo context ──────
@@ -223,6 +232,8 @@ async function callGemini(prompt, ctx, opts) {
 // ($4/1,000), so it is the main cost lever on this path — 2 results keeps a
 // Grok call near EUR 0.012 all-in.
 async function callOpenRouter(model, prompt, ctx, opts = {}) {
+  // OpenRouter can answer HTTP 200 with the real status inside error.code.
+  const orStatus = (http, code) => (http < 400 && Number.isInteger(code) && code >= 400 && code < 600 ? code : http)
   if (!process.env.OPENROUTER_API_KEY) {
     console.error(`[OpenRouter:${model}] OPENROUTER_API_KEY not set — engine skipped`)
     return { text: null, errorCode: 'auth_error', detail: 'OPENROUTER_API_KEY not set' }
@@ -283,12 +294,12 @@ async function callOpenRouter(model, prompt, ctx, opts = {}) {
     },
     body: JSON.stringify(body),
   })
-  const d = await r.json()
+  const d = await readJson(r)
   if (d.error) {
     console.error(`[OpenRouter:${model}] error:`, JSON.stringify(d.error))
     const isQuota = r.status === 402 || r.status === 429 ||
       d.error.code === 402 || (d.error.message || '').toLowerCase().includes('credit')
-    return { text: null, errorCode: isQuota ? 'quota_exceeded' : 'api_error', detail: `HTTP ${r.status} ${d.error.message || ''}`.trim() }
+    return { text: null, errorCode: d.notJson ? 'parse_error' : isQuota ? 'quota_exceeded' : 'api_error', detail: `HTTP ${orStatus(r.status, d.error.code)} ${d.error.message || ''}`.trim() }
   }
   const text = d.choices?.[0]?.message?.content ?? null
   // Real token counts for metering. OpenRouter mirrors the OpenAI chat shape.
@@ -394,7 +405,7 @@ async function callChatGPT(prompt, ctx, marketId, regionLabel, plan) {
         ...(isReasoningModel(model) ? { reasoning: { effort: 'low' } } : {}),
       }),
     })
-    return { res, json: await res.json() }
+    return { res, json: await readJson(res) }
   }
 
   let { res: r, json: d } = await callOnce(PRIMARY)
@@ -408,7 +419,7 @@ async function callChatGPT(prompt, ctx, marketId, regionLabel, plan) {
   if (d.error) {
     console.error(`[ChatGPT:${modelUsed}] API error:`, JSON.stringify(d.error))
     const isQuota = r.status === 429 || r.status === 402 || d.error.code === 'insufficient_quota'
-    return { text: null, errorCode: isQuota ? 'quota_exceeded' : 'api_error', detail: `HTTP ${r.status} ${d.error.message || ''}`.trim() }
+    return { text: null, errorCode: d.notJson ? 'parse_error' : isQuota ? 'quota_exceeded' : 'api_error', detail: `HTTP ${r.status} ${d.error.message || ''}`.trim() }
   }
 
   const text = (d.output || [])
@@ -503,6 +514,7 @@ async function callClaude(prompt, ctx, opts) {
     let buf        = ''
     let text       = ''
     let stopReason = null
+    let streamError = null
     let timedOut   = false
     // Usage arrives split across two SSE events: message_start carries
     // input_tokens (which INCLUDE the web-search results Anthropic injects),
@@ -560,7 +572,10 @@ async function callClaude(prompt, ctx, opts) {
             stopReason   = ev.delta?.stop_reason ?? stopReason
             outputTokens = ev.usage?.output_tokens ?? outputTokens
           }
-          if (ev.type === 'error') console.error('[Claude] stream error:', JSON.stringify(ev.error))
+          if (ev.type === 'error') {
+            streamError = ev.error?.type || 'unknown'
+            console.error('[Claude] stream error:', JSON.stringify(ev.error))
+          }
         } catch { /* skip malformed SSE */ }
       }
     }
@@ -572,6 +587,11 @@ async function callClaude(prompt, ctx, opts) {
       // A time-budget cancel still incurred every token generated up to the
       // cut, so meter what actually ran rather than dropping the row's cost.
       return { text, usage: { inputTokens, outputTokens, searches }, errorCode: null, detail: null }
+    }
+    // An overload can arrive after the 200, inside the stream.
+    if (streamError) {
+      const http = streamError === 'overloaded_error' ? 529 : streamError === 'rate_limit_error' ? 429 : 500
+      return { text: null, errorCode: 'api_error', detail: `HTTP ${http} stream error ${streamError}` }
     }
     console.warn('[Claude] stream done but no text | stop_reason:', timedOut ? 'time_budget' : stopReason)
     return { text: null, errorCode: 'empty_response', detail: `no text (stop_reason=${timedOut ? 'time_budget' : stopReason})` }
@@ -1003,7 +1023,7 @@ const CLAUDE_BUDGET_WORKER_MS = 55000
 // and the three HTTP endpoints agree byte-for-byte. run_id is set only when the
 // caller passes one (the queue worker does; the manual endpoints leave it null,
 // keeping their rows out of the uq_ai_results_run_prompt_llm partial index).
-function buildResultRow({ engine, prompt_id, client_id, run_id = null, text, usage = null, citations = null, errorCode, detail, client_config, model = null, asked = null }) {
+function buildResultRow({ engine, prompt_id, client_id, run_id = null, text, usage = null, citations = null, errorCode, detail, client_config, model = null, asked = null, unbilled = false }) {
   // model: which model produced this row (ai_results.model, added 2026-10-30),
   // so a model change can be judged on rows that name their model instead of
   // on dates. Null when the engine did not report one.
@@ -1030,7 +1050,8 @@ function buildResultRow({ engine, prompt_id, client_id, run_id = null, text, usa
       response_text: detail ? String(detail).slice(0, 10000) : null,
       // Metered from real tokens when the provider returned usage before the
       // failure; falls back to the flat estimate otherwise.
-      cost_eur: costForRow(engine, errorCode, usage),
+      // A call the provider refused (HTTP 4xx, 5xx) never ran and costs nothing.
+      cost_eur: unbilled && !usage ? 0 : costForRow(engine, errorCode, usage),
     }
   }
 
@@ -1083,7 +1104,12 @@ function buildResultRow({ engine, prompt_id, client_id, run_id = null, text, usa
 // DB work — the caller handles reads/skip/delete/insert, so the endpoints keep
 // their own force/skip semantics and the worker does its own upsert+dedup.
 //
-// Returns { rows, summary, ctx }.
+// With worker: true each engine is asked again after a short wait when the
+// provider was busy or down (callWithRetries). The HTTP path has 26 s in all and
+// asks once. `failures` holds one record per unanswered engine: { engine, reason,
+// http_status, attempts }; the worker plans the later follow-up from it.
+//
+// Returns { rows, summary, ctx, failures }.
 async function collectEngines(engines, {
   prompt_id, prompt_text, client_id, client_config,
   market_label, region_label, market_id, run_id = null, worker = false,
@@ -1096,6 +1122,7 @@ async function collectEngines(engines, {
   // from, resolved on the server. Stamped on every row when given; see
   // buildResultRow. Absent means rows are built exactly as before 2026-11-13.
   asked = null,
+  retry = {},   // tests: { sleep, random, now }
 }) {
   engines = [...new Set(engines)]   // one call per engine, whatever the caller sent
   const ctx  = buildSystemContext(client_config, market_label, region_label)
@@ -1114,30 +1141,33 @@ async function collectEngines(engines, {
     } : {}),
   }
 
-  const settled = await Promise.allSettled(
-    engines.map((engine) => {
-      const caller = ENGINE_CALLERS[engine]
-      if (!caller) return Promise.reject(new Error(`unknown engine: ${engine}`))
-      return withTimeout(caller(prompt_text, ctx, opts), timeouts[engine] ?? defaultTimeout)
-    })
-  )
+  const settled = await Promise.all(engines.map((engine) => {
+    const caller = ENGINE_CALLERS[engine]
+    if (!caller) return { text: null, errorCode: 'api_error', detail: `unknown engine: ${engine}`, attempts: 0 }
+    // Never rejects, so a crash in one engine is a recorded failure of that engine.
+    const attempt = (ms) => withTimeout(caller(prompt_text, ctx, opts), ms).then(
+      (r) => r ?? { text: null, errorCode: 'no_response', detail: 'engine returned nothing' },
+      (e) => ({ text: null, errorCode: e?.timedOut ? 'timeout' : 'api_error', detail: e?.timedOut ? e.message : `threw ${e?.message || 'unknown'}` }),
+    )
+    return callWithRetries(attempt, { timeoutMs: timeouts[engine] ?? defaultTimeout, ...(worker ? {} : { maxAttempts: 1 }), ...retry })
+  }))
 
   const rows = []
   const summary = {}
+  const failures = []
   for (let i = 0; i < engines.length; i++) {
     const engine = engines[i]
-    const s = settled[i]
-
-    if (s.status === 'rejected') {
-      const detail = s.reason?.message || 'unknown'
-      rows.push(buildResultRow({ engine, prompt_id, client_id, run_id, text: null, errorCode: 'timeout', detail, client_config, asked }))
-      summary[engine] = `timeout: ${detail}`
-      continue
-    }
-
-    const { text, errorCode, detail, usage, citations, model } = s.value ?? { text: null, errorCode: null }
-    const row = buildResultRow({ engine, prompt_id, client_id, run_id, text, usage, citations, errorCode, detail, client_config, model, asked })
+    const { text, detail, usage, citations, model, attempts } = settled[i]
+    const failure = settled[i].errorCode ? describeFailure(settled[i]) : null
+    const row = buildResultRow({
+      engine, prompt_id, client_id, run_id, text, usage, citations, detail, client_config, model, asked,
+      errorCode: failure ? failure.code : null, unbilled: !!failure && refusedUnbilled(failure),
+    })
     rows.push(row)
+    if (row.status === 'error') {
+      const f = failure || describeFailure({ errorCode: row.error_code })
+      failures.push({ engine, reason: f.reason, http_status: f.http_status, attempts })
+    }
     summary[engine] = row.status === 'error' ? row.error_code : (row.brand_mentioned ? 'mentioned' : 'not_mentioned')
   }
 
@@ -1159,7 +1189,7 @@ async function collectEngines(engines, {
     row.competitors_mentioned = kept.length ? JSON.stringify(kept) : null
   }))
 
-  return { rows, summary, ctx }
+  return { rows, summary, ctx, failures }
 }
 
 module.exports = {

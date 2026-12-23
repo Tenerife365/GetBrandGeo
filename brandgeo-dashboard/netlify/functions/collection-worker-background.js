@@ -16,6 +16,9 @@
  *   3. Upsert ai_results (+ cost_eur + run_id), deduped on (run_id, prompt_id, llm)
  *      so a retried job never double-writes.
  *   4. Mark the job done (or retry/failed).
+ *      An engine that gave no answer for a reason that can pass (provider down,
+ *      rate limit, empty balance) gets a follow-up job hours later, in the same
+ *      run, for that engine only (see scheduleFollowUp).
  *   5. Loop until the queue is drained or the time budget is near; if pending work
  *      remains, self-chain (fire-and-forget POST to this same function).
  *
@@ -28,6 +31,9 @@
 const crypto = require('crypto')
 const { createClient } = require('@supabase/supabase-js')
 const { collectEngines } = require('./_collect')
+const { planRetry } = require('./_engine_errors')
+const { checkCollectionLimits } = require('./_auth')
+const { activeEnginesFor } = require('./_cost')
 const { settleJob } = require('./_wallet')
 const { withObservability, captureMessage } = require('./_observability')
 
@@ -65,6 +71,68 @@ function checkInternalKey(event) {
   return null
 }
 
+/** The engines of this prompt that already have a good answer in this run. */
+async function answeredInRun(supabase, job) {
+  const { data, error } = await supabase.from('ai_results').select('llm')
+    .eq('run_id', job.run_id).eq('prompt_id', job.prompt_id).eq('status', 'ok')
+  if (error) throw new Error(`answered engines read failed: ${error.message}`)
+  return new Set((data || []).map(r => r.llm))
+}
+
+/**
+ * Of a follow-up job, the engines still worth asking: the question is unchanged
+ * and active, the plan still has the engine, nobody got an answer since, and the
+ * month's budget is not used up. The original check was allowed hours ago, so
+ * all of this is read again. 'later' when the limits say "not this hour".
+ */
+async function stillWanted(supabase, job, retry) {
+  const { data: prompt, error: pErr } = await supabase.from('prompts').select('text, is_active').eq('id', job.prompt_id).eq('client_id', job.client_id).maybeSingle()
+  if (pErr) throw new Error(`prompt read failed: ${pErr.message}`)
+  if (!prompt || !prompt.is_active || prompt.text !== job.prompt_text) return []
+  const { data: client, error: cErr } = await supabase.from('clients').select('plan, engines_enabled').eq('id', job.client_id).maybeSingle()
+  if (cErr) throw new Error(`client read failed: ${cErr.message}`)
+  if (!client) return []
+  const allowed = new Set(activeEnginesFor(client.plan, client.engines_enabled))
+  const { data: later, error: lErr } = await supabase.from('ai_results').select('llm')
+    .eq('client_id', job.client_id).eq('prompt_id', job.prompt_id).eq('status', 'ok').gte('checked_at', retry.since)
+  if (lErr) throw new Error(`later answers read failed: ${lErr.message}`)
+  const have = new Set((later || []).map(r => r.llm))
+  const wanted = job.engines.filter(e => allowed.has(e) && !have.has(e))
+  if (wanted.length === 0) return []
+  const limit = await checkCollectionLimits(supabase, job.client_id)
+  if (limit.blocked) {
+    console.warn(`[Worker] follow-up job ${job.id} not asked: ${limit.reason}`)
+    return ['hourly_ceiling', 'budget_unverifiable'].includes(limit.reason) ? 'later' : []
+  }
+  return wanted
+}
+
+/**
+ * Queue one later job for the engines that gave no answer. Same run, so the
+ * answer replaces the failed row instead of adding a second one. The run's
+ * total_jobs is not raised: the run counts as finished without it, and readers
+ * leave jobs with client_config.retry out of their progress count.
+ * A paid (wallet) check is never followed up: its money was already given back.
+ * Best effort: a failure here must not undo the answers that did arrive.
+ */
+async function scheduleFollowUp(supabase, job, failures) {
+  if (job.charged_cents > 0) return null
+  const prev = (job.client_config && job.client_config.retry) || null
+  const round = prev ? prev.round : 0
+  const plan = planRetry(failures, round)
+  if (!plan) return null
+  const at = new Date(Date.now() + plan.delayMs).toISOString()
+  const { error } = await supabase.from('collection_jobs').insert({
+    run_id: job.run_id, client_id: job.client_id, prompt_id: job.prompt_id, prompt_text: job.prompt_text,
+    client_config: { ...(job.client_config || {}), retry: { round: round + 1, since: prev ? prev.since : new Date().toISOString() } },
+    market_id: job.market_id, market_label: job.market_label, region_label: job.region_label,
+    region_id: job.region_id ?? null, location_id: job.location_id ?? null,
+    engines: plan.engines, scheduled_for: at,
+  })
+  if (error) { console.error(`[Worker] follow-up of job ${job.id} not queued: ${error.message}`); return null }
+  return { engines: plan.engines, at, round: round + 1 }
+}
+
 async function processJob(supabase, job, invId) {
   const nowIso = () => new Date().toISOString()
   try {
@@ -76,19 +144,24 @@ async function processJob(supabase, job, invId) {
       return { id: job.id, status: 'done', rows: 0 }
     }
 
-    // A charged job on its second attempt asks only what is still unanswered, and a
-    // good answer then replaces the error row (docs/arch/wallet.md section 5).
-    const charged = job.charged_cents > 0
-    let asking = engines
-    if (charged && (job.attempts || 0) > 1) {
-      const { data: good, error: goodErr } = await supabase.from('ai_results').select('llm')
-        .eq('run_id', job.run_id).eq('prompt_id', job.prompt_id).eq('status', 'ok')
-      if (goodErr) throw new Error(`answered engines read failed: ${goodErr.message}`)
-      const have = new Set((good || []).map(r => r.llm))
-      asking = engines.filter(e => !have.has(e))
+    // A second attempt and a follow-up ask only what is still unanswered
+    // (docs/arch/wallet.md section 5 for charged jobs).
+    const retry = (job.client_config && job.client_config.retry) || null
+    let asking = retry ? await stillWanted(supabase, job, retry) : engines
+    if (asking === 'later') {
+      if ((job.attempts || 0) < MAX_ATTEMPTS) {
+        await supabase.from('collection_jobs')
+          .update({ status: 'pending', scheduled_for: new Date(Date.now() + 3600_000).toISOString() }).eq('id', job.id)
+        return { id: job.id, status: 'retry' }
+      }
+      asking = []
+    }
+    if (asking.length > 0 && (retry || (job.attempts || 0) > 1)) {
+      const have = await answeredInRun(supabase, job)
+      asking = asking.filter(e => !have.has(e))
     }
 
-    const { rows, summary } = asking.length === 0 ? { rows: [], summary: {} } : await collectEngines(asking, {
+    const { rows, summary, failures = [] } = asking.length === 0 ? { rows: [], summary: {} } : await collectEngines(asking, {
       prompt_id:     job.prompt_id,
       prompt_text:   job.prompt_text,
       client_id:     job.client_id,
@@ -113,20 +186,41 @@ async function processJob(supabase, job, invId) {
       },
     })
 
-    if (rows.length > 0) {
-      // Dedup on (run_id, prompt_id, llm): a retried job that already wrote some
-      // rows won't double-write. run_id is always set here (worker path), so the
-      // conflict target is always live.
-      const { error: upErr } = await supabase
-        .from('ai_results')
-        .upsert(rows, { onConflict: 'run_id,prompt_id,llm', ignoreDuplicates: !charged })
+    // One row per (run_id, prompt_id, llm). A good answer replaces the failed row
+    // of an earlier attempt, and clears its error code. A failure never replaces
+    // anything: a row that is already there stays as it is.
+    const good = rows.filter(r => r.status === 'ok').map(r => ({ ...r, error_code: null }))
+    const bad = rows.filter(r => r.status !== 'ok')
+    // What earlier tries of the same question cost stays in the month's total.
+    if (rows.length > 0 && (retry || (job.attempts || 0) > 1)) {
+      const { data: before, error: bErr } = await supabase.from('ai_results').select('llm, cost_eur')
+        .eq('run_id', job.run_id).eq('prompt_id', job.prompt_id).eq('status', 'error').gt('cost_eur', 0)
+      if (bErr) throw new Error(`earlier cost read failed: ${bErr.message}`)
+      for (const b of before || []) {
+        const r = rows.find(x => x.llm === b.llm)
+        if (!r) continue
+        const total = Number(b.cost_eur) + Number(r.cost_eur || 0)
+        const now = good.find(x => x.llm === b.llm)
+        if (now) { now.cost_eur = total; continue }
+        const { error: cErr } = await supabase.from('ai_results').update({ cost_eur: total })
+          .eq('run_id', job.run_id).eq('prompt_id', job.prompt_id).eq('llm', b.llm).eq('status', 'error')
+        if (cErr) throw new Error(`earlier cost write failed: ${cErr.message}`)
+      }
+    }
+    for (const [set, ignoreDuplicates] of [[good, false], [bad, true]]) {
+      if (set.length === 0) continue
+      const { error: upErr } = await supabase.from('ai_results').upsert(set, { onConflict: 'run_id,prompt_id,llm', ignoreDuplicates })
       if (upErr) throw new Error(`upsert failed: ${upErr.message}`)
     }
 
-    await supabase.from('collection_jobs')
-      .update({ status: 'done', finished_at: nowIso(), error: null })
+    // What failed and why, as JSON: engine, reason, provider HTTP status, attempts.
+    const { error: doneErr } = await supabase.from('collection_jobs')
+      .update({ status: 'done', finished_at: nowIso(), error: failures.length ? JSON.stringify({ failures }).slice(0, 2000) : null })
       .eq('id', job.id)
     await settleJob(supabase, job)
+    // Not queued when the job could not be closed: the reaper runs it again.
+    const followUp = doneErr || failures.length === 0 ? null : await scheduleFollowUp(supabase, job, failures)
+    if (followUp) console.log(`[Worker/${invId}] job ${job.id}: ${followUp.engines.join(',')} asked again at ${followUp.at} (round ${followUp.round})`)
 
     console.log(`[Worker/${invId}] job ${job.id} done | client ${job.client_id} prompt ${job.prompt_id} | ` +
       Object.entries(summary).map(([e, s]) => `${e}=${s}`).join(' '))
@@ -213,3 +307,4 @@ exports.handler = withObservability('collection-worker-background', async (event
 })
 
 exports.checkInternalKey = checkInternalKey
+exports._processJob = processJob

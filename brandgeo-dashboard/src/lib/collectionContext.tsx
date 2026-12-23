@@ -308,6 +308,8 @@ export function CollectionProvider({ children }: { children: React.ReactNode }) 
             .from('collection_jobs')
             .select('*', { count: 'exact', head: true })
             .eq('run_id', runId)
+            // Follow-up jobs come hours later and are not in total_jobs.
+            .is('client_config->>retry', null)
             .in('status', ['done', 'failed'])
           // Stop may have landed while the count query was in flight, and the
           // next run may even have started since; do not write progress or
@@ -338,6 +340,7 @@ export function CollectionProvider({ children }: { children: React.ReactNode }) 
           .from('collection_jobs')
           .select('*', { count: 'exact', head: true })
           .eq('run_id', runId)
+          .is('client_config->>retry', null)
           .eq('status', 'failed')
         failed = failedCount ?? 0
       }
