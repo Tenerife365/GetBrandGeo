@@ -7,26 +7,15 @@
  * bugs this guards were invisible precisely because nobody looked at the raw
  * stored spellings, only at the rendered board.
  *
- * No test runner exists in this repo, so the module is transpiled in-process
- * with the `typescript` devDependency, same spirit as the dependency-free
- * fixtures in competitor_filter.test.js.
+ * No test runner exists in this repo; helpers/ts_require.js loads the .ts file.
  */
 const assert = require('assert')
-const fs = require('fs')
 const path = require('path')
-const ts = require('typescript')
-const Module = require('module')
-
-const SRC = path.join(__dirname, '..', 'src', 'lib', 'competitorFilter.ts')
-const js = ts.transpileModule(fs.readFileSync(SRC, 'utf8'), {
-  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
-}).outputText
-const mod = new Module(SRC)
-mod._compile(js, SRC)
+require('./helpers/ts_require')
 const {
   aggregateCompetitors, cleanCompetitorName, competitorKey,
   isNonCompetitorEntity, isLikelyCompanyName,
-} = mod.exports
+} = require(path.join(__dirname, '..', 'src', 'lib', 'competitorFilter'))
 
 let passed = 0
 const ok = (n) => { passed++; console.log('  ok -', n) }

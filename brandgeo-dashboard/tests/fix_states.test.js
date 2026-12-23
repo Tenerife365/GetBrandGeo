@@ -9,33 +9,12 @@
  * Fixtures use fictional names only.
  */
 const assert = require('assert')
-const fs = require('fs')
 const path = require('path')
 const ts = require('typescript')
-const Module = require('module')
 
 const LIB = path.join(__dirname, '..', 'src', 'lib')
-const cache = new Map()
-
-function load(file) {
-  if (cache.has(file)) return cache.get(file).exports
-  const js = ts.transpileModule(fs.readFileSync(file, 'utf8'), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
-  }).outputText
-  const mod = new Module(file)
-  mod.filename = file
-  cache.set(file, mod)
-  const localRequire = spec => {
-    if (spec.startsWith('./') || spec.startsWith('../')) {
-      return load(path.join(path.dirname(file), spec) + '.ts')
-    }
-    return require(spec)
-  }
-  mod.require = localRequire
-  const wrapped = new Function('exports', 'require', 'module', '__filename', '__dirname', js)
-  wrapped.call(mod.exports, mod.exports, localRequire, mod, file, path.dirname(file))
-  return mod.exports
-}
+require('./helpers/ts_require')
+const load = require
 
 const F = load(path.join(LIB, 'fixStates.ts'))
 

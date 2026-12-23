@@ -36,6 +36,8 @@
  * a competitor is beating the client. `totalMentions` is context only.
  */
 
+import genericLists from './genericNames.json'
+
 /** Sentinel _analysis.js uses for a prose/known-competitor scan hit (never ranked). */
 export const PROSE_POSITION_SENTINEL = 99
 
@@ -166,12 +168,62 @@ export function isNonCompetitorEntity(name: string): boolean {
     new RegExp(`(^|[^\\p{L}])${b.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^\\p{L}]|$)`, 'u').test(lower))
 }
 
-export function isLikelyCompanyName(name: unknown): name is string {
+const setOf = (s: string) => new Set(s.split(' '))
+const G = {
+  singles: setOf(genericLists.singles), tails: setOf(genericLists.tails), descriptors: setOf(genericLists.descriptors),
+  descriptorPairs: new Set<string>(genericLists.descriptorPairs.match(/\S+ \S+/g) ?? []),
+  plurals: setOf(genericLists.plurals), vocab: setOf(genericLists.vocab), scope: setOf(genericLists.scope), heads: setOf(genericLists.heads),
+  pairTails: setOf(genericLists.pairTails), keep: new Set(genericLists.keep.split('|')),
+}
+const AMOUNT_WORDS = new Set(['am', 'pm', 'eur', 'usd', 'gbp', 'ron', 'ote', 'and', 'to', 'e', 'y'])
+const COUNTED_LABELS = new Set(['option', 'hour', 'hours', 'day', 'days', 'week', 'weeks', 'month', 'months', 'year', 'hora', 'horas', 'dia', 'ora', 'ziua'])
+
+/**
+ * Everyday words, headings and kinds of company, in any trade ("Contract Terms",
+ * "Dedicated Event Caterers"). The same rule as isGenericName in _analysis.js,
+ * over the same word lists; tests/generic_names.test.js keeps the two equal.
+ */
+export function isGenericName(name: string): boolean {
+  const words = name.normalize('NFKC').toLowerCase().replace(/\u2019/g, "'").split(/[^\p{L}\p{N}']+/u).filter(Boolean)
+  const n = words.length
+  if (n === 0) return false
+  const first = words[0], last = words[n - 1]
+  if (n === 1) return G.singles.has(first)
+  if (G.keep.has(words.join(' '))) return false
+  const everyday = (w: string) => G.vocab.has(w) || G.scope.has(w) || G.heads.has(w)
+  // "09:00 AM", "15% and 25%", "Hour 7", "Day 1 and 2", "Option A".
+  const amount = (w: string) => /^\d+(x|k|st|nd|rd|th|am|pm)?$/.test(w) || AMOUNT_WORDS.has(w)
+  if (words.every(amount) && words.some(w => /\d/.test(w))) return true
+  if (COUNTED_LABELS.has(first) && (words.slice(1).every(amount) || (n === 2 && /^[a-z]$/.test(last)))) return true
+  // "Best for teams", "What are the fees", "For Tech & Product Leadership", "Head of People".
+  // "Best for Britain" and "Head of Zeus" are names: there a word is not everyday.
+  const opening = `${first} ${words[1]}`
+  if (/^(best|ideal|perfect|recommended|suited) for$/.test(opening) && (n === 2 || words.slice(2).some(everyday))) return true
+  if (opening === 'head of' && words.slice(2).every(everyday)) return true
+  if (/^(what|why|how|when|where|who|which)$/.test(first) && /^(is|are|do|does|to|should|can|if|we|you)$/.test(words[1])) return true
+  if (first === 'for' && n >= 3) return true
+  // "Contract Terms", "Fully Loaded Employer Costs".
+  if (G.tails.has(last)) return true
+  // "Dedicated Event Caterers", "Real-Time Visibility Platforms": a kind of company.
+  if (G.plurals.has(last) && (G.descriptors.has(first) || G.descriptorPairs.has(`${first} ${words[1]}`))) return true
+  // Only everyday words. "The Agency" is a company, and so is a pair such as
+  // "Global Payments", where a line of business meets a reach.
+  if (n === 2 && first === 'the') return false
+  if (!words.every(everyday)) return false
+  return G.heads.has(last) || (!words.some(w => G.scope.has(w)) && (n > 2 || G.pairTails.has(last)))
+}
+
+/**
+ * `pos` is the stored position. The prose position means the client listed this
+ * competitor, so the everyday-words rule does not apply to it.
+ */
+export function isLikelyCompanyName(name: unknown, pos?: unknown): name is string {
   if (typeof name !== 'string') return false
   const trimmed = cleanCompetitorName(name)
   if (trimmed.length < 2 || trimmed.length > 60) return false
   const lower = trimmed.toLowerCase()
   if (GENERIC_TOKENS.some(t => lower.includes(t))) return false
+  if (pos !== PROSE_POSITION_SENTINEL && isGenericName(trimmed)) return false
   if (!/[a-zA-ZăâîșțÎȘȚĂÂ]/.test(trimmed)) return false
   // A money range is not a company. "100k–£5m" survived every rule above
   // because 'k' and 'm' are letters. Real names stay: "3M" is 1 and 1, not
@@ -282,7 +334,7 @@ export function aggregateCompetitors(
 
     for (const c of comps) {
       const rawName = typeof c === 'string' ? c : (c as { name?: unknown } | null)?.name
-      if (!isLikelyCompanyName(rawName)) continue
+      if (!isLikelyCompanyName(rawName, c && typeof c === 'object' ? (c as { pos?: unknown }).pos : undefined)) continue
 
       const key = competitorKey(rawName)
       if (!key) continue

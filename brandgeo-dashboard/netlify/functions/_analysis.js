@@ -670,6 +670,51 @@ function isPracticeName(name) {
   return PRACTICE_NAMES.has(String(name).toLowerCase().replace(/optimisation/g, 'optimization').replace(/[\s-]+/g, ' ').trim())
 }
 
+// Everyday words, headings and kinds of company, in any trade (2026-12-23). The
+// words live in src/lib/genericNames.json, shared with competitorFilter.ts; the
+// two copies of the rule are kept equal by tests/generic_names.test.js. Tuned on
+// every name stored so far: it removes labels and keeps real companies made of
+// plain words. A name a client lists as a competitor is found by the scan below.
+const genericLists = require('../../src/lib/genericNames.json')
+const setOf = (key) => new Set(genericLists[key].split(' '))
+const pairsOf = (key) => new Set(genericLists[key].match(/\S+ \S+/g))
+const G = {
+  singles: setOf('singles'), tails: setOf('tails'), descriptors: setOf('descriptors'), descriptorPairs: pairsOf('descriptorPairs'),
+  plurals: setOf('plurals'), vocab: setOf('vocab'), scope: setOf('scope'), heads: setOf('heads'),
+  pairTails: setOf('pairTails'), keep: new Set(genericLists.keep.split('|')),
+}
+const AMOUNT_WORDS = new Set(['am', 'pm', 'eur', 'usd', 'gbp', 'ron', 'ote', 'and', 'to', 'e', 'y'])
+const COUNTED_LABELS = new Set(['option', 'hour', 'hours', 'day', 'days', 'week', 'weeks', 'month', 'months', 'year', 'hora', 'horas', 'dia', 'ora', 'ziua'])
+function isGenericName(name) {
+  const words = String(name).normalize('NFKC').toLowerCase().replace(/\u2019/g, "'").split(/[^\p{L}\p{N}']+/u).filter(Boolean)
+  const n = words.length
+  if (n === 0) return false
+  const first = words[0], last = words[n - 1]
+  if (n === 1) return G.singles.has(first)
+  if (G.keep.has(words.join(' '))) return false
+  const everyday = (w) => G.vocab.has(w) || G.scope.has(w) || G.heads.has(w)
+  // "09:00 AM", "15% and 25%", "Hour 7", "Day 1 and 2", "Option A".
+  const amount = (w) => /^\d+(x|k|st|nd|rd|th|am|pm)?$/.test(w) || AMOUNT_WORDS.has(w)
+  if (words.every(amount) && words.some(w => /\d/.test(w))) return true
+  if (COUNTED_LABELS.has(first) && (words.slice(1).every(amount) || (n === 2 && /^[a-z]$/.test(last)))) return true
+  // "Best for teams", "What are the fees", "For Tech & Product Leadership", "Head of People".
+  // "Best for Britain" and "Head of Zeus" are names: there a word is not everyday.
+  const opening = `${first} ${words[1]}`
+  if (/^(best|ideal|perfect|recommended|suited) for$/.test(opening) && (n === 2 || words.slice(2).some(everyday))) return true
+  if (opening === 'head of' && words.slice(2).every(everyday)) return true
+  if (/^(what|why|how|when|where|who|which)$/.test(first) && /^(is|are|do|does|to|should|can|if|we|you)$/.test(words[1])) return true
+  if (first === 'for' && n >= 3) return true
+  // "Contract Terms", "Fully Loaded Employer Costs".
+  if (G.tails.has(last)) return true
+  // "Dedicated Event Caterers", "Real-Time Visibility Platforms": a kind of company.
+  if (G.plurals.has(last) && (G.descriptors.has(first) || G.descriptorPairs.has(`${first} ${words[1]}`))) return true
+  // Only everyday words. "The Agency" is a company, and so is a pair such as
+  // "Global Payments", where a line of business meets a reach.
+  if (n === 2 && first === 'the') return false
+  if (!words.every(everyday)) return false
+  return G.heads.has(last) || (!words.some(w => G.scope.has(w)) && (n > 2 || G.pairTails.has(last)))
+}
+
 function isCompanyName(name) {
   if (!name || name.length < 2 || name.length > 60) return false
   const lower = name.toLowerCase()
@@ -678,6 +723,7 @@ function isCompanyName(name) {
   // A certification/standard is not a competitor (round 4, finding 1).
   if (isCertificationName(name)) return false
   if (isPracticeName(name)) return false
+  if (isGenericName(name)) return false
   // Must contain at least one letter.
   if (!/[a-zA-ZăâîșțÎȘȚĂÂ]/.test(name)) return false
 
@@ -956,6 +1002,7 @@ module.exports = {
   matchesAlias,
   extractBrandContext,
   isCompanyName,
+  isGenericName,
   scanForKnownCompetitors,
   NOT_A_COMPANY,
 }

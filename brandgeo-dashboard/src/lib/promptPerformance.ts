@@ -406,7 +406,7 @@ export function promptCompetitors(cells: Map<string, CellView>): PromptCompetito
   const groups = new Map<string, { name: string; engines: Set<string>; bestRank: number | null }>()
   for (const [engine, c] of answeredCells(cells)) {
     for (const e of parseRankedCompetitors(c.current?.competitors_mentioned)) {
-      if (!isLikelyCompanyName(e?.name)) continue
+      if (!isLikelyCompanyName(e?.name, e?.pos)) continue
       const key = competitorKey(e.name)
       if (!key) continue
       let g = groups.get(key)
@@ -484,7 +484,7 @@ export function buildHeadline(
       }
       engineStats.set(engine, st)
       for (const e of parseRankedCompetitors(c.current?.competitors_mentioned)) {
-        if (!isLikelyCompanyName(e?.name)) continue
+        if (!isLikelyCompanyName(e?.name, e?.pos)) continue
         const key = competitorKey(e.name)
         if (key) names.add(key)
       }
