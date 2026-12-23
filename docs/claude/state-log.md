@@ -2,6 +2,13 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-23: the homepage names the PDF report
+
+Published on his "Publish it", typed in BG-Master. Website only, `416818f`, live file equals the commit.
+
+- One line in the "For agencies" list. The report carries "Measured with BrandGEO", so it is never called white-label.
+- The client-overlap promise is still not made: it waits for his answer.
+
 ### 2026-12-22 (third): prepaid credit expires after 12 months (built, NOT LIVE)
 
 Asked for by C-Suite in BG-Master ("take the next item that needs no answer"). On `feat/wallet-expiry`. Migration not applied, nothing pushed.
