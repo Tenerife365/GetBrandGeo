@@ -2,6 +2,27 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-23 (sixth): engine retries, daily health check, first login (BUILT, NOT LIVE)
+
+Branch `feat/q1-reliability`, local commits, no push. The migration is not applied and no email is sent. An independent review found 11 points: all fixed.
+
+- **Failed engines.** `_engine_errors.js` names the reason of every failure. Rate limits, server faults and network errors get 3 attempts
+  within the job; then the worker queues a follow-up job in the same run (`client_config.retry`): 1.5 and 6 h, or 6, 24 and 72 h for
+  an empty balance. A failure never replaces an answer. Wallet jobs get no follow-up: their money was already given back.
+- **`health-watchdog.js`**, daily: below 95% answered in 24 h, more than 3 silent runs of one engine, a failed Search Console sync, planned
+  checks over 3 h late, or no check for 3 days. Dry until `HEALTH_WATCHDOG_TO` is set. Cron and watch row:
+  `db/supabase-health-watchdog-2026-12-23.sql`.
+- **Status words** (`engineNotice.ts`): "Engine retry scheduled" only while a follow-up waits, "Temporarily degraded" when part of the
+  questions failed, "Paused" otherwise. No cause is named, as ruled on 30 Nov.
+- **First login.** A client without a website is asked for it (`WebsiteStep.tsx`, saved by `first-run.js`; `stripe-webhook.js` is untouched).
+  It can be corrected until the first run. Then 5 questions wait for the customer, saved as inactive prompts of category
+  `suggested`. Nothing runs before the confirm, and a `wallet_trial` account pays only the price it was shown.
+- **Invite links** last 30 days. The expired-invite reminder waits for that, so it comes later than before.
+- **Competitor names.** `genericNames.json` is one word list for the collector and the dashboard. A competitor the client listed is always kept.
+- **Checks.** 101 test files on an LF copy, tsc, build, and a browser run of the built app with the real `first-run.js` on an in-memory
+  database. `tests/db/` was not run: no local Postgres.
+- **To go live, each on his word:** push, then the migration, then the address; the activation emails need their own approval and date.
+
 ### 2026-12-23 (fifth): new Gemini key (LIVE)
 
 He made the key and saved it in Netlify himself, then said "now" for the deploy: `b180796`, fourth dashboard build of the day.
