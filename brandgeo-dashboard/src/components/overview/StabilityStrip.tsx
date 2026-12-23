@@ -1,12 +1,12 @@
 import { useId } from 'react'
 import type { Stability } from '../../lib/views/dashboardView'
 
-const WORD: Record<Stability['state'], string> = { steady: 'Steady', moving: 'Moving', building: 'Building up' }
+const WORD: Record<Stability['state'], string> = { steady: 'Steady', moving: 'Moving', building: 'Too few weeks' }
 const WEEK = ['3 weeks ago', '2 weeks ago', 'Last week', 'This week']
 
 function line(s: Stability): string {
   if (s.measured === 0) return 'No full week of checks yet.'
-  if (s.state === 'building') return `${s.measured} of 4 weeks measured so far.`
+  if (s.state === 'building') return `${s.measured} of 4 weeks can be compared.`
   return s.low === s.high ? `${s.low} in every measured week.` : `Between ${s.low} and ${s.high}, week by week.`
 }
 
@@ -41,7 +41,7 @@ export default function StabilityStrip({ data }: { data: Stability | null }) {
       ) : (
         <div className="mt-3 h-[84px] rounded-control bg-surface-3 animate-pulse motion-reduce:animate-none" aria-busy="true" />
       )}
-      <p className="m-0 mt-1 text-meta text-ink-3">Single runs fluctuate. The weekly trend shows the real change.</p>
+      <p className="m-0 mt-1 text-meta text-ink-3">Single runs fluctuate. Each week here compares the same questions and engines.</p>
     </section>
   )
 }

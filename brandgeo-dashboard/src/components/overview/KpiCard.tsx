@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from 'react'
 import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react'
-import type { DeltaDirection } from '../../lib/views/dashboardView'
+import type { DeltaDirection, Trend } from '../../lib/views/dashboardView'
 
 export interface KpiDelta {
   direction: DeltaDirection
@@ -30,28 +30,41 @@ export function smoothPath(pts: ReadonlyArray<readonly [number, number]>): strin
   return d
 }
 
-/** Area sparkline from real points only. `lowerIsBetter` turns it so up is always good. */
-function Sparkline({ points, lowerIsBetter }: { points: number[]; lowerIsBetter: boolean }) {
+/** Area sparkline. A slice without a comparable number is a gap, never a guess. `lowerIsBetter` turns it so up is always good. */
+function Sparkline({ points, lowerIsBetter }: { points: (number | null)[]; lowerIsBetter: boolean }) {
   const gid = useId()
   const w = 120, h = 40, pad = 3
-  const min = Math.min(...points), max = Math.max(...points)
-  const x = (i: number) => (i * w) / (points.length - 1)
+  const real = points.filter((v): v is number => v !== null)
+  const min = Math.min(...real), max = Math.max(...real)
   const y = (v: number) => {
     if (max === min) return h / 2
     const up = (v - min) / (max - min)
     return h - pad - (lowerIsBetter ? 1 - up : up) * (h - 2 * pad)
   }
-  const line = smoothPath(points.map((v, i) => [x(i), y(v)] as const))
+  const runs: [number, number][][] = [[]]
+  points.forEach((v, i) => {
+    if (v === null) { if (runs[runs.length - 1].length) runs.push([]) }
+    else runs[runs.length - 1].push([(i * w) / (points.length - 1), y(v)])
+  })
   return (
     <svg className="block w-full" height={h} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
       <defs>
-        <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={gid} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2={h}>
           <stop offset="0%" style={{ stopColor: 'rgb(var(--grad-mid) / 0.32)' }} />
           <stop offset="100%" style={{ stopColor: 'rgb(var(--grad-mid) / 0)' }} />
         </linearGradient>
       </defs>
-      <path d={`${line} L${w} ${h} L0 ${h} Z`} fill={`url(#${gid})`} />
-      <path d={line} fill="none" strokeWidth="2" strokeLinecap="round" vectorEffect="non-scaling-stroke" style={{ stroke: 'rgb(var(--grad-mid))' }} />
+      {runs.filter(r => r.length > 0).map(r => {
+        const [x0, y0] = r[0]
+        const x1 = r[r.length - 1][0]
+        const line = r.length > 1 ? smoothPath(r) : `M${x0} ${y0} h0.01`
+        return (
+          <g key={x0}>
+            {r.length > 1 && <path d={`${line} L${x1} ${h} L${x0} ${h} Z`} fill={`url(#${gid})`} />}
+            <path d={line} fill="none" strokeWidth={r.length > 1 ? 2 : 5} strokeLinecap="round" vectorEffect="non-scaling-stroke" style={{ stroke: 'rgb(var(--grad-mid))' }} />
+          </g>
+        )
+      })}
     </svg>
   )
 }
@@ -73,7 +86,7 @@ function DeltaPill({ delta }: { delta: KpiDelta }) {
 }
 
 export default function KpiCard({
-  icon, label, value, unit, sub, delta, tag, spark, sparkDays, sparkLoading = false, lowerIsBetter = false, emptyLabel,
+  icon, label, value, unit, sub, delta, tag, trend, trendLabel = 'Trend', trendLoading = false, lowerIsBetter = false, emptyLabel,
 }: {
   icon: ReactNode
   label: string
@@ -83,11 +96,11 @@ export default function KpiCard({
   delta?: KpiDelta | null
   /** Shown when there is no change to give: "Baseline" for a first period. */
   tag?: { text: string; title: string } | null
-  /** Trend points, oldest first. Null while they load or when they failed. Leave out for a card without a trend. */
-  spark?: number[] | null
-  /** Days the trend covers. */
-  sparkDays?: number
-  sparkLoading?: boolean
+  /** Null while it loads or when it failed. Leave out for a card without a trend. */
+  trend?: Trend | null
+  /** What the line shows, when that is not the number above it. */
+  trendLabel?: string
+  trendLoading?: boolean
   lowerIsBetter?: boolean
   emptyLabel?: string
 }) {
@@ -108,17 +121,17 @@ export default function KpiCard({
           : <>{value}{unit && <span className="text-heading text-ink-2">{unit}</span>}</>}
       </p>
       <p className="m-0 mt-1 text-meta text-ink-3">{sub}</p>
-      {spark !== undefined && <div className="mt-auto pt-3">
-        {spark && spark.length >= SPARK_MIN_POINTS ? (
+      {trend !== undefined && <div className="mt-auto pt-3">
+        {trend && trend.points.filter(v => v !== null).length >= SPARK_MIN_POINTS ? (
           <>
-            <div className="-mx-4 overflow-hidden"><Sparkline points={spark} lowerIsBetter={lowerIsBetter} /></div>
-            <p className="m-0 mt-1 text-meta text-ink-3 tabular-nums">Trend, last {sparkDays} days</p>
+            <div className="-mx-4 overflow-hidden"><Sparkline points={trend.points} lowerIsBetter={lowerIsBetter} /></div>
+            <p className="m-0 mt-1 text-meta text-ink-3 tabular-nums">{trendLabel}, last {trend.days} days</p>
           </>
-        ) : sparkLoading ? (
+        ) : trendLoading ? (
           <div className="h-[60px] rounded-control bg-surface-3 animate-pulse motion-reduce:animate-none" aria-hidden="true" />
         ) : (
           <p className="m-0 flex min-h-[60px] items-center rounded-control border border-dashed border-line-2 px-3 text-meta text-ink-3">
-            {spark ? 'The trend line starts after a few more checks.' : 'No trend to show right now.'}
+            {trend ? 'The trend line starts after a few more comparable checks.' : 'No trend to show right now.'}
           </p>
         )}
       </div>}

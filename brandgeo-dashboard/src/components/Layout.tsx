@@ -1125,9 +1125,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           />
         )}
 
+        {/* One scroller for the pages and the locations, so the rows under it stay
+            on a short screen however many locations there are. */}
+        <div className={`${affiliateMode ? 'hidden' : 'flex'} flex-1 min-h-0 flex-col overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}>
         {/* Nav links: the seven core pages, or the admin console in the Admin view */}
         {!affiliateMode && (
-        <nav className="flex-1 min-h-[180px] px-3 py-4 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Primary">
+        <nav className="grow shrink-0 px-3 py-4" aria-label="Primary">
           {sidebarView === 'admin' && <div className="label-caps px-3 mb-1.5">Admin console</div>}
           <div className="space-y-0.5">
             {(sidebarView === 'admin' ? adminItems : nav).map(({ to, icon: Icon, label, locked }) => (
@@ -1144,6 +1147,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
         {/* Locations: lists the client's locations and filters what the dashboard shows; client data, so not in affiliate mode */}
         {!affiliateMode && <LocationsBlock onNavigate={closeSidebar} />}
+        </div>
 
         {/* Bottom actions */}
         <div className="px-3 py-3 border-t border-line space-y-0.5 flex-shrink-0">
@@ -1202,7 +1206,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               >
                 <img src={`https://flagcdn.com/w20/${currentLang.flagCode}.png`} alt="" className="w-4 h-auto rounded-sm flex-shrink-0" />
                 <span className="flex-1 text-left truncate">{currentLang.label}</span>
-                <ChevronDown size={13} className="text-ink-3 flex-shrink-0" />
+                <ChevronDown size={13} className="text-ink-3 flex-shrink-0 max-md:hidden" />
               </button>
               {showLangs && (
                 <div className="absolute bottom-full left-0 right-0 mb-1 bg-surface border border-line-2 rounded-control shadow-raised overflow-hidden z-50">

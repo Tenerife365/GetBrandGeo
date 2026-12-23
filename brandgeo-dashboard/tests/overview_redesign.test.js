@@ -206,49 +206,73 @@ check('historyDays: two windows, never under four weeks', () => {
 check('sliceCount: weekly up to eight, days when short', () => {
   eq([0.02, 3, 14, 28, 60, 180].map(D.sliceCount), [1, 3, 7, 4, 8, 12])
 })
+// one run: every question on every engine; hit(prompt, engine) says who is named
+const runAt = (d, prompts, engines, hit, pos = 1) => prompts.flatMap(p => engines.map(llm => ({
+  id: 1, prompt_id: p, llm, brand_mentioned: hit(p, llm), brand_position: hit(p, llm) ? pos : null,
+  checked_at: iso(d), response_snippet: 'x', sentiment: hit(p, llm) ? 'positive' : null, competitors_mentioned: null,
+})))
+const P4 = [1, 2, 3, 4], E2 = ['chatgpt', 'gemini']
+const trends = (rs, min = 1) => D.buildTrends(rs, rs, min, NOW - 28 * DAY, NOW)
 check('trend: one run is one point, whatever its size', () => {
-  const rs = Array.from({ length: 40 }, (_, i) => row(1 + i / 10000, i % 2 === 0, 2))
-  eq(D.buildTrend(rs, NOW - 28 * DAY, NOW).length, 1)
+  eq(trends(runAt(1, P4, E2, () => true)).mentionRate, { points: [100], days: 7 })
 })
-check('trend: weekly points, oldest first, leading silence dropped', () => {
-  const rs = [row(1, true, 1), row(2, true, 3), row(8, true, 5), row(9, false), row(15, false), row(16, false)]
-  const t = D.buildTrend(rs, NOW - 28 * DAY, NOW)
-  eq(t.map(s => s.mentionRate), [0, 50, 100])
-  eq(t.map(s => s.avgPosition), [null, 5, 2])
-  eq(t.map(s => s.checks), [2, 2, 2])
+check('trend: oldest first, days counted from the first real point', () => {
+  const t = trends([...runAt(1, P4, E2, () => true, 2), ...runAt(8, P4, E2, p => p < 3, 5), ...runAt(15, P4, E2, () => false)])
+  eq(t.mentionRate, { points: [0, 50, 100], days: 21 })
+  eq(t.avgPosition, { points: [5, 2], days: 14 })
+  eq(t.volume, { points: [8, 8, 8], days: 21 })
+  eq(t.promptsChecked.points, [4, 4, 4])
 })
-check('trend: a slice with a few re-asked questions gives no rate', () => {
-  const full = Array.from({ length: 20 }, () => row(1, false)), few = [row(8, true, 1)]
-  eq(D.buildTrend([...full, ...few], NOW - 28 * DAY, NOW).map(s => s.mentionRate), [null, 0])
+check('trend: an engine asked once a month does not move the line', () => {
+  const same = (p, e) => e !== 'google_ai'
+  const t = trends([1, 8, 15, 22].flatMap(d => runAt(d, P4, d === 8 ? [...E2, 'google_ai'] : E2, same)), 4)
+  eq(t.mentionRate.points, [100, 100, 100, 100])
 })
-check('prompt trend counts what existed, and starts at the first', () => {
-  const ps = [{ created_at: iso(20) }, { created_at: iso(3) }]
-  eq(D.buildPromptTrend(ps, NOW - 28 * DAY, NOW), [1, 1, 2])
-  eq(D.buildPromptTrend([], NOW - 28 * DAY, NOW), [])
+check('trend: a part run is a gap, not a number', () => {
+  const t = trends([...runAt(1, P4, E2, () => true), ...runAt(8, [1], ['gemini'], () => false), ...runAt(15, P4, E2, () => true)], 4)
+  eq(t.mentionRate.points, [100, null, 100])
+})
+check('utcMs: a stored time without an offset is UTC', () => {
+  eq(D.utcMs('2026-11-10T12:00:00'), NOW)
+  eq(D.utcMs('2026-11-10T12:00:00.000Z'), NOW)
+  eq(D.utcMs('2026-11-10T13:00:00+01:00'), NOW)
 })
 
 // stability
-const run = (d, named, n = 4) => Array.from({ length: n }, (_, i) => ({
-  id: d * 100 + i, prompt_id: i + 1, llm: 'gemini', brand_mentioned: i < named, brand_position: i < named ? 1 : null,
-  checked_at: iso(d), response_snippet: 'x', sentiment: i < named ? 'positive' : null,
-}))
 check('stability: four equal weeks are steady', () => {
-  const s = D.buildStability([...run(1, 2), ...run(8, 2), ...run(15, 2), ...run(22, 2)], [1, 2, 3, 4], 4, NOW)
+  const s = D.buildStability([1, 8, 15, 22].flatMap(d => runAt(d, P4, E2, p => p < 3)), 8, NOW)
+  eq([s.state, s.measured, s.low === s.high], ['steady', 4, true])
+})
+check('stability: identical answers stay steady when monthly engines join one week or one is out', () => {
+  const hit = (p, e) => !e.startsWith('google') && e !== 'ai_overview'
+  const all = [...E2, 'claude', 'perplexity']
+  const rs = [1, 8, 15, 22].flatMap(d => runAt(d, P4, d === 8 ? [...all, 'google_ai', 'ai_overview'] : d === 15 ? all.slice(0, 3) : all, hit))
+  const s = D.buildStability(rs, 24, NOW)
   eq([s.state, s.measured, s.low === s.high], ['steady', 4, true])
 })
 check('stability: a wide swing is moving, in date order', () => {
-  const s = D.buildStability([...run(1, 4), ...run(8, 2), ...run(15, 0)], [1, 2, 3, 4], 4, NOW)
+  const s = D.buildStability([...runAt(1, P4, E2, () => true), ...runAt(8, P4, E2, p => p < 3), ...runAt(15, P4, E2, () => false)], 8, NOW)
   eq(s.state, 'moving')
   eq(s.weeks[0], { score: null, checked: 0 })
   if (!(s.weeks[3].score > s.weeks[1].score)) throw new Error('order')
 })
 check('stability: a part run has no score and is never called zero', () => {
-  const s = D.buildStability([...run(1, 2), ...run(8, 0, 1)], [1, 2, 3, 4], 4, NOW)
+  const s = D.buildStability([...runAt(1, P4, E2, () => true), ...runAt(8, [1], ['gemini'], () => false)], 8, NOW)
   eq([s.weeks[2].score, s.measured, s.state], [null, 1, 'building'])
 })
-check('stability: archived prompts stay out, newest answer wins', () => {
-  const s = D.buildStability([...run(1, 4), ...run(2, 0)], [1, 2], 2, NOW)
-  eq([s.weeks[3].checked, s.weeks[3].score > 0], [2, true])
+check('stability: the newest answer of a week wins', () => {
+  const s = D.buildStability([...runAt(2, P4, E2, () => false), ...runAt(1, P4, E2, () => true)], 8, NOW)
+  eq([s.weeks[3].checked, s.weeks[3].score > 0], [8, true])
+})
+check('view: changes compare the same questions, archived ones and one refreshed cell stay out', () => {
+  const ps = P4.map(id => ({ id, text: 'q' + id, category: 'c', is_active: id < 4, position: id, created_at: iso(300) }))
+  const build = history => D.buildDashboardView({
+    rows: M.deriveLatestRows(runAt(1, [1, 2, 3], E2, () => true).map((r, i) => ({ ...r, id: i + 1, status: 'ok' }))),
+    activePrompts: ps.slice(0, 3), prompts: ps, activeEngines: E2, history, periodDays: 7, nowMs: NOW,
+  }).window
+  eq(build([...runAt(1, [1, 2, 3], E2, () => true), ...runAt(8, P4, E2, p => p !== 4)]).deltas.mentionRate, 0)
+  const one = build([...runAt(1, [1], ['gemini'], () => true), ...runAt(8, [1, 2, 3], E2, () => false)])
+  eq([one.deltas.mentionRate, one.previousChecks, one.hasEarlier], [null, 6, true])
 })
 
 // inspector fixes
@@ -264,6 +288,18 @@ check('answerFix: question gap when nobody names it, engine fix when someone doe
 check('answerFix: a named answer has nothing to fix', () => {
   eq(X.answerFix({ prompt_id: 1, llm: 'gemini', brand_mentioned: true, brand_position: 1, text: 'q' }, [cell('gemini', true, 1)], []), null)
   eq(X.answerFix({ prompt_id: 1, llm: 'gemini', brand_mentioned: true, brand_position: 5, text: 'q' }, [cell('gemini', true, 5)], []).id, 'ranking')
+})
+const at = (prompt_id, llm, m, pos) => ({ ...cell(llm, m, pos), prompt_id })
+check('ranking fix: one low rank among good ones is not a claim', () => {
+  const cs = [at(1, 'chatgpt', true, 5), at(1, 'gemini', true, 1), at(1, 'claude', true, 1)]
+  eq(X.pillarFix('knowledge', cs, []), null)
+  eq(X.answerFix({ prompt_id: 1, llm: 'chatgpt', brand_mentioned: true, brand_position: 5, text: 'q' }, cs, []), null)
+})
+check('consistency fix: only when some questions pass and some fail', () => {
+  const three = [1, 2, 3].flatMap(p => [at(p, 'chatgpt', true, 1), at(p, 'gemini', true, 1), at(p, 'claude', true, 1), at(p, 'grok', false)])
+  eq(X.pillarFix('consistency', three, [eng('chatgpt', 100), eng('grok', 0, 0)]).id, 'engine_missing:grok')
+  eq(X.pillarFix('consistency', [...three, at(4, 'chatgpt', false), at(4, 'gemini', false)], []).id, 'consistency')
+  eq(X.pillarFix('recognition', [at(1, 'gemini', false), at(2, 'gemini', false)], []).id, 'visibility:all')
 })
 check('pillarFix: ids the fix builder knows, null when there is nothing to fix', () => {
   const cs = [cell('gemini', false), cell('chatgpt', true, 5, 'neutral')]

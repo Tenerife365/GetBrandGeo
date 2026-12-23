@@ -309,23 +309,35 @@ export default function Dashboard() {
   const posDelta = deltaFor('avgPosition', n => signed(n))
   const checksDelta = deltaFor('checks', n => `${signed(n)}%`)
 
+  const engineLabel = engineFilter ? (ENGINE_META[engineFilter as EngineId]?.label ?? engineFilter) : null
+
   // Every card says how it compares: a change, or in one word why there is none.
-  const noChange = (kind: 'rate' | 'position'): { text: string; title: string } | null => {
+  // "Baseline" is only for a brand younger than the history just read; an older
+  // one may have checks further back.
+  const on = engineLabel ? ` on ${engineLabel}` : ''
+  const readBack = historyDays(windowDays)
+  const youngBrand = readBack !== null && !!activeClient?.created_at && Date.parse(activeClient.created_at) >= Date.now() - readBack * 86_400_000
+  const noChange = (kind: 'rate' | 'position' | 'checks'): { text: string; title: string } | null => {
     if (!win) return null
     if (windowDays === null) return { text: 'All time', title: 'All time has no earlier period to compare with' }
-    if (win.checks === 0) return { text: 'No new checks', title: `Nothing was checked in the last ${windowDays} days` }
-    if (win.previousChecks === 0) return { text: 'Baseline', title: 'First period with checks. The next one is compared with it' }
-    return kind === 'position' ? { text: 'Not ranked', title: 'No ranked mention in one of the two periods' } : null
+    if (win.checks === 0) return { text: 'No new checks', title: `No checks${on} in the last ${windowDays} days` }
+    if (win.previousChecks === 0) {
+      return youngBrand && !win.hasEarlier
+        ? { text: 'Baseline', title: 'First period with checks. The next one is compared with it' }
+        : { text: 'No comparison', title: `No checks${on} in the ${windowDays} days before` }
+    }
+    if (kind === 'position' && win.deltas.mentionRate !== null) return { text: 'No comparison', title: 'No ranked mention in one of the two periods' }
+    return { text: 'No comparison', title: 'Too few of the same questions and engines were checked in both periods' }
   }
+  // Archived prompts leave no date behind, so this card says what was added and
+  // never calls it a net change.
   const added = win?.promptsAdded ?? null
-  const promptsDelta: KpiDelta | null = added === null ? null
-    : added > 0 ? { direction: 'better', text: `+${added} new` } : { direction: 'flat', text: 'No change' }
+  const promptsTag = added === null ? noChange('checks')
+    : { text: added > 0 ? `${added} added` : 'None added', title: `Active prompts added in the last ${windowDays} days` }
 
   const engineFilterPills = activeEngines.length > 1 && (
     <EngineFilter engines={activeEngines} value={engineFilter} onChange={id => { setEngineFilter(id); clearBlockReason() }} />
   )
-
-  const engineLabel = engineFilter ? (ENGINE_META[engineFilter as EngineId]?.label ?? engineFilter) : null
 
   return (
     <Page>
@@ -464,8 +476,8 @@ export default function Dashboard() {
                 sub={t.dash_statMentionRateSub}
                 delta={mentionDelta}
                 tag={noChange('rate')}
-                spark={trends ? trends.mentionRate : null}
-                sparkDays={trends?.days} sparkLoading={!win && !historyFailed}
+                trend={trends ? trends.mentionRate : null}
+                trendLoading={!win && !historyFailed}
               />
               <KpiCard
                 icon={<Target size={16} />}
@@ -474,8 +486,8 @@ export default function Dashboard() {
                 sub={t.dash_statAvgPosSub}
                 delta={posDelta}
                 tag={noChange('position')}
-                spark={trends ? trends.avgPosition : null}
-                sparkDays={trends?.days} sparkLoading={!win && !historyFailed}
+                trend={trends ? trends.avgPosition : null}
+                trendLoading={!win && !historyFailed}
                 lowerIsBetter
               />
               <KpiCard
@@ -483,10 +495,10 @@ export default function Dashboard() {
                 label={t.dash_statPrompts}
                 value={view.promptCount}
                 sub={t.dash_statPromptsSub}
-                delta={promptsDelta}
-                tag={noChange('rate')}
-                spark={trends ? trends.prompts : null}
-                sparkDays={trends?.days} sparkLoading={!win && !historyFailed}
+                tag={promptsTag}
+                trend={trends ? trends.promptsChecked : null}
+                trendLabel="Prompts checked"
+                trendLoading={!win && !historyFailed}
               />
               <KpiCard
                 icon={<Eye size={16} />}
@@ -495,9 +507,9 @@ export default function Dashboard() {
                 emptyLabel={historyFailed ? 'Unavailable' : 'Loading'}
                 sub="In the selected window"
                 delta={checksDelta}
-                tag={noChange('rate')}
-                spark={trends ? trends.volume : null}
-                sparkDays={trends?.days} sparkLoading={!win && !historyFailed}
+                tag={noChange('checks')}
+                trend={trends ? trends.volume : null}
+                trendLoading={!win && !historyFailed}
               />
             </div>
           </section>

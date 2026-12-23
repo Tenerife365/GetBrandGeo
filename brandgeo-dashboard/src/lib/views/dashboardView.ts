@@ -36,19 +36,54 @@ export interface DashboardHistoryRow {
 
 // Trends (2026-12-23). A trend is cut by TIME, never by row count: one run asks
 // every question within minutes, so slicing its rows would draw a line through
-// different questions and call it a trend.
+// different questions and call it a trend. Rates also compare like with like:
+// some engines are asked monthly and an engine can be out for a week, so only
+// the question and engine pairs present in every compared slice count.
 
-/** One equal slice of time. The rates are null when the slice holds too few checks to compare. */
-export interface TrendSlice { mentionRate: number | null; avgPosition: number | null; checks: number }
-
-export interface KpiTrends {
-  /** Real points only, oldest first. */
-  mentionRate: number[]
-  avgPosition: number[]
-  volume: number[]
-  prompts: number[]
-  /** Days the lines cover, for the caption. */
+export interface Trend {
+  /** Oldest first, from the first real point. Null is a slice that cannot be compared. */
+  points: (number | null)[]
+  /** Days from the start of the first point to now. */
   days: number
+}
+
+export interface KpiTrends { mentionRate: Trend; avgPosition: Trend; volume: Trend; promptsChecked: Trend }
+
+/** checked_at is stored in UTC without an offset; Date would read it as local time. */
+export function utcMs(iso: string): number {
+  return new Date(/[zZ]$|[+-]\d\d:?\d\d$/.test(iso) || !iso.includes('T') ? iso : `${iso}Z`).getTime()
+}
+
+type PairRow = DeltaRow & { prompt_id: number; llm: string; checked_at: string }
+
+/**
+ * Newest answer per question and engine in each group, cut to the pairs all kept
+ * groups share. Works from the newest group back. A group with fewer than `min`
+ * pairs, or one that would halve what is compared, is left out as null.
+ */
+export function likeForLike<T extends PairRow>(groups: ReadonlyArray<ReadonlyArray<T>>, min: number): (T[] | null)[] {
+  const maps = groups.map(g => {
+    const m = new Map<string, T>()
+    for (const r of g) {
+      const key = `${r.prompt_id}|${r.llm}`
+      const had = m.get(key)
+      if (!had || r.checked_at > had.checked_at) m.set(key, r)
+    }
+    return m
+  })
+  let common: string[] | null = null
+  let base = 0
+  const keep = maps.map(() => false)
+  for (let i = maps.length - 1; i >= 0; i--) {
+    if (maps[i].size === 0 || maps[i].size < min) continue
+    const both: string[] = common === null ? [...maps[i].keys()] : (common as string[]).filter(k => maps[i].has(k))
+    if (common === null) base = both.length
+    else if (both.length < base / 2) continue
+    common = both
+    keep[i] = true
+  }
+  const shared = common ?? []
+  return maps.map((m, i) => (keep[i] ? shared.flatMap(k => m.get(k) ?? []) : null))
 }
 
 /** Days of history the Overview reads: two windows, and never under four weeks. */
@@ -62,40 +97,41 @@ export function sliceCount(days: number): number {
   return days <= 90 ? Math.min(8, Math.round(days / 7)) : 12
 }
 
-export function buildTrend(
-  rows: ReadonlyArray<DeltaRow & { checked_at: string }>,
-  startMs: number,
-  nowMs: number,
-): TrendSlice[] {
+/** Rows by equal slice of time between startMs and nowMs. */
+function sliceRows<T extends { checked_at: string }>(rows: ReadonlyArray<T>, startMs: number, nowMs: number): T[][] {
   const span = nowMs - startMs
   if (!(span > 0)) return []
   const n = sliceCount(span / DAY_MS)
-  const groups: DeltaRow[][] = Array.from({ length: n }, () => [])
+  const groups: T[][] = Array.from({ length: n }, () => [])
   for (const r of rows) {
-    const at = new Date(r.checked_at).getTime()
+    const at = utcMs(r.checked_at)
     if (!Number.isFinite(at) || at < startMs || at > nowMs) continue
     groups[Math.min(n - 1, Math.floor(((at - startMs) / span) * n))].push(r)
   }
-  // Time before the first check is not a zero, it is nothing.
-  const first = groups.findIndex(g => g.length > 0)
-  if (first < 0) return []
-  const kept = groups.slice(first)
-  // A slice with a handful of re-asked questions cannot stand next to a full run.
-  const enough = Math.max(...kept.map(g => g.length)) * 0.2
-  return kept.map(g => ({
-    mentionRate: g.length >= enough ? rowsMentionRate(g) : null,
-    avgPosition: g.length >= enough ? rowsAvgPosition(g) : null,
-    checks: g.length,
-  }))
+  return groups
 }
 
-/** How many of today's active prompts already existed at the end of each slice. */
-export function buildPromptTrend(prompts: ReadonlyArray<{ created_at: string }>, startMs: number, nowMs: number): number[] {
-  const at = prompts.map(p => new Date(p.created_at).getTime()).filter(Number.isFinite)
-  if (at.length === 0 || !(nowMs > startMs)) return []
-  const n = sliceCount((nowMs - startMs) / DAY_MS)
-  const out = Array.from({ length: n }, (_, i) => at.filter(t => t <= startMs + ((i + 1) * (nowMs - startMs)) / n).length)
-  return out.slice(Math.max(0, out.findIndex(v => v > 0)))
+/**
+ * The four card trends. `tracked` holds the active questions only and feeds the
+ * rates; `all` holds every check made and feeds the counts.
+ */
+export function buildTrends(all: ReadonlyArray<PairRow>, tracked: ReadonlyArray<PairRow>, min: number, startMs: number, nowMs: number): KpiTrends {
+  const make = (values: (number | null)[]): Trend => {
+    const first = values.findIndex(v => v !== null)
+    if (first < 0) return { points: [], days: 0 }
+    return { points: values.slice(first), days: Math.max(1, Math.round(((values.length - first) / values.length) * ((nowMs - startMs) / DAY_MS))) }
+  }
+  const same = likeForLike(sliceRows(tracked, startMs, nowMs), min)
+  const every = sliceRows(all, startMs, nowMs)
+  // Time before the first check is not a zero, it is nothing.
+  const first = every.findIndex(g => g.length > 0)
+  const count = (of: (g: PairRow[]) => number) => make(every.map((g, i) => (first < 0 || i < first ? null : of(g))))
+  return {
+    mentionRate: make(same.map(g => (g ? rowsMentionRate(g) : null))),
+    avgPosition: make(same.map(g => (g ? rowsAvgPosition(g) : null))),
+    volume: count(g => g.length),
+    promptsChecked: count(g => new Set(g.map(r => r.prompt_id)).size),
+  }
 }
 
 // Four week stability
@@ -115,37 +151,29 @@ export interface Stability {
 export const STEADY_POINTS = 10
 
 /**
- * The AI visibility score of each of the last four rolling weeks, from the
- * newest answer per prompt and engine in that week. A week with answers for
- * under half of `expected` has no score: a part run is not comparable.
+ * The AI visibility score of each of the last four rolling weeks, over the same
+ * questions and engines in every scored week (likeForLike). A week with answers
+ * for under half of `expected` has no score: a part run is not comparable.
  */
 export function buildStability(
-  rows: ReadonlyArray<DashboardHistoryRow>,
-  promptIds: ReadonlyArray<number>,
+  tracked: ReadonlyArray<DashboardHistoryRow>,
   expected: number,
   nowMs: number,
 ): Stability {
-  const active = new Set(promptIds)
-  const weeks = [3, 2, 1, 0].map((back): StabilityWeek => {
-    const end = nowMs - back * 7 * DAY_MS
-    const start = end - 7 * DAY_MS
+  const week = 7 * DAY_MS
+  const groups: DashboardHistoryRow[][] = [[], [], [], []]
+  for (const r of tracked) {
+    const back = Math.floor((nowMs - utcMs(r.checked_at)) / week)
+    if (back >= 0 && back < 4) groups[3 - back].push(r)
+  }
+  const weeks = likeForLike(groups, expected / 2).map((g, i): StabilityWeek => {
+    const checked = new Set(groups[i].map(r => `${r.prompt_id}|${r.llm}`)).size
+    if (!g) return { score: null, checked }
     const map = new Map<number, Map<string, DashboardHistoryRow>>()
-    const engines = new Set<string>()
-    let checked = 0
-    for (const r of rows) {
-      const at = new Date(r.checked_at).getTime()
-      if (!active.has(r.prompt_id) || !(at > start && at <= end)) continue
-      const cell = map.get(r.prompt_id) ?? new Map<string, DashboardHistoryRow>()
-      const had = cell.get(r.llm)
-      if (!had) checked++
-      if (!had || r.checked_at > had.checked_at) cell.set(r.llm, r)
-      map.set(r.prompt_id, cell)
-      engines.add(r.llm)
-    }
-    if (checked === 0 || checked < expected / 2) return { score: null, checked }
-    return { score: computeAiVisibilityScore([...map.keys()], map, [...engines]).aiScore, checked }
+    for (const r of g) map.set(r.prompt_id, (map.get(r.prompt_id) ?? new Map<string, DashboardHistoryRow>()).set(r.llm, r))
+    return { score: computeAiVisibilityScore([...map.keys()], map, [...new Set(g.map(r => r.llm))]).aiScore, checked }
   })
-  const scores = weeks.map(w => w.score).filter((s): s is number => s !== null)
+  const scores = weeks.map(x => x.score).filter((s): s is number => s !== null)
   const low = scores.length ? Math.min(...scores) : null
   const high = scores.length ? Math.max(...scores) : null
   return {
@@ -216,7 +244,7 @@ export function splitPeriods<T extends { checked_at: string }>(
   const current: T[] = []
   const previous: T[] = []
   for (const r of rows) {
-    const t = new Date(r.checked_at).getTime()
+    const t = utcMs(r.checked_at)
     if (!Number.isFinite(t)) continue
     if (t >= curStart) current.push(r)
     else if (t >= prevStart) previous.push(r)
@@ -381,6 +409,8 @@ export interface DashboardView {
     deltas: PeriodDeltas
     /** Checks in the previous equal-length window. 0 for all time. */
     previousChecks: number
+    /** Any check older than the window, as far back as the history read goes. */
+    hasEarlier: boolean
   } | null
   /** Every active engine, for the matrix. Engines with no checks keep band NOT_MEASURED. */
   engineDetail: EngineDetail[]
@@ -436,9 +466,14 @@ export function buildDashboardView(input: {
     const now = nowMs ?? Date.now()
     const { current: kept, previous } = splitPeriods(all, periodDays, now)
     const days = historyDays(periodDays)
-    const oldest = all.reduce((m, r) => Math.min(m, new Date(r.checked_at).getTime() || m), now)
+    const oldest = all.reduce((m, r) => Math.min(m, utcMs(r.checked_at) || m), now)
     const trendStart = days === null ? oldest : now - days * DAY_MS
-    const trend = buildTrend(all, trendStart, now)
+    // Rates and changes speak about the questions tracked today, as the headline
+    // numbers do. Counts and the feed keep every check that was made.
+    const active = new Set(ids)
+    const half = sv.population.cells.length / 2
+    const [was, is] = likeForLike([previous, kept].map(g => g.filter(r => active.has(r.prompt_id))), half)
+    const tracked = all.filter(r => active.has(r.prompt_id))
     const textOf = new Map<number, string>()
     for (const p of prompts) textOf.set(p.id, p.text)
     const toEntry = (r: DashboardHistoryRow): RecentEntry => ({
@@ -455,22 +490,17 @@ export function buildDashboardView(input: {
     })
     win = {
       checks: kept.length,
-      trends: {
-        mentionRate: trend.map(s => s.mentionRate).filter((v): v is number => v !== null),
-        avgPosition: trend.map(s => s.avgPosition).filter((v): v is number => v !== null),
-        volume: trend.map(s => s.checks),
-        prompts: buildPromptTrend(activePrompts, trendStart, now),
-        days: Math.max(1, Math.round((now - trendStart) / DAY_MS)),
-      },
-      stability: buildStability(all, ids, sv.population.cells.length, now),
+      trends: buildTrends(all, tracked, half, trendStart, now),
+      stability: buildStability(tracked, sv.population.cells.length, now),
       promptsAdded: periodDays == null || !(periodDays > 0)
         ? null
-        : activePrompts.filter(p => new Date(p.created_at).getTime() >= now - periodDays * DAY_MS).length,
+        : activePrompts.filter(p => utcMs(p.created_at) >= now - periodDays * DAY_MS).length,
       recentMentioned: kept.filter(r => r.brand_mentioned).slice(0, 5).map(toEntry),
       recentNotMentioned: kept.filter(r => !r.brand_mentioned).slice(0, 5).map(toEntry),
       latest: kept.slice(0, 5).map(toEntry),
-      deltas: computePeriodDeltas(kept, previous),
+      deltas: { ...computePeriodDeltas(is ?? [], was ?? []), checks: computePeriodDeltas(kept, previous).checks },
       previousChecks: previous.length,
+      hasEarlier: all.length > kept.length,
     }
   }
 

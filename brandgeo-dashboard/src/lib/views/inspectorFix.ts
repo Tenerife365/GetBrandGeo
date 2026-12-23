@@ -21,24 +21,50 @@ export function engineFix(e: Pick<EngineDetail, 'id' | 'label' | 'pct' | 'mentio
     : { id: fixIds.engineLow(e.id), title: `Named in ${e.pct}% of ${e.label} answers` }
 }
 
+/** Per question: how many engines name the brand, and its average rank where ranked. */
+function perQuestion(cells: ReadonlyArray<Cell>) {
+  const by = new Map<number, Cell[]>()
+  for (const c of cells) by.set(c.prompt_id, [...(by.get(c.prompt_id) ?? []), c])
+  return [...by].map(([id, cs]) => {
+    const ranks = cs.flatMap(c => (c.brand_mentioned && c.brand_position ? [c.brand_position] : []))
+    return {
+      id,
+      share: cs.filter(c => c.brand_mentioned).length / cs.length,
+      rank: ranks.length ? ranks.reduce((a, b) => a + b, 0) / ranks.length : null,
+    }
+  })
+}
+
+/** "Often placed low" needs a question ranked below third on average, and at least a third of all ranks there. */
+function rankingFix(cells: ReadonlyArray<Cell>, promptId?: number): FixPromptItem | null {
+  const ranked = cells.filter(c => c.brand_mentioned && c.brand_position)
+  const low = ranked.filter(c => (c.brand_position ?? 0) > 3).length
+  const hit = perQuestion(cells).some(q => q.rank !== null && q.rank > 3 && (promptId === undefined || q.id === promptId))
+  return hit && low * 3 >= ranked.length ? { id: fixIds.ranking(), title: 'Named below the top three' } : null
+}
+
+/** The widest true statement about missing mentions: everywhere, on some questions, or on one engine. */
+function mentionFix(cells: ReadonlyArray<Cell>, engines: ReadonlyArray<EngineDetail>): FixPromptItem | null {
+  const named = cells.filter(c => c.brand_mentioned).length
+  if (named === cells.length) return null
+  if (named * 4 < cells.length) return { id: fixIds.visibilityAll(), title: 'Rarely named by AI engines' }
+  // The same 60 percent rule the consistency signal and fixPrompt.ts use.
+  const qs = perQuestion(cells)
+  if (qs.some(q => q.share < 0.6) && qs.some(q => q.share >= 0.6)) return { id: fixIds.consistency(), title: 'Named for some questions and not for others' }
+  return engineFix(engines.filter(e => e.pct !== null).sort((a, b) => (a.pct ?? 0) - (b.pct ?? 0))[0])
+}
+
 export function pillarFix(key: PillarKey, cells: ReadonlyArray<Cell>, engines: ReadonlyArray<EngineDetail>): FixPromptItem | null {
   if (cells.length === 0) return null
-  const named = cells.filter(c => c.brand_mentioned)
   switch (key) {
     case 'recognition':
-      if (named.length === cells.length) return null
-      return named.length * 4 < cells.length
-        ? { id: fixIds.visibilityAll(), title: 'Rarely named by AI engines' }
-        : { id: fixIds.consistency(), title: 'Named for some questions and not for others' }
     case 'consistency':
-      return named.length === cells.length ? null : { id: fixIds.consistency(), title: 'Named for some questions and not for others' }
+      return mentionFix(cells, engines)
     case 'reach':
       return engineFix(engines.find(e => e.pct === 0))
     case 'knowledge':
     case 'accuracy':
-      return named.some(c => c.brand_position !== null && c.brand_position > 3)
-        ? { id: fixIds.ranking(), title: 'Named below the top three' }
-        : null
+      return rankingFix(cells)
     case 'sentiment':
       return null
   }
@@ -50,8 +76,8 @@ export function answerFix(
   cells: ReadonlyArray<Cell>,
   engines: ReadonlyArray<EngineDetail>,
 ): FixPromptItem | null {
-  // Named, but low in the list: the same fix as a low Knowledge signal.
-  if (a.brand_mentioned) return a.brand_position && a.brand_position > 3 ? { id: fixIds.ranking(), title: 'Named below the top three' } : null
+  // Named, but low in the list: judged on today's answers, not on this one alone.
+  if (a.brand_mentioned) return a.brand_position && a.brand_position > 3 ? rankingFix(cells, a.prompt_id) : null
   if (!a.text) return null
   const same = cells.filter(c => c.prompt_id === a.prompt_id)
   if (same.length === 0) return null

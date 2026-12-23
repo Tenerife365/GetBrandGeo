@@ -212,6 +212,7 @@ export default function InspectorDrawer({
   const pillarBody = (key: PillarKey, value: number | null): ReactNode => {
     const measured = pillarMeasured(key, cells)
     const drivers = measured ? pillarDrivers(key, cells, 5) : []
+    const fix = pillarFix(key, cells, engineDetail)
     return (
       <>
         <p className="m-0 text-heading text-ink tabular-nums">
@@ -226,8 +227,11 @@ export default function InspectorDrawer({
         ) : (
           <ul className="m-0 mt-2 p-0 list-none divide-y divide-line">{drivers.map((c, i) => answerRow(c, i, true))}</ul>
         )}
+        {!fix && drivers.length > 0 && (
+          <p className="m-0 mt-4 text-meta text-ink-3">No single fix stands out for this signal. Recommendations lists the next steps.</p>
+        )}
         <div className="mt-6 flex flex-wrap gap-2">
-          <CopyFix item={pillarFix(key, cells, engineDetail)} build={buildFix} primary />
+          <CopyFix item={fix} build={buildFix} primary />
           <Link to="/ai-visibility" className={buttonClasses('secondary', 'sm')}>View full page</Link>
           <Link to="/recommendations" className={buttonClasses('tertiary', 'sm')}>Recommendations</Link>
         </div>
@@ -281,10 +285,11 @@ export default function InspectorDrawer({
       <div className="scrim scrim-in absolute inset-0" onClick={onClose} aria-hidden="true" />
       <div
         ref={panelRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="inspector-title"
-        className="absolute right-0 top-0 h-full w-full sm:w-[460px] sm:max-w-full bg-surface border-l border-line shadow-raised flex flex-col drawer-in"
+        className="absolute right-0 top-0 h-full w-full sm:w-[460px] sm:max-w-full bg-surface border-l border-line shadow-raised flex flex-col drawer-in focus:outline-none"
       >
         <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-line">
           <div className="flex items-center gap-1 min-w-0">
