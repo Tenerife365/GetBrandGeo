@@ -55,7 +55,7 @@
  * `list`/`revoke` are unaffected either way, since the server never gates them.
  *
  * COPY: pending bg-copy. Every string below except the four the architecture
- * spec gives verbatim ("MCP access is included from the Radar plan.", "This
+ * spec gives verbatim ("MCP access is included on every paid plan.", "This
  * key is shown once. Copy it now. BrandGEO cannot show it again.", "Revoke a
  * key to issue a new one.", and the three 8.2 setup snippets) is a
  * placeholder written to keep the six states legible, not customer-approved
@@ -70,7 +70,7 @@ import {
 } from 'lucide-react'
 import { supabase, isDemoMode } from '../lib/supabase'
 import { copyText } from '../lib/affiliateApi'
-import { hasFeature, featureUnlockPlan, isWalletPlan, PLAN_LABELS } from '../lib/planConfig'
+import { hasFeature, isWalletPlan } from '../lib/planConfig'
 import { APPS } from '../lib/mcpOauthCopy'
 import Skeleton from './Skeleton'
 
@@ -531,7 +531,6 @@ export default function McpAccessSection({
 
   if (isDemoMode) return null
 
-  const unlockPlan = featureUnlockPlan('mcp_access')  // 'radar' today
   // Section 7.2: the full (Issue-enabled) branch, or admin. See the file header
   // note above for why this is a frontend branch choice, not a server bypass.
   const gated = hasFeature(plan, 'mcp_access') || isAdmin
@@ -729,10 +728,10 @@ export default function McpAccessSection({
         <div className="bg-dark-800 rounded-xl p-6 mb-6">
           {Header}
           <p className="text-xs text-ink-2 mt-2">
-            {isWalletPlan(plan) ? 'MCP access opens with your first top-up.' : `MCP access is included from the ${PLAN_LABELS[unlockPlan ?? 'radar']} plan.`}
+            {isWalletPlan(plan) ? 'MCP access opens with your first top-up.' : 'MCP access is included on every paid plan.'}
           </p>
           {!isWalletPlan(plan) && <button onClick={onUpgrade} className={`${primaryBtn} mt-3`}>
-            <Sparkles size={15} /> Upgrade to Radar
+            <Sparkles size={15} /> Upgrade
           </button>}
           {keys.length > 0 && (
             <>

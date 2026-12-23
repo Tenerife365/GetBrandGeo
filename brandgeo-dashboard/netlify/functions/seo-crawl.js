@@ -67,7 +67,7 @@ exports.handler = async (event) => {
     // granted it AI SEO silently. That is exactly how radar got one.
     const maxPages = CRAWL_PAGE_CAP[client?.plan] ?? 0;
     if (maxPages <= 0) {
-      return { statusCode: 200, headers, body: JSON.stringify({ error: 'AI SEO is not included on this plan. Upgrade to Radar or higher to audit your landing page.' }) };
+      return { statusCode: 200, headers, body: JSON.stringify({ error: 'AI SEO is not included on this plan. Every paid plan includes the homepage audit.' }) };
     }
 
     // Don't start a second crawl while one is already running for this client.

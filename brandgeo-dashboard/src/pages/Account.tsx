@@ -15,7 +15,7 @@ import {
 import { supabase, isDemoMode } from '../lib/supabase'
 import { useClient, type Client } from '../lib/clientContext'
 import WalletPanel from '../components/WalletPanel'
-import { PLAN_LABELS, ASSIGNABLE_PLANS, isWalletPlan, featureUnlockPlan, type Plan, isInternalResearch, INTERNAL_RESEARCH_LABEL, INTERNAL_RESEARCH_PLAN_SOURCE, RESEARCH_CATEGORY } from '../lib/planConfig'
+import { PLAN_LABELS, ASSIGNABLE_PLANS, isWalletPlan, type Plan, isInternalResearch, INTERNAL_RESEARCH_LABEL, INTERNAL_RESEARCH_PLAN_SOURCE, RESEARCH_CATEGORY } from '../lib/planConfig'
 import { PageTitle } from '../components/Typography'
 import {
   buttonClasses, Card, SectionHeader, Badge, Button, IconButton, Combobox, MultiCombobox, SkeletonBlock,
@@ -51,19 +51,15 @@ const GRANT_TYPE_LABELS: Record<string, string> = {
  *  else as an upgrade target. */
 const PLAN_TIERS: { id: string; label: string; price: string }[] = [
   { id: 'free',       label: 'Free',       price: '€0' },
-  // `radar` added 2026-07-31 (bg-verify F4). Without it `currentIdx` resolves to
-  // -1 for a Radar client, so they see no current plan and no upgrade CTA on
-  // their own account page. That was already reachable before the tier was
-  // buyable, because both admin plan pickers enumerate PLAN_ORDER rather than
-  // this list, so an admin could assign Radar to someone the page could not
-  // then describe.
-  { id: 'radar',      label: 'Radar',      price: '€29 / mo' },
   { id: 'essentials', label: 'Essentials', price: '€99 / mo' },
   { id: 'growth',     label: 'Growth',     price: '€299 / mo' },
   { id: 'growth_pro', label: 'Growth PRO', price: '€449 / mo' },
   { id: 'managed',    label: 'Managed',    price: 'Custom offer' },
   { id: 'enterprise', label: 'Enterprise', price: 'Custom' },
 ]
+/** Radar closed to new customers in December 2026. Like Pro, it is shown only to
+ *  a client still on it, so they see their own plan and what comes above it. */
+const RADAR_TIER_LEGACY = { id: 'radar', label: 'Radar', price: '€29 / mo' }
 const PRO_TIER_LEGACY = { id: 'pro', label: 'Pro (legacy)', price: 'Custom offer' }
 
 function domainOf(url?: string | null): string | null {
@@ -656,6 +652,8 @@ export default function Account() {
   // stops reading as an upgrade for the one client type that can still be on Pro.
   const displayedTiers = activeClient?.plan === 'pro'
     ? PLAN_TIERS.flatMap(t => t.id === 'enterprise' ? [PRO_TIER_LEGACY, t] : [t])
+    : activeClient?.plan === 'radar'
+    ? PLAN_TIERS.flatMap(t => t.id === 'essentials' ? [RADAR_TIER_LEGACY, t] : [t])
     : PLAN_TIERS
   const onWallet = isWalletPlan(activeClient?.plan)
   const currentIdx = displayedTiers.findIndex(p => p.id === activeClient?.plan)
@@ -664,7 +662,7 @@ export default function Account() {
   // accept-terms per the standing C3 ruling (docs/growth/outbound-infra.md and
   // CLAUDE.md's Stripe migration notes). Managed and Enterprise stay email, since
   // those are done-for-you plans with no self-serve checkout to send anyone to.
-  const SELF_SERVE_UPGRADE_TARGETS: string[] = ['radar', 'essentials', 'growth', 'growth_pro']
+  const SELF_SERVE_UPGRADE_TARGETS: string[] = ['essentials', 'growth', 'growth_pro']
 
   const upgradeTo = (tier: { id: string; label: string }) => {
     // Never reach checkout or the billing portal off a direct account. The callers
@@ -893,7 +891,7 @@ export default function Account() {
         </div>
         {selfServeBilling && !hasStripe && (
           <p className="text-[11px] text-slate-600 mt-3">
-            Upgrading to Radar, Essentials, Growth or Growth PRO opens our pricing page to complete checkout.
+            Upgrading to Essentials, Growth or Growth PRO opens our pricing page to complete checkout.
             Managed and Enterprise are handled by our team, so upgrading those opens an email to us instead.
           </p>
         )}
@@ -933,9 +931,9 @@ export default function Account() {
         plan={activeClient?.plan ?? 'free'}
         isAdmin={isAdmin}
         onUpgrade={selfServeBilling
-          ? () => upgradeTo({ id: featureUnlockPlan('mcp_access') ?? 'radar', label: PLAN_LABELS[featureUnlockPlan('mcp_access') ?? 'radar'] })
+          ? () => upgradeTo({ id: 'essentials', label: PLAN_LABELS.essentials })
           // Agency and other non-direct brands never reach checkout: email us instead.
-          : () => { window.location.href = `mailto:support@getbrandgeo.com?subject=${encodeURIComponent(`Plan change: ${PLAN_LABELS[featureUnlockPlan('mcp_access') ?? 'radar']}`)}` }}
+          : () => { window.location.href = `mailto:support@getbrandgeo.com?subject=${encodeURIComponent('Plan change: a plan with MCP access')}` }}
       />
 
       {/* Manage plan (admin) */}

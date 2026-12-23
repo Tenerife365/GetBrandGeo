@@ -150,7 +150,7 @@ async function main() {
   section('4. refusals')
   r = await call({ action: 'issue', client_id: 3 }, { token: 'viewer-free-jwt' })
   assert.strictEqual(r.status, 403); assert.strictEqual(r.body.required_plan, 'radar')
-  assert.strictEqual(r.body.error, 'MCP access needs the Radar plan or higher.')
+  assert.strictEqual(r.body.error, 'MCP access is included on every paid plan.')
   r = await call({ action: 'list', client_id: 3 }, { token: 'viewer-free-jwt' })
   assert.strictEqual(r.status, 200); assert.strictEqual(r.body.allowed, false)
   ok('free: issue refused 403 with required_plan radar; list still answers (allowed: false)')

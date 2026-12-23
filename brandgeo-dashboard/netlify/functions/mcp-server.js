@@ -1384,7 +1384,7 @@ async function handle(event, context = {}, opts = {}) {
     // Plan gate on the live row (4.3), then the research gate (4.4).
     if (!mcpAllowedFor(client.plan)) {
       return finish(rpcError(200, id, -32002,
-        `MCP access needs the ${PLAN_LABELS[MCP_MIN_PLAN]} plan or higher. Upgrade to ${PLAN_LABELS[MCP_MIN_PLAN]} in your BrandGEO account.`,
+        'MCP access is included on every paid plan. Upgrade in your BrandGEO account.',
         { required_plan: MCP_MIN_PLAN, current_plan: client.plan ?? null, upgrade_url: UPGRADE_URL }), '-32002')
     }
     if (client.category === RESEARCH_CATEGORY) {

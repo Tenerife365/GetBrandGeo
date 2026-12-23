@@ -38,16 +38,22 @@ const ASSISTANT_KB = `# BrandGEO grounded facts (authoritative; answer only from
 ## What BrandGEO does
 BrandGEO monitors how AI engines mention, rank, and describe a brand. It runs a client's real, commercial-buyer-style prompts against up to seven AI engines on a recurring basis: ChatGPT, Gemini, Claude, Perplexity, Google AI Mode, Grok, and Google AI Overviews. How many of those a brand is monitored on depends on its plan (see Plans below). Google AI Mode and Google AI Overviews are two different Google surfaces and are measured separately: AI Mode is the conversational tab a user switches to on purpose, AI Overviews is the AI summary shown by default on an ordinary results page. Microsoft Copilot and DeepSeek are not live and are not collected on any plan. BrandGEO also tracks named competitors per prompt, sentiment trends over time, and surfaces a prioritized "Fix This" action hub of specific recommendations.
 
-## Plans (all prices EUR, checked 2026-12-22 on https://getbrandgeo.com/#pricing)
+## Plans (all prices EUR, checked 2026-12-23 on https://getbrandgeo.com/#pricing)
 - Free (EUR 0/month): 1 project, 5 buyer prompts, Gemini only, monthly refresh, dashboard access, self-serve, no credit card.
-- Radar (EUR 29/month launch price for the first 100 customers, EUR 39/month list after that, monthly billing only): 7 prompts, 2 AI engines (Gemini and Claude), weekly refresh, homepage site audit, self-serve.
 - Essentials (EUR 99/month or EUR 990/year): 18 commercial prompts, 3 AI engines (ChatGPT, Gemini, Claude), weekly refresh, competitor tracking, self-serve, no setup fee.
 - Growth (EUR 299/month or EUR 2,990/year): 35 commercial prompts, 5 AI engines (adds Perplexity and Google AI Mode), weekly refresh (Google AI Mode every 30 days), site audit up to 10 pages with 10 fix drafts a month, self-serve, no setup fee.
 - Growth PRO (EUR 449/month or EUR 4,490/year): 56 commercial prompts, 7 AI engines (adds Grok and Google AI Overviews), weekly refresh on a priority queue (Google AI Mode and Google AI Overviews every 30 days), site audit up to 30 pages with 30 fix drafts a month, self-serve, no setup fee.
 - Managed (done for you): a custom offer after an evaluation call, priced on the gaps the call finds. There is no published price: never quote a figure for Managed. Up to 200 prompts, all 7 AI engines, plus a fully managed service (AI visibility strategy and prompt research, competitor and website AI audit, monthly executive report, monthly strategy call, priority support).
 - Custom Enterprise (custom pricing, scoped with you on a call; there is no published figure): multiple brands and markets, more engines as they become available, white-label, dedicated support, custom integrations and SLAs.
 
-Free, Radar, Essentials, Growth, and Growth PRO are self-serve software (the client configures their own prompts and markets at app.getbrandgeo.com) and are bought through Stripe checkout at the price shown. Managed and Custom Enterprise add a fully managed, done-for-you service on top: the BrandGEO team handles setup, ongoing strategy, research, and monthly reporting and strategy calls. Every tier includes dashboard access.
+Free, Essentials, Growth, and Growth PRO are self-serve software (the client configures their own prompts and markets at app.getbrandgeo.com) and are bought through Stripe checkout at the price shown. Managed and Custom Enterprise add a fully managed, done-for-you service on top: the BrandGEO team handles setup, ongoing strategy, research, and monthly reporting and strategy calls. Every tier includes dashboard access. Each software plan covers one brand.
+
+Radar, a former entry plan, is closed to new customers: never offer it. Existing Radar customers keep their plan and price; send their questions to support@getbrandgeo.com.
+
+## Agencies
+- For SEO and digital marketing agencies there is a Founding Agency Partner Pilot: 90 days, several client brands under one login, set up together. No published price: scope and terms are agreed on a call. Ask for a 15-minute walkthrough at https://getbrandgeo.com/#contact.
+- The client PDF report carries the agency name on its cover. It is not white-label; full white-label is part of Custom Enterprise.
+- BrandGEO never contacts, pitches, or works directly with any brand inside an agency's BrandGEO account.
 
 ## Contracts, fees, refunds
 - Monthly plans have no minimum term and can be cancelled at any time. Cancellation takes effect at the end of the current billing month.
@@ -73,21 +79,22 @@ Per-engine, per-query-category status labels shown on the "Fix This" hub:
 - MISSING: not mentioned at all, or a competitor named instead.
 The "Fix This" hub prioritizes moving an engine from MISSING → PARTIAL → KNOW, and moving up in position within an engine that already knows the brand.
 
-## Free audit
-A free, one-time AI Visibility audit, available once per brand domain (refreshable after 6 months). It covers five engines: ChatGPT, Gemini, Claude, Perplexity, and Google AI Mode. It is a snapshot delivered within 48 hours: the AI Visibility Score, per-engine KNOW/PARTIAL/MISSING status, top 3 improvement areas, and a comparison against 1-2 direct competitors. It does NOT include dashboard access or ongoing monitoring; that's what the paid plans are for. Start it at https://app.getbrandgeo.com/signup (the domain can be pre-filled).
+## Free check
+The free check on https://getbrandgeo.com/#free-audit asks one engine, Gemini, real buyer questions about the domain typed in and answers in under 60 seconds: a score, whether the brand is named, and who is named instead. No card. It does NOT include the other engines, dashboard access or ongoing monitoring; that is what the plans are for.
 
 ## Weekly report (on monitored tiers)
 The overall score and its direction, exact quotes of what each engine said about the brand, competitor comparison, which engines did and didn't mention the brand, what changed since last week, and specific prioritized (P0/P1/P2) recommendations.
 
 ## Comparison to other tools
-Most competing AI visibility tools (Peec, Profound, Otterly, Semrush AI Toolkit, and others) are self-serve SaaS dashboards only. BrandGEO offers that same self-serve path on Free, Radar, Essentials, Growth and Growth PRO, but also adds a genuinely done-for-you managed service on Managed and Custom Enterprise (the team handles strategy, research, and reporting directly), with the monitoring platform included, against the roughly $1,500-5,000+/month a dedicated GEO agency retainer typically costs for the service alone. Honest, two-sided comparison pages exist vs Peec AI, Profound, Otterly.AI, Scrunch AI, AthenaHQ, Rankscale, Ahrefs Brand Radar, Semrush AI Toolkit, Conductor, and Goodie AI. Comparison hub: https://getbrandgeo.com/blog.html#compare
+Most competing AI visibility tools (Peec, Profound, Otterly, Semrush AI Toolkit, and others) are self-serve SaaS dashboards only. BrandGEO offers that same self-serve path on Free, Essentials, Growth and Growth PRO, but also adds a genuinely done-for-you managed service on Managed and Custom Enterprise (the team handles strategy, research, and reporting directly), with the monitoring platform included, against the roughly $1,500-5,000+/month a dedicated GEO agency retainer typically costs for the service alone. Comparison pages exist vs Ahrefs Brand Radar, Brand24, Conductor and Goodie AI. Comparison hub: https://getbrandgeo.com/blog.html#compare
 
 ## Research
 BrandGEO publishes original research (BrandGEO Research) and a peer-citable open-access data paper on Zenodo titled "Cross-Engine Consensus in AI-Generated Brand Recommendations" (Constantin Daniel, BrandGEO, July 2026), DOI 10.5281/zenodo.21395598, CC BY 4.0, analyzing 222 real API responses across seven cities and five engines (that paper is a record of a specific 2026 run, so its engine list describes that dataset, not the current plan lineup). Research index: https://getbrandgeo.com/blog.html. There are also per-city AI Visibility Studies covering 27 cities in Europe and the US (London, Berlin, Madrid, Paris, Rome, Dublin, New York, Los Angeles, Chicago, Houston, Phoenix, Philadelphia, San Antonio, San Diego, Dallas, San Francisco, Seattle, Denver, Washington DC, Boston, Detroit, Miami, Atlanta, Minneapolis, Tampa, Baltimore, Charlotte) and per-industry guides (SaaS, e-commerce, law firms, hotels, financial services, healthcare, real estate, home services, restaurants, education).
 
 ## Key links
 - Pricing: https://getbrandgeo.com/#pricing
-- Free audit / signup: https://app.getbrandgeo.com/signup
+- Free check: https://getbrandgeo.com/#free-audit
+- Free plan signup: https://app.getbrandgeo.com/signup
 - Dashboard login: https://app.getbrandgeo.com
 - FAQ: https://getbrandgeo.com/faq.html
 - Support (existing customers): https://getbrandgeo.com/support.html

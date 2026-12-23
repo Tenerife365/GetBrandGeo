@@ -297,7 +297,7 @@ async function main() {
   res = await rpc('tools/list', {}, KF.secret)
   assert.strictEqual(res.status, 200)
   assert.strictEqual(res.body.error.code, -32002)
-  assert.strictEqual(res.body.error.message, 'MCP access needs the Radar plan or higher. Upgrade to Radar in your BrandGEO account.')
+  assert.strictEqual(res.body.error.message, 'MCP access is included on every paid plan. Upgrade in your BrandGEO account.')
   assert.deepStrictEqual(res.body.error.data, { required_plan: 'radar', current_plan: 'free', upgrade_url: 'https://app.getbrandgeo.com/account' })
   res = await rpc('tools/call', { name: 'get_brand_overview', arguments: {} }, KF.secret)
   assert.strictEqual(res.body.error.code, -32002)

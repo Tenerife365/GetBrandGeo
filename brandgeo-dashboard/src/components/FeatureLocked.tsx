@@ -35,6 +35,8 @@ export default function FeatureLocked({ feature }: { feature: FeatureId }) {
   const onWallet = isWalletPlan(useClient().activeClient?.plan)
   const meta = FEATURE_META[feature]
   const plan = featureUnlockPlan(feature)
+  // Radar is the lowest paid plan and closed to new customers: never named here.
+  const paidPlans = plan === 'radar'
 
   // Coming soon: no plan grants this feature, so no plan is named and no
   // purchase path is offered.
@@ -70,13 +72,13 @@ export default function FeatureLocked({ feature }: { feature: FeatureId }) {
           <Lock size={20} aria-hidden="true" className="text-ink-3" />
         </div>
         <h1 className="text-title-sm text-ink">
-          {onWallet ? `${meta.label} opens with your first top-up` : `${meta.label} is included on the ${PLAN_LABELS[plan]} plan`}
+          {onWallet ? `${meta.label} opens with your first top-up` : paidPlans ? `${meta.label} is included on every paid plan` : `${meta.label} is included on the ${PLAN_LABELS[plan]} plan`}
         </h1>
         <p className="text-body text-ink-2 mt-3 max-w-[48ch] mx-auto">{meta.blurb}</p>
 
         <div className="mt-6 inline-flex items-center gap-2 text-body text-ink-2 bg-surface-2 border border-line rounded-control px-4 py-2">
           <Check size={15} aria-hidden="true" className="text-pos-ink" />
-          {onWallet ? 'No subscription. You pay per check.' : <>Available on the <span className="text-ink font-semibold">{PLAN_LABELS[plan]}</span> plan and above</>}
+          {onWallet ? 'No subscription. You pay per check.' : paidPlans ? 'Available on every paid plan' : <>Available on the <span className="text-ink font-semibold">{PLAN_LABELS[plan]}</span> plan and above</>}
         </div>
 
         <div className="mt-7">

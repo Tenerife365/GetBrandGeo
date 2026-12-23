@@ -51,7 +51,7 @@
 const { createClient } = require('@supabase/supabase-js')
 const { requireAuth } = require('./_auth')
 const { RESEARCH_CATEGORY } = require('./_cost')
-const { MCP_MIN_PLAN, PLAN_LABELS, mcpAllowedFor } = require('./_plans')
+const { MCP_MIN_PLAN, mcpAllowedFor } = require('./_plans')
 const { makeClientApiKey, hashClientApiKey, clientApiKeyPrefix } = require('./_client_api_key')
 const oauth = require('./_oauth')
 
@@ -192,7 +192,7 @@ async function handle(event, { supabase = null, now = () => new Date() } = {}) {
     if (cErr) return fail('issue', cErr)
     if (!client) return json(404, { error: 'Client not found.' })
     if (!mcpAllowedFor(client.plan)) {
-      return json(403, { error: `MCP access needs the ${PLAN_LABELS[MCP_MIN_PLAN]} plan or higher.`, required_plan: MCP_MIN_PLAN })
+      return json(403, { error: 'MCP access is included on every paid plan.', required_plan: MCP_MIN_PLAN })
     }
     if (client.category === RESEARCH_CATEGORY && !isAdmin) {
       return json(403, { error: 'MCP keys for this account can only be issued by BrandGEO.' })

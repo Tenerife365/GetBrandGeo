@@ -87,8 +87,8 @@ export function errorCopy(key: ErrorKey, v: { appName: string; brandName: string
       }
     case 'plan_below_radar':
       return {
-        heading: 'MCP access starts on the Radar plan',
-        body: `${v.brandName} is on the ${v.planName} plan. Connecting an AI app is included from Radar up. Nothing was shared.`,
+        heading: 'MCP access comes with every paid plan',
+        body: `${v.brandName} is on the ${v.planName} plan. Connecting an AI app is included on every paid plan. Nothing was shared.`,
       }
     case 'research_account':
       return {
@@ -138,7 +138,7 @@ export const APPS = {
   loading: 'Loading connected apps...', // NEW apps.loading
   disconnecting: (appName: string) => `Disconnecting ${appName}...`, // NEW apps.disconnecting
   disconnectAria: (appName: string) => `Disconnect ${appName}`, // NEW apps.disconnect_aria
-  partialNote: 'Apps connected before your plan changed are listed below. They cannot reach your data while your plan is below Radar, and after upgrading an app may need to connect again. You can disconnect them at any time.', // NEW apps.partial_note
+  partialNote: 'Apps connected before your plan changed are listed below. They cannot reach your data while your plan does not include MCP access, and after upgrading an app may need to connect again. You can disconnect them at any time.', // NEW apps.partial_note
   nameFallback: 'Unnamed app', // NEW apps.name_fallback
   retry: 'Retry', // NEW apps.retry
 } as const
