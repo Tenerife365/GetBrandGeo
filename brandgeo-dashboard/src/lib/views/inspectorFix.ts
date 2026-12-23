@@ -47,7 +47,10 @@ function rankingFix(cells: ReadonlyArray<Cell>, promptId?: number): FixPromptIte
 function mentionFix(cells: ReadonlyArray<Cell>, engines: ReadonlyArray<EngineDetail>): FixPromptItem | null {
   const named = cells.filter(c => c.brand_mentioned).length
   if (named === cells.length) return null
-  if (named * 4 < cells.length) return { id: fixIds.visibilityAll(), title: 'Rarely named by AI engines' }
+  // "Across every engine" must hold for every engine, as in fixItems.ts.
+  const byEngine = new Map<string, Cell[]>()
+  for (const c of cells) byEngine.set(c.llm, [...(byEngine.get(c.llm) ?? []), c])
+  if ([...byEngine.values()].every(cs => cs.filter(c => c.brand_mentioned).length * 4 < cs.length)) return { id: fixIds.visibilityAll(), title: 'Rarely named by AI engines' }
   // The same 60 percent rule the consistency signal and fixPrompt.ts use.
   const qs = perQuestion(cells)
   if (qs.some(q => q.share < 0.6) && qs.some(q => q.share >= 0.6)) return { id: fixIds.consistency(), title: 'Named for some questions and not for others' }

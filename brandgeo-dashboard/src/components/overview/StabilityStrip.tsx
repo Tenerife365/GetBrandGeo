@@ -41,7 +41,7 @@ export default function StabilityStrip({ data }: { data: Stability | null }) {
       ) : (
         <div className="mt-3 h-[84px] rounded-control bg-surface-3 animate-pulse motion-reduce:animate-none" aria-busy="true" />
       )}
-      <p className="m-0 mt-1 text-meta text-ink-3">Single runs fluctuate. Each week here compares the same questions and engines.</p>
+      <p className="m-0 mt-1 text-meta text-ink-3">Single runs fluctuate. These weeks compare only the questions and engines they share, so they can differ from the score.</p>
     </section>
   )
 }

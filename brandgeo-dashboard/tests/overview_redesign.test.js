@@ -300,6 +300,8 @@ check('consistency fix: only when some questions pass and some fail', () => {
   eq(X.pillarFix('consistency', three, [eng('chatgpt', 100), eng('grok', 0, 0)]).id, 'engine_missing:grok')
   eq(X.pillarFix('consistency', [...three, at(4, 'chatgpt', false), at(4, 'gemini', false)], []).id, 'consistency')
   eq(X.pillarFix('recognition', [at(1, 'gemini', false), at(2, 'gemini', false)], []).id, 'visibility:all')
+  const oneGood = [1, 2].flatMap(p => [at(p, 'chatgpt', true, 1), ...['gemini', 'claude', 'grok', 'perplexity'].map(e => at(p, e, false))])
+  eq(X.pillarFix('recognition', oneGood, [eng('chatgpt', 100), eng('gemini', 0, 0)]).id, 'engine_missing:gemini')
 })
 check('pillarFix: ids the fix builder knows, null when there is nothing to fix', () => {
   const cs = [cell('gemini', false), cell('chatgpt', true, 5, 'neutral')]
