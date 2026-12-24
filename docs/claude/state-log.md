@@ -2,6 +2,21 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-24 (fifth): July design issues re-checked (LOCAL, NOT LIVE)
+
+Asked with "Start the next item on the roadmap". No approval yet for the push; it goes with the Agencies page in one dashboard build.
+
+- **How:** the local copy with invented brands, headless Chrome, both themes. Contrast, field names, target size, sideways scroll and hover
+  cues measured on 13 customer pages, 13 admin pages, 10 pages of an account without data, 6 public pages, the side panel, and 10 pages at 375 px.
+- **Already solved by the redesign:** contrast on the customer pages in both themes, the coloured zeros of an account without data, no dead
+  ends on those pages, inert hover cues on all but three links, sideways scroll. So "light mode is unaudited" and the first-run items in
+  `ops-and-backlog.md` are stale.
+- **Engine colours:** Claude against Meta and the engine against sentiment clashes are gone. One close pair is left, Gemini and DeepSeek
+  (difference 9.3, floor 15). It needs a decision only if DeepSeek starts collecting.
+- **Fixed:** names for form fields on Login, Signup, client setup, Prospects and AI Social; three links without a hover change in light mode
+  (`--br-text-brand-300`); "not linked" on AI Social and the partner initial below the contrast floor; three small click targets.
+- **Not tested:** the live site with a real account. Fields inside panels that were closed during the run were named from the code only.
+
 ### 2026-12-24 (fourth): admin page for agencies (NOT LIVE), database half of P4 (LIVE)
 
 Constantin's word for the build: "Build both", and for the database change: "Yes". No approval yet for the push. One dashboard build.

@@ -822,7 +822,7 @@ export default function Account() {
           </div>
           {isAdmin && !editingDates && (
             <button onClick={openDateEditor}
-              className="ml-auto inline-flex items-center gap-1.5 text-xs text-brand-400 hover:text-brand-300 font-medium">
+              className="ml-auto inline-flex min-h-6 items-center gap-1.5 text-xs text-brand-400 hover:text-brand-300 font-medium">
               <Pencil size={12} /> Edit dates
             </button>
           )}

@@ -447,14 +447,14 @@ export default function Onboard() {
             <h2 ref={headingRef} tabIndex={-1} className="text-lg font-semibold text-white flex items-center gap-2 focus:outline-none"><Building2 size={18} className="text-brand-400" /> Company Info</h2>
             <p className="sr-only" aria-live="polite">{live}</p>
             <div>
-              <label className="block text-xs text-slate-400 mb-1">Company name *</label>
-              <input value={name} onChange={e => { setName(e.target.value); setSlug(autoSlug(e.target.value)) }}
+              <label htmlFor="onboard-name" className="block text-xs text-slate-400 mb-1">Company name *</label>
+              <input id="onboard-name" value={name} onChange={e => { setName(e.target.value); setSlug(autoSlug(e.target.value)) }}
                 className="w-full bg-dark-700 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-brand-500/50"
                 placeholder="Bucate pe Roate" />
             </div>
             <div>
-              <label className="block text-xs text-slate-400 mb-1">Slug (URL key) *</label>
-              <input value={slug} onChange={e => setSlug(e.target.value)}
+              <label htmlFor="onboard-slug" className="block text-xs text-slate-400 mb-1">Slug (URL key) *</label>
+              <input id="onboard-slug" value={slug} onChange={e => setSlug(e.target.value)}
                 className={`w-full bg-dark-700 border rounded-lg px-3 py-2 text-sm text-white placeholder-slate-600 focus:outline-none font-mono ${
                   slugStatus === 'taken' ? 'border-red-500/50' : 'border-dark-600 focus:border-brand-500/50'
                 }`}
@@ -464,8 +464,8 @@ export default function Onboard() {
               {slugStatus === 'taken' && <p className="text-xs text-red-400 mt-1">✗ Already taken by another client. Choose a different slug.</p>}
             </div>
             <div>
-              <label className="block text-xs text-slate-400 mb-1 flex items-center gap-1"><Globe size={11} /> Website domain</label>
-              <input value={website} onChange={e => setWebsite(e.target.value)}
+              <label htmlFor="onboard-website" className="block text-xs text-slate-400 mb-1 flex items-center gap-1"><Globe size={11} /> Website domain</label>
+              <input id="onboard-website" value={website} onChange={e => setWebsite(e.target.value)}
                 className="w-full bg-dark-700 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-brand-500/50"
                 placeholder="bucateperoate.ro" />
             </div>
@@ -554,7 +554,7 @@ export default function Onboard() {
             <h2 className="text-lg font-semibold text-white flex items-center gap-2"><Tag size={18} className="text-brand-400" /> Brand Aliases</h2>
             <p className="text-xs text-slate-500">All variations of the brand name that AI engines might use. Lowercase.</p>
             <div className="flex gap-2">
-              <input value={aliasInput} onChange={e => setAliasInput(e.target.value)}
+              <input aria-label="Brand alias" value={aliasInput} onChange={e => setAliasInput(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && addAlias()}
                 className="flex-1 bg-dark-700 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-brand-500/50"
                 placeholder="e.g. bucate pe roate" />
@@ -584,7 +584,7 @@ export default function Onboard() {
             <h2 className="text-lg font-semibold text-white flex items-center gap-2"><Users size={18} className="text-brand-400" /> Known Competitors</h2>
             <p className="text-xs text-slate-500">Names the collector will look for in AI responses when your brand is not mentioned.</p>
             <div className="flex gap-2">
-              <input value={competitorInput} onChange={e => setCompetitorInput(e.target.value)}
+              <input aria-label="Competitor name" value={competitorInput} onChange={e => setCompetitorInput(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && addCompetitor()}
                 className="flex-1 bg-dark-700 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-brand-500/50"
                 placeholder="e.g. premier catering" />
@@ -619,7 +619,7 @@ export default function Onboard() {
               it there's nothing for the collection step to run.
             </p>
             <div className="flex gap-2">
-              <input value={promptInput} onChange={e => setPromptInput(e.target.value)}
+              <input aria-label="Prompt" value={promptInput} onChange={e => setPromptInput(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && addPrompt()}
                 className="flex-1 bg-dark-700 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-brand-500/50"
                 placeholder="e.g. Best catering companies in Bucharest" />
@@ -732,8 +732,8 @@ export default function Onboard() {
               {`We will email this address an invite link, valid for ${role === 'viewer' ? '30 days' : '24 hours'}, to set their own password and log in.`}
             </p>
             <div>
-              <label className="block text-xs text-slate-400 mb-1">Email *</label>
-              <input value={email} onChange={e => setEmail(e.target.value)} type="email"
+              <label htmlFor="onboard-email" className="block text-xs text-slate-400 mb-1">Email *</label>
+              <input id="onboard-email" value={email} onChange={e => setEmail(e.target.value)} type="email"
                 className="w-full bg-dark-700 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-brand-500/50"
                 placeholder="client@company.com" />
             </div>
