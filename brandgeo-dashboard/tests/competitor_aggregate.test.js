@@ -14,7 +14,7 @@ const path = require('path')
 require('./helpers/ts_require')
 const {
   aggregateCompetitors, cleanCompetitorName, competitorKey,
-  isNonCompetitorEntity, isLikelyCompanyName,
+  isNonCompetitorEntity, isLikelyCompanyName, mergeKey,
 } = require(path.join(__dirname, '..', 'src', 'lib', 'competitorFilter'))
 
 let passed = 0
@@ -152,5 +152,19 @@ const limited = aggregateCompetitors(
   [row('chatgpt', [['A Catering', 1], ['B Catering', 2], ['C Catering', 3]])], 2)
 assert.strictEqual(limited.length, 2)
 ok('the legacy numeric limit argument is still honoured')
+
+// --- 7. one place under two names (invented names) ---------------------------
+
+const places = aggregateCompetitors([
+  row('chatgpt', [['Museu Halden', 1]]), row('claude', [['Halden Museum', 1]]), row('gemini', [['Halden Museum', 2]]),
+  row('grok', [['Visit Orlen Hill Tropical Gardens', 1]]), row('claude', [['Jardim Tropical Orlen Hill', 2]]),
+  row('gemini', [['Ride the Famous Sledge', 1], ['Stroll Through the Old Quarter', 2]]),
+])
+assert.deepStrictEqual(places.map(p => [p.totalMentions]), [[3], [2]])
+assert.strictEqual(places[0].name, 'Halden Museum')
+assert.notStrictEqual(mergeKey('Park Hotel'), mergeKey('Hotel Park'), 'word order counts outside places')
+assert.strictEqual(mergeKey(mergeKey('Museu de Halden')), mergeKey('Halden Museum'), 'a stored key still finds its name')
+assert.strictEqual(competitorKey('Museu Halden'), 'museu halden', 'fix_states ids must not change')
+ok('a museum or garden merges across language and word order, advice is not a company')
 
 console.log(`\n${passed} checks passed`)

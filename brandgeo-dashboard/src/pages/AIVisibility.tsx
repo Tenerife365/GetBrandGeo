@@ -44,6 +44,7 @@ import { buildAiVisibilityData, buildAiVisibilityCsvRows, aiVisibilityCsvHeader 
 import { toCsv, csvFilename, downloadCsv } from '../lib/csv'
 import { promptCategoryLabel } from '../lib/promptCategories'
 import SharedEmptyState from '../components/EmptyState'
+import { readableSnippet } from '../lib/answerText'
 import { formatDate, formatRelativeOrDate, formatRatio } from '../lib/format'
 import { engineNotice } from '../lib/engineNotice'
 import { useScheduledRetries } from '../lib/useScheduledRetries'
@@ -1546,7 +1547,7 @@ export default function AIVisibility() {
                     )}
                     {r.response_snippet && (
                       <p className="text-meta text-ink-3 mt-1 line-clamp-3 italic leading-relaxed">
-                        {r.response_snippet}
+                        {readableSnippet(r.response_snippet)}
                       </p>
                     )}
                   </>

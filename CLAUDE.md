@@ -71,6 +71,7 @@ the code and the newest state-log entry win.
 | Customers archive prompts, they never delete them | 2026-11-10 |
 | Supabase Email OTP expiration stays at 86400 s | 2026-11-14 |
 | Agency accounts Q1 to Q12; a removed login is banned, not deleted | 2026-11-16 (fourth) |
+| Agency pilot: separate limits per brand; Q11 (shared limits first) does not apply to the pilot | 2026-12-24 (fourth) |
 | Dashboard wording F1 to F6 | 2026-11-16 |
 | The homepage hero shows real, anonymised client data: never call it a sample, never name the client | 2026-08-07 |
 | `index.html` keeps `id="free-audit"`; 90 plus pages link to it | 2026-08-02 |

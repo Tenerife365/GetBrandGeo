@@ -2,6 +2,77 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-24 (sixth): Overview, side panel and PDF report checked with a real account (fixes LOCAL, NOT LIVE)
+
+On the live site, signed in as admin, read only. One Growth PRO brand with 55 questions and 385 current answers. No approval yet for the push.
+
+- **Matches the database:** score, all six parts, mention rate, average position, checks, the rate of every engine, and the two 30 day rates
+  in the PDF report.
+- **Wrong, fixed:** one museum counted as two companies, under its Portuguese and its English name (26 and 25 answers). Merged it is in 51,
+  more than the brand (42), and the report named another company as the next one. `mergeKey` in `competitorFilter.ts` now merges museum and
+  garden names across language and word order, for every reader. A dry run over all stored names merged no two different companies.
+  `competitorKey` is unchanged, because `fix_states` stores ids built from it. "Ride the ..." and "Stroll through ..." no longer count as companies.
+- **Fixed:** answer excerpts started and stopped inside a word and showed Markdown and long links. `src/lib/answerText.ts` cleans them in the
+  side panel, Mentions, Sentiment and AI Visibility.
+- **Not a page fault:** both pages froze for seconds on the test computer, which was at 100% load. A local account of the same size
+  keeps the browser busy for about half a second in all, longest single task 139 ms.
+- **Added on Constantin's "Yes, add it":** average position now says how many answers it rests on ("from 3 ranked answers"), because many
+  answers name a brand without ranking it. On the Overview card (8 languages), the engine side panel, Mentions and the PDF report.
+- **Tests:** `tests/answer_text.test.js`, one more block in `tests/competitor_aggregate.test.js`. `screening_gemini_hedge` failed twice in four runs
+  under the load; its code was not touched. The panel, Mentions and the report were opened in a local browser with invented data.
+
+### 2026-12-24 (fifth): July design issues re-checked (LOCAL, NOT LIVE)
+
+Asked with "Start the next item on the roadmap". No approval yet for the push; it goes with the Agencies page in one dashboard build.
+
+- **How:** the local copy with invented brands, headless Chrome, both themes. Contrast, field names, target size, sideways scroll and hover
+  cues measured on 13 customer pages, 13 admin pages, 10 pages of an account without data, 6 public pages, the side panel, and 10 pages at 375 px.
+- **Already solved by the redesign:** contrast on the customer pages in both themes, the coloured zeros of an account without data, no dead
+  ends on those pages, inert hover cues on all but three links, sideways scroll. So "light mode is unaudited" and the first-run items in
+  `ops-and-backlog.md` are stale.
+- **Engine colours:** Claude against Meta and the engine against sentiment clashes are gone. One close pair is left, Gemini and DeepSeek
+  (difference 9.3, floor 15). It needs a decision only if DeepSeek starts collecting.
+- **Fixed:** names for form fields on Login, Signup, client setup, Prospects and AI Social; three links without a hover change in light mode
+  (`--br-text-brand-300`); "not linked" on AI Social and the partner initial below the contrast floor; three small click targets.
+- **Not tested:** the live site with a real account. Fields inside panels that were closed during the run were named from the code only.
+
+### 2026-12-24 (fourth): admin page for agencies (NOT LIVE), database half of P4 (LIVE)
+
+Constantin's word for the build: "Build both", and for the database change: "Yes". No approval yet for the push. One dashboard build.
+
+- **Database change applied 2026-12-24, 16:17 UTC** (migration `agency_p4_lockout_2026_12_24`). Read back: new body, same grants, 58 policies.
+  All 38 customer logins, tested one by one with their own rights, open exactly their own brand and see no prompts of another. Health ok.
+
+- **`/agencies`** (admin menu, `src/pages/Agencies.tsx`, `src/lib/agencyAdmin.ts`): make an account an agency, add and take out brands,
+  create and remove team and brand logins, retry a failed ban. It calls `agency-admin.js`, whose rules did not change. Changes to access
+  open a dialog that names the brand and the logins first. Creating a login sends the invite email at once.
+- **`db/supabase-agency-p4-lockout-2026-12-24.sql`**: `has_client_access()` reads `user_clients` only. The file stops by itself if a login
+  would lose its own brand. Live read before: 39 profiles, 39 rows, 0 missing. Order: this file, read back, then the push.
+- **Differs from step 8 of the spec:** `assertClientAccess` and `creatorStillHasAccess` keep the default brand. Both refuse a banned login,
+  and the change would add a database read to every customer call.
+- **Tested on the local copy:** a removed login with an old token reads 0 rows of every brand (before: the agency's own brand). Reading the 528
+  answers of its four brands as an agency owner took 20 ms instead of 100. 25 browser checks of the page, phone and tablet width, light theme.
+  `tests/agencies_page.test.js`, 7 checks. Not tested: the live site.
+- **RULED 2026-12-24, Constantin: "Keep separate limits per brand for the pilot".** Agency brands may be attached before shared account
+  limits exist, in the pilot only: each brand keeps the limits of its own plan. This replaces Q11 of 16 November for the pilot. Shared
+  limits are not built, and whether they come after the pilot is open.
+
+### 2026-12-24 (third): agency account tested end to end on a local copy (LOCAL, NOT LIVE)
+
+Started on Constantin's "Start agency test". Branch `feat/q5-proof`, after the terms commit. Nothing was written to the live database.
+
+- **How:** the live schema (no customer rows) in local Postgres, GoTrue and PostgREST containers, the real functions behind a local gateway
+  that refuses outside connections, and headless Chrome. Invented brands only. Scripts are kept outside git.
+- **Passed:** convert, attach, detach, staff and guest logins, the invite from email to password, brand switching on 13 pages without data
+  of another brand, reload, fast switching, phone width, prompt cap per brand, 5 prospect PDFs a day, PDF report per brand, API keys, removal.
+  18 functions refuse a brand outside the account. Stripe and research brands cannot be attached.
+- **Fixed:** the sidebar brand button shows a switch icon when the login has more than one brand; the palette shows an agency the market
+  instead of our own client groups; Settings says "Agency owner" or "Agency manager"; the text after an invite password no longer asks
+  what to track.
+- **Still open from 16 November:** the admin screen for `agency-admin`, the JWT expiry item (R1.13), shared account limits.
+- `src/components/BrandSwitcher.tsx` is no longer imported anywhere: the command palette replaced it.
+- **Not tested:** the live site with a real agency login, real engine answers, a finished prospect PDF.
+
 ### 2026-12-24 (second): terms text for the free check, Radar checkout closed (LOCAL, NOT LIVE)
 
 Branch `feat/q5-proof`. Constantin's word for the text and for `_terms_gate.js`: "Yes, with Radar". No push approval yet. One dashboard build.

@@ -5,9 +5,10 @@ import { ArrowLeft, CheckCheck, ChevronRight, Copy, X } from 'lucide-react'
 import { Badge, Button, StatusGlyph, buttonClasses } from '../ui'
 import AnswerSources from './AnswerSources'
 import EngineChip from '../EngineChip'
+import { readableSnippet } from '../../lib/answerText'
 import { ENGINE_META, type EngineId } from '../../lib/planConfig'
 import { formatDate } from '../../lib/format'
-import { formatAvgPosition } from '../../lib/metrics'
+import { formatAvgPosition, rankedAnswers } from '../../lib/metrics'
 import { pillarDrivers, pillarMeasured, type EngineDetail, type PillarKey, type RecentEntry } from '../../lib/views/dashboardView'
 import type { AIResult } from '../../types'
 import { NOT_MEASURED_LABEL, PILLAR_LABELS } from '../../lib/scoreLabels'
@@ -190,7 +191,7 @@ export default function InspectorDrawer({
         <p className="m-0 mt-1 text-body font-semibold text-ink">{r.text ?? `Prompt #${r.prompt_id}`}</p>
         <h3 className="m-0 mt-5 text-meta font-semibold text-ink-3">What the engine said</h3>
         {r.response_snippet
-          ? <p className="m-0 mt-1 rounded-control border border-line bg-surface-2 p-3 text-body text-ink-2 whitespace-pre-wrap break-words">{r.response_snippet}</p>
+          ? <p className="m-0 mt-1 rounded-control border border-line bg-surface-2 p-3 text-body text-ink-2 whitespace-pre-wrap break-words">{readableSnippet(r.response_snippet)}</p>
           : <p className="m-0 mt-1 text-body text-ink-3">No stored text for this answer.</p>}
         {comps.length > 0 && (
           <>
@@ -246,6 +247,7 @@ export default function InspectorDrawer({
       .filter(c => c.llm === e.id && !c.brand_mentioned)
       .slice().sort((a, b) => b.checked_at.localeCompare(a.checked_at)).slice(0, 5)
     const pos = formatAvgPosition(e.avgPosition)
+    const ranked = rankedAnswers(cells.filter(c => c.llm === e.id))
     return (
       <>
         <div className="flex flex-wrap items-center gap-2">
@@ -262,6 +264,7 @@ export default function InspectorDrawer({
           <div className="rounded-control bg-surface-2 p-3">
             <dt className="text-meta text-ink-3">Average position</dt>
             <dd className="m-0 text-heading text-ink tabular-nums">{pos ?? 'n/a'}</dd>
+            {pos && <dd className="m-0 text-meta text-ink-3">from {ranked} ranked {ranked === 1 ? 'answer' : 'answers'}</dd>}
           </div>
         </dl>
         <h3 className="m-0 mt-5 text-body font-semibold text-ink">Answers that did not name your brand</h3>

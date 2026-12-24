@@ -102,6 +102,8 @@ interface Strings {
   dash_statChecksDesc:  string
   dash_statMentionRateSub: string
   dash_statAvgPosSub:      string
+  dash_statAvgPosFromOne:  string
+  dash_statAvgPosFrom:     string
   dash_statPromptsSub:     string
   dash_mentionRateDesc:    string  // use {brand}
   // Mentions
@@ -248,6 +250,8 @@ const STRINGS: Record<LangId, Strings> = {
     dash_statChecksDesc: 'across all LLMs',
     dash_statMentionRateSub: 'of AI checks include brand',
     dash_statAvgPosSub: 'when brand is mentioned',
+    dash_statAvgPosFromOne: 'from 1 ranked answer',
+    dash_statAvgPosFrom: 'from {n} ranked answers',
     dash_statPromptsSub: 'active queries tracked',
     dash_mentionRateDesc: '% of checks where {brand} is mentioned',
     men_loading:         'Loading mentions...',
@@ -388,6 +392,8 @@ const STRINGS: Record<LangId, Strings> = {
     dash_statChecksDesc: 'en todos los LLMs',
     dash_statMentionRateSub: 'de verificaciones IA incluyen la marca',
     dash_statAvgPosSub: 'cuando la marca es mencionada',
+    dash_statAvgPosFromOne: 'de 1 respuesta con posición',
+    dash_statAvgPosFrom: 'de {n} respuestas con posición',
     dash_statPromptsSub: 'consultas activas rastreadas',
     dash_mentionRateDesc: '% de verificaciones donde se menciona {brand}',
     men_loading:         'Cargando menciones...',
@@ -528,6 +534,8 @@ const STRINGS: Record<LangId, Strings> = {
     dash_statChecksDesc: 'uber alle LLMs',
     dash_statMentionRateSub: 'der KI-Prufungen enthalten die Marke',
     dash_statAvgPosSub: 'wenn die Marke erw. wird',
+    dash_statAvgPosFromOne: 'aus 1 Antwort mit Rang',
+    dash_statAvgPosFrom: 'aus {n} Antworten mit Rang',
     dash_statPromptsSub: 'aktive Abfragen verfolgt',
     dash_mentionRateDesc: '% der Prufungen wo {brand} erw. wird',
     men_loading:         'Erwahnungen laden...',
@@ -668,6 +676,8 @@ const STRINGS: Record<LangId, Strings> = {
     dash_statChecksDesc: 'sur tous les LLMs',
     dash_statMentionRateSub: 'des verifications IA incluent la marque',
     dash_statAvgPosSub: 'quand la marque est mentionnee',
+    dash_statAvgPosFromOne: 'sur 1 réponse avec un rang',
+    dash_statAvgPosFrom: 'sur {n} réponses avec un rang',
     dash_statPromptsSub: 'requetes actives suivies',
     dash_mentionRateDesc: '% des verifications ou {brand} est mentionnee',
     men_loading:         'Chargement des mentions...',
@@ -808,6 +818,8 @@ const STRINGS: Record<LangId, Strings> = {
     dash_statChecksDesc: 'over alle LLMs',
     dash_statMentionRateSub: 'van AI-controles bevatten het merk',
     dash_statAvgPosSub: 'wanneer het merk vermeld wordt',
+    dash_statAvgPosFromOne: 'uit 1 antwoord met een positie',
+    dash_statAvgPosFrom: 'uit {n} antwoorden met een positie',
     dash_statPromptsSub: 'actieve zoekopdrachten bijgehouden',
     dash_mentionRateDesc: '% van controles waar {brand} wordt vermeld',
     men_loading:         'Vermeldingen laden...',
@@ -948,6 +960,8 @@ const STRINGS: Record<LangId, Strings> = {
     dash_statChecksDesc: 'pe toate LLM-urile',
     dash_statMentionRateSub: 'din verificarile AI includ marca',
     dash_statAvgPosSub: 'cand marca este mentionata',
+    dash_statAvgPosFromOne: 'din 1 răspuns cu poziție',
+    dash_statAvgPosFrom: 'răspunsuri cu poziție: {n}',
     dash_statPromptsSub: 'interogari active urmarite',
     dash_mentionRateDesc: '% din verificari unde {brand} este mentionat',
     men_loading:         'Se incarca mentiunile...',
@@ -1088,6 +1102,8 @@ const STRINGS: Record<LangId, Strings> = {
     dash_statChecksDesc: 'em todos os LLMs',
     dash_statMentionRateSub: 'das verificacoes IA incluem a marca',
     dash_statAvgPosSub: 'quando a marca e mencionada',
+    dash_statAvgPosFromOne: 'de 1 resposta com posição',
+    dash_statAvgPosFrom: 'de {n} respostas com posição',
     dash_statPromptsSub: 'consultas ativas rastreadas',
     dash_mentionRateDesc: '% das verificacoes onde {brand} e mencionada',
     men_loading:         'A carregar mencoes...',
@@ -1228,6 +1244,8 @@ const STRINGS: Record<LangId, Strings> = {
     dash_statChecksDesc: 'su tutti i LLM',
     dash_statMentionRateSub: 'dei controlli IA includono il marchio',
     dash_statAvgPosSub: 'quando il marchio e menzionato',
+    dash_statAvgPosFromOne: 'da 1 risposta con posizione',
+    dash_statAvgPosFrom: 'da {n} risposte con posizione',
     dash_statPromptsSub: 'query attive monitorate',
     dash_mentionRateDesc: '% dei controlli dove {brand} e menzionato',
     men_loading:         'Caricamento menzioni...',

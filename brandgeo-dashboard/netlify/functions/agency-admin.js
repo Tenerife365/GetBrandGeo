@@ -97,7 +97,7 @@ const MESSAGES = {
   refused: 'The change was refused.',
   ban_failed: 'Access was removed, but the login could not be disabled. Retry with the ban_removed action for this account and login before anything else.',
   user_not_removed: 'This login still has access in this account, or its default brand is not in it. Nothing was disabled. Remove the login first.',
-  email_registered: 'A login already exists for this address. Use add staff for an existing login.',
+  email_registered: 'A login already exists for this address. Use another address, or make the login a manager if this page lists it.',
   auth_lookup_incomplete: 'Could not check the existing logins. Nothing was created. Try again.',
   email_rate_limited: 'Supabase is limiting invite emails right now. Wait a few minutes and try again.',
   invite_error: 'The login could not be created. Nothing was changed.',

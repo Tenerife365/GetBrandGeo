@@ -1,4 +1,5 @@
 import { forwardRef } from 'react'
+import { ChevronsUpDown } from 'lucide-react'
 import BrandLogo from './BrandLogo'
 
 // The workspace identity at the top of the sidebar: logo, brand, market and the
@@ -16,6 +17,8 @@ export interface WorkspacePillProps {
   groupLabel?: string | null
   shortcut:    string
   expanded?:   boolean
+  /** This login can open more than one brand: show that the pill switches. */
+  canSwitch?:  boolean
   onOpen:      () => void
 }
 
@@ -41,6 +44,7 @@ const WorkspacePill = forwardRef<HTMLButtonElement, WorkspacePillProps>(function
             <kbd className="hidden md:inline-block flex-shrink-0 text-[10px] leading-4 text-ink-3 border border-line-2 rounded-badge px-1 font-sans whitespace-nowrap">{p.shortcut}</kbd>
           </span>
         </span>
+        {p.canSwitch && <ChevronsUpDown size={14} className="flex-shrink-0 text-ink-3" aria-hidden="true" />}
       </button>
     </div>
   )

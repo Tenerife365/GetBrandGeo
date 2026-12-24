@@ -1061,6 +1061,7 @@ export default function Social() {
                     className={inputCls}
                     type="password"
                     autoComplete="off"
+                    aria-label="Profile Key"
                     placeholder="Paste the Profile Key for the selected profile"
                     value={keyInput}
                     onChange={e => setKeyInput(e.target.value)}
@@ -1079,6 +1080,7 @@ export default function Social() {
                   <div className="flex flex-col sm:flex-row gap-2">
                     <input
                       className={inputCls}
+                      aria-label="New profile title"
                       placeholder={`New profile title, e.g. ${activeClient?.name ?? 'Client name'}`}
                       value={newTitle}
                       onChange={e => setNewTitle(e.target.value)}
@@ -1271,6 +1273,7 @@ export default function Social() {
             <div className="flex flex-col sm:flex-row gap-2">
               <input
                 className={inputCls}
+                aria-label="What the post is about"
                 placeholder="e.g. Announce our new AI visibility report for restaurants"
                 value={brief}
                 onChange={e => setBrief(e.target.value)}
@@ -1341,7 +1344,7 @@ export default function Social() {
                   </p>
                   <button
                     onClick={() => setTab('brandkit')}
-                    className="mt-1.5 text-amber-300 hover:text-amber-200 underline underline-offset-2"
+                    className="mt-1.5 min-h-6 text-amber-300 hover:text-amber-200 underline underline-offset-2"
                   >
                     Open Brand kit
                   </button>
@@ -1352,6 +1355,7 @@ export default function Social() {
             <div className="flex flex-col sm:flex-row gap-2">
               <input
                 className={inputCls}
+                aria-label="Headline for the image"
                 placeholder={firstSentence(baseText) || 'Headline for the image, e.g. Catering for 200+ guests'}
                 value={imgHeadline}
                 onChange={e => setImgHeadline(e.target.value)}
@@ -1424,7 +1428,7 @@ export default function Social() {
                     ].join(' ')}
                   >
                     <Icon size={15} /> {p.label}
-                    {!isConnected && <span className="text-[10px] text-amber-400">not linked</span>}
+                    {!isConnected && <span className="text-[10px] text-warn">not linked</span>}
                   </button>
                 )
               })}

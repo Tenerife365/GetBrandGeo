@@ -9,7 +9,7 @@
 import { type EngineId } from '../planConfig'
 import { isNoAnswerRow } from '../aiVisibilityScore'
 import {
-  buildSnapshotView, averagePosition, sentimentSummary, type ResultRow,
+  buildSnapshotView, averagePosition, rankedAnswers, sentimentSummary, type ResultRow,
 } from '../metrics'
 import type { Prompt } from '../../types'
 
@@ -40,7 +40,7 @@ export interface MentionFeedEvent {
 }
 
 export interface MentionsView {
-  summary: { mentions: number; avgPosition: number | null; positive: number }
+  summary: { mentions: number; avgPosition: number | null; ranked: number; positive: number }
   feed: MentionFeedEvent[]
   /** Counts over the feed, most first. Engines with no mention are omitted. */
   engineCounts: { llm: string; count: number }[]
@@ -88,6 +88,7 @@ export function buildMentionsView(input: {
     summary: {
       mentions: mentionedCells.length,
       avgPosition: averagePosition(mentionedCells),
+      ranked: rankedAnswers(mentionedCells),
       positive: sentimentSummary(mentionedCells).positive,
     },
     feed,

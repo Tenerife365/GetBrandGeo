@@ -477,7 +477,7 @@ Netlify 2026-07-28).
       "Needs Work", so the product issues a verdict before it has data.
       `/sentiment` at zero data renders 0 buttons and 0 links, an absolute dead
       end. Census: 52% reachable, 24% dead ends, five of six hit on day one.
-- [ ] **Engine palette is broken twice over** (audit §Amendment 4, validated with
+- [ ] **STALE 2026-12-24: one close pair left, Gemini and DeepSeek, see the state log "2026-12-24 (fifth)".** Old text: **Engine palette is broken twice over** (audit §Amendment 4, validated with
       `dataviz`'s validator, not by eye). Claude `#f97316` vs Meta `#f59e0b` is
       ΔE **9.6** normal vision against a floor of 15, and 3.4 for tritanopia, and
       they co-render on the `/sentiment` and `/mentions` filter chip rows. Grok
@@ -487,7 +487,7 @@ Netlify 2026-07-28).
       meanings, so this is a token-semantics fix, not a recolor.
       `Competitors.tsx:258` carries a fourth independent palette assigned by
       array index.
-- [ ] **Light mode is UNAUDITED** (~60 `!important` overrides in `index.css`).
+- [ ] **STALE 2026-12-24: light mode was measured, see the state log entry "2026-12-24 (fifth)".** Old text: **Light mode is UNAUDITED** (~60 `!important` overrides in `index.css`).
       The dashboard audit could not exercise it because doing so mutates a
       persisted preference.
 

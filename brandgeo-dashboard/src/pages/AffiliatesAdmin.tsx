@@ -337,7 +337,7 @@ function ProgramsTab({ programs, onChanged }: { programs: AffiliateProgram[]; on
             <article key={p.id} className={`${card} p-5 space-y-3`}>
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
-                  <span className="w-10 h-10 rounded-lg flex items-center justify-center text-base font-bold text-white shrink-0" style={{ background: p.brand_color || '#8b5cf6' }}>{p.name.slice(0, 1)}</span>
+                  <span className="w-10 h-10 rounded-lg flex items-center justify-center text-xl font-bold text-white shrink-0" style={{ background: p.brand_color || '#8b5cf6' }}>{p.name.slice(0, 1)}</span>
                   <div className="min-w-0">
                     <h3 className="text-base font-semibold text-white truncate">{p.name} <span className="text-xs text-slate-500 font-normal">/{p.slug}</span></h3>
                     <p className="text-xs text-slate-400 truncate">{p.tagline || p.destination_url}</p>

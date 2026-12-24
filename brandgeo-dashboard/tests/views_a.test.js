@@ -190,7 +190,7 @@ const hist = F.history.filter(r => r.brand_mentioned)
 const nv = N.buildMentionsView({ rows, activePrompts, prompts: F.prompts, activeEngines: engines, history: hist })
 check('mentions summary equals metrics', () => {
   const cells = sv.population.cells.filter(c => c.brand_mentioned)
-  eq(nv.summary, { mentions: cells.length, avgPosition: M.averagePosition(cells), positive: M.sentimentSummary(cells).positive })
+  eq(nv.summary, { mentions: cells.length, avgPosition: M.averagePosition(cells), ranked: M.rankedAnswers(cells), positive: M.sentimentSummary(cells).positive })
 })
 check('mentions engine counts sum to the feed length', () => eq(nv.engineCounts.reduce((s, e) => s + e.count, 0), nv.feed.length))
 check('mentions feed has only active engines', () => nv.feed.forEach(f => { if (!engines.includes(f.llm)) throw new Error(f.llm) }))

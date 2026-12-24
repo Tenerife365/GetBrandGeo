@@ -11,6 +11,7 @@ export interface PaletteWorkspace {
   id:         number
   name:       string
   group:      WorkspaceGroupKey
+  /** Admin grouping. Empty for an agency login, which then sees the market. */
   groupLabel: string
   website?:   string | null
   /** The workspace's own market, so typing a country finds it. */
@@ -69,7 +70,7 @@ export function buildPaletteSections(a: BuildArgs): PaletteSections {
     .filter(w => !a.groupFilter || w.group === a.groupFilter)
     .map(w => ({ label: w.name, keywords: w.market ? [w.groupLabel, w.market] : [w.groupLabel], w }))
   const workspaces: PaletteOption[] = filterComboboxOptions(ws, a.query).map(o => ({
-    kind: 'workspace' as const, key: 'ws-' + o.w.id, label: o.w.name, hint: o.w.groupLabel,
+    kind: 'workspace' as const, key: 'ws-' + o.w.id, label: o.w.name, hint: o.w.groupLabel || o.w.market || '',
     id: o.w.id, website: o.w.website, current: o.w.id === a.activeId,
   }))
 

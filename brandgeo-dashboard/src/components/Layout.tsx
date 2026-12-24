@@ -4,7 +4,7 @@ import {
   LayoutDashboard, MessageSquare, Users, LogOut, BookText, Bot, Lightbulb,
   ChevronDown, Moon, Sun, Menu, X, UserPlus, Loader2,
   StopCircle, DollarSign, CreditCard, Settings, Share2, Lock, FileSearch,
-  Eye, EyeOff, Layers, Star, Check, LifeBuoy, Target, Handshake, ArrowLeft, Receipt, Wallet, MousePointerClick, Ellipsis, Activity,
+  Eye, EyeOff, Layers, Star, Check, LifeBuoy, Target, Handshake, ArrowLeft, Receipt, Wallet, MousePointerClick, Ellipsis, Activity, Building2,
 } from 'lucide-react'
 import { supabase, isDemoMode } from '../lib/supabase'
 import { MARKETS, type Market } from '../lib/marketContext'
@@ -114,7 +114,7 @@ const CLIENT_GROUPS: { key: ClientGroupKey; label: string }[] = [
 ]
 // Routes that belong to the admin console. Landing on one selects the Admin
 // view of the sidebar; landing on a brand route selects Brand view.
-const ADMIN_ROUTE_PREFIXES = ['/prospects', '/affiliates', '/tickets', '/platform-activity', '/usage', '/onboard', '/social']
+const ADMIN_ROUTE_PREFIXES = ['/prospects', '/affiliates', '/tickets', '/platform-activity', '/usage', '/onboard', '/agencies', '/social']
 const SIDEBAR_VIEW_KEY = 'brandgeo_sidebar_view_v1'
 
 // The end-of-run line. `done` from collectionContext counts jobs that ended
@@ -695,6 +695,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     { to: '/platform-activity', icon: Activity,   label: 'Platform activity' },
     { to: '/usage',             icon: DollarSign, label: 'Revenue' },
     { to: '/onboard',           icon: UserPlus,   label: 'Onboard client' },
+    { to: '/agencies',          icon: Building2,  label: 'Agencies' },
     { to: '/social',            icon: Share2,     label: 'AI Social' },
   ]
 
@@ -724,7 +725,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     ? clients.map(c => {
         const key = clientBucket(c)
         return {
-          id: c.id, name: c.name, group: key, groupLabel: CLIENT_GROUPS.find(g => g.key === key)?.label ?? key, website: c.brand_website,
+          id: c.id, name: c.name, group: key,
+          // Our own client groups mean nothing to an agency login.
+          groupLabel: isAdmin ? CLIENT_GROUPS.find(g => g.key === key)?.label ?? key : '',
+          website: c.brand_website,
           market: c.default_market_id ? locationLabel({ market_id: c.default_market_id, region_id: c.default_region_id ?? 'ALL' }) : null,
         }
       })
@@ -1122,6 +1126,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             groupLabel={isAdmin && activeClient ? CLIENT_GROUPS.find(g => g.key === clientBucket(activeClient))?.label : null}
             shortcut={isMac ? '\u2318K' : 'Ctrl K'}
             expanded={paletteOpen}
+            canSwitch={workspacePillInteractive}
             onOpen={openPalette}
           />
         )}

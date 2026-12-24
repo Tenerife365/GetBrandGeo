@@ -55,6 +55,12 @@ check('query matches label prefix first, then a word start, and a group keyword'
   assert.deepStrictEqual(g.workspaces.map(o => o.id), [4])
 })
 
+check('an agency login sees the market, never our client groups', () => {
+  const own = [{ id: 1, name: 'Alpha Bakery', group: 'active', groupLabel: '', market: 'Spain' }, { id: 2, name: 'Beta Studio', group: 'free', groupLabel: '' }]
+  assert.deepStrictEqual(buildPaletteSections({ ...base, workspaces: own }).workspaces.map(o => o.hint), ['Spain', ''])
+  assert.deepStrictEqual(buildPaletteSections(base).workspaces.map(o => o.hint), ['Active', 'Free', 'Research', 'Archived'])
+})
+
 check('current workspace is flagged', () => {
   const s = buildPaletteSections(base)
   assert.deepStrictEqual(s.workspaces.filter(o => o.current).map(o => o.id), [1])

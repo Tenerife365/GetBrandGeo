@@ -15,7 +15,7 @@
 import { isNoAnswerRow } from './aiVisibilityScore'
 import {
   PROSE_POSITION_SENTINEL,
-  competitorKey,
+  mergeKey,
   isLikelyCompanyName,
   toDisplayName,
 } from './competitorFilter'
@@ -407,7 +407,7 @@ export function promptCompetitors(cells: Map<string, CellView>): PromptCompetito
   for (const [engine, c] of answeredCells(cells)) {
     for (const e of parseRankedCompetitors(c.current?.competitors_mentioned)) {
       if (!isLikelyCompanyName(e?.name, e?.pos)) continue
-      const key = competitorKey(e.name)
+      const key = mergeKey(e.name)
       if (!key) continue
       let g = groups.get(key)
       if (!g) { g = { name: toDisplayName(e.name), engines: new Set(), bestRank: null }; groups.set(key, g) }
@@ -485,7 +485,7 @@ export function buildHeadline(
       engineStats.set(engine, st)
       for (const e of parseRankedCompetitors(c.current?.competitors_mentioned)) {
         if (!isLikelyCompanyName(e?.name, e?.pos)) continue
-        const key = competitorKey(e.name)
+        const key = mergeKey(e.name)
         if (key) names.add(key)
       }
     })

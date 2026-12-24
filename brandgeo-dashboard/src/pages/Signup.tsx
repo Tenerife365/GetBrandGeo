@@ -157,8 +157,9 @@ export default function Signup() {
             />
 
             <div>
-              <label className="block text-xs text-slate-400 mb-1.5 font-medium">Email</label>
+              <label htmlFor="signup-email" className="block text-xs text-slate-400 mb-1.5 font-medium">Email</label>
               <input
+                id="signup-email"
                 type="email"
                 required
                 autoComplete="email"

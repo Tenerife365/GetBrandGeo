@@ -88,8 +88,8 @@ export default function Login() {
               <p className="text-sm text-slate-400 mb-6">Enter your email to receive a reset link.</p>
               <form onSubmit={handleForgot} className="space-y-4">
                 <div>
-                  <label className="block text-xs text-slate-400 mb-1.5 font-medium">Email</label>
-                  <input type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="you@company.com" className={ic} />
+                  <label htmlFor="login-reset-email" className="block text-xs text-slate-400 mb-1.5 font-medium">Email</label>
+                  <input id="login-reset-email" autoComplete="email" type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="you@company.com" className={ic} />
                 </div>
                 {error && <div className="flex items-center gap-2 text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2"><AlertCircle size={14} /> {error}</div>}
                 <button type="submit" disabled={loading} className={bc}>{loading && <Loader2 size={16} className="animate-spin" />}{loading ? 'Sending...' : 'Send reset link'}</button>
@@ -115,15 +115,15 @@ export default function Login() {
               )}
               <form onSubmit={handleLogin} className="space-y-4">
                 <div>
-                  <label className="block text-xs text-slate-400 mb-1.5 font-medium">Email</label>
-                  <input type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="you@company.com" className={ic} />
+                  <label htmlFor="login-email" className="block text-xs text-slate-400 mb-1.5 font-medium">Email</label>
+                  <input id="login-email" autoComplete="email" type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="you@company.com" className={ic} />
                 </div>
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="block text-xs text-slate-400 font-medium">Password</label>
-                    <button type="button" onClick={() => { setMode('forgot'); setError('') }} className="text-xs text-brand-400 hover:text-brand-300 transition-colors">Forgot password?</button>
+                    <label htmlFor="login-password" className="block text-xs text-slate-400 font-medium">Password</label>
+                    <button type="button" onClick={() => { setMode('forgot'); setError('') }} className="inline-flex min-h-6 items-center text-xs text-brand-400 hover:text-brand-300 transition-colors">Forgot password?</button>
                   </div>
-                  <input type="password" required value={password} onChange={e => setPassword(e.target.value)} placeholder="••••••••" className={ic} />
+                  <input id="login-password" autoComplete="current-password" type="password" required value={password} onChange={e => setPassword(e.target.value)} placeholder="••••••••" className={ic} />
                 </div>
                 {error && <div className="flex items-center gap-2 text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2"><AlertCircle size={14} /> {error}</div>}
                 <button type="submit" disabled={loading} className={bc}>{loading && <Loader2 size={16} className="animate-spin" />}{loading ? 'Signing in...' : 'Sign in'}</button>

@@ -544,6 +544,7 @@ function TouchQuickLog({
               value={subject}
               onChange={e => setSubject(e.target.value)}
               placeholder="What it was about"
+              aria-label="Subject"
               className="w-full bg-dark-700 border border-dark-600 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 placeholder-slate-600 focus:outline-none focus:border-brand-500/50"
             />
           </div>
@@ -900,6 +901,7 @@ function ProspectRow({
             </label>
             <input
               type="date"
+              aria-label="Next action"
               value={p.next_action_at ? p.next_action_at.slice(0, 10) : ''}
               onChange={e => onPatch(p.id, { next_action_at: e.target.value ? new Date(e.target.value).toISOString() : null })}
               className="w-full bg-dark-700 border border-dark-600 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-brand-500/50"
@@ -915,6 +917,7 @@ function ProspectRow({
               onChange={e => setOwnerDraft(e.target.value)}
               onBlur={() => { if (ownerDraft !== (p.owner ?? '')) onPatch(p.id, { owner: ownerDraft || null }) }}
               placeholder="Unassigned"
+              aria-label="Owner"
               className="w-full bg-dark-700 border border-dark-600 rounded-lg px-3 py-2 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-brand-500/50"
             />
           </div>
@@ -1297,6 +1300,7 @@ export default function Prospects() {
             value={search}
             onChange={e => setSearch(e.target.value)}
             placeholder="Domain, company or contact…"
+            aria-label="Search prospects"
             className="w-full bg-dark-800 border border-dark-600 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-brand-500/50"
           />
         </div>

@@ -671,7 +671,7 @@ function ProgramCard({ m }: { m: PortalMembership }) {
           {p.logo_url ? (
             <img src={p.logo_url} alt="" className="w-10 h-10 rounded-lg object-contain bg-white/5" />
           ) : (
-            <span className="w-10 h-10 rounded-lg flex items-center justify-center text-base font-bold text-white shrink-0" style={{ background: p.brand_color || '#8b5cf6' }}>{p.name.slice(0, 1)}</span>
+            <span className="w-10 h-10 rounded-lg flex items-center justify-center text-xl font-bold text-white shrink-0" style={{ background: p.brand_color || '#8b5cf6' }}>{p.name.slice(0, 1)}</span>
           )}
           <div className="min-w-0">
             <h3 className="text-base font-semibold text-white truncate">{p.name}</h3>
