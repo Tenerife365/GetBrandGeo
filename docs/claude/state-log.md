@@ -2,6 +2,18 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-24: Prompts 1 to 4 live
+
+| UTC | Commit | What | Read back |
+|---|---|---|---|
+| 08:22 | `3ab8830` | Engine retries, health check, first login, Overview and menu | Health ok, commit matches |
+| 09:12 | `09b69b2` | Agency PDF, prospect PDF, free check unlock | Health ok, new `site.js` on the website |
+| 11:55 | `f4a5a3b` | Agency homepage, Radar closed to new customers, 156 pages noindex, sitemap of 46 | 198 website files, 0 failed, redirects and noindex samples ok, dashboard health ok |
+
+- Third dashboard build of the day, on Constantin's own word ("push the new homepage now"). The task for 25 December is switched off.
+- Text below that says these four are not live or not pushed is older than this entry.
+- Off until he decides: activation emails, daily health email, report email, counting of saved PDFs.
+
 ### 2026-12-23 (eleventh): Monday numbers, warm pipeline audit, own questions for prospect PDFs (LOCAL, NOT LIVE)
 
 Branch `feat/q5-proof`, local commits, no push. Nothing sends an email. The function change needs one dashboard build.
@@ -35,7 +47,7 @@ Branch `feat/q5-proof`, on top of `feat/q4-website`, local commits, no push. Scr
 - `scripts/tsconfig.json` type checks the two `.ts` files: `npx tsc --noEmit -p ../scripts/tsconfig.json` from `brandgeo-dashboard`.
   Test: `tests/proof_experiment.test.js`, 22 checks, invented data. An independent review found 15 points, all handled.
 
-### 2026-12-23 (ninth): website for agencies, Radar off the public prices, lean index (BUILT, NOT LIVE)
+### 2026-12-23 (ninth): website for agencies, Radar off the public prices, lean index (LIVE since 2026-12-24)
 
 Branch `feat/q4-website`, on top of `feat/q3-conversion`, local commits, no push. 198 website files change; `deploy.php` stops at 200, so
 check `truncated` in `deploy-status.json` after the push and rebase nothing onto it.
@@ -54,7 +66,7 @@ check `truncated` in `deploy-status.json` after the push and rebase nothing onto
 - **Checks.** 335 JSON-LD blocks parse, all site checks and 103 test files pass, no dashes left on the site. An independent review found 12
   points: 10 fixed, one left as minor (keyboard focus of scrolling tables), one waits for the founder.
 
-### 2026-12-23 (eighth): agency PDF, prospect PDF, free check unlock (BUILT, NOT LIVE)
+### 2026-12-23 (eighth): agency PDF, prospect PDF, free check unlock (LIVE since 2026-12-24)
 
 Branch `feat/q3-conversion`, on top of `feat/q2-dashboard`, local commits, no push. The website part (`site.js`) works with the old and the
 new server, so the push order does not matter.
@@ -76,7 +88,7 @@ new server, so the push order does not matter.
 - **Checks.** 103 test files on an LF copy, tsc, build, browser runs with the real functions on an in-memory database and invented answers. An
   independent review found 14 points: all fixed. Not measured: the time of a real prospect report.
 
-### 2026-12-23 (seventh): Overview, menu and themes (BUILT, NOT LIVE)
+### 2026-12-23 (seventh): Overview, menu and themes (LIVE since 2026-12-24)
 
 Branch `feat/q2-dashboard`, on top of `feat/q1-reliability`, local commits, no push. Most of the brief was live since 30 Nov (`deed5f6`);
 this closes the gaps. No migration, no route removed.
@@ -95,7 +107,7 @@ this closes the gaps. No migration, no route removed.
 - **Checks.** 101 test files on an LF copy, tsc, build, browser run with invented data in both themes at 1440 and 390. Two review rounds.
   Not checked with a real account.
 
-### 2026-12-23 (sixth): engine retries, daily health check, first login (BUILT, NOT LIVE)
+### 2026-12-23 (sixth): engine retries, daily health check, first login (LIVE since 2026-12-24)
 
 Branch `feat/q1-reliability`, local commits, no push. The migration is not applied and no email is sent. An independent review found 11 points: all fixed.
 
