@@ -724,7 +724,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     ? clients.map(c => {
         const key = clientBucket(c)
         return {
-          id: c.id, name: c.name, group: key, groupLabel: CLIENT_GROUPS.find(g => g.key === key)?.label ?? key, website: c.brand_website,
+          id: c.id, name: c.name, group: key,
+          // Our own client groups mean nothing to an agency login.
+          groupLabel: isAdmin ? CLIENT_GROUPS.find(g => g.key === key)?.label ?? key : '',
+          website: c.brand_website,
           market: c.default_market_id ? locationLabel({ market_id: c.default_market_id, region_id: c.default_region_id ?? 'ALL' }) : null,
         }
       })
@@ -1122,6 +1125,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             groupLabel={isAdmin && activeClient ? CLIENT_GROUPS.find(g => g.key === clientBucket(activeClient))?.label : null}
             shortcut={isMac ? '\u2318K' : 'Ctrl K'}
             expanded={paletteOpen}
+            canSwitch={workspacePillInteractive}
             onOpen={openPalette}
           />
         )}

@@ -2,6 +2,22 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-24 (third): agency account tested end to end on a local copy (LOCAL, NOT LIVE)
+
+Started on Constantin's "Start agency test". Branch `feat/q5-proof`, after the terms commit. Nothing was written to the live database.
+
+- **How:** the live schema (no customer rows) in local Postgres, GoTrue and PostgREST containers, the real functions behind a local gateway
+  that refuses outside connections, and headless Chrome. Invented brands only. Scripts are kept outside git.
+- **Passed:** convert, attach, detach, staff and guest logins, the invite from email to password, brand switching on 13 pages without data
+  of another brand, reload, fast switching, phone width, prompt cap per brand, 5 prospect PDFs a day, PDF report per brand, API keys, removal.
+  18 functions refuse a brand outside the account. Stripe and research brands cannot be attached.
+- **Fixed:** the sidebar brand button shows a switch icon when the login has more than one brand; the palette shows an agency the market
+  instead of our own client groups; Settings says "Agency owner" or "Agency manager"; the text after an invite password no longer asks
+  what to track.
+- **Still open from 16 November:** the admin screen for `agency-admin`, the JWT expiry item (R1.13), shared account limits.
+- `src/components/BrandSwitcher.tsx` is no longer imported anywhere: the command palette replaced it.
+- **Not tested:** the live site with a real agency login, real engine answers, a finished prospect PDF.
+
 ### 2026-12-24 (second): terms text for the free check, Radar checkout closed (LOCAL, NOT LIVE)
 
 Branch `feat/q5-proof`. Constantin's word for the text and for `_terms_gate.js`: "Yes, with Radar". No push approval yet. One dashboard build.

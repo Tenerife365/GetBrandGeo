@@ -245,7 +245,7 @@ export default function ResetPassword() {
       <div className="text-center">
         <CheckCircle className="mx-auto mb-3 text-emerald-400" size={36} aria-hidden="true" />
         <h1 ref={headingRef} tabIndex={-1} className="text-lg font-semibold text-white mb-2 outline-none">Password saved</h1>
-        <p className="text-sm text-slate-400 mb-6">Next, tell us what to track.</p>
+        <p className="text-sm text-slate-400 mb-6">You can open BrandGEO now.</p>
         <button onClick={() => navigate('/', { replace: true })} className="w-full bg-accent-strong hover:bg-accent-strong-hover text-on-accent font-medium py-2.5 max-md:min-h-[44px] rounded-lg text-sm transition-colors">Continue</button>
       </div>
     )

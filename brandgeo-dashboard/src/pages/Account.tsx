@@ -362,7 +362,7 @@ function LocationsSection({ plan, isAdmin, onUpgrade }: { plan: string; isAdmin:
 }
 
 export default function Account() {
-  const { activeClient, activeClientId, isAdmin, patchClient, refreshClients, activeBrandAccountKind } = useClient()
+  const { activeClient, activeClientId, isAdmin, patchClient, refreshClients, activeBrandAccountKind, accountAccess } = useClient()
   // A link to one part of the page (/account#integrations). Layout scrolls <main>
   // to the top on a route change, so this runs just after it.
   const { hash } = useLocation()
@@ -750,7 +750,7 @@ export default function Account() {
         <div className="grid sm:grid-cols-2 gap-x-8 gap-y-5">
           <Field icon={<Globe size={15} />}       label="Website"      value={domain}      emptyLabel="No website on file" />
           <Field icon={<Mail size={15} />}        label="Email"        value={email}       emptyLabel="No email on file" />
-          <Field icon={<ShieldCheck size={15} />} label="Access level" value={isAdmin ? 'Admin' : 'Member'} />
+          <Field icon={<ShieldCheck size={15} />} label="Access level" value={isAdmin ? 'Admin' : accountAccess?.kind !== 'agency' ? 'Member' : accountAccess.role === 'owner' ? 'Agency owner' : 'Agency manager'} />
           <Field icon={<CreditCard size={15} />}  label="Current plan" value={planLabel}   emptyLabel="Not set" />
         </div>
       </div>
