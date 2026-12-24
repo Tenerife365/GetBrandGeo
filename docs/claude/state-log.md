@@ -2,7 +2,62 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
-### 2026-12-23 (ninth): website for agencies, Radar off the public prices, lean index (BUILT, NOT LIVE)
+### 2026-12-24 (second): terms text for the free check, Radar checkout closed (LOCAL, NOT LIVE)
+
+Branch `feat/q5-proof`. Constantin's word for the text and for `_terms_gate.js`: "Yes, with Radar". No push approval yet. One dashboard build.
+
+- `terms.html`: section 3 describes the free check, Radar is closed to new customers, existing customers keep plan and price.
+  Effective date 25 December 2026. `privacy.html`: how long free check reports and their email addresses are kept.
+- **One date in three places:** `terms.html`, `site.js` and `_terms_gate.js` must change together, or checkout refuses the buyer.
+  If the push is not on 25 December, change all three. `bash scripts/check-contract-gate.sh` fails when they differ: run it before every terms push.
+- Radar left the checkout list in `_terms_gate.js` and `site.js`. It stays in `SELF_SERVE_PLANS` of `_package_checkout.js` for existing customers.
+
+### 2026-12-24: Prompts 1 to 4 live
+
+| UTC | Commit | What | Read back |
+|---|---|---|---|
+| 08:22 | `3ab8830` | Engine retries, health check, first login, Overview and menu | Health ok, commit matches |
+| 09:12 | `09b69b2` | Agency PDF, prospect PDF, free check unlock | Health ok, new `site.js` on the website |
+| 11:55 | `f4a5a3b` | Agency homepage, Radar closed to new customers, 156 pages noindex, sitemap of 46 | 198 website files, 0 failed, redirects and noindex samples ok, dashboard health ok |
+
+- Third dashboard build of the day, on Constantin's own word ("push the new homepage now"). The task for 25 December is switched off.
+- Text below that says these four are not live or not pushed is older than this entry.
+- Off until he decides: activation emails, daily health email, report email, counting of saved PDFs.
+
+### 2026-12-23 (eleventh): Monday numbers, warm pipeline audit, own questions for prospect PDFs (LOCAL, NOT LIVE)
+
+Branch `feat/q5-proof`, local commits, no push. Nothing sends an email. The function change needs one dashboard build.
+
+- **`scripts/monday-scoreboard.ts`**: three numbers and the Q1 gate (go, pivot, stop) in one command. Read only. Engine completion is
+  planned answers against stored ones, from `collection_jobs`, so an engine that was never asked shows up too. Money, calls and waiting
+  leads come from a private ledger file, because no table holds them. A missing source prints `[DATA_GAP]`, never 0.
+  First run on 23 December: 922 of 923 planned answers in 7 days. Test: `tests/monday_scoreboard.test.js`, 17 checks, invented data.
+- **`scripts/warm-harvest-audit.sql`**: four SELECTs for account status, latest result, same-question change between two periods, and
+  free accounts that never signed in.
+- **Prospect PDF with your own questions:** `audit-domain.js` takes `questions` (1 to 10) from internal callers, for full reports only.
+  `scripts/prospect_pdfs.mjs --questions <folder>` sends them. A person must write `# checked` in each file, and a question that names
+  the brand is refused. Against an app without this change the script stops instead of asking other questions.
+- **Found, not fixed:** an account with empty `brand_aliases` can never be counted as named, because the matcher reads aliases and the
+  website only, not `clients.name`. One customer account is affected. The data fix waits for his word.
+
+### 2026-12-23 (tenth): citation counts and the tools of a controlled experiment (LOCAL, NOTHING RUNS BY ITSELF)
+
+Branch `feat/q5-proof`, on top of `feat/q4-website`, local commits, no push. Scripts and one test only: no page, function or table changes.
+
+- **`scripts/mine-citation-targets.ts`** ranks the pages AI engines cite for one account. Read only (`--sql` for the SQL editor, or GET
+  requests). Links are stored for ChatGPT, Grok and both Google products; **Gemini, Claude and Perplexity answers are stored without links**.
+- **`scripts/experiment-tracker.ts`**: 6 brands, 10 questions each, half treated, 12 runs, 4 engines. Seeded draw, fingerprint of the
+  questions, outage rule at 80%, permutation test within brands, and no verdict before run 12 is closed.
+- **`scripts/experiment-run.mjs`** asks the engines through `collectEngines` and writes a local file, never the database. Without `--go`
+  it costs nothing. The normal schedule cannot do this: Google AI Mode is capped at one check per question per 30 days.
+- **"Named" is stricter there than in the product.** `analyseResponse` also counts a link to the brand's own site as a mention. The
+  experiment removes links first, because the treatment is a new page on that site. Not changed in the product.
+- **A trap found in the simulation:** "treated questions ahead in three runs in a row" happens by luck in 30 to 37 of 100 experiments.
+  Together with the test it is 4 to 5 of 100.
+- `scripts/tsconfig.json` type checks the two `.ts` files: `npx tsc --noEmit -p ../scripts/tsconfig.json` from `brandgeo-dashboard`.
+  Test: `tests/proof_experiment.test.js`, 22 checks, invented data. An independent review found 15 points, all handled.
+
+### 2026-12-23 (ninth): website for agencies, Radar off the public prices, lean index (LIVE since 2026-12-24)
 
 Branch `feat/q4-website`, on top of `feat/q3-conversion`, local commits, no push. 198 website files change; `deploy.php` stops at 200, so
 check `truncated` in `deploy-status.json` after the push and rebase nothing onto it.
@@ -21,7 +76,7 @@ check `truncated` in `deploy-status.json` after the push and rebase nothing onto
 - **Checks.** 335 JSON-LD blocks parse, all site checks and 103 test files pass, no dashes left on the site. An independent review found 12
   points: 10 fixed, one left as minor (keyboard focus of scrolling tables), one waits for the founder.
 
-### 2026-12-23 (eighth): agency PDF, prospect PDF, free check unlock (BUILT, NOT LIVE)
+### 2026-12-23 (eighth): agency PDF, prospect PDF, free check unlock (LIVE since 2026-12-24)
 
 Branch `feat/q3-conversion`, on top of `feat/q2-dashboard`, local commits, no push. The website part (`site.js`) works with the old and the
 new server, so the push order does not matter.
@@ -43,7 +98,7 @@ new server, so the push order does not matter.
 - **Checks.** 103 test files on an LF copy, tsc, build, browser runs with the real functions on an in-memory database and invented answers. An
   independent review found 14 points: all fixed. Not measured: the time of a real prospect report.
 
-### 2026-12-23 (seventh): Overview, menu and themes (BUILT, NOT LIVE)
+### 2026-12-23 (seventh): Overview, menu and themes (LIVE since 2026-12-24)
 
 Branch `feat/q2-dashboard`, on top of `feat/q1-reliability`, local commits, no push. Most of the brief was live since 30 Nov (`deed5f6`);
 this closes the gaps. No migration, no route removed.
@@ -62,7 +117,7 @@ this closes the gaps. No migration, no route removed.
 - **Checks.** 101 test files on an LF copy, tsc, build, browser run with invented data in both themes at 1440 and 390. Two review rounds.
   Not checked with a real account.
 
-### 2026-12-23 (sixth): engine retries, daily health check, first login (BUILT, NOT LIVE)
+### 2026-12-23 (sixth): engine retries, daily health check, first login (LIVE since 2026-12-24)
 
 Branch `feat/q1-reliability`, local commits, no push. The migration is not applied and no email is sent. An independent review found 11 points: all fixed.
 

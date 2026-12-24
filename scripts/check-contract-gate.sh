@@ -78,7 +78,7 @@ if [ -f "$GATE" ]; then
   # A FAKE catalogue, injected for the harness only. The real one is an env var
   # this script must never contain, and the logic under test is the same either
   # way: what resolveCheckout does with a plan, a period and an acceptance.
-  export STRIPE_CHECKOUT_LINKS='{"essentials":{"monthly":"https://buy.stripe.com/TESTessMo","annual":"https://buy.stripe.com/TESTessYr"},"growth":{"monthly":"https://buy.stripe.com/TESTgroMo","annual":"https://buy.stripe.com/TESTgroYr"},"growth_pro":{"monthly":"https://buy.stripe.com/TESTproMo","annual":"https://buy.stripe.com/TESTproYr"}}'
+  export STRIPE_CHECKOUT_LINKS='{"radar":{"monthly":"https://buy.stripe.com/TESTradMo"},"essentials":{"monthly":"https://buy.stripe.com/TESTessMo","annual":"https://buy.stripe.com/TESTessYr"},"growth":{"monthly":"https://buy.stripe.com/TESTgroMo","annual":"https://buy.stripe.com/TESTgroYr"},"growth_pro":{"monthly":"https://buy.stripe.com/TESTproMo","annual":"https://buy.stripe.com/TESTproYr"}}'
   node -e '
     const path = require("path");
     const gate = require(path.resolve(process.argv[1]));
@@ -106,6 +106,7 @@ if [ -f "$GATE" ]; then
       ["stale contract version",   { plan: "growth", period: "monthly", accepted: true, acceptedVersion: "1999-01-01" }],
       ["no contract version",      { plan: "growth", period: "monthly", accepted: true }],
       ["plan that is not self-serve", { plan: "managed", period: "monthly", accepted: true, acceptedVersion: V }],
+      ["Radar, closed to new customers", { plan: "radar", period: "monthly", accepted: true, acceptedVersion: V }],
       ["plan that does not exist", { plan: "nonsense", period: "monthly", accepted: true, acceptedVersion: V }],
       ["period that does not exist", { plan: "growth", period: "weekly", accepted: true, acceptedVersion: V }],
     ];

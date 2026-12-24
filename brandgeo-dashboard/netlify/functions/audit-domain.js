@@ -26,7 +26,7 @@ const { openPromptForVisitor, withoutGoogleText } = require('./_open_answer')
 const {
   buildAuditContext, withTimeout, ALL_CALLERS, SCREENING_ENGINES, FULL_ENGINES, estimateAuditCost,
 } = require('./_prospect_engines')
-const { getOrGenerateAuditPrompts, buildProspectAliases } = require('./_prospect_prompts')
+const { getOrGenerateAuditPrompts, buildProspectAliases, checkedQuestions, MAX_OWN_QUESTIONS } = require('./_prospect_prompts')
 const { computeAuditScore, buildResultMap, computeEngineStates, computeGapsAndFlags, enginesWithResults } = require('./_score')
 const {
   guardPublicRequest, checkMonthlyBudget, checkGlobalHourlyLimit, generateToken, isPlausibleDomain, normalizeDomain, isInternalCaller,
@@ -84,6 +84,12 @@ exports.handler = async (event) => {
   }
 
   const depth = internal && body.depth === 'full' ? 'full' : 'screening'
+  // Questions a person has checked, for the founder's outreach reports. Refused rather
+  // than shortened: a report must never quietly ask something else.
+  const ownQuestions = internal && body.questions !== undefined ? checkedQuestions(body.questions) : null
+  if (internal && body.questions !== undefined && (!ownQuestions || depth !== 'full')) {
+    return { statusCode: 400, headers, body: JSON.stringify({ error: `questions must be 1 to ${MAX_OWN_QUESTIONS} different texts of 8 to 300 characters, for a full report` }) }
+  }
   const budget = await checkMonthlyBudget(supabase)
   // Full reports stop earlier, so they can never switch off the public check.
   if (!budget.withinBudget || (depth === 'full' && budget.spent >= budget.budget * FULL_BUDGET_SHARE)) {
@@ -120,7 +126,7 @@ exports.handler = async (event) => {
   // since that would reopen exactly this defect for anyone who found the flag.
   const forceRegeneratePrompts = internal && body.regeneratePrompts === true
   const generated = await getOrGenerateAuditPrompts(supabase, domain, { forceRegenerate: forceRegeneratePrompts })
-  const promptsAll = generated.prompts.map((text, id) => ({ id, text }))
+  const promptsAll = (ownQuestions || generated.prompts).map((text, id) => ({ id, text }))
   const engines = depth === 'screening' ? SCREENING_ENGINES : FULL_ENGINES
   const promptsToRun = depth === 'screening' ? promptsAll.slice(0, SCREENING_PROMPT_COUNT) : promptsAll
   const estimatedCost = estimateAuditCost(engines, promptsToRun.length)
@@ -221,7 +227,7 @@ exports.handler = async (event) => {
       // Row stays 'generating_prompts', get-audit-report.js surfaces this as
       // still-running rather than erroring, and it can be manually re-triggered.
     }
-    return { statusCode: 200, headers, body: JSON.stringify({ token: inserted.token, status: 'collecting' }) }
+    return { statusCode: 200, headers, body: JSON.stringify({ token: inserted.token, status: 'collecting', ...(ownQuestions ? { own_questions: ownQuestions.length } : {}) }) }
   }
 
   // ── 2b. SCREENING depth, run to completion now, synchronously ────────────
