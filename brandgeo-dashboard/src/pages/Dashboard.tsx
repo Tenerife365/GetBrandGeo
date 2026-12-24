@@ -5,7 +5,7 @@ import { FileText, RefreshCw, TrendingUp, Target, Hash, Eye, Radar } from 'lucid
 import { supabase, isDemoMode } from '../lib/supabase'
 import { mockAIResults } from '../lib/mockData'
 import { useClient } from '../lib/clientContext'
-import { useI18n } from '../lib/i18nContext'
+import { useI18n, fmt } from '../lib/i18nContext'
 import { useTimeFilter } from '../lib/timeFilterContext'
 import { useCollection } from '../lib/collectionContext'
 import { useCollectionLanded } from '../lib/useCollectionLanded'
@@ -14,7 +14,7 @@ import type { AiVisibilityDimensions } from '../lib/aiVisibilityScore'
 import { useResults } from '../lib/resultsContext'
 import { nextSeq, isStale } from '../lib/resultsGuards'
 import { readResultHistory } from '../lib/historyRead'
-import { formatAvgPosition } from '../lib/metrics'
+import { formatAvgPosition, rankedAnswers } from '../lib/metrics'
 import {
   buildDashboardView, DASHBOARD_HISTORY_COLUMNS, deltaDirection, historyDays, lowestPillar,
   type DashboardHistoryRow, type PeriodDeltas, type PillarKey,
@@ -296,6 +296,7 @@ export default function Dashboard() {
   }
 
   const topRec = topRecs[0]
+  const ranked = rankedAnswers(view.cells)
   const lowest: PillarKey | null = scoreData ? lowestPillar(scoreData.dimensions, view.cells) : null
 
   // Period over period. No pill for all time, an empty side, or prompts.
@@ -488,7 +489,7 @@ export default function Dashboard() {
                 icon={<Target size={16} />}
                 label={t.dash_statAvgPos}
                 value={formatAvgPosition(view.avgPosition)}
-                sub={t.dash_statAvgPosSub}
+                sub={ranked === 0 ? t.dash_statAvgPosSub : ranked === 1 ? t.dash_statAvgPosFromOne : fmt(t.dash_statAvgPosFrom, { n: ranked })}
                 delta={posDelta}
                 tag={noChange('position')}
                 trend={trends ? trends.avgPosition : null}

@@ -210,6 +210,11 @@ export function averagePosition(cells: ReadonlyArray<PosCell>): number | null {
   return Math.round((sum / ps.length) * 10) / 10
 }
 
+/** How many answers M2 rests on: many answers name a brand without ranking it. */
+export function rankedAnswers(cells: ReadonlyArray<PosCell>): number {
+  return positions(cells).length
+}
+
 /** M2b: lowest brand_position over the same cells. */
 export function bestPosition(cells: ReadonlyArray<PosCell>): number | null {
   const ps = positions(cells)

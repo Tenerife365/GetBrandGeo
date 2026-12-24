@@ -16,9 +16,10 @@ On the live site, signed in as admin, read only. One Growth PRO brand with 55 qu
   side panel, Mentions, Sentiment and AI Visibility.
 - **Not a page fault:** both pages froze for seconds on the test computer, which was at 100% load. A local account of the same size
   keeps the browser busy for about half a second in all, longest single task 139 ms.
-- **Open, a decision:** average position shows "#5.0" from 3 ranked answers out of 42 that name the brand, without saying so.
+- **Added on Constantin's "Yes, add it":** average position now says how many answers it rests on ("from 3 ranked answers"), because many
+  answers name a brand without ranking it. On the Overview card (8 languages), the engine side panel, Mentions and the PDF report.
 - **Tests:** `tests/answer_text.test.js`, one more block in `tests/competitor_aggregate.test.js`. `screening_gemini_hedge` failed twice in four runs
-  under the load; its code was not touched. Not tested: the changed panels with long real text in a browser.
+  under the load; its code was not touched. The panel, Mentions and the report were opened in a local browser with invented data.
 
 ### 2026-12-24 (fifth): July design issues re-checked (LOCAL, NOT LIVE)
 

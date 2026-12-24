@@ -145,6 +145,7 @@ check('M3 and M3b', () => {
 check('M4 coverage', () => eq(M.engineCoverage(pop), { active: F.activeEngines, heardFrom: F.activeEngines, withMention: F.activeEngines, reachPct: 100 }))
 check('M5 engine rates and bands', () => {
   const rates = M.engineRates(pop, new Set())
+  eq(M.rankedAnswers([{ brand_mentioned: true, brand_position: 5 }, { brand_mentioned: true, brand_position: null }, { brand_mentioned: false, brand_position: 2 }]), 1)
   eq(rates.map(x => [x.engine, x.checked, x.mentioned, x.pct, x.avgPosition, x.bestPosition, x.band]), [
     ['chatgpt', 3, 2, 67, 2.5, 1, 'KNOW'],
     ['gemini', 3, 1, 33, 3, 3, 'PARTIAL'],

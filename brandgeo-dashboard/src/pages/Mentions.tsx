@@ -222,7 +222,7 @@ export default function Mentions() {
           <HeroAnswer
             value={totalMentions}
             unit={totalMentions === 1 ? 'mention' : 'mentions'}
-            answer={`AI engines named ${brandName} ${totalMentions} ${totalMentions === 1 ? 'time' : 'times'}${avgPositionLabel !== null ? `, at an average position of ${avgPositionLabel}` : ''}.`}
+            answer={`AI engines named ${brandName} ${totalMentions} ${totalMentions === 1 ? 'time' : 'times'}${avgPositionLabel !== null ? `, at an average position of ${avgPositionLabel} in the ${view.summary.ranked === 1 ? 'one answer that ranks' : `${view.summary.ranked} answers that rank`} it` : ''}.`}
             context={`${positiveSentiment} of them positive. Latest answer per prompt and engine.`}
           />
           </div>

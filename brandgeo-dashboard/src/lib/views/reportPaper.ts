@@ -10,7 +10,7 @@ import type { AIResult, Prompt } from '../../types'
 import { ENGINE_META, type EngineId } from '../planConfig'
 import { plainAnswer as plain } from '../answerText'
 import { aggregateCompetitors, mergeKey } from '../competitorFilter'
-import { deriveLatestRows, formatAvgPosition } from '../metrics'
+import { deriveLatestRows, formatAvgPosition, rankedAnswers } from '../metrics'
 import { buildReportView, type ReportView } from './reportView'
 import type { Stability } from './dashboardView'
 
@@ -152,7 +152,7 @@ export function excerptAround(text: string | null, name: string, max = EXCERPT_C
   return `${from > 0 ? '... ' : ''}${clip(t.slice(from), max, at - from + name.length)}`
 }
 
-function buildFixes(brand: string, questions: PaperQuestion[], engines: PaperEngine[], rival: PaperShare | null, named: number, avgPosition: number | null): PaperFix[] {
+function buildFixes(brand: string, questions: PaperQuestion[], engines: PaperEngine[], rival: PaperShare | null, named: number, avgPosition: number | null, ranked: number): PaperFix[] {
   const out: PaperFix[] = []
   const gaps = questions.filter(q => q.named === 0)
   const answerPage = (q: PaperQuestion): PaperFix => ({
@@ -182,7 +182,7 @@ function buildFixes(brand: string, questions: PaperQuestion[], engines: PaperEng
   if (avgPosition !== null && avgPosition > 3) {
     out.push({
       title: 'Move up in the lists',
-      why: `When engines rank ${brand}, its average place is ${formatAvgPosition(avgPosition)}.`,
+      why: `When engines rank ${brand}, its average place is ${formatAvgPosition(avgPosition)}, from ${plural(ranked, 'ranked answer', 'ranked answers')}.`,
       action: 'Add proof next to each main claim: named customers with permission, figures with a date, and recent reviews.',
     })
   }
@@ -270,7 +270,7 @@ export function buildReportPaper(view: ReportView, opts: {
     if (fresh) excerpts.push(fresh)
   }
 
-  const own = buildFixes(brandName, questions, engines, rival, named, view.dash.avgPosition)
+  const own = buildFixes(brandName, questions, engines, rival, named, view.dash.avgPosition, rankedAnswers(cells))
   const stored = (opts.recs ?? []).filter(r => r.action).map(r => ({ title: shortQuestion(r.title), why: null, action: clip(plain(r.action ?? ''), ACTION_CHARS) }))
 
   const fixes = [...stored, ...own].slice(0, MAX_FIXES)
