@@ -2,9 +2,12 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
-### 2026-12-24 (fourth): admin page for agencies, database half of P4 (LOCAL, NOT LIVE)
+### 2026-12-24 (fourth): admin page for agencies (NOT LIVE), database half of P4 (LIVE)
 
-Constantin's word for the build: "Build both". No approval yet for the database change or the push. One dashboard build.
+Constantin's word for the build: "Build both", and for the database change: "Yes". No approval yet for the push. One dashboard build.
+
+- **Database change applied 2026-12-24, 16:17 UTC** (migration `agency_p4_lockout_2026_12_24`). Read back: new body, same grants, 58 policies.
+  All 38 customer logins, tested one by one with their own rights, open exactly their own brand and see no prompts of another. Health ok.
 
 - **`/agencies`** (admin menu, `src/pages/Agencies.tsx`, `src/lib/agencyAdmin.ts`): make an account an agency, add and take out brands,
   create and remove team and brand logins, retry a failed ban. It calls `agency-admin.js`, whose rules did not change. Changes to access

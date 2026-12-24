@@ -23,7 +23,7 @@
 -- run; agency-admin.js answers 500 with the retry, and /agencies shows it.
 --
 -- Re-runnable. One transaction. No table, policy, grant or row changes.
--- NOT APPLIED until Constantin says so.
+-- APPLIED 2026-12-24, 16:17 UTC, on Constantin's word.
 -- ============================================================================
 
 begin;
