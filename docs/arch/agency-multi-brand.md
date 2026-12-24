@@ -1265,6 +1265,10 @@ the defaults".** This confirms Q11 and Q12 as above and adopts the default of
 every other question, Q1 to Q10, as the ruling. Every row of the table above
 is now decided as its right-hand column states.
 
+**RULED 2026-12-24, Constantin: "Keep separate limits per brand for the
+pilot".** This changes Q11 for the pilot only: step 5 may run before P2, and
+each brand keeps the limits of its own plan. After the pilot Q11 is open again.
+
 ---
 
 ## 17. Not in this spec

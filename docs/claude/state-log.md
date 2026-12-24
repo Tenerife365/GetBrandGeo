@@ -19,7 +19,9 @@ Constantin's word for the build: "Build both", and for the database change: "Yes
 - **Tested on the local copy:** a removed login with an old token reads 0 rows of every brand (before: the agency's own brand). Reading the 528
   answers of its four brands as an agency owner took 20 ms instead of 100. 25 browser checks of the page, phone and tablet width, light theme.
   `tests/agencies_page.test.js`, 7 checks. Not tested: the live site.
-- **Open before the first agency:** shared account limits (16 November ruling Q11).
+- **RULED 2026-12-24, Constantin: "Keep separate limits per brand for the pilot".** Agency brands may be attached before shared account
+  limits exist, in the pilot only: each brand keeps the limits of its own plan. This replaces Q11 of 16 November for the pilot. Shared
+  limits are not built, and whether they come after the pilot is open.
 
 ### 2026-12-24 (third): agency account tested end to end on a local copy (LOCAL, NOT LIVE)
 
