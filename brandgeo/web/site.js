@@ -1094,37 +1094,13 @@
   // that does not. That refusal is deliberate: it is what stops a tab opened
   // before a contract update from accepting terms nobody was shown. When
   // terms.html's effective date changes, all three change together.
-  var TERMS_VERSION = '2026-12-18';
+  var TERMS_VERSION = '2026-12-25';
 
   // Display names only. No prices: those live in the pricing cards and in
   // Stripe, and a third copy here would be a fourth place for them to drift.
-  // `radar` added 2026-07-31, once its Stripe price and payment link existed.
-  // This map is what decides whether the contract gate offers a plan at all: a
-  // key that is absent here makes the Subscribe button fall through to plain
-  // /signup, which is exactly how Radar's card shipped earlier today, on
-  // purpose, while there was nothing to sell.
-  var PLAN_LABELS = { radar: 'Radar', essentials: 'Essentials', growth: 'Growth', growth_pro: 'Growth PRO' };
-
-  // Plans sold on ONE period only, so the billing toggle must not be applied to
-  // them. Found live 2026-08-02: with the toggle on yearly, clicking Radar's
-  // Subscribe sent period 'annual' to accept-terms, and Radar has no annual
-  // price on any account and never has. The gate correctly refused with
-  // `no_link` and the visitor was told to contact us, on the cheapest tier and
-  // therefore the likeliest first purchase anyone makes.
-  //
-  // It looked like a broken checkout and it was a period the product does not
-  // sell. Not caused by the Stripe account migration: the same click failed the
-  // same way on the old account.
-  //
-  // Sending 'monthly' regardless is honest rather than a papering-over: Radar's
-  // pricing card carries no .billing-yearly element at all, so it displays
-  // EUR 29/mo whatever the toggle says. The visitor is sent to a checkout for
-  // exactly the price they were shown.
-  //
-  // If Radar ever gets an annual price, delete its entry here IN THE SAME
-  // COMMIT that adds the price and the payment link, or this silently caps it
-  // at monthly forever.
-  var MONTHLY_ONLY_PLANS = ['radar'];
+  // A plan that is missing here goes to plain /signup instead of the contract
+  // gate. Radar was removed on 2026-12-25: it is closed to new customers.
+  var PLAN_LABELS = { essentials: 'Essentials', growth: 'Growth', growth_pro: 'Growth PRO' };
 
   // Hoisted out of the billing toggle below, where it used to be a local. The
   // gate has to know which period the visitor is looking at at the moment they
@@ -1262,9 +1238,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           plan: pendingPlan,
-          // See MONTHLY_ONLY_PLANS. The toggle is global, so it applies to a
-          // card that never offered a yearly price unless it is excluded here.
-          period: (MONTHLY_ONLY_PLANS.indexOf(pendingPlan) > -1 || !billingYearly) ? 'monthly' : 'annual',
+          period: billingYearly ? 'annual' : 'monthly',
           accepted: true,
           accepted_version: TERMS_VERSION,
           honeypot: ''

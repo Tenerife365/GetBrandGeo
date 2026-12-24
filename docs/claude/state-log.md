@@ -2,6 +2,16 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-24 (second): terms text for the free check, Radar checkout closed (LOCAL, NOT LIVE)
+
+Branch `feat/q5-proof`. Constantin's word for the text and for `_terms_gate.js`: "Yes, with Radar". No push approval yet. One dashboard build.
+
+- `terms.html`: section 3 describes the free check, Radar is closed to new customers, existing customers keep plan and price.
+  Effective date 25 December 2026. `privacy.html`: how long free check reports and their email addresses are kept.
+- **One date in three places:** `terms.html`, `site.js` and `_terms_gate.js` must change together, or checkout refuses the buyer.
+  If the push is not on 25 December, change all three. `bash scripts/check-contract-gate.sh` fails when they differ: run it before every terms push.
+- Radar left the checkout list in `_terms_gate.js` and `site.js`. It stays in `SELF_SERVE_PLANS` of `_package_checkout.js` for existing customers.
+
 ### 2026-12-24: Prompts 1 to 4 live
 
 | UTC | Commit | What | Read back |

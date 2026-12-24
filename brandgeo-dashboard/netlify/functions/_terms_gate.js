@@ -55,7 +55,7 @@
 // A mismatch is a hard refusal rather than a warning: an open tab from before an
 // update would otherwise let someone accept terms that no longer exist, and the
 // stored evidence would be wrong in the one way that matters.
-const TERMS_VERSION = '2026-12-18';
+const TERMS_VERSION = '2026-12-25';
 
 const TERMS_URL = 'https://getbrandgeo.com/terms.html';
 
@@ -133,12 +133,10 @@ const PERIODS = ['monthly', 'annual'];
 // from it would silently turn a real plan into "not a self-serve plan" and the
 // refusal would name the wrong cause. A missing LINK is a `no_link` outage; an
 // unknown PLAN is a bad request. Those need different answers.
-// `radar` added 2026-07-31. Second half of bg-verify F1: without it the gate
-// refuses a Radar checkout with "not a self-serve plan" before Stripe is ever
-// reached. See the longer note on SELF_SERVE_PLANS in _package_checkout.js;
-// these two lists must move together or the tier is broken on one side or the
-// other.
-const SELF_SERVE_CHECKOUT_PLANS = ['essentials', 'growth', 'growth_pro', 'radar'];
+// Radar left this list on 2026-12-25: closed to new customers. It stays in
+// SELF_SERVE_PLANS of _package_checkout.js on purpose, so the webhook keeps
+// serving the customers who already have it.
+const SELF_SERVE_CHECKOUT_PLANS = ['essentials', 'growth', 'growth_pro'];
 
 // Every Stripe payment link starts with this, so storing it seven times in the
 // env var is 161 bytes of pure repetition.
