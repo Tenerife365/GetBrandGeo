@@ -35,6 +35,7 @@ const Onboard = lazy(() => import('./pages/Onboard'))
 const Revenue = lazy(() => import('./pages/Revenue'))
 const Prospects = lazy(() => import('./pages/Prospects'))
 const PlatformActivity = lazy(() => import('./pages/PlatformActivity'))
+const Agencies = lazy(() => import('./pages/Agencies'))
 const Social = lazy(() => import('./pages/Social'))
 const SEO = lazy(() => import('./pages/SEO'))
 const Account = lazy(() => import('./pages/Account'))
@@ -324,6 +325,7 @@ export default function App() {
               <Route path="/seo" element={<PrivateRoute><OnboardGate><Layout><RouteView><SEO /></RouteView></Layout></OnboardGate></PrivateRoute>} />
               <Route path="/usage" element={<PrivateRoute><OnboardGate><Layout><RouteView><Revenue /></RouteView></Layout></OnboardGate></PrivateRoute>} />
               <Route path="/prospects" element={<PrivateRoute><OnboardGate><Layout><RouteView><Prospects /></RouteView></Layout></OnboardGate></PrivateRoute>} />
+              <Route path="/agencies" element={<PrivateRoute><OnboardGate><Layout><RouteView><Agencies /></RouteView></Layout></OnboardGate></PrivateRoute>} />
               <Route path="/platform-activity" element={<PrivateRoute><OnboardGate><Layout><RouteView><PlatformActivity /></RouteView></Layout></OnboardGate></PrivateRoute>} />
               <Route path="/affiliates/preview/:affiliateId" element={<PrivateRoute><OnboardGate><AffiliatePreviewRoute /></OnboardGate></PrivateRoute>} />
               <Route path="/affiliates" element={<PrivateRoute><OnboardGate><Layout><RouteView><AffiliatesAdmin /></RouteView></Layout></OnboardGate></PrivateRoute>} />

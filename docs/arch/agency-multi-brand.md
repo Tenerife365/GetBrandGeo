@@ -1107,7 +1107,7 @@ Rule: **migration first, read back, then push.** Every push on Constantin's go,
 | 5 | data | the first agency: `convert`, staff, `attach_brand` | all three 4.4 checks = 0; V11 query = 0 | `detach_brand` per brand; `remove_member` only for a person who should lose access |
 | 6 | SQL then push P2 | override columns; `enforce_prompt_cap` rewrite; `sum_cost_eur_account`; then `_auth.js` limits, `PLAN_SITES` and mirror test, `account-usage.js` | prompt cap fixtures; one-brand accounts unchanged; Growth plus Essentials fixture 53 prompts and EUR 59.70 | `create or replace` with the saved bodies |
 | 7 | push P3 | `client-members.js`, `account-members.js`, `create-site.js`, optional `/portfolio` | | revert |
-| 8 | SQL then push P4 | drop disjunct (c) from `has_client_access` and `assertClientAccess` in one release | V2 | restore the old body (1.1) |
+| 8 | SQL then push P4 | drop disjunct (c) from `has_client_access` and `assertClientAccess` in one release. Amended 2026-12-24: only the database half is built (`db/supabase-agency-p4-lockout-2026-12-24.sql`); see the state log | V2 | restore the old body (1.1) |
 
 **Steps 1 and 2 ship as ONE migration file, applied in one transaction and read
 back in order** (re-review N-L2), so no signup can land between the account

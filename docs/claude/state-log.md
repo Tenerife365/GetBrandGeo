@@ -2,6 +2,22 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-24 (fourth): admin page for agencies, database half of P4 (LOCAL, NOT LIVE)
+
+Constantin's word for the build: "Build both". No approval yet for the database change or the push. One dashboard build.
+
+- **`/agencies`** (admin menu, `src/pages/Agencies.tsx`, `src/lib/agencyAdmin.ts`): make an account an agency, add and take out brands,
+  create and remove team and brand logins, retry a failed ban. It calls `agency-admin.js`, whose rules did not change. Changes to access
+  open a dialog that names the brand and the logins first. Creating a login sends the invite email at once.
+- **`db/supabase-agency-p4-lockout-2026-12-24.sql`**: `has_client_access()` reads `user_clients` only. The file stops by itself if a login
+  would lose its own brand. Live read before: 39 profiles, 39 rows, 0 missing. Order: this file, read back, then the push.
+- **Differs from step 8 of the spec:** `assertClientAccess` and `creatorStillHasAccess` keep the default brand. Both refuse a banned login,
+  and the change would add a database read to every customer call.
+- **Tested on the local copy:** a removed login with an old token reads 0 rows of every brand (before: the agency's own brand). Reading the 528
+  answers of its four brands as an agency owner took 20 ms instead of 100. 25 browser checks of the page, phone and tablet width, light theme.
+  `tests/agencies_page.test.js`, 7 checks. Not tested: the live site.
+- **Open before the first agency:** shared account limits (16 November ruling Q11).
+
 ### 2026-12-24 (third): agency account tested end to end on a local copy (LOCAL, NOT LIVE)
 
 Started on Constantin's "Start agency test". Branch `feat/q5-proof`, after the terms commit. Nothing was written to the live database.
