@@ -2,6 +2,24 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-24 (sixth): Overview, side panel and PDF report checked with a real account (fixes LOCAL, NOT LIVE)
+
+On the live site, signed in as admin, read only. One Growth PRO brand with 55 questions and 385 current answers. No approval yet for the push.
+
+- **Matches the database:** score, all six parts, mention rate, average position, checks, the rate of every engine, and the two 30 day rates
+  in the PDF report.
+- **Wrong, fixed:** one museum counted as two companies, under its Portuguese and its English name (26 and 25 answers). Merged it is in 51,
+  more than the brand (42), and the report named another company as the next one. `mergeKey` in `competitorFilter.ts` now merges museum and
+  garden names across language and word order, for every reader. A dry run over all stored names merged no two different companies.
+  `competitorKey` is unchanged, because `fix_states` stores ids built from it. "Ride the ..." and "Stroll through ..." no longer count as companies.
+- **Fixed:** answer excerpts started and stopped inside a word and showed Markdown and long links. `src/lib/answerText.ts` cleans them in the
+  side panel, Mentions, Sentiment and AI Visibility.
+- **Not a page fault:** both pages froze for seconds on the test computer, which was at 100% load. A local account of the same size
+  keeps the browser busy for about half a second in all, longest single task 139 ms.
+- **Open, a decision:** average position shows "#5.0" from 3 ranked answers out of 42 that name the brand, without saying so.
+- **Tests:** `tests/answer_text.test.js`, one more block in `tests/competitor_aggregate.test.js`. `screening_gemini_hedge` failed twice in four runs
+  under the load; its code was not touched. Not tested: the changed panels with long real text in a browser.
+
 ### 2026-12-24 (fifth): July design issues re-checked (LOCAL, NOT LIVE)
 
 Asked with "Start the next item on the roadmap". No approval yet for the push; it goes with the Agencies page in one dashboard build.

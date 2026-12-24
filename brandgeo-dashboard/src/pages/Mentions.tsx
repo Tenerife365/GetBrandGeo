@@ -17,6 +17,7 @@ import EngineChip from '../components/EngineChip'
 import {
   Page, PageHeader, HeroAnswer, Badge, Chip, ChipGroup, Select, DataList, StatusGlyph,
 } from '../components/ui'
+import { readableSnippet } from '../lib/answerText'
 import { ENGINE_META, type EngineId } from '../lib/planConfig'
 import MentionsTabs from '../components/MentionsTabs'
 import { formatDate } from '../lib/format'
@@ -307,7 +308,7 @@ export default function Mentions() {
                     <div className="mt-3 rounded-control bg-surface-2 p-4">
                       <div className="text-meta text-ink-3 mb-2">{t.men_responseSnippet}</div>
                       <blockquote className="m-0 text-body text-ink-2 leading-relaxed">
-                        &quot;{m.response_snippet}&quot;
+                        &quot;{readableSnippet(m.response_snippet)}&quot;
                       </blockquote>
                       <div className="mt-3 text-meta text-ink-3">
                         {t.men_checked} {formatDate(m.checked_at)}

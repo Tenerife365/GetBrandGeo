@@ -17,7 +17,7 @@
  *     the brand to the question.
  */
 
-import { aggregateCompetitors, competitorKey } from './competitorFilter'
+import { aggregateCompetitors, mergeKey } from './competitorFilter'
 
 export type FixKind =
   | 'prompt_gap' | 'engine_missing' | 'engine_low' | 'visibility'
@@ -153,7 +153,7 @@ function otherBrandKeys(raw: string | null | undefined, brandKey: string): strin
     return arr
       .map(x => (x && typeof x === 'object' ? (x as { name?: unknown }).name : x))
       .filter((n): n is string => typeof n === 'string')
-      .map(n => competitorKey(n))
+      .map(n => mergeKey(n))
       .filter(k => k && k !== brandKey)
   } catch {
     return []
@@ -175,7 +175,7 @@ function rivalPosIn(raw: string | null | undefined, rivalKey: string): number | 
     let found: number | null | undefined
     for (const x of arr) {
       const name = x && typeof x === 'object' ? (x as { name?: unknown }).name : x
-      if (typeof name !== 'string' || competitorKey(name) !== rivalKey) continue
+      if (typeof name !== 'string' || mergeKey(name) !== rivalKey) continue
       const pos = x && typeof x === 'object' ? (x as { pos?: unknown }).pos : undefined
       const n = typeof pos === 'number' && pos < PROSE_POS ? pos : null
       if (found === undefined || found === null || (n !== null && n < found)) found = n
@@ -194,7 +194,7 @@ function plural(n: number, one: string, many: string): string {
 export function buildFixEvidence(item: FixPromptItem, ctx: FixPromptContext): FixEvidence | null {
   const kind = fixKindOf(item.id)
   if (!kind) return null
-  const brandKey = competitorKey(ctx.brandName)
+  const brandKey = mergeKey(ctx.brandName)
   const p = param(item.id)
 
   const engineId = kind === 'engine_missing' || kind === 'engine_low' ? p : null
@@ -214,7 +214,7 @@ export function buildFixEvidence(item: FixPromptItem, ctx: FixPromptContext): Fi
   const answered = new Set(rows.map(r => r.llm))
   const absentRows = rows.filter(r => !r.brand_mentioned)
   const namedInstead = aggregateCompetitors(absentRows, 20)
-    .filter(c => competitorKey(c.name) !== brandKey)
+    .filter(c => mergeKey(c.name) !== brandKey)
     .slice(0, MAX_NAMES)
     .map(c => clean(c.name, 80))
   let newestCheck: string | null = null
@@ -245,8 +245,8 @@ export function buildFixEvidence(item: FixPromptItem, ctx: FixPromptContext): Fi
     // Always the one question, even before it has answers.
     picked = perQuestionAll
   } else if (kind === 'outranked') {
-    const rivalKey = competitorKey(item.competitor ?? p) || p
-    const agg = aggregateCompetitors(rows, 50).find(c => competitorKey(c.name) === rivalKey)
+    const rivalKey = mergeKey(item.competitor ?? p) || p
+    const agg = aggregateCompetitors(rows, 50).find(c => mergeKey(c.name) === rivalKey)
     competitor = {
       name: clean(item.competitor ?? agg?.name ?? p, 80),
       avgRank: item.competitorAvgRank !== undefined ? item.competitorAvgRank : (agg?.avgPos ?? null),

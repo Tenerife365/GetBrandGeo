@@ -15,7 +15,7 @@
  */
 
 import { computeAiVisibilityScore } from './aiVisibilityScore'
-import { competitorKey } from './competitorFilter'
+import { competitorKey, mergeKey } from './competitorFilter'
 
 export type FixStatus = 'open' | 'done' | 'verified' | 'reopened' | 'dismissed'
 
@@ -135,7 +135,7 @@ function namesIn(raw: string | null | undefined): string[] {
     return arr
       .map(x => (x && typeof x === 'object' ? (x as { name?: unknown }).name : x))
       .filter((n): n is string => typeof n === 'string')
-      .map(n => competitorKey(n))
+      .map(n => mergeKey(n))
   } catch {
     return []
   }
@@ -191,7 +191,7 @@ export function measureFix(
     // the number before and after is always the same quantity. When neither is
     // named anywhere in range the brand was named in none of those answers, so
     // the share is 0 over every answer in range, not a borrowed overall rate.
-    const contested = cells.filter(r => r.brand_mentioned || namesIn(r.competitors_mentioned).includes(scope.key))
+    const contested = cells.filter(r => r.brand_mentioned || namesIn(r.competitors_mentioned).includes(mergeKey(scope.key)))
     if (contested.length === 0) return { value: cells.length > 0 ? 0 : null, n: cells.length }
     return { value: rate(contested), n: contested.length }
   }

@@ -5,6 +5,7 @@ import { ArrowLeft, CheckCheck, ChevronRight, Copy, X } from 'lucide-react'
 import { Badge, Button, StatusGlyph, buttonClasses } from '../ui'
 import AnswerSources from './AnswerSources'
 import EngineChip from '../EngineChip'
+import { readableSnippet } from '../../lib/answerText'
 import { ENGINE_META, type EngineId } from '../../lib/planConfig'
 import { formatDate } from '../../lib/format'
 import { formatAvgPosition } from '../../lib/metrics'
@@ -190,7 +191,7 @@ export default function InspectorDrawer({
         <p className="m-0 mt-1 text-body font-semibold text-ink">{r.text ?? `Prompt #${r.prompt_id}`}</p>
         <h3 className="m-0 mt-5 text-meta font-semibold text-ink-3">What the engine said</h3>
         {r.response_snippet
-          ? <p className="m-0 mt-1 rounded-control border border-line bg-surface-2 p-3 text-body text-ink-2 whitespace-pre-wrap break-words">{r.response_snippet}</p>
+          ? <p className="m-0 mt-1 rounded-control border border-line bg-surface-2 p-3 text-body text-ink-2 whitespace-pre-wrap break-words">{readableSnippet(r.response_snippet)}</p>
           : <p className="m-0 mt-1 text-body text-ink-3">No stored text for this answer.</p>}
         {comps.length > 0 && (
           <>

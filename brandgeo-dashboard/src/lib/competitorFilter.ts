@@ -108,8 +108,19 @@ export function cleanCompetitorName(raw: string): string {
     .trim()
 }
 
+/** Words for a kind of place, by the one word they merge under. No accents: the key has none. */
+const PLACE_KIND = new Map<string, string>([
+  ...['museum', 'museums', 'museu', 'museus', 'museo', 'musee', 'muzeu', 'muzeul'].map((w): [string, string] => [w, 'museum']),
+  ...['garden', 'gardens', 'jardim', 'jardins', 'jardin', 'jardines', 'giardino', 'giardini', 'gradina'].map((w): [string, string] => [w, 'garden']),
+])
+const PLACE_LINKS = new Set(['the', 'of', 'de', 'da', 'do', 'del', 'di', 'la', 'and', 'e', 'y'])
+/** "Visit Orlen Hill Tropical Gardens" is the garden, not another company. */
+const PLACE_VERBS = new Set(['visit', 'explore', 'see', 'tour'])
+/** "Ride the Famous Sledge", "Stroll Through the Old Quarter": advice, not a company. */
+const ACTIVITY_RE = /^(ride|stroll|wander|explore|take|try) (the|through) /i
+
 /**
- * The merge key: cleaned, case-folded, and diacritic-folded.
+ * The stored key: cleaned, case-folded, and diacritic-folded.
  *
  * Diacritics are folded because Romanian has TWO codepoints that render
  * identically and are used interchangeably by different engines: s-comma
@@ -122,12 +133,29 @@ export function cleanCompetitorName(raw: string): string {
  * The cost is that "Muller" and "Müller" merge. That is the right trade for
  * this client base, and the display name keeps whichever spelling the engines
  * actually used, so nothing is shown wrong.
+ *
+ * fix_states stores ids built from this key, so its output must not change. To
+ * compare or count names, use mergeKey.
  */
 export function competitorKey(raw: string): string {
   return cleanCompetitorName(raw)
     .normalize('NFD')
     .replace(/\p{M}+/gu, '')
     .toLowerCase()
+}
+
+/**
+ * competitorKey, plus: a name with a word for a kind of place also merges across
+ * languages and word order. "Museu Halden" and "Halden Museum" are one museum, and
+ * split in two each half ranked below names it beats. Only for these words: in other trades the order
+ * can tell two companies apart ("Park Hotel", "Hotel Park").
+ */
+export function mergeKey(raw: string): string {
+  const key = competitorKey(raw)
+  const words = key.split(/[^\p{L}\p{N}]+/u).filter(Boolean)
+  if (words.length < 2 || !words.some(w => PLACE_KIND.has(w))) return key
+  const own = words.filter((w, i) => !(i === 0 && PLACE_VERBS.has(w)) && !PLACE_LINKS.has(w))
+  return own.map(w => PLACE_KIND.get(w) ?? w).sort().join(' ')
 }
 
 /**
@@ -223,6 +251,7 @@ export function isLikelyCompanyName(name: unknown, pos?: unknown): name is strin
   if (trimmed.length < 2 || trimmed.length > 60) return false
   const lower = trimmed.toLowerCase()
   if (GENERIC_TOKENS.some(t => lower.includes(t))) return false
+  if (ACTIVITY_RE.test(trimmed) && !lower.split(/\W+/).some(w => PLACE_KIND.has(w))) return false
   if (pos !== PROSE_POSITION_SENTINEL && isGenericName(trimmed)) return false
   if (!/[a-zA-ZăâîșțÎȘȚĂÂ]/.test(trimmed)) return false
   // A money range is not a company. "100k–£5m" survived every rule above
@@ -312,7 +341,7 @@ export function aggregateCompetitors(
     ? { limit: limitOrOptions }
     : limitOrOptions
   const limit = opts.limit ?? 6
-  const seeded = new Set((opts.knownCompetitors ?? []).map(competitorKey))
+  const seeded = new Set((opts.knownCompetitors ?? []).map(mergeKey))
 
   const map: Record<string, {
     total: number
@@ -336,7 +365,7 @@ export function aggregateCompetitors(
       const rawName = typeof c === 'string' ? c : (c as { name?: unknown } | null)?.name
       if (!isLikelyCompanyName(rawName, c && typeof c === 'object' ? (c as { pos?: unknown }).pos : undefined)) continue
 
-      const key = competitorKey(rawName)
+      const key = mergeKey(rawName)
       if (!key) continue
       // An auditor is not a rival, unless this client says it is.
       if (!seeded.has(key) && isNonCompetitorEntity(rawName)) continue

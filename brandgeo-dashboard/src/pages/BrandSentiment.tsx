@@ -30,6 +30,7 @@ import {
   buildSentimentView, computeTrend, scoreMeta, feedRows, feedCounts, filterFeed,
   type SentimentHistoryRow, type TrendPeriod, type SentimentKey,
 } from '../lib/views/sentimentView'
+import { readableSnippet } from '../lib/answerText'
 import { ENGINE_META, type EngineId } from '../lib/planConfig'
 import { useChartTheme, gridProps, axisProps, lineProps } from '../lib/chartTheme'
 import EngineChip from '../components/EngineChip'
@@ -464,7 +465,7 @@ export default function BrandSentiment() {
                                 <blockquote className={`text-body text-ink-2 italic border-l-2 pl-3 ${
                                   e.sentiment === 'positive' ? 'border-pos' : e.sentiment === 'negative' ? 'border-neg' : 'border-neu'
                                 }`}>
-                                  "{e.response_snippet}"
+                                  "{readableSnippet(e.response_snippet)}"
                                 </blockquote>
                                 <div className="mt-3 text-meta text-ink-3">Checked {formatDate(e.checked_at)}</div>
                               </div>

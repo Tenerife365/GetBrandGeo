@@ -8,7 +8,8 @@
  */
 import type { AIResult, Prompt } from '../../types'
 import { ENGINE_META, type EngineId } from '../planConfig'
-import { aggregateCompetitors, competitorKey } from '../competitorFilter'
+import { plainAnswer as plain } from '../answerText'
+import { aggregateCompetitors, mergeKey } from '../competitorFilter'
 import { deriveLatestRows, formatAvgPosition } from '../metrics'
 import { buildReportView, type ReportView } from './reportView'
 import type { Stability } from './dashboardView'
@@ -79,13 +80,13 @@ interface CellName { key: string; name: string; ranked: boolean }
 /** The companies of one answer, read once per answer: a client can have over a thousand. */
 type NamesOf = (c: AIResult) => ReadonlyArray<CellName>
 function namesReader(brandName: string): NamesOf {
-  const own = competitorKey(brandName)
+  const own = mergeKey(brandName)
   const seen = new Map<AIResult, CellName[]>()
   return c => {
     let names = seen.get(c)
     if (!names) {
       names = aggregateCompetitors([c], 100)
-        .map(x => ({ key: competitorKey(x.name), name: x.name, ranked: !x.proseOnly }))
+        .map(x => ({ key: mergeKey(x.name), name: x.name, ranked: !x.proseOnly }))
         .filter(x => x.key !== own)
       seen.set(c, names)
     }
@@ -138,19 +139,6 @@ export function clip(text: string, max: number, keep = 0): string {
 
 /** A question on one or two lines. Many have no question mark, so length alone decides. */
 export const shortQuestion = (q: string) => (q.trim().length <= 130 ? q.trim() : clip(q, 130))
-
-/** Plain text of an answer: no Markdown marks, links kept as their words. */
-function plain(text: string): string {
-  return text
-    .replace(/^\s*(?:\d+[.)]|[-*])\s+/gm, '')
-    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/https?:\/\/\S+/g, '')
-    .replace(/[*`]+/g, '')
-    .replace(/[_#>|]+/g, ' ')
-    .replace(/\s*[\u2013\u2014]\s*/g, ', ')
-    .replace(/\s+/g, ' ')
-    .trim()
-}
 
 /** The part of a stored answer around a name, or null when the name is not in it. */
 export function excerptAround(text: string | null, name: string, max = EXCERPT_CHARS): string | null {
