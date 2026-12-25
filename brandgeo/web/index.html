@@ -187,7 +187,7 @@
     <a href="#pricing">Pricing</a>
     <a href="/blog.html">Research</a>
     <a href="https://app.getbrandgeo.com">Log in</a>
-    <a href="#free-audit" class="nav-cta">Free check</a>
+    <a href="#free-audit" class="nav-cta">Test a <span class="nav-long">client </span>domain</a>
     <!-- site.js writes a moon/sun emoji on init and on click; instrument.js
          re-renders this SVG right after. The markup below is the no-JS state. -->
     <button class="theme-toggle" id="themeBtn" aria-label="Toggle light/dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
@@ -198,7 +198,8 @@
      and `id="brandInput"` is the field site.js focuses on the hash. Never rename
      either. The free check asks one engine, Gemini (SCREENING_ENGINES in
      _prospect_engines.js); it took 14 seconds on average and 22 at most when
-     measured, so "in 60 seconds" holds. -->
+     measured, so "about 60 seconds" holds. "No account": audit-domain.js answers
+     without a sign-in and sends one full answer (open_prompt) before any email. -->
 <section class="hero" id="free-audit">
   <div class="hero-bg">
     <div class="hero-grid"></div>
@@ -208,7 +209,7 @@
     <div class="hero-copy">
       <div class="hero-pill">For SEO &amp; Digital Marketing Agencies</div>
       <h1>Show clients where AI <em>recommends their competitors.</em> Sell the fix as a monthly retainer.</h1>
-      <p class="quick-answer">BrandGEO is an AI visibility monitoring platform for agencies. It asks up to seven AI engines, with web search on, what your clients' buyers ask, in 61 markets. You see who each engine names and how the answers change week to week, then save it as a PDF with your agency name on the cover.</p>
+      <p class="quick-answer">BrandGEO is an AI visibility monitoring platform for agencies. It asks up to seven AI engines what your clients' buyers ask, again and again. You see who gets named instead of your client, and you get a PDF with your agency name on it.</p>
       <div class="search-wrap">
         <div class="search-inner">
           <input type="text" id="brandInput" placeholder="clientdomain.com" aria-label="Enter a client domain">
@@ -218,9 +219,7 @@
       </div>
       <div class="audit-status" id="auditStatus" aria-live="polite"></div>
       <div class="hero-trust">
-        <span class="ht-item">Free check on Gemini</span>
-        <span class="ht-item">Result in 60 seconds</span>
-        <span class="ht-item">No credit card</span>
+        <span>Free check on Gemini. 5 questions, result in about 60 seconds. No account, no card.</span>
       </div>
       <p class="hero-demo"><a href="#pilot">See the agency pilot: &#x20AC;750, 3 client brands, 90 days</a></p>
     </div>
@@ -322,7 +321,7 @@
             </div>
           </div>
           <div class="icard-foot">
-            <a class="run-yours" id="runYours" href="#free-audit">Run it on a client domain &rarr;</a>
+            <a class="run-yours" id="runYours" href="#free-audit">Test a client domain &rarr;</a>
             <span class="replay-ctl">
               <span class="rlabel">replay</span>
               <button class="replay-btn" id="replayBtn" aria-label="Replay the animation" hidden>
@@ -708,8 +707,16 @@
     <div>
       <div class="eyebrow">Start here</div>
       <h2 class="h-display">Test one client domain. <em>See who AI names instead.</em></h2>
-      <p class="lead">The free check asks Gemini what buyers ask and answers in under 60 seconds. Then bring the result to a 15-minute walkthrough, and we show you the agency setup on a brand you choose.</p>
-      <a href="#free-audit" class="btn-snapshot">Test a client domain &rarr;</a>
+      <p class="lead">Free check on Gemini: 5 questions, result in about 60 seconds. No account, no card.</p>
+      <!-- Hands the domain to #brandInput (instrument.js). The field has no name,
+           so without JavaScript the form only leads back to the first field. -->
+      <form class="search-wrap again" id="againForm" action="/#free-audit">
+        <div class="search-inner">
+          <input type="text" id="againInput" placeholder="clientdomain.com" aria-label="Enter a client domain" autocomplete="off" required>
+          <button type="submit" class="search-btn">Test a client domain &rarr;</button>
+        </div>
+      </form>
+      <p class="again-alt">Or <a href="#name">book a 15-minute call</a>.</p>
     </div>
     <form class="audit-form frame" action="https://formsubmit.co/contact@getbrandgeo.com" method="POST">
       <h3>Book a 15-minute call</h3>
@@ -775,7 +782,7 @@
         <li><a href="/get-found-online.html">Done for you</a></li>
         <li><a href="#agencies">For agencies</a></li>
         <li><a href="https://app.getbrandgeo.com" target="_blank" rel="noopener">Dashboard</a></li>
-        <li><a href="#free-audit">Free domain check</a></li>
+        <li><a href="#free-audit">Test a client domain</a></li>
         <li><a href="/faq.html">FAQ</a></li>
         <li><a href="/blog.html">Research Blog</a></li>
         <li><a href="https://doi.org/10.5281/zenodo.21395598" target="_blank" rel="noopener">Published Study (DOI)</a></li>
