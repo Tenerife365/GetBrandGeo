@@ -202,8 +202,9 @@ console.log('competitor extraction — reject instructional headings (Component 
 // only path exercised is extractTopRankedResults → isCompanyName.
 const auditCfg = { brand_aliases: ['Acme Corp'], brand_website: 'acme.com', known_competitors: [] }
 function competitorNames(text, c) {
+  // Without a yes from the model gate the unsure names are dropped (competitor_names.test.js).
   const raw = analyseResponse(text, c).competitors_mentioned
-  return raw ? JSON.parse(raw).map(x => x.name) : []
+  return raw ? JSON.parse(raw).filter(x => !x.unsure).map(x => x.name) : []
 }
 
 // C1. THE bug — a generic "how to improve AI visibility" answer. Every one of

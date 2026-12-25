@@ -21,11 +21,17 @@
  *  - ONE call per response, hard-timeout-bounded, tiny token budget.
  *  - FAIL-OPEN: no API key, timeout, non-200, or unparseable output → return the input
  *    candidates UNCHANGED. This is never worse than today's structural-only behaviour.
+ *  - A company the client listed as a competitor is never removed (2026-12-25). The
+ *    model used to drop Semrush and Ahrefs from answers of a client that lists both.
+ *  - Candidates marked `unsure` by _analysis.js need a yes from the model. When it
+ *    cannot answer they are dropped, and the rest stays as it was.
  *  - The model may only REMOVE candidates, never add or rename — the output is
  *    intersected back against the input by identity, so a hallucinated name can't leak.
  *
  * `_analysis.js` stays pure/sync; this module owns the I/O.
  */
+
+const { isSameCompany } = require('./_analysis')
 
 const MODEL = 'claude-haiku-4-5-20251001'
 const TIMEOUT_MS = 8000
@@ -92,6 +98,13 @@ function buildPrompt(brand, names, snippet, opts = {}) {
     ? `An excerpt of the answer, for context:\n"""\n${String(snippet).slice(0, 700)}\n"""\n\n`
     : ''
 
+  const doubtful = (opts.doubtful || []).length
+    ? `These candidates were read from a label at the start of a line. Many such labels ` +
+      `are menu items, dishes, features, steps, criteria or price levels. Keep one only ` +
+      `if its line is about a named company or product:\n` +
+      `${opts.doubtful.map(c => `- "${c.name}" stands in: <<${c.unsure}>>`).join('\n')}\n\n`
+    : ''
+
   // The category step only makes sense when we actually have the question.
   const step1 = question
     ? `STEP 1. From the question, identify the exact product or service category ` +
@@ -108,7 +121,7 @@ function buildPrompt(brand, names, snippet, opts = {}) {
 `${askedBlock}${industryBlock}${knownBlock}` +
 `An AI assistant answered that question. From its answer we extracted the ` +
 `candidate names below. Some are genuine competitors. Many are not.\n\n` +
-`Candidates:\n${list}\n\n${ctx}${step1}` +
+`Candidates:\n${list}\n\n${ctx}${doubtful}${step1}` +
 `REJECT, even when the answer lists them alongside real competitors:\n` +
 `  - Anything that is not a company: certifications and standards (ISO 9001, ` +
 `FSSC 22000, HACCP), the bodies that issue or audit them (TUV, SGS, Bureau ` +
@@ -173,8 +186,19 @@ function parseKept(rawText, names) {
  */
 async function classifyCompetitors(candidates, ctx = {}) {
   if (!Array.isArray(candidates) || candidates.length === 0) return candidates || []
+  const kept = await askModel(candidates, ctx)           // null: the model could not answer
+  if (!kept) return candidates.some(c => c.unsure) ? candidates.filter(c => !c.unsure) : candidates
+  const known = (ctx.knownCompetitors ?? ctx.cfg?.known_competitors ?? [])
+  const isKnown = (c) => Array.isArray(known) &&
+    known.some(k => typeof k === 'string' && k.trim().length > 1 && isSameCompany(c.name, k))
+  return candidates
+    .filter(c => kept.includes(c) || (!c.unsure && isKnown(c)))
+    .map(({ unsure, ...c }) => c)
+}
+
+async function askModel(candidates, ctx) {
   const apiKey = ctx.apiKey ?? process.env.ANTHROPIC_API_KEY
-  if (!apiKey) return candidates                         // fail-open: no key → unchanged
+  if (!apiKey) return null                               // fail-open: no key
 
   const brand = ctx.brand || firstBrandName(ctx.cfg)
   const names = candidates.slice(0, MAX_CANDIDATES).map(c => c.name)
@@ -182,6 +206,7 @@ async function classifyCompetitors(candidates, ctx = {}) {
   const opts = {
     promptText: ctx.promptText,
     industry:   ctx.industry,
+    doubtful:   candidates.slice(0, MAX_CANDIDATES).filter(c => c.unsure),
     knownCompetitors: ctx.knownCompetitors
       ?? (Array.isArray(ctx.cfg?.known_competitors) ? ctx.cfg.known_competitors : undefined),
   }
@@ -206,19 +231,19 @@ async function classifyCompetitors(candidates, ctx = {}) {
         messages:   [{ role: 'user', content: buildPrompt(brand, names, ctx.snippet, opts) }],
       }),
     })
-    if (!r.ok) return candidates                         // fail-open: non-200 → unchanged
+    if (!r.ok) return null                               // fail-open: non-200
     const msg = await r.json()
-    if (msg?.error) return candidates
+    if (msg?.error) return null
     const rawText = msg?.content?.[0]?.type === 'text' ? msg.content[0].text : ''
     const keptNames = parseKept(rawText, names)
-    if (keptNames === null) return candidates            // fail-open: unparseable → unchanged
+    if (keptNames === null) return null                  // fail-open: unparseable
     const keepSet = new Set(keptNames.map(n => n.toLowerCase()))
     // Re-number kept competitors 1..n by their original order (positions may now have
     // gaps, which some readers treat as ranks); preserve the pos:99 prose sentinel.
     const kept = candidates.filter(c => keepSet.has(String(c.name).toLowerCase()))
     return kept
   } catch {
-    return candidates                                    // fail-open: timeout/network → unchanged
+    return null                                          // fail-open: timeout/network
   } finally {
     clearTimeout(timer)
   }

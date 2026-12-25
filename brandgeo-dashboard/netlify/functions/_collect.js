@@ -26,7 +26,7 @@
  * cost/latency notes in those files (§12.3 / §12.3b).
  */
 
-const { analyseResponse } = require('./_analysis')
+const { analyseResponse, stripEngineLabels } = require('./_analysis')
 const { classifyCompetitors } = require('./_competitor_filter')
 const { costForRow } = require('./_cost')
 const { describeFailure, refusedUnbilled, callWithRetries } = require('./_engine_errors')
@@ -1088,7 +1088,8 @@ function buildResultRow({ engine, prompt_id, client_id, run_id = null, text, usa
     sentiment:             analysis.sentiment,
     response_snippet:      analysis.response_snippet,
     competitors_mentioned: analysis.competitors_mentioned,
-    response_text:         typeof text === 'string' ? text.slice(0, 10000) : null,
+    // Google's accessibility labels are not part of the answer (_analysis.js).
+    response_text:         typeof text === 'string' ? stripEngineLabels(text).slice(0, 10000) : null,
     cost_eur:              costForRow(engine, null, usage),
     // NULL when the engine returned no citation data at all (six of seven
     // today), [] when it ran and cited nothing. Those are different findings and

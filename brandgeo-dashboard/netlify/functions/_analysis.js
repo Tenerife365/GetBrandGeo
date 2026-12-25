@@ -54,6 +54,22 @@ function normalizeText(t) {
 
 // ─── Analysis helpers ─────────────────────────────────────────────────────────
 
+// Google answers arrive with accessibility labels in the text ("[Highlight start]",
+// "\\[Beginn der Markierung\\]") and link ids ("_pNcXa6a5HYC4mtkP2OeQgQk_30"). Neither
+// is part of the answer (2026-12-25).
+const HIGHLIGHT_WORD = '(?:highlight|markierung|eviden\u021bierii|eviden\u0163ierii|destaque|resaltado|surbrillance|evidenziazione|markering)'
+const HIGHLIGHT_LABEL = `\\\\?\\[(?:[\\p{L}' ]{2,24} ${HIGHLIGHT_WORD}|${HIGHLIGHT_WORD} [\\p{L}' ]{2,24})\\\\?\\]`
+const HIGHLIGHT_RE = new RegExp(`[ \\t]*${HIGHLIGHT_LABEL}[ \\t]*`, 'giu')
+const HIGHLIGHT_SPAN_RE = new RegExp(`${HIGHLIGHT_LABEL}\\s*([^\\[\\]\\\\\\n]{2,40}?)\\s*${HIGHLIGHT_LABEL}`, 'giu')
+const LINK_ID_RE = /[ \t]?(?<![\p{L}\p{N}_/=-])_(?=[A-Za-z0-9-]*\d)(?=[A-Za-z0-9-]*[A-Z])[A-Za-z0-9-]{16,40}_\d{1,4}(?![\p{L}\p{N}_])/gu
+
+function stripEngineLabels(text) {
+  return String(text)
+    .replace(HIGHLIGHT_RE, ' ')
+    .replace(LINK_ID_RE, '')
+    .replace(/^ (?=\S)/, '')
+}
+
 // Clean a raw captured name fragment (from a numbered line, a bold span, or a
 // bullet) into a bare brand name: drop markdown bold/italic markers, strip any
 // leading emoji / medal / bullet residue (🥇, 🌟, •, "-"), and cut off a trailing
@@ -62,6 +78,8 @@ function normalizeText(t) {
 // behaviour reconciled during the §2.1 extraction (see file header).
 function cleanCandidateName(raw) {
   return String(raw).trim()
+    .replace(/\[([^\]\n]+)\]\([^)\s]*\)/g, '$1')      // "[Name](https://...)" is "Name"
+    .replace(/\\([()[\]\-.&*_#+!])/g, '$1')     // "AI\-Visibility"
     .replace(/\*\*/g, '')
     .replace(/\*([^*]+)\*/g, '$1')
     .replace(/^[^\p{L}\p{N}]+/u, '')       // strip leading emoji / medal / bullet residue
@@ -69,6 +87,7 @@ function cleanCandidateName(raw) {
     .split(/\s*:\s+/)[0]
     .split(/\s*\((?!$)/)[0]
     .replace(/[.:,;!?\s]+$/, '')
+    .replace(/^([^(]*)\)$/, '$1')           // "Brand Radar)" lost its opening bracket
     .trim()
 }
 
@@ -182,7 +201,7 @@ const CATEGORY_TAIL_NOUNS = new Set([
   'consultancies', 'specialists', 'names',
 ])
 const HEADING_LEAD_WORDS = new Set([
-  'for', 'other', 'additional', 'more', 'notable', 'further', 'several', 'various',
+  'for', 'f\u00fcr', 'voor', 'pentru', 'other', 'additional', 'more', 'notable', 'further', 'several', 'various',
 ])
 function looksLikeSectionHeading(name) {
   const words = name.trim().split(/\s+/)
@@ -217,6 +236,53 @@ function extractBoldAndBulletNames(text) {
     out.push(name)
   }
   return out
+}
+
+// ─── Names the rules above cannot judge alone (2026-12-25) ───────────────────
+// "*   **Hacksaw Gaming:** a studio..." is how Gemini lists companies, and it has
+// the same shape as the field label "**Pricing:**". The same holds for the first
+// cell of a table row. These come back as UNSURE, with the line they stand on: the model gate in
+// _competitor_filter.js decides, and when that gate cannot answer they are dropped.
+// Left out here: a label used twice in one answer ("Best for:") and indented
+// bullets, which describe the item above them.
+
+// A linked name whose link goes to a site of that name ("[tinytoys](https://www.tinytoys.example)")
+// is a company also when written in lowercase.
+function linkedOwnNames(text) {
+  const out = []
+  const linkRe = /(?:^|\n)[^\n[]{0,12}\[([^\]\n]{2,60})\]\((https?:\/\/[^)\s]+)\)/g
+  let m
+  while ((m = linkRe.exec(text)) !== null) {
+    const name = cleanCandidateName(m[1])
+    // A bare domain as the label is a citation, not a name.
+    if (isBareDomain(name) || !isCompanyName(name)) continue
+    let host
+    try { host = new URL(m[2]).hostname.replace(/^www\./, '') } catch { continue }
+    const key = dedupeKey(foldAccents(name))
+    if (key.length >= 3 && host.split('.').some(part => part.replace(/-/g, '') === key)) out.push(name)
+  }
+  return out
+}
+
+function extractUnsureNames(text) {
+  const raw = []
+  const lines = String(text).split('\n')
+  let inTable = false
+  for (let i = 0; i < lines.length; i++) {
+    const label = lines[i].match(/^ ?(?:[-*•]|\d{1,2}[.)])[ \t]+\*\*([^*\n]{2,200}?):\s*\*\*/)
+    if (label) raw.push({ name: cleanCandidateName(label[1]), lowercaseOk: false, line: lines[i] })
+    if (!/^\s*\|/.test(lines[i])) { inTable = false; continue }
+    if (/^\s*\|[\s:|-]+$/.test(lines[i]) && lines[i].includes('--')) { inTable = true; continue }
+    if (!inTable) continue
+    const cell = (lines[i].split('|')[1] || '').trim()
+    if (cell) raw.push({ name: cleanCandidateName(cell), lowercaseOk: /^\*\*[^*\s]+\*\*$/.test(cell), line: lines[i] })
+  }
+  const count = {}
+  for (const r of raw) count[r.name.toLowerCase()] = (count[r.name.toLowerCase()] || 0) + 1
+  return raw
+    .filter(r => r.name.length >= 2 && r.name.length <= 60 && count[r.name.toLowerCase()] === 1)
+    .filter(r => !looksLikeSectionHeading(r.name) && (r.lowercaseOk || looksLikeBrandName(r.name)) && isCompanyName(r.name))
+    .map(r => ({ name: r.name, line: r.line.replace(/\*\*/g, '').trim().slice(0, 200) }))
 }
 
 // ─── Bullet-list rank (#109 follow-up) ───────────────────────────────────────
@@ -847,11 +913,22 @@ function isSameCompany(listed, known) {
     !!buildKnownNameRegex(listed)?.test(foldAccents(known))
 }
 
-function analyseResponse(text, cfg) {
+// Most competitors one answer can list, and how many more may wait for the model gate.
+const MAX_LISTED = 10
+const MAX_WITH_UNSURE = 15
+
+function analyseResponse(rawText, cfg) {
+  // A short highlighted name ("[Highlight start] Eichhorn [Highlight end]") is
+  // emphasis like bold. It counts for the names only.
+  const highlighted = [...String(rawText).matchAll(HIGHLIGHT_SPAN_RE)].map(m => `**${m[1]}**`)
+  const text = stripEngineLabels(rawText)
   // Boundary-aware brand matchers (aliases + website), built once (finding 1.3).
   const matchers = buildBrandMatchers(cfg)
 
-  const topResults  = extractTopRankedResults(text)
+  // Names are read from the text without link targets: a long one pushed the name
+  // over the length limits.
+  const plain = text.replace(/\[([^\]\n]{2,80})\]\(https?:[^)\s]+\)/g, '$1')
+  const topResults  = extractTopRankedResults(plain)
   const brandInList = topResults.find(item => matchesAlias(item.name, matchers))
   const mentioned   = matchers.length > 0 && (!!brandInList || matchesAlias(text, matchers))
 
@@ -941,6 +1018,9 @@ function analyseResponse(text, cfg) {
       const ck = dedupeKey(c.name)
       if (!ck) return false
       if (ck === k) return true
+      // "IKEA" and "IKEA Germany": the short name is the first word of the other.
+      if (k.length >= 4 && c.name.toLowerCase().startsWith(name.toLowerCase() + ' ')) return true
+      if (ck.length >= 4 && name.toLowerCase().startsWith(c.name.toLowerCase() + ' ')) return true
       // Substring folding needs a floor, or a short key ("cms") matches inside an
       // unrelated longer one.
       if (k.length >= 5 && ck.includes(k)) return true
@@ -949,8 +1029,11 @@ function analyseResponse(text, cfg) {
     })
   }
   let nextPos = competitors.length ? Math.max(...competitors.map(c => c.pos)) : 0
-  for (const name of extractBoldAndBulletNames(text)) {
-    if (competitors.length >= 10) break
+  const linked = linkedOwnNames(text)
+  const sure = [...extractBoldAndBulletNames(highlighted.length ? `${plain}\n${highlighted.join('\n')}` : plain), ...linked]
+  const unsure = extractUnsureNames(plain)
+  for (const { name, line } of [...sure.map(name => ({ name })), ...unsure]) {
+    if (competitors.length >= (line ? MAX_WITH_UNSURE : MAX_LISTED)) continue
     if (matchesAlias(name, matchers)) continue
     const di = dupIndexOf(name)
     if (di !== -1) {
@@ -961,13 +1044,18 @@ function analyseResponse(text, cfg) {
       continue
     }
     nextPos++
-    competitors.push({ pos: nextPos, name })
+    competitors.push(line ? { pos: nextPos, name, unsure: line } : { pos: nextPos, name })
   }
 
   // Secondary pass: catch known competitors mentioned in prose (not just in lists)
   const knownScan = scanForKnownCompetitors(text, cfg.known_competitors || [], matchers)
   for (const kc of knownScan) {
-    if (!competitors.some(c => isSameCompany(c.name, kc.name))) competitors.push(kc)
+    const listed = competitors.find(c => isSameCompany(c.name, kc.name))
+    if (!listed) competitors.push(kc)
+    else if (listed.unsure) {          // the client named this company: no doubt left
+      listed.name = kc.name
+      delete listed.unsure
+    }
   }
 
   return {
@@ -981,6 +1069,8 @@ function analyseResponse(text, cfg) {
 
 module.exports = {
   analyseResponse,
+  stripEngineLabels,
+  isSameCompany,
   // exported for unit testing / future accuracy fixes:
   normalizeText,
   cleanCandidateName,
