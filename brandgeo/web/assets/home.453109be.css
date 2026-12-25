@@ -1229,5 +1229,12 @@
   .pilot-terms { grid-template-columns: minmax(0, 1fr); }
   .pilot-price { padding: 22px 20px 20px; }
   .plan-rows .pricing-box { padding: 20px; }
-  .nav-long { display: none; }
 }
+/* The longer button label must not push the bar past a narrow screen. */
+@media (max-width: 900px) {
+  .nav-long { display: none; }
+  nav a:not(.logo) { margin-left: 14px; font-size: var(--da); }
+}
+@media (min-width: 641px) and (max-width: 760px) { nav .logo-text { display: none; } }
+@media (max-width: 400px) { nav a.nav-cta { font-size: 13px; } }
+@media (max-width: 350px) { nav .logo-text { display: none; } }
