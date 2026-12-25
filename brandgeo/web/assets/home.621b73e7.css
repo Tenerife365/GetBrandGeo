@@ -1187,3 +1187,47 @@
   .how-steps, .proof-facts.fw-facts { grid-template-columns: minmax(0, 1fr); }
   .pdf-peek { margin-inline: 10px; }
 }
+
+/* 2026-12-25: agency pilot, compact plan rows, second domain field. New
+   classes only; no rule above was changed. */
+.pilot-grid { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 32px 56px; align-items: start; margin-top: 36px; }
+.pilot-price { background: var(--s2); border: 2px solid var(--ac); border-radius: var(--r); padding: 26px 26px 22px; }
+.pilot-sum { font-family: var(--mono); font-size: 40px; font-weight: 500; line-height: 1.1; color: var(--t); font-variant-numeric: tabular-nums; }
+.pilot-term { font-size: var(--l); font-weight: 600; color: var(--t); margin-top: 6px; }
+.pilot-price p { color: var(--t2); line-height: 1.6; margin-top: 14px; }
+.pilot-price .btn-plan { margin: 20px 0 0; padding: 14px; }
+.pilot-list h3, .pilot-terms h3 { font-size: var(--b); font-weight: 600; color: var(--t); line-height: 1.45; }
+.pilot-list ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.pilot-list li { padding: 9px 0; border-bottom: 1px solid var(--bd); color: var(--t2); line-height: 1.5; }
+.pilot-list li:last-child { border-bottom: none; }
+.pilot-list li strong { color: var(--t); }
+.pilot-list h3 + ul + h3 { margin-top: 24px; }
+.pilot-terms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 56px; margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--bd2); }
+.pilot-terms p { color: var(--t2); line-height: 1.6; margin-top: 6px; }
+.callouts.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.hook-sub a { color: var(--ac-text); text-underline-offset: 3px; }
+#grid-self.plan-rows { display: block; max-width: 1040px; margin-inline: auto; background: var(--s); border: 1px solid var(--bd); border-radius: var(--r); }
+.plan-rows .pricing-box { display: grid; grid-template-columns: 170px 150px minmax(0, 1fr) 132px; gap: 8px 24px; align-items: center; background: none; border: none; border-bottom: 1px solid var(--bd); border-radius: 0; padding: 18px 24px; }
+.plan-rows .pricing-box:last-child { border-bottom: none; }
+.plan-rows .plan-name, .plan-rows .plan-price-row, .plan-rows .plan-sub-row { min-height: 0; margin: 0; }
+.plan-rows .plan-price { font-size: 24px; min-height: 0; }
+.plan-rows .plan-sub-row p { font-size: var(--da); color: var(--t2); line-height: 1.55; }
+.plan-rows .plan-sub-row strong { color: var(--t); }
+.plan-rows .btn-plan { margin: 0; }
+.plan-rows-note { text-align: center; font-size: var(--da); color: var(--t2); margin: 14px auto 24px; }
+.faq-item p a { color: var(--ac-text); text-underline-offset: 3px; }
+.again { margin-top: 28px; }
+.again-alt { margin-top: 14px; font-size: var(--b); color: var(--t2); line-height: 1.6; }
+.again-alt a { color: var(--ac-text); text-underline-offset: 3px; }
+@media (max-width: 1000px) {
+  .pilot-grid, .callouts.two { grid-template-columns: minmax(0, 1fr); }
+  .plan-rows .pricing-box { grid-template-columns: minmax(0, 1fr) auto; }
+  .plan-rows .plan-price-row { align-items: flex-end; }
+  .plan-rows .plan-sub-row, .plan-rows .btn-plan { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .pilot-terms { grid-template-columns: minmax(0, 1fr); }
+  .pilot-price { padding: 22px 20px 20px; }
+  .plan-rows .pricing-box { padding: 20px; }
+  .nav-long { display: none; }
+}

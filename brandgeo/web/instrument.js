@@ -325,6 +325,28 @@
     io.observe(chain);
   })();
 
+  /* ── 6. Second domain field at the end of the page ─────────────────── */
+  // site.js owns the check and its one field, #brandInput. This form hands its
+  // text to that field and presses the same button, so there is one check, one
+  // rate limit and one result. Does nothing on a page without #againForm.
+  (function initAgain() {
+    var form = document.getElementById('againForm');
+    var input = document.getElementById('againInput');
+    var brandInput = document.getElementById('brandInput');
+    var auditBtn = document.getElementById('auditBtn');
+    if (!form || !input || !brandInput || !auditBtn) return;
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (auditBtn.disabled) return; // a check is already running
+      brandInput.value = input.value.trim();
+      auditBtn.click();
+      // The result replaces the panel in the first screen: beside the field on
+      // a wide screen, below it on a narrow one.
+      var target = document.querySelector(window.innerWidth < 900 ? '.hero-visual' : '#free-audit');
+      if (target) target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    });
+  })();
+
   /* ── 5. Consent / Jamie coordination (spec 7.4) ────────────────────── */
   (function initLauncherDefer() {
     // Injected only when this script runs, so a blocked script never leaves
