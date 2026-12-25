@@ -2,6 +2,24 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-25: agency pilot with its price, contact data page, corrected figures (PREPARED, NOT LIVE)
+
+**Live today:** the terms release `4c6155b` (09:11 UTC) and the dashboard release `b43e66b` (10:52 UTC). Entries of 24 December that say "not live"
+or "local" and belong to these two are live since then. The logged-in pages were not opened after the release.
+
+Prepared on `feat/release-26dec`, one website and dashboard release. Decided by Constantin on 25 December ("Yes to all A"):
+
+- **Homepage:** the Founding Agency Partner Pilot with price and limits (EUR 750, 90 days, 3 client brands, 5 places), a shorter first screen,
+  one label for the free check, three FAQ answers. After the pilot each extra client brand is EUR 49 a month (was EUR 99). 5 prospect reports are included.
+  Calls start on 14 January 2027. Tax is shown on the invoice. `scripts/facts.json` carries the new first-screen text.
+- **One chat:** Jamie stays, the second chat script is gone from `site.js`. Jamie knows the pilot price.
+- **Prospect reports:** an agency login can make 2 in a calendar month (was 20). Pressing three times at once for one website still makes one report.
+- **New page `contact-data.html`** on where business contact data comes from, and the matching lines in `privacy.html`.
+- **Corrected figures** on the law firm, home services, real estate, restaurant and BG-008 pages: figures wider than their source, or no longer on
+  the source page, are replaced or removed. BG-008 keeps a wrong picture (the one of BG-007).
+- **Open:** all 85 Gemini answers from 23 to 25 December came from `gemini-3.1-flash-lite`, the second model in `_collect.js`, since the key change
+  on 23 December. Cause not proven. Google AI Mode runs every 35 days in practice while the texts say 30.
+
 ### 2026-12-24 (sixth): Overview, side panel and PDF report checked with a real account (fixes LOCAL, NOT LIVE)
 
 On the live site, signed in as admin, read only. One Growth PRO brand with 55 questions and 385 current answers. No approval yet for the push.
