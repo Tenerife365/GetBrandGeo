@@ -341,8 +341,11 @@
       brandInput.value = input.value.trim();
       auditBtn.click();
       // The result replaces the panel in the first screen: beside the field on
-      // a wide screen, below it on a narrow one.
-      var target = document.querySelector(window.innerWidth < 900 ? '.hero-visual' : '#free-audit');
+      // a wide screen, below it on a narrow one. When the check did not start
+      // (too many tries), the reason stands under the first field.
+      var skeleton = document.getElementById('auditSkeleton');
+      var running = skeleton && !skeleton.hidden;
+      var target = document.querySelector(running && window.innerWidth < 900 ? '.hero-visual' : '#free-audit');
       if (target) target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
     });
   })();
