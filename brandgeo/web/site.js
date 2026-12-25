@@ -1462,44 +1462,17 @@
   })();
 })();
 
-// ── askmywebsiteai support assistant ──────────────────────────────────────
-// Injected from here rather than pasted into all 76 html files, because every
-// public page already loads site.js and one copy cannot drift from another.
-// The vendor snippet reads its keys off document.currentScript.dataset, which
-// resolves to this element while it executes, so setting the attributes before
-// appending is equivalent to the static tag they document.
-//
-// This is the LANDING SITE's app. The dashboard runs a DIFFERENT one
-// (app_e9a0360bb6095088, in brandgeo-dashboard/index.html). One app per host,
-// each rejecting the other's origin, so never copy an id between the two.
-//
-// Requires the CSP allowances in .htaccess. Note the widget will not render
-// until the app's config is PUBLISHED vendor-side; an unpublished app fails
-// silently with one console line and no visible symptom.
-(function() {
-  if (document.querySelector('script[data-app-id]')) return;
-  var s = document.createElement('script');
-  s.async = true;
-  s.src = 'https://app.askmywebsiteai.com/sdk.js';
-  s.setAttribute('data-app-id', 'app_a16a65082c9e13c7');
-  s.setAttribute('data-public-key', 'pk_live_352f98333e403138c8f2a64432ffe776');
-  document.body.appendChild(s);
-})();
-
 // ── BrandGEO site chat assistant "Jamie" (ASSISTANT-SPEC.md) ──────────────
 // Self-contained: floating launcher + panel, injected on every page that loads
 // this script. Talks to two PUBLIC Netlify functions on app.getbrandgeo.com
 // (assistant / assistant-lead). Uses the site's own CSS custom properties so it
 // inherits dark/light theme automatically; no per-page HTML edits needed.
 //
-// RETIRING: Jamie is being handed over to the askmywebsiteai assistant above,
-// and will be recalibrated for outbound/inbound lead work instead. Flip
-// JAMIE_RETIRED to true to take it off the site. It is deliberately still
-// false: Jamie is the only lead capture on the public site (its "Talk to a
-// human" form posts to assistant-lead), and the askmywebsiteai app above is
-// not publishing its config yet, so retiring Jamie today would leave
-// getbrandgeo.com with no assistant and no lead capture at all. Flip this the
-// moment the vendor config goes live, not before.
+// The only chat on the site. The askmywebsiteai script that used to load beside
+// it was removed: its app was never published, so it showed nothing, and it was
+// about 777 KB on every page. The dashboard has its own chat setup in
+// brandgeo-dashboard/index.html, which this file does not touch. JAMIE_RETIRED
+// set to true takes Jamie off the site.
 var JAMIE_RETIRED = false;
 
 (function() {
@@ -1876,6 +1849,30 @@ var JAMIE_RETIRED = false;
     document.body.appendChild(launcher);
     document.body.appendChild(panel);
     injectCss();
+    keepHeroLinkFree();
+  }
+
+  // On a phone the button lay over the second link of the home page's first
+  // screen. Where that link sits depends on the height of the phone, so a fixed
+  // lift only moves the problem to another phone. The button steps aside while
+  // it would cover the link and is back after a short scroll. Does nothing on a
+  // page without .hero-demo.
+  function keepHeroLinkFree(){
+    var link = document.querySelector('.hero-demo a');
+    if (!link) return;
+    function check(){
+      var aside = false;
+      if (window.innerWidth <= 640) {
+        var r = link.getBoundingClientRect();
+        var bottom = window.innerHeight - (parseFloat(getComputedStyle(launcher).bottom) || 0);
+        aside = r.bottom > bottom - 56 && r.top < bottom + 8;
+      }
+      launcher.classList.toggle('bg-asst-aside', aside);
+    }
+    check();
+    window.addEventListener('scroll', check, { passive: true });
+    window.addEventListener('resize', check);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(check);
   }
 
   function injectCss(){
@@ -1883,7 +1880,7 @@ var JAMIE_RETIRED = false;
     css.textContent =
       '.bg-asst-launcher{position:fixed;bottom:20px;right:20px;z-index:2147483000;display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border:none;border-radius:999px;cursor:pointer;font:inherit;font-weight:600;font-size:.92rem;color:#fff;background:linear-gradient(135deg,var(--ac-strong),#6d28d9);box-shadow:0 10px 30px rgba(108,99,255,.42);transition:transform .18s ease,box-shadow .18s ease;}' +
       '.bg-asst-launcher:hover{transform:translateY(-2px);box-shadow:0 14px 36px rgba(108,99,255,.5);}' +
-      '.bg-asst-launcher.bg-asst-hidden{display:none;}' +
+      '.bg-asst-launcher.bg-asst-hidden,.bg-asst-launcher.bg-asst-aside{display:none;}' +
       '.bg-asst-launch-label{white-space:nowrap;}' +
       '@keyframes bg-asst-pulse{0%{box-shadow:0 10px 30px rgba(108,99,255,.42),0 0 0 0 rgba(108,99,255,.5);}70%{box-shadow:0 10px 30px rgba(108,99,255,.42),0 0 0 14px rgba(108,99,255,0);}100%{box-shadow:0 10px 30px rgba(108,99,255,.42),0 0 0 0 rgba(108,99,255,0);}}' +
       '.bg-asst-pulse{animation:bg-asst-pulse 2.4s ease-out 3;}' +
