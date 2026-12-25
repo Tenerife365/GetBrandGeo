@@ -24,8 +24,10 @@ const { requireAuth, assertClientAccess } = require('./_auth')
 const { isPlausibleDomain, normalizeDomain, hashRequester, generateToken, isStaleAudit } = require('./_prospect_guard')
 const { estimateAuditCost, FULL_ENGINES } = require('./_prospect_engines')
 
-const PER_DAY = 5
-const PER_MONTH = 20
+// The agency pilot includes 5 reports in 90 days (founder, 2026-12-25). Two in a
+// calendar month always leave room for those 5.
+const PER_DAY = 2
+const PER_MONTH = 2
 const ADMIN_PER_DAY = 40
 const REUSE_MS = 7 * 86_400_000
 const QUESTIONS = 6              // what a full audit asks, for the cost written on the reserved row
@@ -148,7 +150,8 @@ exports.handler = async (event) => {
     // The oldest one: a younger twin is about to give up its own row as well.
     const twin = same(rows.filter((r) => r.id < mine.id).reverse())
     if (twin) { await release('duplicate request'); return reused(twin) }
-    const quota = quotaOf(who, rows, now)
+    // A younger twin gives its own row up, so it must not use this caller's place.
+    const quota = quotaOf(who, rows.filter((r) => !(r.domain === domain && r.id > mine.id)), now)
     if (quota.today < 0 || quota.month < 0) {
       await release('over the cap')
       return reply(auth, 429, { error: quota.month < 0

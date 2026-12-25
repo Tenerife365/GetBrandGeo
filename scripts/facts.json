@@ -20,7 +20,7 @@
     "managed": ["chatgpt", "gemini", "claude", "perplexity", "google_ai", "grok", "ai_overview"]
   },
   "sentence": "BrandGEO is an AI visibility monitoring platform. It sends the questions buyers ask to up to seven AI engines and shows whether a brand is named: five engines on Growth (ChatGPT, Gemini, Claude, Perplexity and Google AI Mode) and seven engines on Growth PRO and above, which add Grok and Google AI Overviews.",
-  "hero": "BrandGEO is an AI visibility monitoring platform for agencies. It asks up to seven AI engines, with web search on, what your clients' buyers ask, in 61 markets. You see who each engine names and how the answers change week to week, then save it as a PDF with your agency name on the cover.",
+  "hero": "BrandGEO is an AI visibility monitoring platform for agencies. It asks up to seven AI engines what your clients' buyers ask, again and again. You see who gets named instead of your client, and you get a PDF with your agency name on it.",
   "short": "AI visibility monitoring for SEO and digital agencies: five engines on Growth, seven on Growth PRO and above, and client PDFs with your agency name.",
   "used_in": {
     "sentence": ["JSON-LD Organization description", "JSON-LD WebSite description", "JSON-LD SoftwareApplication description"],
