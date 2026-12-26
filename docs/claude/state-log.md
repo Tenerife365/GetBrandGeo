@@ -2,6 +2,14 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-26: BG-110 fee wording corrected (PREPARED, NOT LIVE)
+
+Found by the C-Suite audit. The description of `bg-110.html` said property management fees are "usually 8 to 12% of rent". The data record holds
+only the list of quoted figures (4% to 12.9%), no count of which range came most often.
+
+- Description: "with figures from 4% to 12.9%". Body: the general ranges "overlapped". The FAQ text in `articles_content_daily.py` had the same claim, also fixed.
+- No study figure changed. At release: add one dated line to `research-changelog.html`.
+
 ### 2026-12-26: client report and client setup, ready for the pilot (PREPARED, NOT LIVE)
 
 Faults found in the live agency test and the sample report. On `feat/pilot-ready`, one dashboard build. Constantin: "Start the next item on the roadmap".
