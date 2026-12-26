@@ -4,7 +4,7 @@ import { Badge } from '../ui'
 import { ENGINE_META, type EngineId } from '../../lib/planConfig'
 import { formatAvgPosition } from '../../lib/metrics'
 import type { EngineDetail } from '../../lib/views/dashboardView'
-import { BAND_LABEL } from './blockCopy'
+import { BAND_LABEL, bandLabel } from './blockCopy'
 
 const SENT_DOT: Record<string, string> = { positive: 'bg-pos', neutral: 'bg-ink-3', negative: 'bg-neg' }
 const SENT_WORD: Record<string, string> = { positive: 'Mostly positive', neutral: 'Mostly neutral', negative: 'Mostly negative' }
@@ -54,7 +54,7 @@ export default function EngineMatrix({
                           <span className="block h-full rounded-full" style={{ width: `${e.pct}%`, backgroundColor: e.color }} />
                         </span>
                         <span className="mt-1 block text-meta text-ink-3 tabular-nums">
-                          {e.pct}%{BAND_LABEL[e.band] && !e.paused && <span className="hidden sm:inline">, {BAND_LABEL[e.band].toLowerCase()}</span>}
+                          {e.pct}%{BAND_LABEL[e.band] && !e.paused && <span className="hidden sm:inline">, {bandLabel(e.band, e.mentioned).toLowerCase()}</span>}
                         </span>
                       </>
                     ) : (

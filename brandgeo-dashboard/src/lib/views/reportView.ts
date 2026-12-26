@@ -9,7 +9,7 @@ import { ENGINE_META, type EngineId } from '../planConfig'
 import { buildSnapshotView, bestPosition, type ResultRow } from '../metrics'
 import { buildCompetitorsView } from './competitorsView'
 import {
-  buildDashboardView, filterWindowRows, splitPeriods, rowsMentionRate,
+  buildDashboardView, filterWindowRows, likeForLike, splitPeriods, rowsMentionRate,
   type DashboardHistoryRow, type DashboardView,
 } from './dashboardView'
 import type { Prompt } from '../../types'
@@ -28,11 +28,17 @@ export interface ReportPrompt {
 
 export interface ReportNameRow { name: string; count: number; you: boolean }
 
+/**
+ * With a rate for both periods, the two speak about the same questions and
+ * engines, newest answer of each, as the change on the Overview does.
+ */
 export interface ReportPeriod {
   days: number
+  /** Answers behind `rate`. */
   checks: number
   /** Whole percent. Null when the period has no checks. */
   rate: number | null
+  /** Answers of the period before, also when they are too few to compare with. */
   previousChecks: number
   previousRate: number | null
 }
@@ -98,13 +104,18 @@ export function buildReportView(input: {
 
   let period: ReportPeriod | null = null
   if (history) {
-    const { current, previous } = splitPeriods(filterWindowRows(history, activeEngines), periodDays, nowMs)
+    const active = new Set(activePrompts.map(p => p.id))
+    const tracked = filterWindowRows(history, activeEngines).filter(r => active.has(r.prompt_id))
+    const { current, previous } = splitPeriods(tracked, periodDays, nowMs)
+    const [was, is] = likeForLike([previous, current], sv.population.cells.length / 2)
+    const both = was && is
+    const shown = both ? is : current
     period = {
       days: periodDays,
-      checks: current.length,
-      rate: rowsMentionRate(current),
+      checks: shown.length,
+      rate: rowsMentionRate(shown),
       previousChecks: previous.length,
-      previousRate: rowsMentionRate(previous),
+      previousRate: both ? rowsMentionRate(was) : null,
     }
   }
 
@@ -116,10 +127,15 @@ export function periodSentence(p: ReportPeriod): string {
   const span = `the last ${p.days} days`
   if (p.rate === null) return `No checks ran in ${span}.`
   const base = `In ${span}, ${p.rate}% of ${p.checks} checked answer${p.checks === 1 ? '' : 's'} named the brand`
-  if (p.previousRate === null) return `${base}. There is no earlier period to compare with yet.`
+  if (p.previousRate === null) {
+    return p.previousChecks === 0
+      ? `${base}. There is no earlier period to compare with yet.`
+      : `${base}. Too few of the same questions were checked in the ${p.days} days before to compare.`
+  }
+  const same = ', on the same questions and engines'
   const d = p.rate - p.previousRate
-  if (d === 0) return `${base}, the same as in the ${p.days} days before.`
-  return `${base}, ${d > 0 ? 'up' : 'down'} from ${p.previousRate}% in the ${p.days} days before.`
+  if (d === 0) return `${base}, the same as in the ${p.days} days before${same}.`
+  return `${base}, ${d > 0 ? 'up' : 'down'} from ${p.previousRate}% in the ${p.days} days before${same}.`
 }
 
 /** The browser proposes the page title as the PDF file name. */

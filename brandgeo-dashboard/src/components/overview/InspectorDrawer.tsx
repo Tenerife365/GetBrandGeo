@@ -15,7 +15,7 @@ import { NOT_MEASURED_LABEL, PILLAR_LABELS } from '../../lib/scoreLabels'
 import { FIX_COPY } from '../../lib/aiVisibilityCopy'
 import { answerFix, engineFix, pillarFix } from '../../lib/views/inspectorFix'
 import type { FixPromptItem } from '../../lib/fixPrompt'
-import { BAND_LABEL, BAND_TONE } from './blockCopy'
+import { bandLabel, BAND_TONE } from './blockCopy'
 
 export type DrawerTarget =
   | { kind: 'pillar'; key: PillarKey; value: number | null }
@@ -251,7 +251,7 @@ export default function InspectorDrawer({
     return (
       <>
         <div className="flex flex-wrap items-center gap-2">
-          {(e.band !== 'UNAVAILABLE' || !e.notice) && <Badge tone={BAND_TONE[e.band] ?? 'neutral'}>{BAND_LABEL[e.band] ?? e.band}</Badge>}
+          {(e.band !== 'UNAVAILABLE' || !e.notice) && <Badge tone={BAND_TONE[e.band] ?? 'neutral'}>{bandLabel(e.band, e.mentioned)}</Badge>}
           {e.notice && <Badge tone={e.paused ? 'neutral' : 'warn'}>{e.notice.label}</Badge>}
           <span className="text-meta text-ink-3 tabular-nums">{e.checked} {e.checked === 1 ? 'answer' : 'answers'} checked</span>
         </div>

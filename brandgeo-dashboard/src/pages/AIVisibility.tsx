@@ -2148,7 +2148,7 @@ export default function AIVisibility() {
                     ? { label: AIV_COPY.pausedLabel, tone: 'neutral' }
                     : e.status === 'KNOW' ? { label: 'Often named', tone: 'pos' }
                     : e.status === 'PARTIAL' ? { label: 'Sometimes named', tone: 'warn' }
-                    : e.status === 'MISSING' ? { label: 'Rarely named', tone: 'neg' }
+                    : e.status === 'MISSING' ? { label: e.mentioned > 0 ? 'Rarely named' : 'Not named', tone: 'neg' }
                     : { label: 'Not checked yet', tone: 'neutral' }
                   const statusKind = statusBadge.tone === 'neutral' ? null : statusBadge.tone
                   const isMeasured = !e.isUnavailable && e.status !== 'NOT_MEASURED'

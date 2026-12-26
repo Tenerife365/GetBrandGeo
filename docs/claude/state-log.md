@@ -2,6 +2,18 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-26: client report and client setup, ready for the pilot (PREPARED, NOT LIVE)
+
+Faults found in the live agency test and the sample report. On `feat/pilot-ready`, one dashboard build. Constantin: "Start the next item on the roadmap".
+
+- **Report, 30 day line:** it compared all answers of two periods, also when the questions had changed. It now uses `likeForLike`, the rule of the Overview:
+  same questions and engines, newest answer of each. With too few in common it says so and claims no change.
+- **Report quotes and answer excerpts:** table lines, emoji and Google's highlight labels are removed, and a heading gets a colon (`answerText.ts`).
+- **0% is "Not named"**, no longer "Rarely named" (Overview, side panel, AI Visibility).
+- **Onboard client:** every step starts at the top, the buttons of "Pending invites" are no longer cut off (cards below 1280 px), and the text says "at every check", not "every month".
+- **Not changed:** two products of one company still count as two companies in the report. Emails and limits were not touched.
+- **Tests:** `report_view`, `answer_text`. Setup page looked at in a local browser at 1280, 900, 768 and 375 px with invented data. The live site was not tested.
+
 ### 2026-12-25: company names missing from answers (LIVE 2026-12-26, 08:28 UTC, `35b5cf0`)
 
 - Three causes. (1) Names with a colon inside the bold ("**Name:**"), in table rows or behind long links were never read, mostly Gemini. (2) The model gate removed competitors the client had listed itself. (3) Google answers sometimes reach us with the names already blank ("- : a platform that..."): in December 9 of 75 AI Mode and 12 of 75 AI Overview answers. Cause found on 26 December: SerpApi skips names that Google wraps in a label. They are still in the page it keeps for each search (`raw_html_file`).

@@ -51,18 +51,29 @@ check('an empty period has no rate', () => {
 check('period compares with the equal period before', () => {
   const now = Date.parse('2026-12-22T12:00:00Z')
   const h = (id, days, hit) => ({
-    id, prompt_id: activePrompts[0].id, llm: F.activeEngines[0], brand_mentioned: hit, brand_position: null,
+    id, prompt_id: activePrompts[id % 2].id, llm: F.activeEngines[0], brand_mentioned: hit, brand_position: null,
     checked_at: new Date(now - days * 86400000).toISOString(), response_snippet: 'A full answer about vendors.',
   })
-  const p = R.buildReportView({ ...base, nowMs: now, history: [h(4, 1, true), h(3, 2, false), h(2, 31, false), h(1, 40, false), h(0, 70, true)] }).period
-  eq(p, { days: 30, checks: 2, rate: 50, previousChecks: 2, previousRate: 0 })
+  // Two questions, one engine: the snapshot is as small, so two pairs are enough.
+  const few = { ...base, rows: rows.filter(r => r.llm === F.activeEngines[0]).slice(0, 2), nowMs: now }
+  const old = [h(2, 31, false), h(1, 40, false)]
+  eq(R.buildReportView({ ...few, history: [h(4, 1, true), h(3, 2, false), ...old, h(0, 70, true)] }).period,
+    { days: 30, checks: 2, rate: 50, previousChecks: 2, previousRate: 0 })
+  // Only the newest answer of a question counts, as on the Overview.
+  eq(R.buildReportView({ ...few, history: [h(4, 1, true), h(3, 2, true), h(6, 9, false), h(5, 9, false), ...old] }).period.rate, 100)
+  // An archived question does not move the comparison.
+  eq(R.buildReportView({ ...few, history: [h(4, 1, true), h(3, 2, false), ...old, { ...h(8, 35, true), prompt_id: 987654 }] }).period.previousRate, 0)
+  // Full snapshot, two pairs: too few of the same questions, so no change is claimed.
+  const thin = R.buildReportView({ ...base, nowMs: now, history: [h(4, 1, true), h(3, 2, false), ...old] }).period
+  eq([thin.previousChecks, thin.previousRate], [2, null])
+  eq(R.periodSentence(thin).includes('Too few of the same questions'), true)
 })
 const P = o => ({ days: 30, checks: 10, rate: 40, previousChecks: 10, previousRate: 40, ...o })
 check('sentence: up, down, same, first period, one answer', () => {
-  eq(R.periodSentence(P({ previousRate: 30 })), 'In the last 30 days, 40% of 10 checked answers named the brand, up from 30% in the 30 days before.')
+  eq(R.periodSentence(P({ previousRate: 30 })), 'In the last 30 days, 40% of 10 checked answers named the brand, up from 30% in the 30 days before, on the same questions and engines.')
   eq(R.periodSentence(P({ previousRate: 55 })).includes('down from 55%'), true)
   eq(R.periodSentence(P({})).includes('the same as'), true)
-  eq(R.periodSentence(P({ previousRate: null })).includes('no earlier period'), true)
+  eq(R.periodSentence(P({ previousRate: null, previousChecks: 0 })).includes('no earlier period'), true)
   eq(R.periodSentence(P({ checks: 1 })).includes('1 checked answer named'), true)
 })
 check('file name drops characters Windows refuses', () =>

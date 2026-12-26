@@ -192,6 +192,15 @@ export default function Onboard() {
     }
   }, [step])
 
+  // Every step is a new page to read: without this a long step left the reader
+  // down at the invites list after "Next". <main> is the scroll container.
+  const shownStep = useRef(step)
+  useEffect(() => {
+    if (shownStep.current === step) return
+    shownStep.current = step
+    document.getElementById('main-content')?.scrollTo({ top: 0 })
+  }, [step])
+
   if (!isAdmin) return (
     <div className="p-8 text-slate-500 text-sm">
       Access restricted to admins.{' '}
@@ -402,7 +411,8 @@ export default function Onboard() {
   ]
 
   return (
-    <div className="p-4 sm:p-8 max-w-2xl mx-auto">
+    <div className="p-4 sm:p-8">
+      <div className="max-w-2xl mx-auto">
       <div className="mb-8">
         <PageTitle className="mb-1">Onboard New Client</PageTitle>
         <p className="text-sm text-slate-400">Set up a new client account with AI monitoring in minutes.</p>
@@ -467,7 +477,7 @@ export default function Onboard() {
               <label htmlFor="onboard-website" className="block text-xs text-slate-400 mb-1 flex items-center gap-1"><Globe size={11} /> Website domain</label>
               <input id="onboard-website" value={website} onChange={e => setWebsite(e.target.value)}
                 className="w-full bg-dark-700 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-brand-500/50"
-                placeholder="bucateperoate.ro" />
+                placeholder="example.com" />
             </div>
             <div>
               <label className="block text-xs text-slate-400 mb-1">Plan *</label>
@@ -615,7 +625,7 @@ export default function Onboard() {
             {error && <p role="alert" className="text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">{error}</p>}
             <p className="text-xs text-slate-500">
               Real questions a customer might ask an AI assistant when looking for a business like this one.
-              These are what get sent to each AI engine every month. At least one is required, since without
+              These are what get sent to each AI engine at every check. At least one is required, since without
               it there's nothing for the collection step to run.
             </p>
             <div className="flex gap-2">
@@ -845,8 +855,12 @@ export default function Onboard() {
 
       {/* Every invited account that has not accepted yet, across all clients.
           Reloads when the wizard creates a client. Sits behind the isAdmin
-          early return above, so a viewer never reaches it. */}
-      <PendingInvitesPanel refreshKey={newClientId} />
+          early return above, so a viewer never reaches it. Wider than the wizard:
+          its table has five columns and the buttons were cut off. */}
+      </div>
+      <div className="max-w-5xl mx-auto">
+        <PendingInvitesPanel refreshKey={newClientId} />
+      </div>
     </div>
   )
 }

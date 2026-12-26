@@ -479,8 +479,8 @@ export function PendingInvitesList({
 
       {loadState === 'ready' && pending.length > 0 && (
         <>
-          {/* Desktop table */}
-          <div className={`hidden md:block ${tableClasses.wrap}`}>
+          {/* Table where five columns fit beside the sidebar, cards below that. */}
+          <div className={`hidden xl:block ${tableClasses.wrap}`}>
             <table className={tableClasses.table} aria-label="Pending invites">
               <thead className={tableClasses.thead}>
                 <tr>
@@ -507,8 +507,8 @@ export function PendingInvitesList({
             </table>
           </div>
 
-          {/* Phone: stacked cards */}
-          <ul className="md:hidden space-y-3" aria-label="Pending invites">
+          {/* Phone and tablet: stacked cards */}
+          <ul className="xl:hidden space-y-3" aria-label="Pending invites">
             {pending.map(row => (
               <li key={row.user_id} className="rounded-card border border-line bg-surface-2 p-4 space-y-3">
                 <CompanyCell row={row} />

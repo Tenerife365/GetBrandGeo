@@ -15,4 +15,13 @@ assert.strictEqual(readableSnippet('**Halden** is a good pick.'), 'Halden is a g
 assert.strictEqual(readableSnippet('halden.example is a good pick.'), '... halden.example is a good pick.')
 assert.ok(!readableSnippet('A long list. '.repeat(20) + 'See [Halden](https://exam').includes('https'))
 assert.strictEqual(readableSnippet(null), '')
-console.log('answer_text: 8 checks passed')
+
+// Tables, pictures, headings and Google's labels (2026-12-26).
+const table = 'Shops by use:\n\n| Shop | Good for | Notes |\n|---|:---:|---|\n| Halden | Glass | Open daily |'
+assert.strictEqual(readableSnippet(table), 'Shops by use: Shop, Good for, Notes Halden, Glass, Open daily')
+assert.strictEqual(readableSnippet('Shop Good for Notes --- --- --- Halden is open.'), 'Shop Good for Notes Halden is open.')
+assert.strictEqual(readableSnippet('Some ideas:\n\n---\n\n### \u{1F6D2} 1. Glass markets\nHalden sells glass.'), 'Some ideas: Glass markets: Halden sells glass.')
+assert.strictEqual(readableSnippet('Halden\u00ae is good \u{1F469}\u200d\u{1F3A8}\u2728!'), 'Halden\u00ae is good!')
+assert.strictEqual(readableSnippet('Try \\[Highlight start\\] Halden \\[Highlight end\\] first.'), 'Try Halden first.')
+assert.strictEqual(readableSnippet('A well-known shop, 10-12 euros, rated 4 * 5.'), 'A well-known shop, 10-12 euros, rated 4 5.')
+console.log('answer_text: 14 checks passed')

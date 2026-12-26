@@ -73,6 +73,10 @@ export const BAND_LABEL: Record<string, string> = {
   NOT_MEASURED: 'Not measured yet',
 }
 
+/** "Rarely" is not true for an engine that never named the brand. */
+export const bandLabel = (band: string, mentioned: number): string =>
+  band === 'MISSING' && mentioned === 0 ? 'Not named' : BAND_LABEL[band] ?? band
+
 export const BAND_TONE: Record<string, 'pos' | 'warn' | 'neg' | 'neutral'> = {
   KNOW: 'pos',
   PARTIAL: 'warn',
