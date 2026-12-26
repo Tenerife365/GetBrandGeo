@@ -2,7 +2,7 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
-### 2026-12-25: company names missing from answers (PREPARED, NOT LIVE)
+### 2026-12-25: company names missing from answers (LIVE 2026-12-26, 08:28 UTC, `35b5cf0`)
 
 - Three causes. (1) Names with a colon inside the bold ("**Name:**"), in table rows or behind long links were never read, mostly Gemini. (2) The model gate removed competitors the client had listed itself. (3) Google answers sometimes reach us with the names already blank ("- : a platform that..."): in December 9 of 75 AI Mode and 12 of 75 AI Overview answers. Cause found on 26 December: SerpApi skips names that Google wraps in a label. They are still in the page it keeps for each search (`raw_html_file`).
 - Fix for (3) in `_serp_names.js`, used by both Google engines and the prospect report: reads that page (at most 5 seconds, no key sent) and puts a name back only where
