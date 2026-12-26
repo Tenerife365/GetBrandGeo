@@ -4,12 +4,15 @@ Newest first. Read one entry at a time. Add new entries right below this header,
 
 ### 2026-12-25: company names missing from answers (PREPARED, NOT LIVE)
 
-- Three causes. (1) Names with a colon inside the bold ("**Name:**"), in table rows or behind long links were never read, mostly Gemini. (2) The model gate removed competitors the client had listed itself. (3) Google answers sometimes reach us with the names already blank ("- : a platform that..."): in December 9 of 75 AI Mode and 12 of 75 AI Overview answers. NOT fixed: it needs one raw provider response.
+- Three causes. (1) Names with a colon inside the bold ("**Name:**"), in table rows or behind long links were never read, mostly Gemini. (2) The model gate removed competitors the client had listed itself. (3) Google answers sometimes reach us with the names already blank ("- : a platform that..."): in December 9 of 75 AI Mode and 12 of 75 AI Overview answers. NOT fixed. One fresh search on 26 December came back with every name present, so the fault comes and goes; the last stored case is of 22 December.
 - Fix in `_analysis.js`, `_competitor_filter.js`, `_collect.js`: such names are marked `unsure`, need a yes from the gate, and are dropped when it cannot answer. A listed competitor is never removed. Google's "[Highlight start]" labels and link ids no longer reach the stored text.
 - An empty list is often right: many prompts ask for places, salaries or steps, not companies.
 - Tests: `tests/competitor_names.test.js`. Stored answers are not corrected.
 
-### 2026-12-25: agency pilot with its price, contact data page, corrected figures (PREPARED, NOT LIVE)
+### 2026-12-25: agency pilot with its price, contact data page, corrected figures (LIVE 2026-12-26)
+
+**Live since 26 December, 08:01 UTC** (`1211e05`), read back from the site and the health check. `deploy-status.json` lists `assets/home.621b73e7.css` as failed:
+an intermediate file name from an earlier commit in the same push, used by no page. Form sending, Jamie and the logged-in pages were not tested live.
 
 **Live today:** the terms release `4c6155b` (09:11 UTC) and the dashboard release `b43e66b` (10:52 UTC). Entries of 24 December that say "not live"
 or "local" and belong to these two are live since then. The logged-in pages were not opened after the release.
