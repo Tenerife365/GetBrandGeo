@@ -460,7 +460,7 @@ export default function Onboard() {
               <label htmlFor="onboard-name" className="block text-xs text-slate-400 mb-1">Company name *</label>
               <input id="onboard-name" value={name} onChange={e => { setName(e.target.value); setSlug(autoSlug(e.target.value)) }}
                 className="w-full bg-dark-700 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-brand-500/50"
-                placeholder="Bucate pe Roate" />
+                placeholder="Example Company" />
             </div>
             <div>
               <label htmlFor="onboard-slug" className="block text-xs text-slate-400 mb-1">Slug (URL key) *</label>
@@ -567,7 +567,7 @@ export default function Onboard() {
               <input aria-label="Brand alias" value={aliasInput} onChange={e => setAliasInput(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && addAlias()}
                 className="flex-1 bg-dark-700 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-brand-500/50"
-                placeholder="e.g. bucate pe roate" />
+                placeholder="e.g. example company" />
               <button onClick={addAlias} className="px-4 py-2 rounded-lg bg-brand-500/20 text-brand-300 text-sm border border-brand-500/30 hover:bg-brand-500/30">Add</button>
             </div>
             <div className="flex flex-wrap gap-2 min-h-[40px]">
