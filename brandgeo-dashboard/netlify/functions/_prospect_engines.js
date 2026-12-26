@@ -450,7 +450,11 @@ async function callGoogleAiMode(prompt) {
     }
     let text = typeof d.reconstructed_markdown === 'string' ? d.reconstructed_markdown.trim() : ''
     if (!text) text = flattenAiModeBlocks(d.text_blocks)
-    if (text) return { text, errorCode: null, detail: null }
+    if (text) {
+      // SerpApi loses some company names: see _serp_names.js.
+      text = await withLostNames(text, d.search_metadata)
+      return { text, errorCode: null, detail: null }
+    }
     return { text: null, errorCode: 'empty_response', detail: `Google AI Mode not shown (SerpApi status=${d?.search_metadata?.status || 'unknown'})${idTag}` }
   } catch (e) {
     return { text: null, errorCode: e.name === 'AbortError' ? 'timeout' : 'api_error', detail: `threw ${e.message}` }
@@ -494,6 +498,7 @@ const FULL_ENGINES       = ['chatgpt', 'gemini', 'claude', 'perplexity', 'google
 // and let real spend outrun the €200 cap — see _cost.js for the full
 // derivation/confidence notes and keep this file pointed at it, not a local copy.
 const { ENGINE_COST_EUR } = require('./_cost')
+const { withLostNames } = require('./_serp_names')
 const OVERHEAD_MULTIPLIER = 1.5
 const PROMPT_GEN_COST_EUR = 0.002   // one gpt-4o-mini call for category+prompt generation
 

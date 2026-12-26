@@ -30,6 +30,7 @@ const { analyseResponse, stripEngineLabels } = require('./_analysis')
 const { classifyCompetitors } = require('./_competitor_filter')
 const { costForRow } = require('./_cost')
 const { describeFailure, refusedUnbilled, callWithRetries } = require('./_engine_errors')
+const { withLostNames } = require('./_serp_names')
 
 // ─── Geographic / language context ───────────────────────────────────────────
 // Identical across all three collectors. Without geo context, API calls from the
@@ -639,6 +640,7 @@ async function callGoogleAiMode(prompt, _ctx, opts) {
   // google_ai search consumes a SerpApi credit (no cache reuse).
   params.set('no_cache', 'true')
 
+  const started = Date.now()
   try {
     const r = await fetch(`https://serpapi.com/search?${params.toString()}`)
     let d
@@ -672,6 +674,8 @@ async function callGoogleAiMode(prompt, _ctx, opts) {
     if (!text) text = flattenAiModeBlocks(d.text_blocks)
 
     if (text) {
+      // SerpApi loses some company names: see _serp_names.js.
+      text = await withLostNames(text, d.search_metadata, { leftMs: (opts?.googleAiMs ?? 20500) - (Date.now() - started) })
       console.log('[GoogleAIMode] ok | len:', text.length, '| preview:', text.slice(0, 200))
       return { text, errorCode: null, detail: null }
     }
@@ -749,6 +753,18 @@ const AI_OVERVIEW_NOT_SHOWN =
 // numbering it here would fabricate a brand_position. As bullets, a position is
 // only derived when detectBulletPosition() finds a lead-in that explicitly
 // declares an ordering, which is the existing never-fabricate-a-rank rule.
+//
+// `table` ({table: [[header cells], [cells], ...]}) becomes a markdown table. When
+// SerpApi loses the company name in a first cell it drops the cell, so a short row
+// gets an empty first cell: its second column must never be read as a company.
+function flattenTable(rows) {
+  const cells = rows.filter(Array.isArray).map(r => r.map(c => String(c ?? '').replace(/[|\s]+/g, ' ').trim()))
+  const width = Math.max(0, ...cells.map(r => r.length))
+  if (cells.length < 2 || width < 2) return []
+  const line = (r) => `| ${[...Array(width - r.length).fill(''), ...r].join(' | ')} |`
+  return [line(cells[0]), `|${' --- |'.repeat(width)}`, ...cells.slice(1).map(line)]
+}
+
 function flattenAiOverviewBlocks(blocks, { asList = false, depth = 0 } = {}) {
   const out = []
   if (depth > 6) return out   // defensive: expandable blocks nest, but not deeply
@@ -758,6 +774,7 @@ function flattenAiOverviewBlocks(blocks, { asList = false, depth = 0 } = {}) {
     const snip  = typeof b.snippet === 'string' ? b.snippet.trim() : ''
     const line  = [title, snip].filter(Boolean).join(': ')
     if (line) out.push(asList ? `- ${line}` : line)
+    if (Array.isArray(b.table))       out.push(...flattenTable(b.table))
     if (Array.isArray(b.list))        out.push(...flattenAiOverviewBlocks(b.list,        { asList: true,  depth: depth + 1 }))
     if (Array.isArray(b.text_blocks)) out.push(...flattenAiOverviewBlocks(b.text_blocks, { asList: false, depth: depth + 1 }))
   }
@@ -804,6 +821,7 @@ async function callGoogleAiOverview(prompt, _ctx, opts) {
   // A rejected request (bad parameter, auth) is not counted, because SerpApi
   // does not bill failed searches.
   let searches = 0
+  const started = Date.now()
 
   try {
     let r = await fetch(`https://serpapi.com/search?${buildParams(true).toString()}`)
@@ -828,6 +846,7 @@ async function callGoogleAiOverview(prompt, _ctx, opts) {
     searches = 1
 
     let ao = d.ai_overview
+    let pageMeta = d.search_metadata   // the search whose page holds the overview
     const usage = () => ({ serpSearches: searches })
 
     // Branch 3, no AI Overview on this SERP. A real measurement, not a fault.
@@ -858,6 +877,7 @@ async function callGoogleAiOverview(prompt, _ctx, opts) {
       }
       searches = 2
       ao = d2.ai_overview || {}
+      pageMeta = d2.search_metadata
     }
 
     // SerpApi reports "Google hasn't returned any AI overview for this query"
@@ -867,7 +887,9 @@ async function callGoogleAiOverview(prompt, _ctx, opts) {
       return { text: AI_OVERVIEW_NOT_SHOWN, usage: usage(), errorCode: null, detail: null }
     }
 
-    const text = flattenAiOverviewBlocks(ao.text_blocks).join('\n').trim()
+    let text = flattenAiOverviewBlocks(ao.text_blocks).join('\n').trim()
+    // SerpApi loses some company names: see _serp_names.js.
+    text = await withLostNames(text, pageMeta, { leftMs: (opts?.aiOverviewMs ?? 22500) - (Date.now() - started) })
 
     // CITATIONS ARE PERSISTED as of 2026-07-29, to ai_results.citations (see
     // db/supabase-citations-migration.sql). They go in their OWN column and never
@@ -1139,6 +1161,8 @@ async function collectEngines(engines, {
       geminiBudgetMs:  GEMINI_BUDGET_WORKER_MS,
       geminiAttemptMs: GEMINI_ATTEMPT_WORKER_MS,
       claudeBudgetMs:  CLAUDE_BUDGET_WORKER_MS,
+      googleAiMs:      43000,   // just inside ENGINE_TIMEOUT_MS_WORKER
+      aiOverviewMs:    58000,
     } : {}),
   }
 

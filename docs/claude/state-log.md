@@ -4,7 +4,10 @@ Newest first. Read one entry at a time. Add new entries right below this header,
 
 ### 2026-12-25: company names missing from answers (PREPARED, NOT LIVE)
 
-- Three causes. (1) Names with a colon inside the bold ("**Name:**"), in table rows or behind long links were never read, mostly Gemini. (2) The model gate removed competitors the client had listed itself. (3) Google answers sometimes reach us with the names already blank ("- : a platform that..."): in December 9 of 75 AI Mode and 12 of 75 AI Overview answers. NOT fixed. One fresh search on 26 December came back with every name present, so the fault comes and goes; the last stored case is of 22 December.
+- Three causes. (1) Names with a colon inside the bold ("**Name:**"), in table rows or behind long links were never read, mostly Gemini. (2) The model gate removed competitors the client had listed itself. (3) Google answers sometimes reach us with the names already blank ("- : a platform that..."): in December 9 of 75 AI Mode and 12 of 75 AI Overview answers. Cause found on 26 December: SerpApi skips names that Google wraps in a label. They are still in the page it keeps for each search (`raw_html_file`).
+- Fix for (3) in `_serp_names.js`, used by both Google engines and the prospect report: reads that page (at most 5 seconds, no key sent) and puts a name back only where
+  the words around it match once. On three real answers of 22 December: 17 of 17 lost names. Any failure leaves the answer as it came. AI Overview tables were dropped
+  whole before; they are kept now. Not tested live, and not known: whether SerpApi counts reading the page.
 - Fix in `_analysis.js`, `_competitor_filter.js`, `_collect.js`: such names are marked `unsure`, need a yes from the gate, and are dropped when it cannot answer. A listed competitor is never removed. Google's "[Highlight start]" labels and link ids no longer reach the stored text.
 - An empty list is often right: many prompts ask for places, salaries or steps, not companies.
 - Tests: `tests/competitor_names.test.js`. Stored answers are not corrected.
