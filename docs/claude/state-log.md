@@ -2,7 +2,7 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
-### 2026-12-27: section titles listed as companies (PREPARED, NOT LIVE)
+### 2026-12-27: section titles listed as companies (LIVE 2026-12-27 09:05 UTC, `5b42425`)
 
 Seen in a live client report: three section titles of one Gemini answer of 25 December stood as companies. The live code still marks such titles as certain, so they stay whenever the model gate cannot answer.
 
@@ -10,7 +10,7 @@ Seen in a live client report: three section titles of one Gemini answer of 25 De
 - `_competitor_filter.js`: the gate is told that a doubtful name can be a section title.
 - Client setup page: the slug example is "example-company".
 - Checked on the shape of four stored answers: the titles go to the gate, all real company headings stay. The gate itself was not called. Not covered: a bold title with no list under it ("Summary Verdict").
-- Stored answers are not corrected. Needs one dashboard build.
+- Stored answers are not corrected. No client check has run on the new code yet.
 
 ### 2026-12-27: BG-110 fee wording corrected (released on Constantin's "Yes, publish it")
 
