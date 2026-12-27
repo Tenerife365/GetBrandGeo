@@ -2220,7 +2220,7 @@ ARTICLES_DAILY.append(dict(
   </table>
   </div>
 
-  <p>Each engine named a short list, and five firms appeared in all three. All five carry the names of founding partners, so we report them as a count. One of them shows how fragile the match can be: Claude named it under another firm's name, with the old name in brackets after "formerly", and Gemini mentioned it only in a sentence about one of its lawyers. A reader would recognize it; a count of bold names would not. In Gemini's answer one of the five appears only as a lawyer's former firm, so counted as recommendations the total would be four. Nine more firms were named by one engine only.</p>
+  <p>Each engine named a short list, and five firms appeared in all three. All five carry the names of founding partners, so we report them as a count. One of them shows how fragile the match can be: Claude named it under another firm's name, with the old name in brackets after "formerly", and Gemini mentioned it only in a sentence about one of its former lawyers. A reader would recognize it; a count of bold names would not. In Gemini's answer one of the five appears only as a lawyer's former firm, so counted as recommendations the total would be four. Nine more firms were named by one engine only.</p>
 
   <h2>Event and convention planning: thirty names, one in common</h2>
 
