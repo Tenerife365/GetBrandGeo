@@ -1,7 +1,7 @@
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import os
 
-WEB = r"C:\Users\const\Constantin Daniel Goane\BrandGEO\brandgeo\web"
+WEB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "brandgeo", "web")
 W, H = 1149, 1369
 BG = (8, 8, 15)
 CARD = (17, 17, 28)

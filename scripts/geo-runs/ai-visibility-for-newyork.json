@@ -74,46 +74,46 @@
   "results": [
     {
       "category": "Rental listing platforms",
-      "top_names": "StreetEasy",
-      "engine_agreement": "3/4, unanimous #1 among responders"
+      "top_names": "StreetEasy, Zillow, RentHop",
+      "engine_agreement": "4 of 4 each; StreetEasy first in all four"
     },
     {
       "category": "Real estate brokers (condo)",
-      "top_names": "Douglas Elliman, Corcoran, Brown Harris Stevens",
-      "engine_agreement": "3/4 each"
+      "top_names": "Douglas Elliman, Corcoran",
+      "engine_agreement": "4 of 4 each; Brown Harris Stevens and Compass 3 of 4"
     },
     {
       "category": "Property management",
-      "top_names": "FirstService Residential, Douglas Elliman PM, Rose Associates",
-      "engine_agreement": "3/4 each"
+      "top_names": "FirstService Residential, Douglas Elliman PM, AKAM",
+      "engine_agreement": "4 of 4 each; Rose Associates and XL Real Property Management 3 of 4"
     },
     {
       "category": "Startup incorporation law",
-      "top_names": "Fenwick & West, Cooley",
-      "engine_agreement": "3/4 each"
+      "top_names": "Fenwick & West, Cooley, Cohen Schneider Law",
+      "engine_agreement": "3 of 4 each"
     },
     {
       "category": "Payroll software",
       "top_names": "Gusto",
-      "engine_agreement": "2/4 structural, ~3-4 by prose"
+      "engine_agreement": "4 of 4; Rippling, Justworks and QuickBooks Payroll 3 of 4"
     },
     {
       "category": "CRM software",
-      "top_names": "HubSpot, Salesforce",
-      "engine_agreement": "2/4 each"
+      "top_names": "HubSpot, Pipedrive, Zoho, Salesforce",
+      "engine_agreement": "3 of 4 each"
     },
     {
       "category": "Immigration law",
-      "top_names": "No clear leader",
-      "engine_agreement": "Fragmented, max 2/4"
+      "top_names": "Fragomen",
+      "engine_agreement": "3 of 4"
     },
     {
       "category": "Personal injury law",
-      "top_names": "No clear leader",
-      "engine_agreement": "Fragmented, max 2/4"
+      "top_names": "Gair, Gair, Conason",
+      "engine_agreement": "3 of 4"
     }
   ],
-  "finding": "Rental listing platforms: StreetEasy, 3/4",
+  "finding": "Rental listing platforms: StreetEasy, 4 of 4, first in every answer",
   "limitation": "Single run, one date (2026-07-10). One collection pass, so these answers are a snapshot of what each engine said that day. They do not show a trend, and they are not a promise about future answers. ChatGPT returned no usable answer on any prompt (a collection error, not a finding), so the comparison covers 4 engines. Meta AI returned a usable answer on 7 of 8 prompts; the other prompts have one engine fewer. Meta AI was part of this run and has since been retired from BrandGEO.",
   "missing_fields": []
 }

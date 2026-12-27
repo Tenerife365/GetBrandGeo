@@ -74,26 +74,26 @@
   "results": [
     {
       "category": "Business dinner restaurants",
-      "top_names": "Meta: identical 5-restaurant list, both languages",
-      "engine_agreement": "Within-engine, no cross-engine agreement"
+      "top_names": "Il Convivio, Ristorante Amedeo (Italian)",
+      "engine_agreement": "2 of 4 at most"
     },
     {
       "category": "Real estate agencies",
-      "top_names": "Perplexity: same 9-agency set, both languages",
-      "engine_agreement": "Within-engine, no cross-engine agreement"
+      "top_names": "Immobiliare Coppedè (Italian); Studio Fori (English)",
+      "engine_agreement": "3 of 4 each"
     },
     {
       "category": "Boutique hotels (historic center)",
-      "top_names": "Singer Palace Hotel",
-      "engine_agreement": "3/4 engines, spans both languages"
+      "top_names": "G-Rough (English)",
+      "engine_agreement": "3 of 4 in English, 2 of 4 at most in Italian"
     },
     {
       "category": "Hotel near Termini station",
-      "top_names": "NH Collection Palazzo Cinquecento",
-      "engine_agreement": "2/4 engines: Gemini & Meta failed entirely"
+      "top_names": "NH Collection Palazzo Cinquecento (English); Royal Santina, Starhotels Metropole (Italian)",
+      "engine_agreement": "4 of 4 in English; 3 of 4 each in Italian"
     }
   ],
-  "finding": "Boutique hotels (historic center): Singer Palace Hotel, 3/4 engines",
+  "finding": "Hotel near Termini station: NH Collection Palazzo Cinquecento, 4 of 4 in English",
   "limitation": "Single run, one date (2026-07-10). One collection pass, so these answers are a snapshot of what each engine said that day. They do not show a trend, and they are not a promise about future answers. ChatGPT returned no usable answer on any prompt (a collection error, not a finding), so the comparison covers 4 engines. Meta AI was part of this run and has since been retired from BrandGEO.",
   "missing_fields": []
 }
