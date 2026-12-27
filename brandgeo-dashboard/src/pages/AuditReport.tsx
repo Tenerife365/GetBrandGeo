@@ -20,6 +20,10 @@ import BrandGeoMark from '../components/BrandGeoLogo'
 import { ENGINE_META } from '../lib/planConfig'
 import { auditReportView, buildReportPaper } from '../lib/views/reportPaper'
 import { reportPath } from '../lib/prospectReport'
+import { PILLAR_ORDER, pillarMeasured } from '../lib/views/dashboardView'
+import { PILLAR_LABELS } from '../lib/scoreLabels'
+import { aggregateCompetitors } from '../lib/competitorFilter'
+import { readableSnippet } from '../lib/answerText'
 
 type ReportStatus = 'pending' | 'generating_prompts' | 'collecting' | 'ready' | 'error'
 
@@ -113,9 +117,6 @@ const STATE_PHRASE: Record<string, string> = {
 // Only for a report from a server that does not send `questions` yet.
 const SCREENING_PROMPT_COUNT = 4
 
-// The same switch as in brandgeo/web/site.js, turned on together with it.
-const SNAPSHOT_ON_SALE: boolean = false
-
 // How many of the checked engines named the brand at least once. 'know' and
 // 'partial' both count as named, matching STATE_PHRASE above. Works on both
 // the teaser and full payloads, since engine_states is shared by both.
@@ -125,18 +126,16 @@ function engineNamedFraction(engineStates: Record<string, string>) {
   return { named, total: ids.length }
 }
 
-// Copy deck section 2.4, the shared pre-empt block, verbatim. The single
-// highest-impact string in the deck: it has to land before the visitor forms
-// the "but I searched my own name" objection, not after, and it runs
-// unconditionally regardless of score. Text only; callers own the wrapper
+// Answers the "but I searched my own name" objection before it is made. Until
+// 27 Dec 2026 it said that the own name already shows up, which no check tests.
+// The same words are in brandgeo/web/site.js. Text only; callers own the wrapper
 // styling so it can sit inside a boxed note on the teaser and a plain card on
 // the full view without duplicating the copy.
 function PreemptText({ engineCount }: { engineCount: number }) {
   return (
     <>
-      Search your own name and you already show up. That's not what we tested here.
-      {' '}We asked {engineCount} AI {engineCount === 1 ? 'engine' : 'engines'} the kind of question a buyer types before
-      they've ever heard of you, not your name, and checked who got named back.
+      We asked {engineCount} AI {engineCount === 1 ? 'engine' : 'engines'} questions a buyer could type, and checked
+      who each answer names. A search for your own name is a different test.
     </>
   )
 }
@@ -489,15 +488,43 @@ function LockedList({ report }: { report: TeaserReport }) {
   )
 }
 
+/** One engine on one question: named or not, who else, and the start of the answer when we may show it. */
+function EngineAnswer({ result: r, own }: { result: EngineResult; own: string }) {
+  const others = aggregateCompetitors([r], 6).map(c => c.name).filter(n => n.toLowerCase() !== own.toLowerCase())
+  const text = readableSnippet(r.snippet)
+  return (
+    <li>
+      <p className="m-0 text-sm text-slate-300 break-words">
+        <span className="font-medium text-white">{engineLabel(r.engine)}</span>{': '}
+        <span className={r.brand_mentioned ? 'text-emerald-400' : 'text-slate-300'}>
+          {r.brand_mentioned ? (r.brand_position ? `names you, place ${r.brand_position}` : 'names you') : 'does not name you'}
+        </span>
+        {r.brand_mentioned && <span className="inline-block ml-1.5 align-middle"><SentimentDot value={r.sentiment} /></span>}
+        {others.length > 0 && <>. {r.brand_mentioned ? 'Also named' : 'Named'}: {others.join(', ')}</>}
+      </p>
+      {text && (
+        <details className="mt-1 text-xs text-slate-400">
+          <summary className="cursor-pointer hover:text-slate-300">Part of the answer</summary>
+          <p className="m-0 mt-1 break-words">{text}</p>
+        </details>
+      )}
+    </li>
+  )
+}
+
 function FullReportView({ report, token }: { report: FullReport; token: string }) {
-  // Visitors from AI SaaS Radar own the product they checked (site.js, ownsProduct).
+  // Only site.js adds this, for visitors from AI SaaS Radar, while its SNAPSHOT_ON_SALE is true.
   const [search] = useSearchParams()
-  const offersSnapshot = SNAPSHOT_ON_SALE && report.depth === 'screening' && (search.get('src') ?? '').startsWith('asr_')
+  const offersSnapshot = report.depth === 'screening' && search.get('offer') === 'snapshot'
   const mentionedCount = report.engine_results.filter(r => r.brand_mentioned).length
   const cellsChecked = report.engine_results.length
   // Counted from the answers, so it always agrees with the list below.
   const promptCount = report.questions?.length || new Set(report.engine_results.map(r => r.prompt_id)).size
-  const share = buildReportPaper(auditReportView(report).view, { brandName: report.brand_name || report.domain }).share
+  const view = auditReportView(report).view
+  const share = buildReportPaper(view, { brandName: report.brand_name || report.domain }).share
+  // One card per question, with every engine's answer in it.
+  const byQuestion = new Map<number, EngineResult[]>()
+  for (const r of report.engine_results) byQuestion.set(r.prompt_id, [...(byQuestion.get(r.prompt_id) ?? []), r])
   // 'screening sample' is the copy deck's approved qualifier
   // (docs/copy/audit-score-presentation-2026-08-14.md section on Direction C),
   // ruled specifically because a 4-prompt, 2-engine screening sample cannot
@@ -553,12 +580,20 @@ function FullReportView({ report, token }: { report: FullReport; token: string }
       <div className="bg-dark-800 border border-dark-700 rounded-xl p-5">
         <h2 className="text-sm font-semibold text-slate-300 mb-3">Breakdown</h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          {Object.entries(report.dimensions).map(([dim, val]) => (
-            <div key={dim} className="bg-dark-700 rounded-lg p-3">
-              <div className="text-xs text-slate-500 uppercase tracking-wide capitalize mb-1">{dim}</div>
-              <div className={`text-lg font-bold tabular-nums ${scoreColor(val)}`}>{val}</div>
-            </div>
-          ))}
+          {PILLAR_ORDER.map(k => {
+            // The same rule as the PDF: a part nobody could measure is not a zero.
+            const measured = pillarMeasured(k, view.dash.cells)
+            const val = report.dimensions[k] ?? 0
+            return (
+              <div key={k} className="bg-dark-700 rounded-lg p-3">
+                <div className="text-xs text-slate-400 mb-1">{PILLAR_LABELS[k].title}</div>
+                {measured
+                  ? <div className={`text-lg font-bold tabular-nums ${scoreColor(val)}`}>{val}%</div>
+                  : <div className="text-sm font-semibold text-slate-300">Not measured</div>}
+                <div className="text-xs text-slate-400 mt-1">{measured ? PILLAR_LABELS[k].short : PILLAR_LABELS[k].pending}</div>
+              </div>
+            )
+          })}
         </div>
       </div>
 
@@ -609,8 +644,8 @@ function FullReportView({ report, token }: { report: FullReport; token: string }
               <li key={i} className="text-sm text-slate-300 bg-dark-700 rounded-lg p-3">
                 <span className="font-medium text-white">{engineLabel(g.engine)}</span>{' '}
                 {g.issue === 'competitor_named'
-                  ? <>named <span className="text-amber-400 font-medium">{g.competitor_named}</span> instead of you</>
-                  : <>didn't mention you</>}
+                  ? <>named <span className="text-amber-400 font-medium">{g.competitor_named}</span>, not you,</>
+                  : <>did not name you</>}
                 {' '}for "<span className="text-slate-400">{g.prompt}</span>"
               </li>
             ))}
@@ -622,23 +657,18 @@ function FullReportView({ report, token }: { report: FullReport; token: string }
       <div className="bg-dark-800 border border-dark-700 rounded-xl p-5">
         <h2 className="text-sm font-semibold text-slate-300 mb-1">The exact questions we asked</h2>
         <p className="text-xs text-slate-500 mb-3">
-          We asked {report.domain} {promptCount} questions a buyer types before they've heard of you. Here is what each AI engine said back.
+          {promptCount} {promptCount === 1 ? 'question' : 'questions'} a buyer could type, and what each AI engine answered. Company names are read by software, which can miss one.
         </p>
-        <div className="space-y-2">
-          {report.engine_results.map((r, i) => (
-            <div key={i} className="bg-dark-700 rounded-lg p-3 text-sm">
-              <div className="flex items-center gap-2 mb-1">
-                <SentimentDot value={r.sentiment} />
-                <span className="font-medium text-white">{engineLabel(r.engine)}</span>
-                <span className="text-slate-500">·</span>
-                <span className={r.brand_mentioned ? 'text-emerald-400' : 'text-slate-500'}>
-                  {r.brand_mentioned ? (r.brand_position ? `Mentioned (#${r.brand_position})` : 'Mentioned') : 'Not mentioned'}
-                </span>
-              </div>
-              <p className="text-slate-400 text-xs">"{r.prompt}"</p>
-            </div>
+        <ol className="m-0 p-0 list-none space-y-2">
+          {[...byQuestion].map(([id, answers]) => (
+            <li key={id} className="bg-dark-700 rounded-lg p-3 text-sm">
+              <h3 className="m-0 mb-2 text-sm font-semibold text-white break-words">{answers[0].prompt}</h3>
+              <ul className="m-0 p-0 list-none space-y-2">
+                {answers.map(r => <EngineAnswer key={r.engine} result={r} own={report.brand_name || report.domain} />)}
+              </ul>
+            </li>
           ))}
-        </div>
+        </ol>
       </div>
 
       {/* Terminal CTA. Until 2026-07-31 the only outbound link here was the

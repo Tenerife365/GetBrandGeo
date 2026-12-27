@@ -186,6 +186,14 @@ function buildFixes(brand: string, questions: PaperQuestion[], engines: PaperEng
       action: 'Add proof next to each main claim: named customers with permission, figures with a date, and recent reviews.',
     })
   }
+  // Before a second page of the same kind: the places the answers can read about you.
+  if (rival && !out.some(f => f.title.startsWith('Close the gap'))) {
+    out.push({
+      title: `Get listed next to ${rival.name}`,
+      why: null,
+      action: `Search for "${rival.name} alternatives" and open the comparison articles, directories and review pages that come up. Ask each one to add ${brand}, with the same name and description everywhere.`,
+    })
+  }
   for (const q of gaps.slice(1)) out.push(answerPage(q))
   return out.slice(0, MAX_FIXES)
 }

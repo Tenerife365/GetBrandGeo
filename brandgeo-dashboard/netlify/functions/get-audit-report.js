@@ -111,6 +111,7 @@
 const { createClient } = require('@supabase/supabase-js')
 const { corsHeaders, preflight, err, isInternalCaller, isStaleAudit } = require('./_prospect_guard')
 const { openPrompts, withoutGoogleText } = require('./_open_answer')
+const { withRivalsOnly } = require('./_not_rivals')
 const { reportEmailOn } = require('./_report_email')
 
 // Screening depth runs at most 5 prompts x 1 engine since 2026-12-23 (4 before,
@@ -179,7 +180,8 @@ function searchedForAll(engineResults) {
  *
  * Caller must have already established that audit.status === 'ready'.
  */
-function buildReportPayload(audit, { canSeeFullReport }) {
+function buildReportPayload(stored, { canSeeFullReport }) {
+  const audit = withRivalsOnly(stored)
   const allNames = distinctCompetitorNames(audit.competitor_flags)
   const asked = answeredQuestions(audit.engine_results)
 

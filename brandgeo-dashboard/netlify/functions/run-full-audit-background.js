@@ -22,11 +22,13 @@
 const crypto = require('crypto')
 const { createClient } = require('@supabase/supabase-js')
 const { analyseResponse } = require('./_analysis')
+const { rivalsOnly } = require('./_not_rivals')
 const { classifyCompetitors } = require('./_competitor_filter')
 const { withoutGoogleText } = require('./_open_answer')
 const { buildAuditContext, withTimeout, ALL_CALLERS, FULL_ENGINES } = require('./_prospect_engines')
 const { computeAuditScore, buildResultMap, computeEngineStates, computeGapsAndFlags, enginesWithResults } = require('./_score')
 
+const NAMES_AT_ONCE = 15
 const CALLS_AT_ONCE = 30          // a snapshot asks 60; a prospect report (30) still goes out in one go
 const PER_CALL_TIMEOUT = 40000   // someone is waiting for the PDF: a slower engine is left out and said so
 
@@ -170,7 +172,7 @@ exports.handler = async (event) => {
     // prospect scorecard, so a false "a competitor was named instead of you" is worse
     // than for a client. engineResults[i] and scoreRows[i] are pushed in lockstep, so
     // they align by index. All calls in parallel; fail-open (see _competitor_filter.js).
-    await Promise.all(engineResults.map(async (er, i) => {
+    const readNames = async (er, i) => {
       if (!er.competitors_mentioned) return
       let cands; try { cands = JSON.parse(er.competitors_mentioned) } catch { return }
       const kept = await classifyCompetitors(cands, {
@@ -179,10 +181,14 @@ exports.handler = async (event) => {
         promptText: er.prompt,
         industry: audit.category,   // persisted by audit-domain.js at generation time
       })
-      const val = kept.length ? JSON.stringify(kept) : null
+      const val = rivalsOnly(kept.length ? JSON.stringify(kept) : null, { domain, brandName: body.brand_name, category: audit.category })
       er.competitors_mentioned = val
       if (scoreRows[i]) scoreRows[i].competitors_mentioned = val
-    }))
+    }
+    // A snapshot holds 60 answers. All at once, a busy model leaves lists unread.
+    for (let i = 0; i < engineResults.length; i += NAMES_AT_ONCE) {
+      await Promise.all(engineResults.slice(i, i + NAMES_AT_ONCE).map((er, k) => readNames(er, i + k)))
+    }
 
     const resultMap = buildResultMap(scoreRows)
     const promptIds = prompts.map(p => p.id)

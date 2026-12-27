@@ -21,6 +21,7 @@
 
 const { createClient } = require('@supabase/supabase-js')
 const { analyseResponse } = require('./_analysis')
+const { rivalsOnly } = require('./_not_rivals')
 const { classifyCompetitors } = require('./_competitor_filter')
 const { openPromptForVisitor, withoutGoogleText } = require('./_open_answer')
 const {
@@ -340,7 +341,7 @@ exports.handler = async (event) => {
       industry: generated.category,   // the audit path really does know this
       timeoutMs: classifyTimeoutMs,   // fail-open: on timeout the list stays unfiltered
     })
-    const val = kept.length ? JSON.stringify(kept) : null
+    const val = rivalsOnly(kept.length ? JSON.stringify(kept) : null, { domain, brandName: generated.brandName, category: generated.category })
     er.competitors_mentioned = val
     if (scoreRows[i]) scoreRows[i].competitors_mentioned = val
   }))

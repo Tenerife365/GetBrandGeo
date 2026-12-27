@@ -164,10 +164,14 @@ function computeGapsAndFlags(promptTextById, resultsByPromptEngine) {
     })
   })
 
-  const topGaps = [
-    ...competitorFlags.map(f => ({ engine: f.engine, prompt: f.prompt, issue: 'competitor_named', competitor_named: f.competitor_name })),
-    ...plainGaps,
-  ].slice(0, 3)
+  // One gap per question first: three engines on the same question are one gap to a reader.
+  const seen = new Set()
+  const first = [], again = []
+  for (const f of competitorFlags) {
+    (seen.has(f.prompt) ? again : first).push({ engine: f.engine, prompt: f.prompt, issue: 'competitor_named', competitor_named: f.competitor_name })
+    seen.add(f.prompt)
+  }
+  const topGaps = [...first, ...again, ...plainGaps].slice(0, 3)
 
   return { topGaps, competitorFlags }
 }

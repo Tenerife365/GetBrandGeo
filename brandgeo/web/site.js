@@ -384,9 +384,8 @@
           }
           var preemptEl = document.getElementById('auditPreempt');
           if (preemptEl) {
-            preemptEl.textContent = "Search your own name and you already show up. That's not what we tested here. " +
-              "We asked " + stateIds.length + (stateIds.length === 1 ? " AI engine" : " AI engines") + " the kind of question a buyer types before they've ever " +
-              "heard of you, not your name, and checked who got named back.";
+            preemptEl.textContent = "We asked " + stateIds.length + (stateIds.length === 1 ? " AI engine" : " AI engines") +
+              " questions a buyer could type, and checked who each answer names. A search for your own name is a different test.";
           }
         }
       }
@@ -640,8 +639,8 @@
         // detail. This is the phase 1 fallback, no engine_count yet;
         // setAuditEvidence() swaps in the full two-sentence version with the
         // count once engine_states lands.
-        '<div class="audit-gap" id="auditPreempt">We asked AI engines the kind of question a buyer types before ' +
-          'they&#39;ve ever heard of you, not your name, and checked who got named back.</div>' +
+        '<div class="audit-gap" id="auditPreempt">We asked AI engines questions a buyer could type, and checked ' +
+          'who each answer names. A search for your own name is a different test.</div>' +
         // Filled in by setAuditEvidence() once get-audit-report answers: the
         // per-engine verdict chips and the deduplicated competitor names.
         //
@@ -752,7 +751,7 @@
           // only so a future server-side token rotation cannot break this.
           track('free_check_email_submitted');
           var reportToken = (data && data.token) || token;
-          var reportUrl = AUDIT_REPORT_URL + encodeURIComponent(reportToken) + (showsOffer ? '?src=' + linkSrc : '');
+          var reportUrl = AUDIT_REPORT_URL + encodeURIComponent(reportToken) + (showsOffer ? '?offer=snapshot' : '');
           auditResult.innerHTML =
             '<div class="audit-success">Your full AI Visibility report for ' +
             '<strong>' + escapeHtml(domain) + '</strong> is ready. ' +

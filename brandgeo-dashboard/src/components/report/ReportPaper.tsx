@@ -216,7 +216,7 @@ export default function ReportPaper({
         </div>
 
         <p className="m-0 mt-10 text-meta text-ink-2 break-inside-avoid">
-          How this is measured: each question is sent to each AI engine, and the answer is read for whether it names the brand, where, and in what tone.
+          How this is measured: each question is sent to each AI engine, and software reads the answer for whether it names the brand, where, and in what tone. It can miss a company name.
           {unchecked > 0 && ` ${unchecked} ${unchecked === 1 ? 'question has' : 'questions have'} no answer yet and ${unchecked === 1 ? 'is' : 'are'} not counted.`}
           {newestAnswer && ` Newest answer: ${longDate(new Date(newestAnswer))}.`}
           {' '}Nobody can promise a place in an AI answer. Check again after each fix.
