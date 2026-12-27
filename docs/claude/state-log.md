@@ -12,6 +12,9 @@ Newest first. Read one entry at a time. Add new entries right below this header,
 - A snapshot with unchecked names goes to review, not to the buyer.
 - The offer switch is now only `SNAPSHOT_ON_SALE` in `site.js`: turning it on needs no dashboard build.
 - Not proven until the next real run: the higher counts, and the email in a real inbox.
+- Last review fixed in `cdea0ea`: a name that is also a word ("Later") counts only where it cannot open a sentence or a longer name;
+  an answer the model could not judge has no vote; the method sentence leaves out Google AI Mode and is shown only for audits marked
+  `told_buyer`; "What is a good X for Y" is kept as a buyer question. Open: no reminder for an order that waits in `review`.
 
 ### 2026-12-27: free check link, snapshot offer and snapshot delivery (LIVE 2026-12-27 16:42 UTC, `cd91f6d`, offer still off, first real snapshot run 16:45 UTC)
 
