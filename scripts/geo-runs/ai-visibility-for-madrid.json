@@ -75,7 +75,7 @@
     {
       "category": "Airport hotel",
       "top_names": "Hilton Madrid Airport",
-      "engine_agreement": "Every responding engine"
+      "engine_agreement": "3 of 4 in Spanish, 4 of 4 in English"
     },
     {
       "category": "Real estate agencies",
@@ -93,7 +93,7 @@
       "engine_agreement": "N/A"
     }
   ],
-  "finding": "Airport hotel: Hilton Madrid Airport, Every responding engine",
+  "finding": "Airport hotel: Hilton Madrid Airport, 3 of 4 in Spanish, 4 of 4 in English",
   "limitation": "Single run, one date (2026-07-10). One collection pass, so these answers are a snapshot of what each engine said that day. They do not show a trend, and they are not a promise about future answers. ChatGPT returned no usable answer on any prompt (a collection error, not a finding), so the comparison covers 4 engines. Meta AI was part of this run and has since been retired from BrandGEO.",
   "missing_fields": []
 }
