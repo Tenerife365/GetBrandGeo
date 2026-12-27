@@ -2,6 +2,17 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-27 (later): July 2026 city pages corrected (PREPARED, NOT LIVE)
+
+Branch `fix/research-corrections`, commit `2bf4bed` and the one after it. Website only, no dashboard build. Closes the "known to be wrong" point of the entry below.
+
+- Rule: a name counts when at least 3 of the 4 engines give it in one language run. bg-016: 17 of 20 categories (was 10), 9 on all four. Seven cities: 35 of 40.
+- Rome, Dublin, New York and bg-016 have new titles. London and Berlin titles no longer name ChatGPT. Index, bg-017, Paris, Madrid, cards, llms files and share images follow; `research-changelog.html` lists the changes.
+- Ten US city pages compared themselves with wrong New York results; those comparisons were corrected or removed, their own figures were not touched.
+- `scripts/og_image_generator_bg055_104.py` now writes into the checkout it runs from, so the path warning below is stale.
+- Open: the US city pages of 24 and 25 July were not recounted and may have the same missed names.
+- Open: the preprint's tables (10.5281/zenodo.21395598) were not re-checked.
+
 ### 2026-12-27: published study figures corrected after a full recount (released on Constantin's "Yes, publish them")
 
 Website only, no dashboard build. Cause: the counts used the stored name lists, which hold entries that are not companies and miss names further down in an answer. Every figure below was counted again in the stored full answers.

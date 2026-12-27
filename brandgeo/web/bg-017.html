@@ -268,7 +268,7 @@
     <div class="findings-grid">
       <div class="finding">
         <div class="finding-number">222</div>
-        <div class="finding-desc">Real production AI responses read and analyzed by hand across four engines</div>
+        <div class="finding-desc">Completed AI responses in the paper's dataset, across four engines</div>
       </div>
       <div class="finding">
         <div class="finding-number">7</div>
@@ -290,7 +290,7 @@
 
   <div class="callout">
     <div class="callout-label">Correction, 27 December 2026</div>
-    <p>On this page we first said that no category in Rome had a name on three engines, and that Meta AI gave three different Dublin questions nearly the same list. A recount of the stored answers does not bear that out, and the Rome and Dublin paragraphs now give the recounted figures. This page, our seven city pages and BG-016 were corrected on 27 December 2026; the paper's own tables have not been re-checked.</p>
+    <p>On this page we first said that small, well-documented categories converge while long lists of similar firms almost never do, that national law firms beat New York ones, that the whole set of Paris wealth managers changed with the language, that no category in Rome had a name on three engines, and that Meta AI gave three different Dublin questions nearly the same list. A recount of the stored answers does not bear that out, and the paragraphs on those cities now give the recounted figures. We also said that all 222 responses were read by hand, and that New York used the two-language design; it used eight English questions. This page, our seven city pages and BG-016 were corrected on 27 December 2026; the paper's own tables have not been re-checked.</p>
   </div>
 
   <h2 id="why-a-paper">Why we wrote this up as a paper, not just another article</h2>
@@ -303,19 +303,19 @@
   </div>
 
   <h2 id="whats-in-it">What's actually in it</h2>
-  <p>Between July 9 and July 10, 2026, we ran 56 realistic, high commercial-intent buyer questions (the kind a real person might actually type into an AI assistant, like "which law firm should I use for an employment dispute in Dublin") across seven cities and five AI engines: ChatGPT, Gemini, Claude, Perplexity, and Meta AI. Two cities, London and Dublin, used eight distinct English prompts each. The other five, Berlin, Madrid, Paris, and Rome, used a paired design: the same four categories asked once in the local language and once in English, specifically so language could be studied as its own variable rather than tangled up with the city.</p>
+  <p>Between July 9 and July 10, 2026, we ran 56 realistic, high commercial-intent buyer questions (the kind a real person might actually type into an AI assistant, like "which law firm should I use for an employment dispute in Dublin") across seven cities and five AI engines: ChatGPT, Gemini, Claude, Perplexity, and Meta AI. Three cities, London, Dublin and New York, used eight distinct English prompts each. The other four, Berlin, Madrid, Paris and Rome, used a paired design: the same four categories asked once in the local language and once in English, specifically so language could be studied as its own variable rather than tangled up with the city.</p>
   <p>Of the 280 possible engine-level responses that design implied, 278 were actually recorded. We disclose this precisely rather than round it off: two rows, both Meta AI, were lost to a transient collection gap. A further 56 rows, all of them ChatGPT, came back as a recorded API error rather than a real answer, caused by a sustained account-level quota failure on the OpenAI account used for collection during the exact window we were gathering data. We exclude ChatGPT from the paper's analysis rather than quietly treat its absence as a real finding about ChatGPT. The paper's actual analytic dataset is <strong>222 completed responses across four engines</strong>, and the paper says so on page one, not in a footnote.</p>
 
-  <h2 id="headline-finding">The clearest finding, holding across every city we tested</h2>
-  <p>Categories with a small number of well-documented, easily distinguished, frequently reviewed providers converge, often to full unanimity across every engine. Categories with a long tail of similarly-qualified, less differentiated providers, especially individually named professionals, almost never converge at all. This held independently in London, New York, and Dublin, three cities that don't share the bilingual design, so it can't be explained away as a language artifact.</p>
-  <p>New York gave the pattern its own sharp variant. Three long-established brokerages, Douglas Elliman, Corcoran, and Brown Harris Stevens, each reached three-of-four engine consensus for real estate, while individually named "star" agents in the exact same responses never reached agreement above a single engine. The same shape showed up in law: for startup incorporation, two nationally recognized firms, Fenwick &amp; West and Cooley, beat every New York-specific boutique to three-of-four consensus.</p>
+  <h2 id="headline-finding">The recount: a shared name in 35 of 40 city questions</h2>
+  <p>We counted the stored answers again on 27 December 2026. In 35 of 40 city questions or categories, at least three of the four engines named the same business in one language: London 7 of 8, Dublin 7 of 8, New York 8 of 8, Berlin 3 of 4, Madrid 3 of 4, Paris 4 of 4 and Rome 3 of 4. The five without one were employment law in London, property solicitors in Dublin, orthopedic clinics in Berlin, and business dinners in Madrid and in Rome.</p>
+  <p>In New York, all four engines named Douglas Elliman and Corcoran for buying a condo in Manhattan, and three named Brown Harris Stevens and Compass. The individual agents in the same answers appeared on one engine only.</p>
   <p>In Dublin, five of the eight questions had a name on all four engines. For a commercial dispute, all four named the same five law firms, and Monday.com and Revolut were each on every list for project management and business banking. The financial advisors question split the engines: Meta AI recommended large institutions and none of the firms the other three recommended. A check on one engine would have shown only one side of that.</p>
 
   <h2 id="rome-anomaly">Rome: a shared name in three of four categories</h2>
   <p>In three of the four Rome categories, at least three engines named the same business in one language. All four named NH Collection Palazzo Cinquecento for hotels near Termini when asked in English. For business dinners no restaurant was on more than two engines. On that question Meta AI gave the same five restaurants, in the same order, in Italian and in English; the texts around them differ.</p>
 
-  <h2 id="paris-language">Paris: language changed the entire competitor set, not just the order</h2>
-  <p>The paper's most theoretically significant result concerns wealth management in Paris. Asked in French, every responding engine converged on independent, boutique French patrimoine firms. Asked the identical question in English, they converged instead on major international private banking divisions, near-unanimous once combined, and almost entirely absent from the French-language runs. That's not the same list re-ranked by language. It's a different category of provider considered at all, purely as a function of which language the question was asked in. The same city also produced the paper's cleanest unanimous result overall: every engine that answered named Qonto as its top pick for French small-business banking, in both languages, with zero exceptions.</p>
+  <h2 id="paris-language">Paris: the leading wealth manager changed with the language</h2>
+  <p>Asked for wealth management advisors in Paris in French, three of the four engines named Cheval Blanc Patrimoine. Asked in English, none did. All four named Société Générale Private Banking in English, and two named Société Générale in French. For online banking, all four engines named Qonto in both languages.</p>
 
   <h2 id="why-open">Why we published the disclosed limits along with the findings</h2>
   <p>Every dataset like this one has real, honest gaps, and this paper names them rather than smoothing them over. ChatGPT's exclusion is disclosed and explained. A Gemini-specific extraction pattern, where the model clearly named brands in prose but our automated pipeline didn't parse a structured list from bold or bulleted text, is disclosed and flagged separately from genuine cross-engine disagreement wherever it materially affects a result, most severely in Rome and New York. One Madrid response naming an apparently closed restaurant, and one Madrid response with a geographic mismatch, are both disclosed rather than quietly kept in as if they were clean data. For one Rome answer, the list of names our software stored held mostly text that was not a restaurant name, and that is called out too.</p>
@@ -336,7 +336,7 @@
     <a href="/ai-visibility-for-paris.html" class="related-card">
       <div class="related-id">City Research</div>
       <div class="related-title">AI Visibility in Paris</div>
-      <div class="related-hook">The full data behind Qonto's unanimous sweep and the wealth-management language finding.</div>
+      <div class="related-hook">The full Paris counts, in French and in English.</div>
     </a>
     <a href="/ai-visibility-for-rome.html" class="related-card">
       <div class="related-id">City Research</div>

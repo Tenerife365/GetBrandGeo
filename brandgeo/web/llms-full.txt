@@ -215,7 +215,7 @@ A weighted 0 to 100 composite recalculated on every run: Recognition 25%, Knowle
 - [AI Visibility in Detroit: Seven Firms, One Industry](https://getbrandgeo.com/ai-visibility-for-detroit.html)
 - [AI Visibility in Dublin: Five of Eight Questions Had a Name on All Four AI Engines](https://getbrandgeo.com/ai-visibility-for-dublin.html)
 - [AI Visibility in Houston: One Hospital System Is Unanimous #1](https://getbrandgeo.com/ai-visibility-for-houston.html)
-- [AI Visibility in London: What ChatGPT, Gemini & Perplexity Actually Recommend](https://getbrandgeo.com/ai-visibility-for-london.html)
+- [AI Visibility in London: What Claude, Gemini, Meta AI & Perplexity Actually Recommend](https://getbrandgeo.com/ai-visibility-for-london.html)
 - [AI Visibility in Los Angeles: One Firm Sweeps Entertainment Law](https://getbrandgeo.com/ai-visibility-for-losangeles.html)
 - [AI Visibility in Madrid: Spanish and English Answers from Four AI Engines](https://getbrandgeo.com/ai-visibility-for-madrid.html)
 - [AI Visibility in Miami: Immigration Law Breaks the Pattern](https://getbrandgeo.com/ai-visibility-for-miami.html)

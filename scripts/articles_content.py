@@ -758,7 +758,7 @@ CTA_P_DEFAULT = "Run a free one-engine check (Gemini) on your domain. Paid plans
 _R_026 = ("/bg-026.html", "BG-026", "How the 6-Dimension AI Visibility Score Is Actually Weighted",
           "The methodology disclosure this article argues every vendor in the category owes you.")
 _R_017 = ("/bg-017.html", "BG-017", "Our AI Visibility Research Is Now a Published Academic Paper",
-          "The peer-reviewed foundation behind treating this as a measurement problem, not a marketing one.")
+          "The open access preprint behind treating this as a measurement problem, not a marketing one.")
 _R_034 = ("/bg-034.html", "BG-034", "The Multilingual AI Visibility Checklist",
           "A checklist built the same way this piece was: measured first, published with the limits attached.")
 
