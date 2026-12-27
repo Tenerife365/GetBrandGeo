@@ -831,7 +831,52 @@ function checkedQuestions(input) {
   return new Set(out.map((q) => q.toLowerCase())).size === out.length ? out : null
 }
 
+/**
+ * The questions of a paid snapshot: the ones the domain already has, plus new
+ * ones up to `total`. Returns fewer when the model gives fewer; the caller
+ * decides if that is enough. A question that names the brand or the website is
+ * dropped: it would make the brand appear in its own answer.
+ */
+async function moreQuestions({ domain, category, brandName, have, total, fetchImpl = fetch }) {
+  const apiKey = process.env.OPENAI_API_KEY
+  const out = [...have]
+  const seen = new Set(out.map((q) => q.toLowerCase()))
+  // A website called after a common word must not refuse every question with that word.
+  const root = domain.split('.')[0]
+  const own = [domain, isDistinctiveLeadWord(root) ? root : null, brandName && (/\s/.test(brandName) || isDistinctiveLeadWord(brandName)) ? brandName : null]
+    .filter((x) => x && x.length >= 3).map((x) => x.toLowerCase())
+  const language = languageOf(domain)
+  for (let tries = 0; apiKey && out.length < total && tries < 3; tries++) {
+    try {
+      const r = await fetchImpl('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+        signal: AbortSignal.timeout(45000),
+        body: JSON.stringify({
+          model: 'gpt-4o-mini', max_tokens: 1800, temperature: 0.4,
+          messages: [
+            { role: 'system', content: 'You write the questions buyers type into an AI assistant before they know which company to choose. Respond with ONLY strict JSON: {"prompts": string[]}. Every question must be one that a good answer replies to with a list of companies or products. Never name any company, product or website in a question. No two questions may ask the same thing.' },
+            { role: 'user', content: `Category: ${category}\nWrite ${total - out.length + 4} new questions${language ? ` in ${language}, worded as native speakers type them` : ''}. Vary the buyer, the use, the budget and the place.\nAlready asked, do not repeat:\n${out.map((q) => `- ${q}`).join('\n')}` },
+          ],
+        }),
+      })
+      const d = await r.json()
+      const list = extractJson(d.choices?.[0]?.message?.content || '{}').prompts
+      for (const raw of Array.isArray(list) ? list : []) {
+        const q = String(raw).replace(/\s+/g, ' ').trim()
+        const key = q.toLowerCase()
+        if (q.length < 8 || q.length > 300 || seen.has(key) || own.some((o) => key.includes(o))) continue
+        if (out.length < total) { seen.add(key); out.push(q) }
+      }
+    } catch (e) {
+      console.warn('[Audit/PromptGen] more questions failed:', e.message)
+    }
+  }
+  return out.slice(0, total)
+}
+
 module.exports = {
+  moreQuestions,
   checkedQuestions, MAX_OWN_QUESTIONS,
   generateAuditPrompts, getOrGenerateAuditPrompts, fetchHomepageSignal, buildProspectAliases,
   sanitizeRecoveredBrandName, isDistinctiveLeadWord, GENERIC_LEAD_WORDS, PROMPT_COUNT,

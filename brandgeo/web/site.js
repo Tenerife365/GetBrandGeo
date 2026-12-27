@@ -157,6 +157,28 @@
       return url;
     }
 
+    // A link can bring the domain and its own source: /?domain=example.com&src=asr_confirm#free-audit
+    // The field is filled, the visitor presses the button: a mail scanner or a
+    // link preview that opens the page costs nothing.
+    var linkParams = new URLSearchParams(window.location.search);
+    var linkSrc = /^[a-z0-9_]{1,32}$/.test(linkParams.get('src') || '') ? linkParams.get('src') : '';
+    var linkDomain = (linkParams.get('domain') || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/[\/?#].*$/, '');
+    if (linkDomain.length > 253 || !/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/.test(linkDomain)) linkDomain = '';
+    // People who come from AI SaaS Radar own the product they check.
+    var ownsProduct = linkSrc.indexOf('asr_') === 0;
+    var IDLE_LABEL = ownsProduct ? 'Check my product &rarr;' : 'Test a client domain &rarr;';
+
+    // One offer for a product owner. The engines here and in _snapshot.js are the same list.
+    function snapshotOffer() {
+      return '<div id="snapshotOffer" style="border-top:1px solid var(--bd2);margin-top:14px;padding-top:14px">' +
+        '<div style="font-size:var(--b);font-weight:600;line-height:1.45">GEO snapshot: 20 buyer questions on ChatGPT, Perplexity and Gemini</div>' +
+        '<div style="font-size:var(--da);color:var(--t2);line-height:1.5;margin:4px 0 10px">See where your product is named, which companies are named instead, and three things to fix. \u20ac49 once, before tax. No subscription.</div>' +
+        '<a class="audit-email-btn" id="snapshotLink" style="display:inline-block;text-decoration:none" href="https://aisaasradar.com/plans?plan=geosnapshot&amp;src=bg_check#region">Order the snapshot</a>' +
+        '<div class="audit-fine-print" style="margin-top:8px">Sold on AI SaaS Radar, run by BrandGEO. Same team. ' +
+          'For a check every week, see the <a href="/#pricing" style="color:inherit;text-decoration:underline">monthly plans</a>.</div>' +
+      '</div>';
+    }
+
     function redirectToSignup(domain) {
       window.location.href = signupUrl(domain);
     }
@@ -237,7 +259,7 @@
       } else {
         auditBtn.disabled = false;
         brandInput.disabled = false;
-        auditBtn.innerHTML = 'Test a client domain &rarr;';
+        auditBtn.innerHTML = IDLE_LABEL;
       }
     }
 
@@ -440,7 +462,8 @@
       }
       cards += lockedCard('PDF summary', 'Your score, who Gemini names question by question, and what to fix first.');
       el.innerHTML = '<ul style="display:grid;gap:8px;margin:0;padding:0" aria-label="In the full report">' + cards + '</ul>';
-      el.hidden = false;
+      // A product owner sees the answer, the email line and the offer on one screen.
+      el.hidden = ownsProduct;
 
       var gap = document.getElementById('auditGap');
       if (gap && !rep.low_confidence) gap.hidden = true;
@@ -667,11 +690,16 @@
         // is what a plan adds, so promising it above a free-signup button would
         // be a claim the product does not keep at the exact moment someone
         // decides to trust it.
+        '<div class="audit-status is-error" id="auditEmailError" role="alert" hidden></div>' +
+        (ownsProduct ? snapshotOffer() :
         '<div class="audit-forward">Or ' +
           '<a class="audit-forward-link" href="' + signupUrl(domain) + '">' +
           'start a free account for ' + escapeHtml(domain) + ' &rarr;</a>' +
-        '</div>' +
-        '<div class="audit-status is-error" id="auditEmailError" role="alert" hidden></div>';
+        '</div>');
+      if (ownsProduct) {
+        track('snapshot_offer_shown');
+        document.getElementById('snapshotLink').addEventListener('click', function() { track('snapshot_offer_click', { place: 'result' }); });
+      }
 
       animateAuditScore(score);
 
@@ -718,7 +746,7 @@
           // only so a future server-side token rotation cannot break this.
           track('free_check_email_submitted');
           var reportToken = (data && data.token) || token;
-          var reportUrl = AUDIT_REPORT_URL + encodeURIComponent(reportToken);
+          var reportUrl = AUDIT_REPORT_URL + encodeURIComponent(reportToken) + (ownsProduct ? '?src=' + linkSrc : '');
           auditResult.innerHTML =
             '<div class="audit-success">Your full AI Visibility report for ' +
             '<strong>' + escapeHtml(domain) + '</strong> is ready. ' +
@@ -762,7 +790,7 @@
       fetchWithTimeout(AUDIT_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ domain: val, honeypot: '' })
+        body: JSON.stringify({ domain: val, honeypot: '', src: linkSrc })
       }, AUDIT_TIMEOUT_MS).then(function(res) {
         // 400 and 429 carry a message written for the visitor (a bad domain, a
         // per-IP limit, the monthly cap). Those are answers, not outages, so
@@ -841,6 +869,11 @@
       }, 400);
     }
     focusAuditFromHash();
+    if (ownsProduct) auditBtn.innerHTML = IDLE_LABEL;
+    if (linkDomain && !brandInput.value) {
+      brandInput.value = linkDomain;
+      setAuditStatus('Press the button to check ' + linkDomain + '. The result takes about 60 seconds.');
+    }
     window.addEventListener('hashchange', focusAuditFromHash);
   }
 

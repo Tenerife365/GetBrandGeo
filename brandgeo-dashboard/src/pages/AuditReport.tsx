@@ -13,7 +13,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react'
-import { useParams, Link } from 'react-router-dom'
+import { useParams, useSearchParams, Link } from 'react-router-dom'
 import { Loader2, AlertTriangle, TrendingUp, Mail, ArrowRight, Download, Lock } from 'lucide-react'
 import { SentimentDot } from '../components/ScoreBadge'
 import BrandGeoMark from '../components/BrandGeoLogo'
@@ -487,6 +487,9 @@ function LockedList({ report }: { report: TeaserReport }) {
 }
 
 function FullReportView({ report, token }: { report: FullReport; token: string }) {
+  // Visitors from AI SaaS Radar own the product they checked (site.js, ownsProduct).
+  const [search] = useSearchParams()
+  const offersSnapshot = report.depth === 'screening' && (search.get('src') ?? '').startsWith('asr_')
   const mentionedCount = report.engine_results.filter(r => r.brand_mentioned).length
   const cellsChecked = report.engine_results.length
   // Counted from the answers, so it always agrees with the list below.
@@ -652,6 +655,19 @@ function FullReportView({ report, token }: { report: FullReport; token: string }
           engine, five prompts and a manual refresh, so the continuous claim
           moved down to the line that leads to the plans. */}
       <div className="bg-brand-500/10 border border-brand-500/20 rounded-xl p-5 text-center">
+        {offersSnapshot && (
+          <div className="border-b border-brand-500/20 pb-5 mb-5">
+            <p className="text-sm font-semibold text-white mb-1">GEO snapshot: 20 buyer questions on ChatGPT, Perplexity and Gemini</p>
+            <p className="text-sm text-slate-300 mb-3">Where your product is named, which companies are named instead, and three things to fix. €49 once, before tax. No subscription.</p>
+            <a
+              href="https://aisaasradar.com/plans?plan=geosnapshot&src=bg_report#region"
+              className="inline-flex items-center gap-1.5 bg-accent-strong hover:bg-accent-strong-hover text-on-accent font-medium py-2.5 px-5 rounded-lg text-sm transition-colors"
+            >
+              Order the snapshot <ArrowRight size={16} />
+            </a>
+            <p className="text-xs text-slate-500 mt-3">Sold on AI SaaS Radar, run by BrandGEO. Same team.</p>
+          </div>
+        )}
         <p className="text-sm text-slate-300 mb-3">Want to keep track of this, and work through each gap?</p>
         <Link
           to={`/signup?domain=${encodeURIComponent(report.domain)}`}

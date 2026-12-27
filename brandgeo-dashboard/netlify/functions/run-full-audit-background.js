@@ -27,6 +27,7 @@ const { withoutGoogleText } = require('./_open_answer')
 const { buildAuditContext, withTimeout, ALL_CALLERS, FULL_ENGINES } = require('./_prospect_engines')
 const { computeAuditScore, buildResultMap, computeEngineStates, computeGapsAndFlags, enginesWithResults } = require('./_score')
 
+const CALLS_AT_ONCE = 30          // a snapshot asks 60; a prospect report (30) still goes out in one go
 const PER_CALL_TIMEOUT = 40000   // someone is waiting for the PDF: a slower engine is left out and said so
 
 // FAIL CLOSED (2026-11-08), same contract as _cron_auth.js. Until then an
@@ -118,9 +119,12 @@ exports.handler = async (event) => {
 
     console.log(`[FullAudit/${invId}] audit:${auditId} domain:${domain} jobs:${jobs.length}`)
 
-    const settled = await Promise.allSettled(
-      jobs.map(j => withTimeout(ALL_CALLERS[j.engine](j.promptText, ctx), PER_CALL_TIMEOUT))
-    )
+    const settled = []
+    for (let i = 0; i < jobs.length; i += CALLS_AT_ONCE) {
+      settled.push(...await Promise.allSettled(
+        jobs.slice(i, i + CALLS_AT_ONCE).map(j => withTimeout(ALL_CALLERS[j.engine](j.promptText, ctx), PER_CALL_TIMEOUT))
+      ))
+    }
 
     const engineResults = []
     const scoreRows = []

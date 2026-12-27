@@ -30,9 +30,11 @@ const { getOrGenerateAuditPrompts, buildProspectAliases, checkedQuestions, MAX_O
 const { computeAuditScore, buildResultMap, computeEngineStates, computeGapsAndFlags, enginesWithResults } = require('./_score')
 const {
   guardPublicRequest, checkMonthlyBudget, checkGlobalHourlyLimit, generateToken, isPlausibleDomain, normalizeDomain, isInternalCaller,
+  overCapAfterInsert, cleanSrc,
 } = require('./_prospect_guard')
 
 const SCREENING_PROMPT_COUNT = 5   // one question open, four behind the email (Prompt 3, 2026-12-23; was 4)
+const MAX_REUSED_QUESTIONS = 8     // a paid snapshot can leave 20 on the domain; a report still asks its own number
 const FULL_BUDGET_SHARE = 0.75     // of the monthly budget; the rest is kept for the public check
 const FAST_TIMEOUT = 22000         // per-call ceiling inside the synchronous screening path
 
@@ -126,7 +128,7 @@ exports.handler = async (event) => {
   // since that would reopen exactly this defect for anyone who found the flag.
   const forceRegeneratePrompts = internal && body.regeneratePrompts === true
   const generated = await getOrGenerateAuditPrompts(supabase, domain, { forceRegenerate: forceRegeneratePrompts })
-  const promptsAll = (ownQuestions || generated.prompts).map((text, id) => ({ id, text }))
+  const promptsAll = (ownQuestions || generated.prompts.slice(0, MAX_REUSED_QUESTIONS)).map((text, id) => ({ id, text }))
   const engines = depth === 'screening' ? SCREENING_ENGINES : FULL_ENGINES
   const promptsToRun = depth === 'screening' ? promptsAll.slice(0, SCREENING_PROMPT_COUNT) : promptsAll
   const estimatedCost = estimateAuditCost(engines, promptsToRun.length)
@@ -167,6 +169,7 @@ exports.handler = async (event) => {
     requester_ip_hash: internal && /^[a-f0-9]{64}$/.test(String(body.requester || '')) ? body.requester : ipHash,
     created_at: nowIso,
     updated_at: nowIso,
+    ...(internal ? {} : { src: cleanSrc(body.src) }),
   }
 
   // prospect-report.js already wrote the row and handed out its token. Fill that
@@ -192,9 +195,29 @@ exports.handler = async (event) => {
     ;({ data: inserted, error: insErr } = await write(rowWithoutBrandName))
   }
 
+  // Same for src (db/supabase-prospect-audits-src-2026-12-27.sql).
+  if (insErr && /\bsrc\b/.test(insErr.message || '')) {
+    console.warn(`[Audit/${invId}] no src column yet, retrying without it`)
+    const { src, ...rowWithoutSrc } = baseRow
+    ;({ data: inserted, error: insErr } = await write(rowWithoutSrc))
+  }
+
   if (insErr || !inserted) {
     console.error(`[Audit/${invId}] insert failed:`, insErr?.message)
     return { statusCode: 500, headers, body: JSON.stringify({ error: 'Could not start audit. Please try again.' }) }
+  }
+
+  if (!internal) {
+    const over = await overCapAfterInsert(supabase, { id: inserted.id, ipHash })
+    if (over) {
+      console.warn(`[Audit/${invId}] stopped before any engine call, over the cap: ${over}`)
+      await supabase.from('prospect_audits').update({
+        status: 'error', error_message: `over the cap: ${over}`, estimated_cost_eur: 0, updated_at: new Date().toISOString(),
+      }).eq('id', inserted.id)
+      return { statusCode: 429, headers, body: JSON.stringify({ error: over === 'ip'
+        ? 'You have used your free checks for today. Try again tomorrow.'
+        : 'All free checks for today are used. Try again tomorrow.' }) }
+    }
   }
 
   // ── 2a. FULL depth, hand off to the background function and return now ───

@@ -26,6 +26,17 @@ const PUBLIC_ALLOWED_ORIGINS = [
 
 const IP_RATE_LIMIT_PER_DAY = 3   // per-IP cap for public (non-internal) audit requests
 
+// All visitors together, in 24 hours. One check costs at most about EUR 0.24, so
+// a full day costs at most about EUR 10. PUBLIC_CHECKS_PER_DAY changes it.
+const PUBLIC_CHECKS_PER_DAY = 40
+const publicChecksPerDay = () => {
+  const n = Number(process.env.PUBLIC_CHECKS_PER_DAY)
+  return Number.isInteger(n) && n > 0 ? n : PUBLIC_CHECKS_PER_DAY
+}
+
+/** Where a visitor came from (?src= on the homepage link). Anything else is dropped. */
+const cleanSrc = (v) => (typeof v === 'string' && /^[a-z0-9_]{1,32}$/.test(v) ? v : null)
+
 function corsHeaders(origin) {
   const allowed = PUBLIC_ALLOWED_ORIGINS.includes(origin) ? origin : PUBLIC_ALLOWED_ORIGINS[0]
   return {
@@ -105,6 +116,11 @@ async function guardPublicRequest(event, supabase, { honeypotField = '' } = {}) 
     return { response: err(403, 'Forbidden: origin not allowed', origin) }
   }
 
+  // Every browser sends Origin with this POST. A script usually does not.
+  if (!internal && !origin && event.httpMethod === 'POST') {
+    return { response: err(403, 'Forbidden: open the check on getbrandgeo.com', origin) }
+  }
+
   if (honeypotField) {
     // A hidden field got filled in, almost certainly a bot form-filler.
     // Return a generic-looking success shape rather than an error, so the
@@ -173,6 +189,23 @@ async function checkGlobalHourlyLimit(supabase) {
   return { withinLimit: count === null || count < GLOBAL_HOURLY_LIMIT, count: count ?? 0, limit: GLOBAL_HOURLY_LIMIT }
 }
 
+/**
+ * The caps again, once this check's own row is written and before any engine is
+ * paid. The first count runs seconds earlier, so requests sent together all pass
+ * it. Rows older than this one count, so the first ones in keep their place.
+ * Returns null, or 'ip' / 'day'. A failed read lets the visitor through: the
+ * monthly budget still holds. Refused rows never use up the day of other visitors.
+ */
+async function overCapAfterInsert(supabase, { id, ipHash }) {
+  const dayAgo = new Date(Date.now() - 86_400_000).toISOString()
+  const older = () => supabase.from('prospect_audits').select('*', { count: 'exact', head: true })
+    .eq('created_via', 'public').gte('created_at', dayAgo).lt('id', id)
+  const [mine, all] = await Promise.all([older().eq('requester_ip_hash', ipHash), older().neq('status', 'error')])
+  if ((mine.count ?? 0) >= IP_RATE_LIMIT_PER_DAY) return 'ip'
+  if ((all.count ?? 0) >= publicChecksPerDay()) return 'day'
+  return null
+}
+
 function generateToken() {
   return crypto.randomBytes(18).toString('base64url')   // ~24 chars, URL-safe, unguessable
 }
@@ -181,5 +214,6 @@ module.exports = {
   corsHeaders, preflight, err,
   isInternalCaller, hashIp, hashRequester, isStaleAudit, isPlausibleDomain, normalizeDomain,
   guardPublicRequest, checkMonthlyBudget, checkGlobalHourlyLimit, generateToken,
+  overCapAfterInsert, cleanSrc, publicChecksPerDay,
   PUBLIC_ALLOWED_ORIGINS, IP_RATE_LIMIT_PER_DAY, GLOBAL_HOURLY_LIMIT,
 }

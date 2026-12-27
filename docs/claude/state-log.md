@@ -2,6 +2,18 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-27: free check link, snapshot offer and snapshot delivery (PREPARED, NOT LIVE)
+
+For product owners who come from AI SaaS Radar. Branch `feat/snapshot-funnel`, on top of `9b8ec2b`.
+
+- Link: `/?domain=example.com&src=asr_confirm#free-audit`. The field is filled, the visitor presses the button. `src` is stored with the check once `db/supabase-prospect-audits-src-2026-12-27.sql` has run; without the column the check still works.
+- With a `src` that starts with `asr_`, the result ends in one offer: the GEO snapshot, EUR 49 once. Every other visitor sees the page as before.
+- `snapshot-order.js`: the shop calls it after payment (header `X-Snapshot-Key`). `run-snapshot-background.js` asks 20 questions on ChatGPT, Perplexity and Gemini and emails the report link. An engine with fewer than 17 answers means one more run, then a message to us and nothing to the buyer. One order id is one snapshot.
+- Google AI Mode is left out: it needs SerpApi, which is for client checks only. The offer page of the shop still names it and must change before this goes live.
+- Free check: 40 a day for all visitors together (`PUBLIC_CHECKS_PER_DAY`), the caps are counted again after the row is written and before any engine is paid, and a call without `Origin` is refused.
+- Needs: `SNAPSHOT_ORDER_KEY`, and `SNAPSHOT_DELIVERY=on` to email buyers. One dashboard build, then the website.
+- Not tested: a real snapshot from order to email. Tests use stand-in engines.
+
 ### 2026-12-27: Google AI Overview bullets without a company name (PREPARED, NOT LIVE)
 
 In a client run of 26 December, 4 of 6 AI Overview answers had bullets with no name. In one of them the client itself was counted as absent.
