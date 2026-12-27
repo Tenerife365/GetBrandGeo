@@ -74,26 +74,26 @@
   "results": [
     {
       "category": "Online bank for French SMB",
-      "top_names": "Qonto",
-      "engine_agreement": "Unanimous #1, every engine, both languages"
+      "top_names": "Qonto, Shine",
+      "engine_agreement": "4 of 4 in both languages; Revolut 3 of 4 in French, Propulse by CA 3 of 4 in English"
     },
     {
       "category": "Boutique hotels (Marais)",
-      "top_names": "Hôtel du Petit Moulin",
-      "engine_agreement": "3/4 engines"
+      "top_names": "Pavillon de la Reine (French); Hôtel du Petit Moulin (English)",
+      "engine_agreement": "4 of 4 in French; 3 of 4 in English"
     },
     {
       "category": "Wealth management advisors",
-      "top_names": "Société Générale Private Banking (EN); Cheval Blanc Patrimoine (FR-only)",
-      "engine_agreement": "Near-unanimous combined, split by language"
+      "top_names": "Cheval Blanc Patrimoine (French); Société Générale Private Banking (English)",
+      "engine_agreement": "3 of 4 in French; 4 of 4 in English. BNP Paribas and Indosuez 3 of 4 in English"
     },
     {
       "category": "Fine dining (business dinner)",
-      "top_names": "No cross-engine leader",
-      "engine_agreement": "N/A"
+      "top_names": "Pavillon Ledoyen (English)",
+      "engine_agreement": "3 of 3 in English (Meta AI gave no answer), 2 of 4 in French"
     }
   ],
-  "finding": "Boutique hotels (Marais): Hôtel du Petit Moulin, 3/4 engines",
+  "finding": "Online bank for French SMB: Qonto, 4 of 4 in both languages",
   "limitation": "Single run, one date (2026-07-10). One collection pass, so these answers are a snapshot of what each engine said that day. They do not show a trend, and they are not a promise about future answers. ChatGPT returned no usable answer on any prompt (a collection error, not a finding), so the comparison covers 4 engines. Meta AI returned a usable answer on 7 of 8 prompts; the other prompts have one engine fewer. Meta AI was part of this run and has since been retired from BrandGEO.",
   "missing_fields": []
 }

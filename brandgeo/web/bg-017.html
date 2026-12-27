@@ -41,6 +41,7 @@
     "description": "BrandGEO Research: how our seven-city, four-engine cross-engine consensus dataset became a formal empirical paper, published on Zenodo with a permanent DOI under a CC BY 4.0 license, and what publishing it openly actually required.",
     "image": "https://getbrandgeo.com/images/bg-017-hero.png",
     "datePublished": "2026-07-16",
+    "dateModified": "2026-12-27",
     "author": {"@type": "Person", "name": "Daniel Constantin", "sameAs": "https://orcid.org/0009-0008-4924-1987", "affiliation": {"@type": "Organization", "name": "BrandGEO Global"}},
     "publisher": {"@type": "Organization", "name": "BrandGEO", "url": "https://getbrandgeo.com"},
     "about": ["AI Visibility", "Cross-Engine Consensus", "Generative Engine Optimization", "Academic Research", "Open Access"],
@@ -251,6 +252,7 @@
   <div class="article-meta">
     <span class="meta-item"><strong>BrandGEO Research</strong></span>
     <span class="meta-item">July 16, 2026</span>
+    <span class="meta-item">Corrected December 27, 2026</span>
     <span class="meta-item">6 min read</span>
     <span class="meta-item">Research ID: <strong>BG-017</strong></span>
   </div>
@@ -286,6 +288,11 @@
 
 <div class="article-body">
 
+  <div class="callout">
+    <div class="callout-label">Correction, 27 December 2026</div>
+    <p>On this page we first said that no category in Rome had a name on three engines, and that Meta AI gave three different Dublin questions nearly the same list. A recount of the stored answers does not bear that out, and the Rome and Dublin paragraphs now give the recounted figures. This page, our seven city pages and BG-016 were corrected on 27 December 2026; the paper's own tables have not been re-checked.</p>
+  </div>
+
   <h2 id="why-a-paper">Why we wrote this up as a paper, not just another article</h2>
   <p>Everything BrandGEO publishes on this site, including <a href="/bg-016.html">BG-016</a> and every one of our seven <a href="/blog.html#cities">city research pages</a>, comes from the same underlying activity: we run real buyer questions through real AI engines, using BrandGEO's own production collection pipeline, and we read what comes back. That's the same measurement the product itself performs for a paying client, just aimed at a research question instead of a single brand.</p>
   <p>A blog post is the right format for a specific finding. It isn't the right format for the full dataset, the exact methodology, every disclosed limitation, and a citable, permanent record that someone else could actually check against. So we wrote the whole thing up properly: as a real empirical paper, with a data-and-methods section, a results table for all seven cities, an explicit definition of what we mean by "consensus," and a section that states plainly where the data is incomplete. Then we published it to <strong>Zenodo</strong>, a CERN-run open-access repository, which issued it a permanent, citable DOI: <strong>10.5281/zenodo.21395598</strong>, under a CC BY 4.0 license.</p>
@@ -302,16 +309,16 @@
   <h2 id="headline-finding">The clearest finding, holding across every city we tested</h2>
   <p>Categories with a small number of well-documented, easily distinguished, frequently reviewed providers converge, often to full unanimity across every engine. Categories with a long tail of similarly-qualified, less differentiated providers, especially individually named professionals, almost never converge at all. This held independently in London, New York, and Dublin, three cities that don't share the bilingual design, so it can't be explained away as a language artifact.</p>
   <p>New York gave the pattern its own sharp variant. Three long-established brokerages, Douglas Elliman, Corcoran, and Brown Harris Stevens, each reached three-of-four engine consensus for real estate, while individually named "star" agents in the exact same responses never reached agreement above a single engine. The same shape showed up in law: for startup incorporation, two nationally recognized firms, Fenwick &amp; West and Cooley, beat every New York-specific boutique to three-of-four consensus.</p>
-  <p>Dublin added a distinct engine-level wrinkle worth knowing about on its own: Meta AI showed the highest overall consensus rate of any city (a corporate litigation prompt converged on Ireland's five largest law firms across every responding engine, and two separate prompts hit full 4-of-4 unanimity, on Monday.com and Revolut Business respectively) alongside a specific failure mode, in which Meta AI answered three genuinely different financial-advisory questions with nearly the same list of large institutions, regardless of whether the question explicitly asked for a boutique or independent option. Claude, Gemini, and Perplexity, asked the identical prompts, told the two scenarios apart cleanly. A single-engine visibility check would have missed that this was one engine's blind spot, not the real market.</p>
+  <p>In Dublin, five of the eight questions had a name on all four engines. For a commercial dispute, all four named the same five law firms, and Monday.com and Revolut were each on every list for project management and business banking. The financial advisors question split the engines: Meta AI recommended large institutions and none of the firms the other three recommended. A check on one engine would have shown only one side of that.</p>
 
-  <h2 id="rome-anomaly">Rome: zero cross-engine agreement, and the opposite result inside one engine</h2>
-  <p>Rome is the one city in the whole dataset where not a single category reached even three-engine agreement. Every one of its four tested categories fragmented. And yet Rome also produced the single strongest within-engine stability result anywhere in the paper: for a business-dinner restaurant prompt, Meta AI gave an identical, identically ordered five-restaurant list in both Italian and English, an exact reproduction, not just an overlapping one. No engine agreed with any other engine in Rome. Each engine, on its own, was completely consistent with itself.</p>
+  <h2 id="rome-anomaly">Rome: a shared name in three of four categories</h2>
+  <p>In three of the four Rome categories, at least three engines named the same business in one language. All four named NH Collection Palazzo Cinquecento for hotels near Termini when asked in English. For business dinners no restaurant was on more than two engines. On that question Meta AI gave the same five restaurants, in the same order, in Italian and in English; the texts around them differ.</p>
 
   <h2 id="paris-language">Paris: language changed the entire competitor set, not just the order</h2>
   <p>The paper's most theoretically significant result concerns wealth management in Paris. Asked in French, every responding engine converged on independent, boutique French patrimoine firms. Asked the identical question in English, they converged instead on major international private banking divisions, near-unanimous once combined, and almost entirely absent from the French-language runs. That's not the same list re-ranked by language. It's a different category of provider considered at all, purely as a function of which language the question was asked in. The same city also produced the paper's cleanest unanimous result overall: every engine that answered named Qonto as its top pick for French small-business banking, in both languages, with zero exceptions.</p>
 
   <h2 id="why-open">Why we published the disclosed limits along with the findings</h2>
-  <p>Every dataset like this one has real, honest gaps, and this paper names them rather than smoothing them over. ChatGPT's exclusion is disclosed and explained. A Gemini-specific extraction pattern, where the model clearly named brands in prose but our automated pipeline didn't parse a structured list from bold or bulleted text, is disclosed and flagged separately from genuine cross-engine disagreement wherever it materially affects a result, most severely in Rome and New York. One Madrid response naming an apparently closed restaurant, and one Madrid response with a geographic mismatch, are both disclosed rather than quietly kept in as if they were clean data. One Rome response judged, on manual review, to be the most noise-corrupted single response in the whole program is called out by name.</p>
+  <p>Every dataset like this one has real, honest gaps, and this paper names them rather than smoothing them over. ChatGPT's exclusion is disclosed and explained. A Gemini-specific extraction pattern, where the model clearly named brands in prose but our automated pipeline didn't parse a structured list from bold or bulleted text, is disclosed and flagged separately from genuine cross-engine disagreement wherever it materially affects a result, most severely in Rome and New York. One Madrid response naming an apparently closed restaurant, and one Madrid response with a geographic mismatch, are both disclosed rather than quietly kept in as if they were clean data. For one Rome answer, the list of names our software stored held mostly text that was not a restaurant name, and that is called out too.</p>
   <p>This is the same standard BrandGEO already holds itself to on every research page we publish: a real, sourced, checkable claim, or a disclosed limitation, never an invented number and never a silently smoothed-over gap. A paper that can be checked is worth more than a paper that only sounds authoritative, and publishing under a CC BY 4.0 license means anyone, including the AI systems this whole paper is about, can freely read, quote, and cite it.</p>
 
   <div class="callout">
@@ -323,7 +330,7 @@
   <div class="related-grid">
     <a href="/bg-016.html" class="related-card">
       <div class="related-id">BG-016</div>
-      <div class="related-title">Cross-Engine Consensus: When AI Engines Agree, and When They Don't</div>
+      <div class="related-title">Cross-Engine Consensus: Three or More AI Engines Shared a Name in 17 of 20 Categories</div>
       <div class="related-hook">The plain-language findings this paper formalizes, expands to seven cities, and makes citable.</div>
     </a>
     <a href="/ai-visibility-for-paris.html" class="related-card">
@@ -334,7 +341,7 @@
     <a href="/ai-visibility-for-rome.html" class="related-card">
       <div class="related-id">City Research</div>
       <div class="related-title">AI Visibility in Rome</div>
-      <div class="related-hook">The one city in the dataset where zero categories reached cross-engine consensus.</div>
+      <div class="related-hook">Three of four categories had a name on three or more engines in one language.</div>
     </a>
     <a href="/ai-visibility-index-2026-07.html" class="related-card">
       <div class="related-id">Monthly Report</div>

@@ -267,7 +267,7 @@
 
   <div class="callout">
     <div class="callout-label">Correction, 27 December 2026</div>
-    <p>This page first said that Gemini and Meta AI returned nothing in English on the HR software question, and that only Perplexity named Personio in English. That was wrong. Both engines answered in English, and Gemini, Meta AI and Perplexity named Personio in both languages. It also said that engines showed no agreement on employment lawyers. Three of the four named Bechert and Croset in German and AfA Rechtsanwälte in English. Our software had failed to read the names from those answers.</p>
+    <p>This page first said that Gemini and Meta AI returned nothing in English on the HR software question, and that only Perplexity named Personio in English. That was wrong. Both engines answered in English, and Gemini, Meta AI and Perplexity named Personio in both languages. It also said that engines showed no agreement on employment lawyers. Three of the four named Bechert and Croset in German and AfA Rechtsanwälte in English. Our software had failed to read the names from those answers. The table also gave the accounting result for German only and said two or three engines agreed on clinics. Lexware / lexoffice was named by all four engines in both languages, and no clinic by more than two.</p>
   </div>
 
   <div class="findings-bar">
@@ -282,8 +282,8 @@
         <div class="finding-desc">Engines that named Personio for HR software, the same three in German and in English</div>
       </div>
       <div class="finding">
-        <div class="finding-number">4/4</div>
-        <div class="finding-desc">Engine agreement on the single clearest brand in the dataset: Lexware/Lexoffice for accounting software</div>
+        <div class="finding-number">4 of 4</div>
+        <div class="finding-desc">Engines that named Lexware / lexoffice for accounting software, in German and in English</div>
       </div>
       <div class="finding">
         <div class="finding-number">0</div>
@@ -297,7 +297,7 @@
   <div class="prompt-grid">
     <div class="prompt-card">
       <div class="prompt-icon">?</div>
-      <div class="prompt-text">"Beste Buchhaltungssoftware für Startups in Deutschland" / "Best accounting software for startups in Germany"<span>Unanimous in German: 4/4 engines</span></div>
+      <div class="prompt-text">"Beste Buchhaltungssoftware für Startups in Deutschland" / "Best accounting software for startups in Germany"<span>Lexware / lexoffice: 4 of 4 in both languages</span></div>
     </div>
     <div class="prompt-card">
       <div class="prompt-icon">?</div>
@@ -305,7 +305,7 @@
     </div>
     <div class="prompt-card">
       <div class="prompt-icon">?</div>
-      <div class="prompt-text">"Beste Privatkliniken für Orthopädie in Berlin" / "Best private orthopedic clinics in Berlin"<span>Partial consensus, both languages</span></div>
+      <div class="prompt-text">"Beste Privatkliniken für Orthopädie in Berlin" / "Best private orthopedic clinics in Berlin"<span>No clinic on more than 2 engines</span></div>
     </div>
     <div class="prompt-card">
       <div class="prompt-icon">?</div>
@@ -314,15 +314,15 @@
   </div>
 
   <h2>The headline consensus, category by category</h2>
-  <p class="lede">"Engine agreement" counts how many of the 4 engines independently named the same brand, combined across both the German and English runs for that category.</p>
+  <p class="lede">"Engine agreement" counts how many of the 4 engines independently named the same brand, within one language.</p>
   <table class="consensus-table">
     <thead>
       <tr><th>Category</th><th>Top AI-visible name(s)</th><th>Engine agreement</th></tr>
     </thead>
     <tbody>
-      <tr><td class="vertical">Accounting software</td><td class="leader"><strong>Lexware / Lexoffice</strong></td><td class="score">4 of 4 (German)</td></tr>
-      <tr><td class="vertical">HR software</td><td class="leader"><strong>Personio</strong></td><td class="score">3 of 4 in each language</td></tr>
-      <tr><td class="vertical">Orthopedic clinics</td><td class="leader">Charité, Helios Klinikum Berlin-Buch</td><td class="score">Partial, 2-3 engines</td></tr>
+      <tr><td class="vertical">Accounting software</td><td class="leader"><strong>Lexware / Lexoffice</strong></td><td class="score">4 of 4 in both languages; sevdesk 3 of 4 in each</td></tr>
+      <tr><td class="vertical">HR software</td><td class="leader"><strong>Personio</strong></td><td class="score">3 of 4 in each language; Kenjo 3 of 4 in English</td></tr>
+      <tr><td class="vertical">Orthopedic clinics</td><td class="leader frag">Helios, ATOS, Schön Klinik (German); Charité (English)</td><td class="score frag">2 of 4 at most</td></tr>
       <tr><td class="vertical">Employment lawyers</td><td class="leader">Bechert, Croset (German); AfA Rechtsanwälte (English)</td><td class="score">3 of 4 each</td></tr>
     </tbody>
   </table>
@@ -332,8 +332,8 @@
     <p>Personio was named in German by Gemini, Meta AI and Perplexity, and in English by the same three. Claude did not name it in either language. Across the four engines, 25 products and companies were named for this question: 14 in both languages, 7 only in German and 4 only in English. The full comparison for Berlin is in <a href="/bg-028.html" style="color:var(--ac2)">BG-028</a>.</p>
   </div>
 
-  <h2>Why some categories converge and others don't</h2>
-  <p class="lede">The pattern matches what BrandGEO found running the same kind of test in London: categories with a small number of well-documented, category-defining products (Lexware for accounting, Personio for HR) get near-unanimous AI answers, because there's a clear, consistent signal for every engine to converge on. Employment law and private clinics (categories with thousands of small firms and individual practitioners, each with a thin and inconsistent online footprint) produce longer lists with fewer shared names: in employment law, three of the four engines agreed on Bechert and Croset in German and on AfA Rechtsanwälte in English.</p>
+  <h2>Where the engines agreed, and where they did not</h2>
+  <p class="lede">Three of the four categories had a name on at least three engines. Lexware / lexoffice was named by all four in both languages, and Personio by three in both. In employment law, three of the four engines agreed on Bechert and Croset in German and on AfA Rechtsanwälte in English. Orthopedic clinics had no name above two engines in either language. These counts show how often the engines agreed, not why.</p>
 
   <div class="callout">
     <div class="callout-label">A data-quality note, not a finding</div>
@@ -353,7 +353,7 @@
       <div class="check-num">2</div>
       <div class="check-body">
         <h4>If your category is unanimous, find out if you're the name it gives</h4>
-        <p>Accounting and HR software both have engines that have already converged on a short list. A challenger brand absent from that list has a real, measurable gap to close, not a hypothetical one.</p>
+        <p>Lexware / lexoffice was named by all four engines in both languages. A competitor missing from those answers has a specific gap to close.</p>
       </div>
     </li>
     <li>
@@ -398,12 +398,12 @@
     <a href="/ai-visibility-for-london.html" class="related-card">
       <div class="related-id">City Research</div>
       <div class="related-title">AI Visibility in London</div>
-      <div class="related-hook">The same consensus-vs-fragmentation pattern, tested in a single-language market.</div>
+      <div class="related-hook">The same kind of questions in one language: seven of eight had a name on three or more engines.</div>
     </a>
     <a href="/bg-008.html" class="related-card">
       <div class="related-id">BG-008</div>
       <div class="related-title">AI Visibility by Industry: Who Wins, Who Loses</div>
-      <div class="related-hook">The industry-level version of the same convergence-vs-fragmentation pattern.</div>
+      <div class="related-hook">AI visibility compared by industry.</div>
     </a>
   </div>
 

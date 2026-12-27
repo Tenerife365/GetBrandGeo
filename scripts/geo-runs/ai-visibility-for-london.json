@@ -75,22 +75,22 @@
     {
       "category": "Commercial contract dispute",
       "top_names": "Clifford Chance",
-      "engine_agreement": "3 of 3"
+      "engine_agreement": "4 of 4; Freshfields 3 of 4"
     },
     {
       "category": "CRM software",
       "top_names": "Capsule CRM",
-      "engine_agreement": "4 of 4"
+      "engine_agreement": "4 of 4; Zoho 3 of 4"
     },
     {
       "category": "Project management SaaS",
       "top_names": "Asana, Trello, ClickUp",
-      "engine_agreement": "4 of 4 each"
+      "engine_agreement": "4 of 4 each; Jira and monday.com 3 of 4"
     },
     {
       "category": "Fintech business banking",
       "top_names": "Starling Bank, Monzo, Revolut",
-      "engine_agreement": "4 of 4 each"
+      "engine_agreement": "4 of 4 each; Tide 3 of 4"
     },
     {
       "category": "Wealth management (expats)",
@@ -104,16 +104,16 @@
     },
     {
       "category": "Employment law",
-      "top_names": "No consensus leader",
-      "engine_agreement": "None"
+      "top_names": "Baker McKenzie, Mishcon de Reya, Lewis Silkin, BDBF, Leigh Day, Penningtons and others",
+      "engine_agreement": "2 of 4 at most"
     },
     {
       "category": "Independent financial advisors",
-      "top_names": "No consensus leader",
-      "engine_agreement": "None"
+      "top_names": "Ascot Lloyd",
+      "engine_agreement": "3 of 4"
     }
   ],
-  "finding": "Commercial contract dispute: Clifford Chance, 3 of 3",
+  "finding": "Commercial contract dispute: Clifford Chance, 4 of 4",
   "limitation": "Single run, one date (2026-07-10). One collection pass, so these answers are a snapshot of what each engine said that day. They do not show a trend, and they are not a promise about future answers. ChatGPT returned a usable answer on 6 of 8 prompts; the other prompts have one engine fewer. ChatGPT shows 13 usable answers on 6 of 8 prompts across repeated attempts, and the page compares the other four engines only. Meta AI was part of this run and has since been retired from BrandGEO.",
   "missing_fields": []
 }
