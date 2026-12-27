@@ -46,6 +46,7 @@ const { checkCollectionLimits } = require('./_auth')
 const { enqueueClientCollection, triggerWorker } = require('./_enqueue')
 const { requireCronAuth } = require('./_cron_auth')
 const { RESEARCH_CATEGORY } = require('./_cost')
+const { reportStuckSnapshots } = require('./_snapshot')
 
 const CADENCE_DAYS = { weekly: 7, biweekly: 14, monthly: 30 }
 
@@ -216,6 +217,9 @@ exports.handler = async (event) => {
       console.log(`[Scheduler/${invId}] client ${client.id} run ${result.runId} - ${result.totalJobs} jobs`)
     }
   }
+
+  // A paid snapshot whose worker died: the only place that notices. Never throws.
+  await reportStuckSnapshots(supabase)
 
   // After the cadence work, once per run: new work OR any due pending job
   // starts the worker (see kickWorkerIfNeeded above). Never throws.

@@ -236,6 +236,15 @@ exports.handler = async (event) => {
 
   const headers = corsHeaders(origin)
 
+  // A paid snapshot shows only its finished report, and nothing after a refund.
+  if (audit.created_via === 'snapshot' && audit.snapshot_state !== 'ready' && !isInternalCaller(event)) {
+    if (audit.snapshot_state === 'cancelled') return err(404, 'Audit not found', origin)
+    const failed = audit.snapshot_state === 'failed'
+    return { statusCode: 200, headers, body: JSON.stringify({
+      status: failed ? 'error' : 'collecting', domain: audit.domain,
+      error_message: failed ? 'This check could not finish. We are looking at it.' : undefined }) }
+  }
+
   if (audit.status !== 'ready') {
     const status = isStaleAudit(audit) ? 'error' : audit.status
     return {

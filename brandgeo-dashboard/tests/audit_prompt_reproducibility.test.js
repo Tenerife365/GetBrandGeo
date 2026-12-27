@@ -115,6 +115,8 @@ const T1C_NO_OG_SITE_NAME_DOMAIN = 'writeback-fallback-example.com'
 let homepageFetchCalls = 0
 
 process.env.OPENAI_API_KEY = 'test-key-not-a-real-key'
+// The homepage read asks DNS first: every test domain is a public address.
+require('dns').promises.lookup = async () => [{ address: '93.184.216.34', family: 4 }]
 global.fetch = async (url) => {
   const u = String(url)
   if (u.includes('api.openai.com')) {

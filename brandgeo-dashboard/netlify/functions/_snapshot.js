@@ -1,18 +1,28 @@
 /**
  * _snapshot.js - the paid GEO snapshot (EUR 49, sold on aisaasradar.com): what
- * is asked, when the result is good enough to send, and the two emails.
+ * is asked, when the result is good enough to send, and the email.
+ *
+ * prospect_audits.snapshot_state: running, review, ready, failed, cancelled. The
+ * worker ends 'running' in one conditional update, so a cancelled order is never
+ * sent and a try that is not the last one never looks finished. The database
+ * allows one live row per order (db/supabase-prospect-audits-src-2026-12-27.sql).
  *
  * ENGINES holds only what can be delivered. Google AI Mode comes back here, and
  * in the offer, on the same day: it needs 20 SerpApi searches per snapshot.
  */
 const crypto = require('crypto')
 const { sendBrandedEmail, APP_URL } = require('./_email')
+const { recordAdminEvent } = require('./_admin_notify')
 
 const ENGINES = ['chatgpt', 'perplexity', 'gemini']
 const QUESTIONS = 20
 const MIN_ANSWERS = 17          // per engine, of 20. Below that nothing is sent.
 const COST_EUR = 2.4            // 20 x (chatgpt 0.0815 + gemini 0.032 + perplexity 0.0051), average of our own checks 24 to 26 Dec 2026
-const ORDERS_PER_DAY = 25       // a leaked key costs at most about EUR 60 a day
+const ORDERS_PER_DAY = 25       // different orders
+const FAILED_PER_ORDER = 3      // then a person looks. A leaked key costs at most about EUR 360 a day (25 x 3 x two tries)
+const ROWS_PER_ORDER = 8        // corrections included
+const STUCK_MS = 20 * 60_000    // the platform ends a worker after 15 minutes
+const LIVE = ['running', 'review', 'ready']
 
 /** SNAPSHOT_DELIVERY=on sends the finished report to the buyer. The founder switches it. */
 const deliveryOn = () => process.env.SNAPSHOT_DELIVERY === 'on'
@@ -39,7 +49,7 @@ function snapshotEmail({ domain, token, engineResults }) {
     heading: 'Your GEO snapshot is ready',
     paragraphs: [
       `We asked ${QUESTIONS} buyer questions on ChatGPT, Perplexity and Gemini. ${rows.length} answers came back, and ${named} of them ${named === 1 ? 'names' : 'name'} ${domain}.`,
-      'The report lists every question, the companies named where you were not, and three fixes. Press "Save as PDF" on the page to keep it. The page stays online for 90 days.',
+      'The report lists every question, the companies named where you were not, and up to three fixes. Press "Save as PDF" on the page to keep it. The page stays online for 90 days.',
       'Is something wrong in it? Reply to this email.',
     ],
     cta: { label: 'Open my snapshot', url: reportUrl(token) },
@@ -57,4 +67,40 @@ async function sendSnapshot(row) {
   return !!(r && r.ok)
 }
 
-module.exports = { ENGINES, QUESTIONS, MIN_ANSWERS, COST_EUR, ORDERS_PER_DAY, deliveryOn, reportUrl, sameKey, shortOf, snapshotEmail, sendSnapshot }
+const isStuck = (row, nowMs = Date.now()) => row.snapshot_state === 'running' && nowMs - Date.parse(row.created_at) > STUCK_MS
+
+/** Ends a stuck run. True for the one caller that ended it. */
+async function endStuck(db, row) {
+  const { data } = await db.from('prospect_audits')
+    .update({ snapshot_state: 'failed', error_message: 'the run stopped without an end', updated_at: new Date().toISOString() })
+    .eq('id', row.id).eq('snapshot_state', 'running').select('id')
+  return !!(data && data.length)
+}
+
+/** Sends the finished report, or tells us to. The row is already 'ready'. */
+async function deliver(db, row) {
+  const sent = await sendSnapshot(row).catch(() => false)
+  if (!sent) {
+    await recordAdminEvent(db, {
+      type: 'snapshot_problem', title: `GEO snapshot ready, not sent: ${row.domain}`,
+      body: `${!row.email ? 'The order came without an email address.' : deliveryOn() ? 'The email failed.' : 'Sending is switched off.'} Report: ${reportUrl(row.token)}`,
+    })
+  }
+  return sent
+}
+
+/** Called every hour by schedule-collections.js. */
+async function reportStuckSnapshots(db) {
+  try {
+    const { data, error } = await db.from('prospect_audits').select('id, domain, created_at, snapshot_state')
+      .eq('created_via', 'snapshot').eq('snapshot_state', 'running').limit(100)
+    if (error) throw new Error(error.message)
+    for (const row of (data || []).filter((r) => isStuck(r))) {
+      if (await endStuck(db, row)) {
+        await recordAdminEvent(db, { type: 'snapshot_problem', title: `GEO snapshot stopped: ${row.domain}`, body: 'Paid order. The run stopped without an end. The buyer has received nothing. Send the order again.' })
+      }
+    }
+  } catch (e) { console.warn('[Snapshot] stuck check failed:', e.message) }
+}
+
+module.exports = { FAILED_PER_ORDER, ROWS_PER_ORDER, LIVE, isStuck, endStuck, deliver, reportStuckSnapshots, ENGINES, QUESTIONS, MIN_ANSWERS, COST_EUR, ORDERS_PER_DAY, deliveryOn, reportUrl, sameKey, shortOf, snapshotEmail, sendSnapshot }

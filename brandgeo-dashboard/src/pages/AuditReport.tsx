@@ -658,7 +658,7 @@ function FullReportView({ report, token }: { report: FullReport; token: string }
         {offersSnapshot && (
           <div className="border-b border-brand-500/20 pb-5 mb-5">
             <p className="text-sm font-semibold text-white mb-1">GEO snapshot: 20 buyer questions on ChatGPT, Perplexity and Gemini</p>
-            <p className="text-sm text-slate-300 mb-3">Where your product is named, which companies are named instead, and three things to fix. €49 once, before tax. No subscription.</p>
+            <p className="text-sm text-slate-300 mb-3">Where your product is named, which companies are named instead, and up to three things to fix. €49 once, before tax. No subscription.</p>
             <a
               href="https://aisaasradar.com/plans?plan=geosnapshot&src=bg_report#region"
               className="inline-flex items-center gap-1.5 bg-accent-strong hover:bg-accent-strong-hover text-on-accent font-medium py-2.5 px-5 rounded-lg text-sm transition-colors"

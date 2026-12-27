@@ -67,6 +67,7 @@ function isInternalCaller(event) {
 /** SHA-256(ip + server-side pepper), used only to rate-limit, never stored/exposed as a real IP (GDPR minimisation, CLAUDE.md §11/SALES-ENGINE.md §5). */
 function hashIp(event) {
   const ip = (event.headers['x-nf-client-connection-ip'] || event.headers['x-forwarded-for'] || 'unknown').split(',')[0].trim()
+    .replace(/^([0-9a-f]+:[0-9a-f]+:[0-9a-f]+:[0-9a-f]+):.*$/i, '$1')   // one IPv6 line hands out a whole /64
   const pepper = process.env.IP_HASH_PEPPER || 'brandgeo-dev-pepper-change-in-prod'
   return crypto.createHash('sha256').update(`${ip}:${pepper}`).digest('hex')
 }
@@ -88,6 +89,7 @@ function isPlausibleDomain(input) {
   if (typeof input !== 'string') return false
   const d = input.trim().toLowerCase()
   return /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/.test(d) && d.length <= 253
+    && !/\.(\d+|internal|local|localhost)$/.test(d)   // an address or an internal name is not a website
 }
 
 function normalizeDomain(input) {
@@ -141,6 +143,16 @@ async function guardPublicRequest(event, supabase, { honeypotField = '' } = {}) 
     if (count !== null && count >= IP_RATE_LIMIT_PER_DAY) {
       return { response: err(429, `Rate limit exceeded: max ${IP_RATE_LIMIT_PER_DAY} audits/day. Try again tomorrow.`, origin) }
     }
+    if (event.httpMethod === 'POST') {
+      const { count: today } = await supabase
+        .from('prospect_audits')
+        .select('*', { count: 'exact', head: true })
+        .eq('created_via', 'public').neq('status', 'error')
+        .gte('created_at', dayAgo)
+      if ((today ?? 0) >= publicChecksPerDay()) {
+        return { response: err(429, 'All free checks for today are used. Try again tomorrow.', origin) }
+      }
+    }
   }
 
   return { origin, headers: corsHeaders(origin), ipHash, internal }
@@ -162,6 +174,7 @@ async function checkMonthlyBudget(supabase) {
   const { data } = await supabase
     .from('prospect_audits')
     .select('estimated_cost_eur')
+    .neq('created_via', 'snapshot')   // paid by the buyer, with its own daily limit
     .gte('created_at', monthStart.toISOString())
 
   const spent = (data || []).reduce((sum, r) => sum + (r.estimated_cost_eur || 0), 0)
@@ -186,6 +199,7 @@ async function checkGlobalHourlyLimit(supabase) {
     .from('prospect_audits')
     .select('*', { count: 'exact', head: true })
     .gte('created_at', hourAgo)
+    .gt('estimated_cost_eur', 0).neq('created_via', 'snapshot')   // a refused check cost nothing and must not close the door for others
   return { withinLimit: count === null || count < GLOBAL_HOURLY_LIMIT, count: count ?? 0, limit: GLOBAL_HOURLY_LIMIT }
 }
 
@@ -203,6 +217,10 @@ async function overCapAfterInsert(supabase, { id, ipHash }) {
   const [mine, all] = await Promise.all([older().eq('requester_ip_hash', ipHash), older().neq('status', 'error')])
   if ((mine.count ?? 0) >= IP_RATE_LIMIT_PER_DAY) return 'ip'
   if ((all.count ?? 0) >= publicChecksPerDay()) return 'day'
+  if (all.count === publicChecksPerDay() - 1) {
+    const { recordAdminEvent } = require('./_admin_notify')
+    await recordAdminEvent(supabase, { type: 'free_check_limit', title: 'Free checks: the daily limit is reached', body: `${publicChecksPerDay()} checks in 24 hours. New visitors are asked to come back tomorrow. PUBLIC_CHECKS_PER_DAY in Netlify changes the limit.` })
+  }
   return null
 }
 

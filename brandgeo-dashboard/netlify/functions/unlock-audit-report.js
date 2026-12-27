@@ -38,6 +38,9 @@ exports.handler = async (event) => {
   const { data: audit, error: fetchErr } = await supabase.from('prospect_audits').select('*').eq('token', token).single()
   if (fetchErr || !audit) return err(404, 'Audit not found', origin)
 
+  // A paid snapshot is open already and its buyer is known: nobody else becomes a lead on it.
+  if (audit.created_via === 'snapshot') return { statusCode: 200, headers: corsHeaders(origin), body: JSON.stringify({ ok: true, token, emailed: false }) }
+
   const nowIso = new Date().toISOString()
   // The first address wins, in one statement: it is the visitor's own, and it
   // is what keeps one check from sending more than one email.

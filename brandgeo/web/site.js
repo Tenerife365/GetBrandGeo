@@ -168,11 +168,17 @@
     var ownsProduct = linkSrc.indexOf('asr_') === 0;
     var IDLE_LABEL = ownsProduct ? 'Check my product &rarr;' : 'Test a client domain &rarr;';
 
+    // THE SWITCH. true only when aisaasradar.com/plans names the same three engines
+    // and one real snapshot has gone from order to report. While it is false these
+    // visitors get the same result screen as everyone.
+    var SNAPSHOT_ON_SALE = false;
+    var showsOffer = ownsProduct && SNAPSHOT_ON_SALE;
+
     // One offer for a product owner. The engines here and in _snapshot.js are the same list.
     function snapshotOffer() {
       return '<div id="snapshotOffer" style="border-top:1px solid var(--bd2);margin-top:14px;padding-top:14px">' +
         '<div style="font-size:var(--b);font-weight:600;line-height:1.45">GEO snapshot: 20 buyer questions on ChatGPT, Perplexity and Gemini</div>' +
-        '<div style="font-size:var(--da);color:var(--t2);line-height:1.5;margin:4px 0 10px">See where your product is named, which companies are named instead, and three things to fix. \u20ac49 once, before tax. No subscription.</div>' +
+        '<div style="font-size:var(--da);color:var(--t2);line-height:1.5;margin:4px 0 10px">See where your product is named, which companies are named instead, and up to three things to fix. \u20ac49 once, before tax. No subscription.</div>' +
         '<a class="audit-email-btn" id="snapshotLink" style="display:inline-block;text-decoration:none" href="https://aisaasradar.com/plans?plan=geosnapshot&amp;src=bg_check#region">Order the snapshot</a>' +
         '<div class="audit-fine-print" style="margin-top:8px">Sold on AI SaaS Radar, run by BrandGEO. Same team. ' +
           'For a check every week, see the <a href="/#pricing" style="color:inherit;text-decoration:underline">monthly plans</a>.</div>' +
@@ -463,7 +469,7 @@
       cards += lockedCard('PDF summary', 'Your score, who Gemini names question by question, and what to fix first.');
       el.innerHTML = '<ul style="display:grid;gap:8px;margin:0;padding:0" aria-label="In the full report">' + cards + '</ul>';
       // A product owner sees the answer, the email line and the offer on one screen.
-      el.hidden = ownsProduct;
+      el.hidden = showsOffer;
 
       var gap = document.getElementById('auditGap');
       if (gap && !rep.low_confidence) gap.hidden = true;
@@ -691,12 +697,12 @@
         // be a claim the product does not keep at the exact moment someone
         // decides to trust it.
         '<div class="audit-status is-error" id="auditEmailError" role="alert" hidden></div>' +
-        (ownsProduct ? snapshotOffer() :
+        (showsOffer ? snapshotOffer() :
         '<div class="audit-forward">Or ' +
           '<a class="audit-forward-link" href="' + signupUrl(domain) + '">' +
           'start a free account for ' + escapeHtml(domain) + ' &rarr;</a>' +
         '</div>');
-      if (ownsProduct) {
+      if (showsOffer) {
         track('snapshot_offer_shown');
         document.getElementById('snapshotLink').addEventListener('click', function() { track('snapshot_offer_click', { place: 'result' }); });
       }
@@ -746,7 +752,7 @@
           // only so a future server-side token rotation cannot break this.
           track('free_check_email_submitted');
           var reportToken = (data && data.token) || token;
-          var reportUrl = AUDIT_REPORT_URL + encodeURIComponent(reportToken) + (ownsProduct ? '?src=' + linkSrc : '');
+          var reportUrl = AUDIT_REPORT_URL + encodeURIComponent(reportToken) + (showsOffer ? '?src=' + linkSrc : '');
           auditResult.innerHTML =
             '<div class="audit-success">Your full AI Visibility report for ' +
             '<strong>' + escapeHtml(domain) + '</strong> is ready. ' +

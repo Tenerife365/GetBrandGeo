@@ -3,35 +3,41 @@
  * shop (AiSaasRadar) calls it after its own payment is confirmed. Never call it
  * from a browser, and never before the money is in.
  *
- * POST, header X-Snapshot-Key: SNAPSHOT_ORDER_KEY
- *   { action: 'start', order_id, domain, email }  -> { status, report_url? }
- *   { action: 'status', order_id }                -> { status, report_url? }
- * status: 'running' | 'ready' | 'review' | 'failed'. report_url only with 'ready'.
- * 'review': we read it first, because the homepage could not be read.
- * The same order_id is the same snapshot: calling twice starts and costs one. A
- * failed one starts again on the next 'start'.
+ * POST, header X-Snapshot-Key: SNAPSHOT_ORDER_KEY, always with order_id
+ *   { action: 'start', domain, email? }    starts it; the same order again starts nothing
+ *   { action: 'status' }
+ *   { action: 'replace', domain, email? }  the buyer gave a wrong website: the old one ends, a new one starts
+ *   { action: 'cancel' }                   refund: stops it, sends nothing, closes the report link
+ *   { action: 'approve' }                  a person has read a snapshot in 'review'
+ * Answer: { status, domain, report_url? }. status: running, review, ready, failed, cancelled.
+ * 'review': the homepage could not be read, so a person reads the report first.
+ * 409: the order exists with another website or email, or was cancelled.
+ * Without email we send nothing: take report_url from 'status' and send it yourself.
  *
  * The order id is stored as a hash in prospect_audits.requester_ip_hash.
  * ENV: SNAPSHOT_ORDER_KEY and INTERNAL_AUDIT_KEY. Without them: 503.
  */
 const { createClient } = require('@supabase/supabase-js')
-const { isPlausibleDomain, normalizeDomain, hashRequester, generateToken, isStaleAudit } = require('./_prospect_guard')
-const { ENGINES, COST_EUR, ORDERS_PER_DAY, sameKey, shortOf, reportUrl } = require('./_snapshot')
+const { isPlausibleDomain, hashRequester, generateToken } = require('./_prospect_guard')
+const { ENGINES, COST_EUR, ORDERS_PER_DAY, FAILED_PER_ORDER, ROWS_PER_ORDER, LIVE, sameKey, isStuck, endStuck, deliver, reportUrl } = require('./_snapshot')
 const { recordAdminEvent } = require('./_admin_notify')
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const ORDER_RE = /^[A-Za-z0-9_-]{6,120}$/
 const reply = (statusCode, body) => ({ statusCode, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, body: JSON.stringify(body) })
+const answer = (row, code = 200, more = {}) => reply(code, {
+  ...more, status: row.snapshot_state, domain: row.domain,
+  ...(row.snapshot_state === 'ready' ? { report_url: reportUrl(row.token) } : {}),
+})
 
-const stateOf = (row) => {
-  if (row.status === 'error' || isStaleAudit(row)) return 'failed'
-  if (row.status !== 'ready') return 'running'
-  if (shortOf(row.engine_results).length) return 'failed'
-  return row.low_confidence ? 'review' : 'ready'
-}
-const answer = (row) => {
-  const status = stateOf(row)
-  return reply(200, { status, ...(status === 'ready' ? { report_url: reportUrl(row.token) } : {}) })
+/** What a buyer types as a website, to a bare host: ports, paths, a last dot and non-English letters included. */
+function hostOf(input) {
+  const s = String(input || '').trim()
+  if (!s || /[\s@]/.test(s)) return null
+  try {
+    const host = new URL(/^https?:\/\//i.test(s) ? s : `https://${s}`).hostname.toLowerCase().replace(/\.$/, '').replace(/^www\./, '')
+    return isPlausibleDomain(host) ? host : null
+  } catch { return null }
 }
 
 exports.handler = async (event) => {
@@ -48,51 +54,78 @@ exports.handler = async (event) => {
   if (!body || !ORDER_RE.test(String(body.order_id || ''))) return reply(400, { error: 'order_id is missing or not valid' })
   const hash = hashRequester(`snapshot:${body.order_id}`)
   const db = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY)
+  const stamp = () => new Date().toISOString()
+  const tellUs = (title, text) => recordAdminEvent(db, { type: 'snapshot_problem', title, body: text })
 
   try {
-    const ofOrder = async () => {
-      const { data, error } = await db.from('prospect_audits').select('*').eq('requester_ip_hash', hash).order('id', { ascending: true }).limit(20)
+    const load = async () => {
+      const { data, error } = await db.from('prospect_audits').select('*').eq('created_via', 'snapshot').eq('requester_ip_hash', hash).order('id', { ascending: false }).limit(50)
       if (error || !Array.isArray(data)) throw new Error(`prospect_audits read: ${error ? error.message : 'no rows'}`)
+      for (const r of data) if (isStuck(r) && await endStuck(db, r)) r.snapshot_state = 'failed'
       return data
     }
-    const rows = await ofOrder()
-    const good = rows.find((r) => stateOf(r) !== 'failed')
-
-    if (body.action === 'status') {
-      if (!rows.length) return reply(404, { error: 'No such order' })
-      return answer(good || rows[rows.length - 1])
+    const move = async (row, from, to) => {
+      const { data, error } = await db.from('prospect_audits').update({ snapshot_state: to, updated_at: stamp() }).eq('id', row.id).in('snapshot_state', from).select('*')
+      if (error) throw new Error(`prospect_audits update: ${error.message}`)
+      return data && data[0]
     }
-    if (body.action !== 'start') return reply(400, { error: 'Unknown action' })
-    if (good) return answer(good)
+    const rows = await load()
+    const live = rows.find((r) => LIVE.includes(r.snapshot_state))
+    const last = live || rows[0]
+    const action = body.action
 
-    const domain = normalizeDomain(body.domain || '')
-    const email = String(body.email || '').trim().toLowerCase()
-    if (!isPlausibleDomain(domain)) return reply(400, { error: 'domain is not valid' })
-    if (!EMAIL_RE.test(email)) return reply(400, { error: 'email is not valid' })
+    if (!['start', 'status', 'replace', 'cancel', 'approve'].includes(action)) return reply(400, { error: 'Unknown action' })
+    if (!last && action !== 'start') return reply(404, { error: 'No such order' })
+    if (action === 'status') return answer(last)
+    if (action === 'cancel') return answer((await move(last, [...LIVE, 'failed'], 'cancelled')) || last)
+    if (action === 'approve') {
+      const ready = await move(last, ['review'], 'ready')
+      if (ready) await deliver(db, ready)
+      return answer(ready || last)
+    }
 
-    const now = new Date().toISOString()
-    const { count, error: cErr } = await db.from('prospect_audits').select('*', { count: 'exact', head: true })
-      .eq('created_via', 'snapshot').gte('created_at', new Date(Date.now() - 86_400_000).toISOString())
-    if (cErr) throw new Error(`prospect_audits count: ${cErr.message}`)
-    if ((count ?? 0) >= ORDERS_PER_DAY) {
-      await recordAdminEvent(db, { type: 'snapshot_problem', title: 'GEO snapshots: the daily limit is reached', body: `More than ${ORDERS_PER_DAY} orders in 24 hours. New ones wait until the shop sends them again.` })
+    const domain = hostOf(body.domain)
+    const email = String(body.email || '').trim().toLowerCase() || null
+    if (!domain || (email && !EMAIL_RE.test(email))) {
+      await tellUs('GEO snapshot: a paid order could not start', `The ${domain ? 'email address' : 'website'} of the order is not usable. Ask the buyer, then send the order again.`)
+      return reply(400, { error: `${domain ? 'email' : 'domain'} is not valid` })
+    }
+    if (action === 'start') {
+      if (live) {
+        const same = live.domain === domain && (!email || !live.email || live.email === email)
+        return same ? answer(live) : answer(live, 409, { error: 'this order exists with another website or email: use replace' })
+      }
+      if (last && last.snapshot_state === 'cancelled') return answer(last, 409, { error: 'this order was cancelled: use replace to open it again' })
+    }
+    if (rows.filter((r) => r.snapshot_state === 'failed').length >= FAILED_PER_ORDER || rows.length >= ROWS_PER_ORDER) {
+      await tellUs('GEO snapshot: one order was tried too often', `Website: ${domain}. It does not start again by itself.`)
+      return reply(429, { error: 'this order was tried too often, we look at it' })
+    }
+
+    const { data: day, error: dErr } = await db.from('prospect_audits').select('requester_ip_hash')
+      .eq('created_via', 'snapshot').gte('created_at', new Date(Date.now() - 86_400_000).toISOString()).limit(1000)
+    if (dErr) throw new Error(`prospect_audits count: ${dErr.message}`)
+    const orders = new Set((day || []).map((r) => r.requester_ip_hash))
+    if (!orders.has(hash) && orders.size >= ORDERS_PER_DAY) {
+      await tellUs('GEO snapshots: the daily limit is reached', `More than ${ORDERS_PER_DAY} orders in 24 hours. New ones wait until the shop sends them again.`)
       return reply(429, { error: 'daily limit reached, send the order again tomorrow' })
     }
 
-    // Written before anything is paid. Two calls at once: the older row wins.
+    if (action === 'replace' && live) await move(live, LIVE, 'cancelled')
+
+    // Written before anything is paid. A second call at the same moment meets the unique index.
+    const now = stamp()
     const { data: mine, error } = await db.from('prospect_audits').insert([{
-      token: generateToken(), domain, email, email_captured_at: now, unlocked: true,
-      depth: 'full', status: 'generating_prompts', created_via: 'snapshot',
+      token: generateToken(), domain, email, email_captured_at: email ? now : null, unlocked: true,
+      depth: 'full', status: 'generating_prompts', created_via: 'snapshot', snapshot_state: 'running',
       engines_used: ENGINES, estimated_cost_eur: COST_EUR,
       requester_ip_hash: hash, created_at: now, updated_at: now,
-    }]).select('id, token').single()
+    }]).select('*').single()
+    if (error && error.code === '23505') {
+      const twin = (await load()).find((r) => LIVE.includes(r.snapshot_state))
+      if (twin) return twin.domain === domain ? answer(twin) : answer(twin, 409, { error: 'this order exists with another website: use replace' })
+    }
     if (error || !mine) throw new Error(`prospect_audits insert: ${error ? error.message : 'no row'}`)
-    const release = (why) => db.from('prospect_audits')
-      .update({ status: 'error', error_message: why, estimated_cost_eur: 0, updated_at: new Date().toISOString() })
-      .eq('id', mine.id).eq('status', 'generating_prompts')
-
-    const twin = (await ofOrder()).find((r) => r.id < mine.id && stateOf(r) !== 'failed')
-    if (twin) { await release('duplicate request'); return answer(twin) }
 
     const base = process.env.URL || 'https://app.getbrandgeo.com'
     const res = await fetch(`${base}/.netlify/functions/run-snapshot-background`, {
@@ -101,13 +134,18 @@ exports.handler = async (event) => {
       body: JSON.stringify({ audit_id: mine.id }),
     }).catch((e) => ({ ok: false, status: e.message }))
     if (!res.ok) {
+      // Only a row no worker has taken: a slow answer can still mean it started.
       console.error('[SnapshotOrder] worker did not start:', res.status)
-      await release('worker did not start')
-      return reply(502, { error: 'could not start, send the order again' })
+      const { data: freed } = await db.from('prospect_audits')
+        .update({ snapshot_state: 'failed', status: 'error', error_message: 'worker did not start', estimated_cost_eur: 0, updated_at: stamp() })
+        .eq('id', mine.id).eq('status', 'generating_prompts').eq('snapshot_state', 'running').select('id')
+      if (freed && freed.length) return reply(502, { error: 'could not start, send the order again' })
     }
-    return reply(200, { status: 'running' })
+    return answer(mine)
   } catch (e) {
     console.error('[SnapshotOrder]', e.message)
     return reply(500, { error: 'Something went wrong, send the order again' })
   }
 }
+
+exports.hostOf = hostOf

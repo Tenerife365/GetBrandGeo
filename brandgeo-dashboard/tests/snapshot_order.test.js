@@ -6,14 +6,14 @@ const { createFakeSupabase } = require('./helpers/fake_supabase_mem.js')
 
 const FN = path.join(__dirname, '..', 'netlify', 'functions')
 const put = (f, e) => { const m = new Module(f, null); m.filename = f; m.loaded = true; m.exports = e; require.cache[f] = m }
-let db, mails, alerts, triggers, asked, dead, prompts, engineCalls
+let onEngine, db, mails, alerts, triggers, asked, dead, prompts, engineCalls
 put(require.resolve('@supabase/supabase-js', { paths: [FN] }), { createClient: () => db })
 put(path.join(FN, '_email.js'), { APP_URL: 'https://app.getbrandgeo.com', sendBrandedEmail: async (m) => { mails.push(m); return { ok: true } } })
 put(path.join(FN, '_admin_notify.js'), { recordAdminEvent: async (_d, e) => { alerts.push(e) } })
 put(path.join(FN, '_competitor_filter.js'), { classifyCompetitors: async (c) => c })
 const engines = require(path.join(FN, '_prospect_engines.js'))
 for (const id of Object.keys(engines.ALL_CALLERS)) {
-  engines.ALL_CALLERS[id] = async (q) => { engineCalls++; asked.add(id); return dead.has(id) ? { text: null, errorCode: 'api_error' } : { text: `1. **Zorvane** is a common choice.\n2. **Quillmark** also fits.\nFor ${q}`, grounded: true } }
+  engines.ALL_CALLERS[id] = async (q) => { engineCalls++; asked.add(id); if (onEngine) await onEngine(engineCalls); return dead.has(id) ? { text: null, errorCode: 'api_error' } : { text: `1. **Zorvane** is a common choice.\n2. **Quillmark** also fits.\nFor ${q}`, grounded: true } }
 }
 const promptsMod = require(path.join(FN, '_prospect_prompts.js'))
 const realMore = promptsMod.moreQuestions
@@ -24,11 +24,14 @@ const { handler: order } = require(path.join(FN, 'snapshot-order.js'))
 const { handler: worker } = require(path.join(FN, 'run-snapshot-background.js'))
 const { handler: check } = require(path.join(FN, 'audit-domain.js'))
 const S = require(path.join(FN, '_snapshot.js'))
+const report = require(path.join(FN, 'get-audit-report.js')).handler
+const unlock = require(path.join(FN, 'unlock-audit-report.js')).handler
 
 function reset() {
   db = createFakeSupabase(); mails = []; alerts = []; triggers = []; asked = new Set(); dead = new Set(); engineCalls = 0
   prompts = { category: 'invoicing software', brandName: 'Tessolab', lowConfidence: false, prompts: Array.from({ length: 6 }, (_, i) => `best invoicing tool, question ${i}`) }
-  let id = 500
+  db.extraUnique = { prospect_audits: [{ cols: ['requester_ip_hash'], where: (x) => x.created_via === 'snapshot' && ['running', 'review', 'ready'].includes(x.snapshot_state) }] }
+  onEngine = null; let id = 500
   db.tables.prospect_audits = []
   const push = db.tables.prospect_audits.push.bind(db.tables.prospect_audits)
   db.tables.prospect_audits.push = (...rows) => push(...rows.map((r) => { if (typeof r.id !== 'number') r.id = id++; return r }))
@@ -42,6 +45,7 @@ const start = (o = {}) => call({ action: 'start', order_id: 'cs_order_1', domain
 const run = (id = rows()[0].id) => worker({ headers: { 'x-internal-key': 'internal' }, body: JSON.stringify({ audit_id: id }) })
 const visit = async (o = {}, ip = '1.1.1.1', headers = { origin: 'https://getbrandgeo.com' }) => { const r = await check({ httpMethod: 'POST', headers: { ...headers, 'x-forwarded-for': ip }, body: JSON.stringify({ domain: 'tessolab.example', ...o }) }); return { code: r.statusCode, ...JSON.parse(r.body || '{}') } }
 
+const realFetch = global.fetch
 const tests = []; const test = (n, f) => tests.push([n, f])
 const log = console.log; console.log = (...a) => (String(a[0]).startsWith('[') ? undefined : log(...a)); console.warn = () => {}; console.error = () => {}
 
@@ -52,7 +56,7 @@ test('wrong key, no key, missing setting: refused before any row', async () => {
   assert.strictEqual(rows().length, 0)
 })
 test('order to email: 20 questions, 3 engines, one email with the report link', async () => {
-  assert.deepStrictEqual(await start(), { code: 200, status: 'running' })
+  assert.deepStrictEqual(await start(), { code: 200, status: 'running', domain: 'tessolab.example' })
   assert.deepStrictEqual(triggers, [{ audit_id: rows()[0].id }])
   await run()
   assert.strictEqual(engineCalls, 60)
@@ -68,7 +72,7 @@ test('order to email: 20 questions, 3 engines, one email with the report link', 
 test('the same order twice, in turn or at once, is one snapshot; the worker runs once', async () => {
   const both = await Promise.all([start(), start()])
   assert.ok(both.every((r) => r.status === 'running'))
-  assert.strictEqual(rows().filter((r) => r.status !== 'error').length, 1)
+  assert.strictEqual(rows().length, 1)
   assert.strictEqual(triggers.length, 1)
   await start(); assert.strictEqual(triggers.length, 1)
   const id = triggers[0].audit_id
@@ -97,13 +101,103 @@ test('fallback questions are never sold', async () => {
   assert.strictEqual(engineCalls, 0); assert.match(alerts[0].title, /failed/)
 })
 test('the daily limit of orders holds', async () => {
-  for (let i = 0; i < S.ORDERS_PER_DAY; i++) rows().push({ created_via: 'snapshot', status: 'ready', requester_ip_hash: 'x', created_at: new Date().toISOString() })
+  for (let i = 0; i < 40; i++) rows().push({ created_via: 'snapshot', snapshot_state: 'failed', requester_ip_hash: 'one', created_at: new Date().toISOString() })
+  assert.strictEqual((await start()).code, 200, 'one failing order never blocks another buyer')
+  reset()
+  for (let i = 0; i < S.ORDERS_PER_DAY; i++) rows().push({ created_via: 'snapshot', snapshot_state: 'ready', requester_ip_hash: 'x' + i, created_at: new Date().toISOString() })
   assert.strictEqual((await start()).code, 429); assert.strictEqual(alerts.length, 1)
+})
+test('a repeat between the two tries starts nothing and reads as running', async () => {
+  dead.add('chatgpt'); await start()
+  const seen = []
+  onEngine = async (n) => { if (n === 61) { dead.clear(); seen.push((await call({ action: 'status', order_id: 'cs_order_1' })).status, (await start()).status) } }
+  await run()
+  assert.deepStrictEqual(seen, ['running', 'running'])
+  assert.deepStrictEqual([rows().length, engineCalls, mails.length], [1, 120, 1])
+})
+test('a wrong website: start says 409, replace ends the old one and sends only the new one', async () => {
+  await start({ domain: 'tesolab.example' })
+  const old = rows()[0].id
+  assert.deepStrictEqual([(await start()).code, (await start()).domain], [409, 'tesolab.example'])
+  assert.strictEqual((await start({ action: 'replace' })).domain, 'tessolab.example')
+  await run(old); assert.strictEqual(engineCalls, 0)
+  await run(rows()[1].id)
+  assert.deepStrictEqual([mails.length, /tessolab\.example/.test(mails[0].subject)], [1, true])
+})
+test('refund: before, during and after the run nothing more is sent and the link closes', async () => {
+  await start(); await call({ action: 'cancel', order_id: 'cs_order_1' }); await run()
+  assert.deepStrictEqual([engineCalls, mails.length], [0, 0])
+  assert.strictEqual((await start()).code, 409)
+  reset(); await start()
+  onEngine = async (n) => { if (n === 5) await call({ action: 'cancel', order_id: 'cs_order_1' }) }
+  await run(); assert.strictEqual(mails.length, 0)
+  reset(); await start(); await run()
+  const get = async () => (await report({ httpMethod: 'GET', headers: {}, queryStringParameters: { token: rows()[0].token } }))
+  const open = await get()
+  assert.strictEqual(open.statusCode, 200); assert.ok(!/buyer@/.test(open.body))
+  await call({ action: 'cancel', order_id: 'cs_order_1' })
+  assert.strictEqual((await get()).statusCode, 404)
+})
+test('a report in review: closed to the reader, sent after a person approves', async () => {
+  prompts.lowConfidence = true; await start(); await run()
+  const body = JSON.parse((await report({ httpMethod: 'GET', headers: {}, queryStringParameters: { token: rows()[0].token } })).body)
+  assert.deepStrictEqual([body.status, body.engine_results], ['collecting', undefined])
+  assert.strictEqual((await call({ action: 'approve', order_id: 'cs_order_1' })).status, 'ready')
+  await call({ action: 'approve', order_id: 'cs_order_1' })
+  assert.strictEqual(mails.length, 1)
+})
+test('a dead worker is found by the hourly job, told once, and the order starts again', async () => {
+  await start(); rows()[0].created_at = new Date(Date.now() - 21 * 60e3).toISOString()
+  await S.reportStuckSnapshots(db); await S.reportStuckSnapshots(db)
+  assert.strictEqual(alerts.length, 1); assert.match(alerts[0].title, /stopped/)
+  await start(); assert.strictEqual(triggers.length, 2)
+})
+test('a database error at the claim is told, not swallowed', async () => {
+  await start(); db.faults.push({ table: 'prospect_audits', op: 'update', times: 1, error: { message: 'down' } })
+  await run(); assert.strictEqual(alerts.length, 1); assert.strictEqual(rows()[0].snapshot_state, 'failed')
+})
+test('one order stops after three failures', async () => {
+  dead.add('gemini')
+  for (let i = 0; i < 3; i++) { await start(); await run(rows()[i].id) }
+  assert.strictEqual((await start()).code, 429)
+})
+test('without an email nothing is sent, we get the link', async () => {
+  await start({ email: undefined }); await run()
+  assert.strictEqual(mails.length, 0); assert.match(alerts[0].body, /without an email address.*\/report/)
+})
+test('websites as buyers type them; addresses and internal names are refused and told', async () => {
+  const { hostOf } = require(path.join(FN, 'snapshot-order.js'))
+  assert.deepStrictEqual(['tessolab.com?utm=1', 'tessolab.com:443', 'https://WWW.tessolab.com./a', 'm\u00fcller.de'].map(hostOf), ['tessolab.com', 'tessolab.com', 'tessolab.com', 'xn--mller-kva.de'])
+  assert.deepStrictEqual(['169.254.169.254', '127.0.0.1', 'foo.internal', 'localhost', 'a@b.com', '2130706433', ''].map(hostOf), Array(7).fill(null))
+  assert.strictEqual((await start({ domain: '10.0.0.5' })).code, 400); assert.strictEqual(alerts.length, 1)
+})
+test('nobody becomes a lead through the link of a paid report', async () => {
+  await start(); await run(); db.tables.prospect_leads = []
+  await unlock({ httpMethod: 'POST', headers: {}, body: JSON.stringify({ token: rows()[0].token, email: 'x@evil.example' }) })
+  assert.strictEqual(db.tables.prospect_leads.length, 0); assert.strictEqual(rows()[0].email, 'buyer@tessolab.example')
+})
+test('paid snapshots do not use up the budget of the free check, nor refused checks its hour', async () => {
+  for (let i = 0; i < 120; i++) rows().push({ created_via: 'snapshot', snapshot_state: 'ready', requester_ip_hash: 's' + i, estimated_cost_eur: 2.4, created_at: new Date().toISOString() }, { created_via: 'public', status: 'error', requester_ip_hash: 'burst', estimated_cost_eur: 0, created_at: new Date().toISOString() })
+  assert.strictEqual((await visit()).code, 200)
+})
+test('a homepage on a private address or one that never ends is not read', async () => {
+  const dns = require('dns'), real = dns.promises.lookup, http = require('http')
+  let asked = 0; global.fetch = async () => { asked++; return { ok: true, status: 200, text: async () => '<title>x</title>' } }
+  dns.promises.lookup = async () => [{ address: '10.0.0.5' }]
+  assert.strictEqual(await promptsMod.fetchHomepageSignal('inside.example'), null); assert.strictEqual(asked, 0)
+  dns.promises.lookup = async () => [{ address: '93.184.216.34' }]
+  const srv = http.createServer((_q, res) => { res.writeHead(200); const t = setInterval(() => res.write('a'), 50); res.on('close', () => clearInterval(t)) })
+  await new Promise((ok) => srv.listen(0, ok))
+  global.fetch = (_u, o) => realFetch(`http://127.0.0.1:${srv.address().port}/`, o)
+  const t0 = Date.now(); assert.strictEqual(await promptsMod.fetchHomepageSignal('drip.example'), null)
+  assert.ok(Date.now() - t0 < 14000); srv.closeAllConnections(); srv.close(); dns.promises.lookup = real
 })
 test('new questions never name the brand or repeat', async () => {
   process.env.OPENAI_API_KEY = 'x'
   const reply = { prompts: ['is tessolab good for invoices?', 'best INVOICING tool, question 0', 'which tool sends invoices in Spanish?', 'short'] }
   const out = await realMore({ domain: 'tessolab.example', category: 'c', brandName: 'Tessolab', have: ['best invoicing tool, question 0'], total: 2, fetchImpl: async () => ({ json: async () => ({ choices: [{ message: { content: JSON.stringify(reply) } }] }) }) })
+  const pay = await realMore({ domain: 'payroll.example', category: 'payroll software', brandName: 'Payroll', have: [], total: 1, fetchImpl: async () => ({ json: async () => ({ choices: [{ message: { content: '{"prompts":["best payroll software for ten people"]}' } }] }) }) })
+  assert.strictEqual(pay.length, 1, 'a category word is not a brand')
   delete process.env.OPENAI_API_KEY
   assert.deepStrictEqual(out, ['best invoicing tool, question 0', 'which tool sends invoices in Spanish?'])
 })

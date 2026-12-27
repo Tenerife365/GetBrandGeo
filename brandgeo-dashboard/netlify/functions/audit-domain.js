@@ -34,7 +34,7 @@ const {
 } = require('./_prospect_guard')
 
 const SCREENING_PROMPT_COUNT = 5   // one question open, four behind the email (Prompt 3, 2026-12-23; was 4)
-const MAX_REUSED_QUESTIONS = 8     // a paid snapshot can leave 20 on the domain; a report still asks its own number
+const MAX_REUSED_QUESTIONS = MAX_OWN_QUESTIONS   // a paid snapshot can leave 20 on the domain; a report still asks its own number
 const FULL_BUDGET_SHARE = 0.75     // of the monthly budget; the rest is kept for the public check
 const FAST_TIMEOUT = 22000         // per-call ceiling inside the synchronous screening path
 

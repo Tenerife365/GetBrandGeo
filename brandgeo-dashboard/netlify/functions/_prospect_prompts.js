@@ -22,20 +22,57 @@
 
 const { languageOf } = require('./_prompt_language')
 
+const dns = require('dns')
+const { addressIsPublic } = require('./_contact_routes')
+
 const PROMPT_COUNT = 6   // middle of SALES-ENGINE.md §2.1's "5-8" range
+
+const PAGE_MS = 6000
+const PAGE_MAX_BYTES = 500000
+
+/**
+ * The HTML of a visitor's website, or null. The address is a stranger's input:
+ * every hop must resolve to public addresses only, and one clock covers the
+ * redirects and the body, so a site that drips its page cannot hold the run.
+ */
+async function publicPage(url) {
+  const signal = AbortSignal.timeout(PAGE_MS)
+  let current = url
+  for (let hop = 0; hop < 5; hop++) {
+    const u = new URL(current)
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return null
+    const found = await dns.promises.lookup(u.hostname.replace(/^\[|\]$/g, ''), { all: true })
+    if (!found.length || !found.every((a) => addressIsPublic(a.address))) return null
+    const res = await fetch(current, {
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; BrandGEOAuditBot/1.0; +https://getbrandgeo.com)' },
+      redirect: 'manual', signal,
+    })
+    if (res.status >= 300 && res.status < 400) {
+      const to = res.headers.get('location')
+      if (!to) return null
+      current = new URL(to, current).href
+      continue
+    }
+    if (!res.ok) return null
+    if (!res.body || !res.body.getReader) return String(await res.text()).slice(0, PAGE_MAX_BYTES)
+    const reader = res.body.getReader()
+    const parts = []
+    for (let size = 0; size < PAGE_MAX_BYTES;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      parts.push(Buffer.from(value)); size += value.length
+    }
+    reader.cancel().catch(() => {})
+    return Buffer.concat(parts).toString('utf8')
+  }
+  return null
+}
 
 async function fetchHomepageSignal(domain) {
   for (const scheme of ['https://', 'http://']) {
     try {
-      const res = await Promise.race([
-        fetch(`${scheme}${domain}`, {
-          headers: { 'User-Agent': 'Mozilla/5.0 (compatible; BrandGEOAuditBot/1.0; +https://getbrandgeo.com)' },
-          redirect: 'follow',
-        }),
-        new Promise((_, reject) => setTimeout(() => reject(new Error('homepage fetch timeout')), 6000)),
-      ])
-      if (!res.ok) continue
-      const html = await res.text()
+      const html = await publicPage(`${scheme}${domain}`)
+      if (html === null) continue
       const title = (html.match(/<title[^>]*>([^<]*)<\/title>/i)?.[1] || '').trim()
       const desc  = (html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']*)["']/i)?.[1]
         || html.match(/<meta[^>]+content=["']([^"']*)["'][^>]+name=["']description["']/i)?.[1] || '').trim()
@@ -187,6 +224,7 @@ async function generateAuditPrompts(domain, preFetchedHomepage) {
       const r = await fetch('https://api.openai.com/v1/chat/completions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+        signal: AbortSignal.timeout(20000),
         body: JSON.stringify({
           model: 'gpt-4o-mini',
           messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
@@ -841,10 +879,13 @@ async function moreQuestions({ domain, category, brandName, have, total, fetchIm
   const apiKey = process.env.OPENAI_API_KEY
   const out = [...have]
   const seen = new Set(out.map((q) => q.toLowerCase()))
-  // A website called after a common word must not refuse every question with that word.
+  // Whole words only. A website called after its own category (payroll.example)
+  // must not refuse every question about that category.
   const root = domain.split('.')[0]
-  const own = [domain, isDistinctiveLeadWord(root) ? root : null, brandName && (/\s/.test(brandName) || isDistinctiveLeadWord(brandName)) ? brandName : null]
-    .filter((x) => x && x.length >= 3).map((x) => x.toLowerCase())
+  const inCategory = (x) => ` ${String(category).toLowerCase()} `.includes(` ${x.toLowerCase()} `)
+  const own = [domain, isDistinctiveLeadWord(root) && !inCategory(root) ? root : null, brandName && (/\s/.test(brandName) || (isDistinctiveLeadWord(brandName) && !inCategory(brandName))) ? brandName : null]
+    .filter((x) => x && x.length >= 3)
+    .map((x) => new RegExp(`(^|[^\\p{L}\\p{N}])${x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}\\p{N}])`, 'iu'))
   const language = languageOf(domain)
   for (let tries = 0; apiKey && out.length < total && tries < 3; tries++) {
     try {
@@ -865,7 +906,7 @@ async function moreQuestions({ domain, category, brandName, have, total, fetchIm
       for (const raw of Array.isArray(list) ? list : []) {
         const q = String(raw).replace(/\s+/g, ' ').trim()
         const key = q.toLowerCase()
-        if (q.length < 8 || q.length > 300 || seen.has(key) || own.some((o) => key.includes(o))) continue
+        if (q.length < 8 || q.length > 300 || seen.has(key) || own.some((o) => o.test(q))) continue
         if (out.length < total) { seen.add(key); out.push(q) }
       }
     } catch (e) {
