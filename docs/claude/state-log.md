@@ -2,6 +2,18 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-27: published study figures corrected after a full recount (released on Constantin's "Yes, publish them")
+
+Website only, no dashboard build. Cause: the counts used the stored name lists, which hold entries that are not companies and miss names further down in an answer. Every figure below was counted again in the stored full answers.
+
+- Two-language study (bg-027 to bg-034): 371 companies, 62.8% in one language only, 28.8% overlap. Before: 486, 82.1%, 15.9%.
+- Firms named by all three engines: Austin 18 (was 16), Las Vegas 14 (was 12), Orlando 7 (was 6). London and Dublin (bg-116): 14 of 18 software names in both cities (was 14 of 17).
+- Berlin and Madrid city pages: no engine was silent; the software had not read the names.
+- Each page has a dated correction note; `research-changelog.html` lists all of them.
+- Open, known to be wrong: Rome, Dublin and New York city pages, bg-016 and `ai-visibility-index-2026-07.html`. They need the same recount.
+- Rule for new studies: count in `response_text`, never in `competitors_mentioned`.
+- `scripts/og_image_generator_bg055_104.py` has the main checkout's path fixed in it: run from a worktree, it overwrites images in main.
+
 ### 2026-12-27: free check link, snapshot offer and snapshot delivery (PREPARED, NOT LIVE)
 
 For product owners who come from AI SaaS Radar. Branch `feat/snapshot-funnel`, on top of `9b8ec2b`.
