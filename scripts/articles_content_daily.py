@@ -2179,7 +2179,7 @@ ARTICLES_DAILY.append(dict(
     ),
     body="""  <div class="callout">
     <div class="callout-label">Correction, 27 December 2026</div>
-    <p>This article first said that 12 firms were on all three lists. The corrected count is 14: our first hand read missed one personal injury firm and one property manager that all three answers name.</p>
+    <p>This article first said that 12 firms were on all three lists. The corrected count is 14: our first hand read missed one personal injury firm and one property manager that all three answers name. In event planning, seven companies were named by two engines and 22 by one only, not eight and 21.</p>
   </div>
 
   <p>Ask three AI engines the same question about Las Vegas and you get three lists. We wanted to know how much those lists overlap, because a business that appears on only one of them is invisible to buyers who use the other two.</p>
@@ -2220,7 +2220,7 @@ ARTICLES_DAILY.append(dict(
   </table>
   </div>
 
-  <p>Each engine named a short list, and five firms appeared in all three. All five carry the names of founding partners, so we report them as a count. One of them shows how fragile the match can be: Claude named it under another firm's name, with the old name in brackets after "formerly", and Gemini mentioned it only in a sentence about one of its lawyers. A reader would recognize it; a count of bold names would not. Nine more firms were named by one engine only.</p>
+  <p>Each engine named a short list, and five firms appeared in all three. All five carry the names of founding partners, so we report them as a count. One of them shows how fragile the match can be: Claude named it under another firm's name, with the old name in brackets after "formerly", and Gemini mentioned it only in a sentence about one of its lawyers. A reader would recognize it; a count of bold names would not. In Gemini's answer one of the five appears only as a lawyer's former firm, so counted as recommendations the total would be four. Nine more firms were named by one engine only.</p>
 
   <h2>Event and convention planning: thirty names, one in common</h2>
 
@@ -2233,7 +2233,7 @@ ARTICLES_DAILY.append(dict(
   </table>
   </div>
 
-  <p>This is one of the two questions written for this city, and the one where the engines agreed least. Between them they named 30 companies. Only <strong>A to Z Events</strong> appeared in all three answers. Eight more were named by two engines and 21 by one engine only. Gemini alone named 17, and 10 of those appeared in no other answer.</p>
+  <p>This is one of the two questions written for this city, and the one where the engines agreed least. Between them they named 30 companies. Only <strong>A to Z Events</strong> appeared in all three answers. Seven more were named by two engines and 22 by one engine only. Gemini gave the longest list, 17.</p>
 
   <h2>Property management, real estate and injury law</h2>
 
@@ -2247,13 +2247,13 @@ ARTICLES_DAILY.append(dict(
     <tbody>
       <tr><td>Different names across the three answers</td><td>15</td><td>30</td></tr>
       <tr><td>Named by all three engines</td><td>5 (33%)</td><td>1 (3%)</td></tr>
-      <tr><td>Named by two engines</td><td>1</td><td>8</td></tr>
-      <tr><td>Named by one engine only</td><td>9 (60%)</td><td>21 (70%)</td></tr>
+      <tr><td>Named by two engines</td><td>1 (7%)</td><td>7 (23%)</td></tr>
+      <tr><td>Named by one engine only</td><td>9 (60%)</td><td>22 (73%)</td></tr>
     </tbody>
   </table>
   </div>
 
-  <p>Even in gaming law, where the engines agreed most, six of every ten names appeared in a single answer. In event planning that rose to seven in ten. A business on one list and absent from the other two is the normal case in both categories, and the practical difference is only how often the third list also carries you.</p>
+  <p>Even in gaming law, where the engines agreed most, six of every ten names appeared in a single answer. In event planning it was 22 of 30. A business on one list and absent from the other two is the normal case in both categories, and the practical difference is only how often the third list also carries you.</p>
 
   <h2>Immigration: no overlap at all</h2>
 
