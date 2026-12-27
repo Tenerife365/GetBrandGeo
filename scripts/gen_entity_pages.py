@@ -250,6 +250,10 @@ def methodology():
 
 CHANGELOG = [
     # (iso date, shown date, what changed, did a published number change, [(label, href)])
+    ("2026-12-27", "27 December 2026",
+     "Fee article: the page description said property management fees were \u201cusually 8 to 12% of rent\u201d. The study recorded which figures were quoted, not which range came most often. It now gives the quoted figures, from 4% to 12.9%.",
+     "One description was corrected. No study figure changed.",
+     [("What fees AI engines quote", "/bg-110.html")]),
     ("2026-12-23", "23 December 2026",
      "Radar, the entry plan of August, was closed to new customers. Existing customers keep it.",
      "Plan tables no longer list it. No study figure changed.",
