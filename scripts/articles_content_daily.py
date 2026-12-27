@@ -1187,25 +1187,25 @@ ARTICLES_DAILY.append(dict(
 ))
 
 ARTICLES_DAILY.append(dict(
-    slug="bg-116", bid="BG-116", date="2026-11-09", date_label="November 9, 2026", read=6,
+    slug="bg-116", bid="BG-116", date="2026-11-09", date_label="November 9, 2026", modified="2026-12-27", read=6,
     tags=["Original Research", "London and Dublin", "Cross-Engine Consensus"],
     title="London and Dublin, Same Questions: Which Names AI Engines Carry Across the Border",
     h1="London and Dublin, Same Questions: Which Names AI Engines <em>Carry Across</em> the Border",
     h1_plain="London and Dublin, Same Questions: Which Names AI Engines Carry Across the Border",
-    subtitle="We asked four AI engines the same eight business questions in London and Dublin. Software names travelled: 14 of 17 showed up in both cities. Law firms and advisors did not: 4 shared names across five questions.",
-    meta_desc="Four AI engines answered the same eight business questions for London and Dublin in July 2026. 14 of 17 software names appeared in both cities. Banking split along the border, with Revolut the only name in all 8 answers. Law and advice questions shared 4 firms in total.",
-    og_desc="Same questions, London and Dublin, four AI engines. 14 of 17 software names appeared in both cities. Law and advice shared 4 firms across five questions. Revolut was the only bank in all 8 answers.",
+    subtitle="We asked four AI engines the same eight business questions in London and Dublin. Software names travelled: 14 of 18 showed up in both cities. Law firms and advisors did not: 4 shared names across five questions.",
+    meta_desc="Four AI engines answered the same eight business questions for London and Dublin in July 2026. 14 of 18 software names appeared in both cities. Banking split along the border, with Revolut the only name in all 8 answers. Law and advice questions shared 4 firms in total.",
+    og_desc="Same questions, London and Dublin, four AI engines. 14 of 18 software names appeared in both cities. Law and advice shared 4 firms across five questions. Revolut was the only bank in all 8 answers.",
     ld_desc="Original BrandGEO research comparing what Claude, Gemini, Meta AI and Perplexity named when asked the same eight business questions for London and Dublin on July 10, 2026: which software, banking, law and wealth management names appear in both cities' answers and which stay on one side.",
     keywords="ai recommendations london dublin, chatgpt uk vs ireland, ai visibility across countries, do ai engines recommend the same brands in different cities, international ai visibility, perplexity gemini claude london dublin",
     about=["AI Visibility Research", "Cross-Engine Consensus", "International Markets", "Professional Services"],
-    findings=[("14 of 17", "software names named twice in one city also appeared in the other city's answers"),
+    findings=[("14 of 18", "software names named twice in one city also appeared in the other city's answers"),
               ("8 of 8", "business banking answers in both cities that named Revolut, the only bank in all of them"),
               ("4", "firms named in both cities across five law and advice questions"),
               ("0", "of those 4 firms named by more than one engine in either city")],
     faq=[("Do AI engines recommend the same brands in London and Dublin?",
-          "For software, mostly yes. When four engines were asked about CRM and project management tools for each city, 14 of the 17 names that came up at least twice appeared in both cities' answers. For law firms, financial advisors and property solicitors, almost never: across five questions only 4 firms appeared on both sides, each in one answer per city."),
+          "For software, mostly yes. When four engines were asked about CRM and project management tools for each city, 14 of the 18 names that came up at least twice appeared in both cities' answers. For law firms, financial advisors and property solicitors, almost never: across five questions only 4 firms appeared on both sides, each in one answer per city."),
          ("Which business banking apps did AI engines name for the UK and Ireland?",
-          "Revolut appeared in all 4 answers for each country. Monzo and Starling appeared in all 4 UK answers and none of the Irish ones. AIB and N26 appeared in 3 Irish answers and no UK answer. Tide and Wise appeared on both sides."),
+          "Revolut appeared in all 4 answers for each country. Monzo and Starling appeared in all 4 UK answers and none of the Irish ones. AIB, N26 and Bank of Ireland each appeared in 3 Irish answers and no UK answer. Tide and Wise appeared on both sides."),
          ("If my firm is visible in AI answers in one country, will it show up in another?",
           "This study suggests it depends on what you sell. Software and app brands crossed from one city to the other. Professional firms almost never did, even when the question was worded the same. Check each market on its own."),
          ("How many answers is this based on?",
@@ -1224,15 +1224,20 @@ ARTICLES_DAILY.append(dict(
         lines=[[("London and Dublin,", "w")], [("Same Questions", "g")]],
         sub=["64 answers, July 2026,",
              "4 engines, 8 questions."],
-        stats=[("14 of 17", "software names in both cities", "CRM and project tools"),
+        stats=[("14 of 18", "software names in both cities", "CRM and project tools"),
                ("8 of 8", "banking answers named Revolut", "4 London, 4 Dublin"),
                ("4", "firms shared in law and advice", "across 5 questions"),
                ("0", "of them named twice in a city", "1 answer per side each"),],
         footer="London and Dublin in AI Answers",
     ),
-    body="""  <p>A company that sells in both the UK and Ireland usually asks one question about AI search: if the engines recommend us in London, do they recommend us in Dublin too? We had the data to check. On July 10, 2026 we asked four AI engines the same eight business questions for London and for Dublin, and compared the names in the two sets of answers.</p>
+    body="""  <div class="callout">
+    <div class="callout-label">Correction, 27 December 2026</div>
+    <p>This article first said that 14 of 17 software names appeared in both cities and that Bank of Ireland was in 2 Irish answers. The corrected figures are 14 of 18 and 3. Our first read missed the CRM Workbooks, named in two London answers, and one Irish answer that wrote Bank of Ireland as "BOI".</p>
+  </div>
 
-  <p><strong>The answer splits by what you sell.</strong> Software names crossed the border: 14 of the 17 CRM and project management tools named at least twice in one city also appeared in the other. Business banking split along the border, with Revolut the only name in all 8 answers. Law firms, financial advisors and property solicitors almost never crossed: across five questions, 4 firms appeared in both cities, and each of them in only one answer per city.</p>
+  <p>A company that sells in both the UK and Ireland usually asks one question about AI search: if the engines recommend us in London, do they recommend us in Dublin too? We had the data to check. On July 10, 2026 we asked four AI engines the same eight business questions for London and for Dublin, and compared the names in the two sets of answers.</p>
+
+  <p><strong>The answer splits by what you sell.</strong> Software names crossed the border: 14 of the 18 CRM and project management tools named at least twice in one city also appeared in the other. Business banking split along the border, with Revolut the only name in all 8 answers. Law firms, financial advisors and property solicitors almost never crossed: across five questions, 4 firms appeared in both cities, and each of them in only one answer per city.</p>
 
   <div class="callout">
     <div class="callout-label">How this was measured, and what it cannot tell you</div>
@@ -1246,13 +1251,13 @@ ARTICLES_DAILY.append(dict(
   <table class="compare-table">
     <thead><tr><th>Question</th><th>Names in 2 or more answers in a city</th><th>Also in the other city</th><th>Named in both, answers out of 4 (London, Dublin)</th></tr></thead>
     <tbody>
-      <tr><td>CRM software</td><td>7</td><td>6</td><td>Zoho 3 and 3, HubSpot 2 and 4, Pipedrive 2 and 4, Freshsales 2 and 2, Salesforce 1 and 4, monday.com 1 and 2</td></tr>
+      <tr><td>CRM software</td><td>8</td><td>6</td><td>Zoho 3 and 3, HubSpot 2 and 4, Pipedrive 2 and 4, Freshsales 2 and 2, Salesforce 1 and 4, monday.com 1 and 2</td></tr>
       <tr><td>Project management</td><td>10</td><td>8</td><td>Asana 4 and 3, ClickUp 4 and 3, Trello 4 and 3, monday.com 3 and 4, Jira 3 and 3, Basecamp 3 and 3, Notion 3 and 1, Wrike 2 and 1</td></tr>
     </tbody>
   </table>
   </div>
 
-  <p>The three names that stayed on one side are telling. Capsule appeared in all 4 London CRM answers and no Dublin one, and the London question asked for UK-based software; two of the answers described Capsule as British or London-based. Linear appeared in 2 London project management answers and Smartsheet in 2 Dublin ones. Everything else that came up more than once came up in both cities.</p>
+  <p>Four names stayed on one side. Capsule appeared in all 4 London CRM answers and no Dublin one, and the London question asked for UK-based software; two of the answers described Capsule as British or London-based. Workbooks appeared in 2 London CRM answers and no Dublin one; Meta AI described it as based in Reading, near London, and Claude called it UK-centric. Linear appeared in 2 London project management answers and Smartsheet in 2 Dublin ones. Everything else that came up more than once came up in both cities.</p>
 
   <h2>Banking: split along the border, with one exception</h2>
 
@@ -1267,7 +1272,7 @@ ARTICLES_DAILY.append(dict(
       <tr><td>Wise</td><td>2</td><td>3</td></tr>
       <tr><td>AIB</td><td>0</td><td>3</td></tr>
       <tr><td>N26</td><td>0</td><td>3</td></tr>
-      <tr><td>Bank of Ireland</td><td>0</td><td>2</td></tr>
+      <tr><td>Bank of Ireland</td><td>0</td><td>3</td></tr>
     </tbody>
   </table>
   </div>
