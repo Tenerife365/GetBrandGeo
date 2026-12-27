@@ -2,6 +2,16 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-27: Google AI Overview bullets without a company name (PREPARED, NOT LIVE)
+
+In a client run of 26 December, 4 of 6 AI Overview answers had bullets with no name. In one of them the client itself was counted as absent.
+
+- Cause: when Google shows a company with its Maps profile, SerpApi puts the name in `local_result.title`. `flattenAiOverviewBlocks` did not read that field. This is a different fault from the lost names of 25 December, which `_serp_names.js` puts back from the saved page.
+- Fix in `_collect.js`: the name goes in front of its bullet, unless the sentence already starts with it.
+- Replayed on the six saved searches: all four answers get their names, and the client is found in the one that missed it. The other two do not change.
+- Scores can move without a real change at Google: AI Overview answers stored before this fix may miss names.
+- Stored answers are not corrected. Needs one dashboard build.
+
 ### 2026-12-27: section titles listed as companies (LIVE 2026-12-27 09:05 UTC, `5b42425`)
 
 Seen in a live client report: three section titles of one Gemini answer of 25 December stood as companies. The live code still marks such titles as certain, so they stay whenever the model gate cannot answer.

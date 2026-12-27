@@ -50,6 +50,18 @@ const comps = (t) => JSON.parse(analyseResponse(t, {}).competitors_mentioned || 
     assert.deepStrictEqual(flattenAiOverviewBlocks([table]), ['| Platform | Engines | Price |', '| --- | --- | --- |', '| Quillmark | ChatGPT, Gemini | $25 |', '|  | ChatGPT, Perplexity, Copilot | $99 |'])
     assert.deepStrictEqual(flattenAiOverviewBlocks([{ type: 'table', table: 'x' }, { type: 'table', table: [] }]), [])
   })
+  await test('AI Overview: a company shown with its Maps profile keeps its name', () => {
+    const list = [
+      { local_result: { title: 'Zorvane \u2022 Halden' }, snippet: 'Built for large teams.' },
+      { local_result: { title: 'Quillmark' }, snippet: 'quillmark (Main Street 8) is a second option.' },
+      { local_result: { title: 'Tessolab' }, list: [{ snippet: 'Best for: small teams' }] },
+      { local_result: {}, snippet: 'No profile name.' },
+      { local_result: null, snippet: 'No profile.' },
+    ]
+    assert.deepStrictEqual(flattenAiOverviewBlocks([{ type: 'list', list }]), [
+      '- Zorvane: Built for large teams.', '- quillmark (Main Street 8) is a second option.',
+      '- Tessolab', '- Best for: small teams', '- No profile name.', '- No profile.'])
+  })
   await test('AI Overview: the lost first cell is filled', () => {
     const html = `<table><tr><td><strong>${lost('https://zorvane.com', 'Zorvane AI')}</strong></td><td>ChatGPT, Perplexity, Copilot</td><td>$99</td></tr></table>`
     const r = restoreNames(flattenAiOverviewBlocks([table]).join('\n'), html)

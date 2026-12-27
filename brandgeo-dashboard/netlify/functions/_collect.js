@@ -765,6 +765,15 @@ function flattenTable(rows) {
   return [line(cells[0]), `|${' --- |'.repeat(width)}`, ...cells.slice(1).map(line)]
 }
 
+// When Google shows a company with its Maps profile, SerpApi puts the name in
+// `local_result.title` and leaves the sentence without it. Until 2026-12-27 that
+// field was not read and the bullet reached us with no name.
+function placeName(b) {
+  const name = String(b.local_result?.title ?? '').split(' \u2022 ')[0].replace(/\s+/g, ' ').trim()
+  const start = String(b.title || b.snippet || '').trim().toLowerCase()
+  return name && !start.startsWith(name.toLowerCase()) ? name : ''
+}
+
 function flattenAiOverviewBlocks(blocks, { asList = false, depth = 0 } = {}) {
   const out = []
   if (depth > 6) return out   // defensive: expandable blocks nest, but not deeply
@@ -772,7 +781,7 @@ function flattenAiOverviewBlocks(blocks, { asList = false, depth = 0 } = {}) {
     if (!b || typeof b !== 'object') continue
     const title = typeof b.title === 'string' ? b.title.trim() : ''
     const snip  = typeof b.snippet === 'string' ? b.snippet.trim() : ''
-    const line  = [title, snip].filter(Boolean).join(': ')
+    const line  = [placeName(b), title, snip].filter(Boolean).join(': ')
     if (line) out.push(asList ? `- ${line}` : line)
     if (Array.isArray(b.table))       out.push(...flattenTable(b.table))
     if (Array.isArray(b.list))        out.push(...flattenAiOverviewBlocks(b.list,        { asList: true,  depth: depth + 1 }))
