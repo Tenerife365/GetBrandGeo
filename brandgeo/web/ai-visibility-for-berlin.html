@@ -62,7 +62,7 @@
     "@type": "FAQPage",
     "mainEntity": [
       {"@type":"Question","name":"Why did you ask each question in both German and English?","acceptedAnswer":{"@type":"Answer","text":"Because the language a question is asked in can genuinely change what an AI engine answers, not just the wording, but which brands get named at all. Berlin is a bilingual market by nature (German-speaking locals, an English-speaking international startup scene), so it was the natural city to test this directly."},"description":""},
-      {"@type":"Question","name":"Did the answers actually change depending on language?","acceptedAnswer":{"@type":"Answer","text":"Yes, sometimes dramatically. For the HR-software question, Gemini and Meta AI both gave detailed, multi-brand answers in German but returned no usable answer at all when asked the identical question in English. Personio was the one brand that came through in both languages (via different engines each time) but most other brands' visibility was language-dependent."}},
+      {"@type":"Question","name":"Did the answers actually change depending on language?","acceptedAnswer":{"@type":"Answer","text":"Yes. For the HR-software question, 14 of the 25 products and companies named appeared in both languages, 7 only in German and 4 only in English. Personio was named by the same three engines, Gemini, Meta AI and Perplexity, in both languages. Claude did not name it in either."}},
       {"@type":"Question","name":"Why is ChatGPT missing from this data?","acceptedAnswer":{"@type":"Answer","text":"ChatGPT's collection run failed on every Berlin prompt this cycle, a technical error, not evidence that ChatGPT has zero visibility for Berlin brands. This page reflects the 4 engines that returned usable results: Claude, Gemini, Meta AI, and Perplexity. A future re-run will include ChatGPT once the collection succeeds."}}
     ]
   }
@@ -259,11 +259,16 @@
   <div class="hero-badge">City Research &middot; Berlin</div>
   <h1>AI Visibility in Berlin: <em>German vs. English</em> Answers from the Same AI Engines</h1>
   <p>Berlin is a bilingual market by nature (German-speaking locals, an English-speaking international startup scene), so it was the natural place to test language directly. It is one of four cities in this research program asked in both languages, alongside Madrid, Paris, and Rome, all collected on 2026-07-10. We ran 4 categories as paired German/English prompts through BrandGEO's own collection pipeline against four AI engines, then compared not just which brands came up, but whether the <em>same engine</em> gave a different answer depending on the language it was asked in.</p>
-  <p>The result: some brands cut through in both languages. Two engines gave detailed answers in German and returned <strong>nothing at all</strong> for the identical question in English. That's not a translation issue. It's a real, measurable gap in how AI engines treat a market depending on the language you approach it in.</p>
-  <div class="updated-note">Original research &middot; data collected 2026-07-10 &middot; BrandGEO's own AI Visibility pipeline</div>
+  <p>All four engines answered in both languages, and the lists differed. Personio was named by the same three engines in German and in English. Other names appeared in one language only.</p>
+  <div class="updated-note">Original research &middot; data collected 2026-07-10 &middot; corrected 2026-12-27 &middot; BrandGEO's own AI Visibility pipeline</div>
 </div>
 
 <div class="wrap">
+
+  <div class="callout">
+    <div class="callout-label">Correction, 27 December 2026</div>
+    <p>This page first said that Gemini and Meta AI returned nothing in English on the HR software question, and that only Perplexity named Personio in English. That was wrong. Both engines answered in English, and Gemini, Meta AI and Perplexity named Personio in both languages. Our software had failed to read the names from those answers.</p>
+  </div>
 
   <div class="findings-bar">
     <div class="findings-label">&#9679; What the Berlin Data Shows</div>
@@ -273,8 +278,8 @@
         <div class="finding-desc">Categories tested, each as a paired German and English prompt (8 prompts total)</div>
       </div>
       <div class="finding">
-        <div class="finding-number">2</div>
-        <div class="finding-desc">Engines that returned a full, detailed answer in German but nothing at all in English, same question</div>
+        <div class="finding-number">3 of 4</div>
+        <div class="finding-desc">Engines that named Personio for HR software, the same three in German and in English</div>
       </div>
       <div class="finding">
         <div class="finding-number">4/4</div>
@@ -296,7 +301,7 @@
     </div>
     <div class="prompt-card">
       <div class="prompt-icon">?</div>
-      <div class="prompt-text">"Welche HR-Software nutzen Berliner Startups?" / "Which HR software do Berlin startups use?"<span>Strong German consensus, thin English coverage</span></div>
+      <div class="prompt-text">"Welche HR-Software nutzen Berliner Startups?" / "Which HR software do Berlin startups use?"<span>Personio: 3 of 4 engines in each language</span></div>
     </div>
     <div class="prompt-card">
       <div class="prompt-icon">?</div>
@@ -316,15 +321,15 @@
     </thead>
     <tbody>
       <tr><td class="vertical">Accounting software</td><td class="leader"><strong>Lexware / Lexoffice</strong></td><td class="score">4 of 4 (German)</td></tr>
-      <tr><td class="vertical">HR software</td><td class="leader"><strong>Personio</strong></td><td class="score">3 of 4 (German)</td></tr>
+      <tr><td class="vertical">HR software</td><td class="leader"><strong>Personio</strong></td><td class="score">3 of 4 in each language</td></tr>
       <tr><td class="vertical">Orthopedic clinics</td><td class="leader">Charité, Helios Klinikum Berlin-Buch</td><td class="score">Partial, 2-3 engines</td></tr>
       <tr><td class="vertical">Employment lawyers</td><td class="leader frag">No consensus leader</td><td class="score frag">N/A</td></tr>
     </tbody>
   </table>
 
   <div class="callout teal">
-    <div class="callout-label">The language gap, in practice</div>
-    <p>For the HR-software question, Gemini and Meta AI both gave rich, multi-brand answers in German, but when asked the identical question in English, both returned nothing usable at all. Personio, Germany's dominant HR platform, was the one brand strong enough to come through in both languages, though via different engines each time (Gemini/Meta/Perplexity in German, only Perplexity in English). Most other brands' visibility depended entirely on which language the question was asked in, a real, measurable version of the multilingual AI Visibility gap BrandGEO's own research has already flagged (see BG-014, linked below).</p>
+    <div class="callout-label">HR software in German and in English</div>
+    <p>Personio was named in German by Gemini, Meta AI and Perplexity, and in English by the same three. Claude did not name it in either language. Across the four engines, 25 products and companies were named for this question: 14 in both languages, 7 only in German and 4 only in English. The full comparison for Berlin is in <a href="/bg-028.html" style="color:var(--ac2)">BG-028</a>.</p>
   </div>
 
   <h2>Why some categories converge and others don't</h2>
@@ -341,7 +346,7 @@
       <div class="check-num">1</div>
       <div class="check-body">
         <h4>Check your visibility in both German and English</h4>
-        <p>This data shows an engine can answer confidently in one language and go blank in the other for the exact same question. If your business serves Berlin's international startup scene, your English-language AI visibility is not guaranteed by your German-language visibility, or vice versa.</p>
+        <p>Of the 25 names in the HR software answers, 11 appeared in only one language. If your business serves Berlin's international startup scene, being named in German does not mean you are named in English, or the other way round.</p>
       </div>
     </li>
     <li>
@@ -362,7 +367,7 @@
       <div class="check-num">4</div>
       <div class="check-body">
         <h4>Re-run this regularly, not once</h4>
-        <p>These answers reflect what the engines say today, in each language, this week. AI-generated recommendations shift as engines re-crawl directories, reviews, and press coverage, and, as this page shows, language coverage itself can shift between runs.</p>
+        <p>These answers reflect what the engines say today, in each language, this week. This page is one run on one day. A later run can give different names.</p>
       </div>
     </li>
   </ol>
@@ -375,7 +380,7 @@
     </div>
     <div class="mini-faq-item">
       <h4>Did the answers actually change depending on language?</h4>
-      <p>Yes, sometimes dramatically. For the HR-software question, Gemini and Meta AI both gave detailed, multi-brand answers in German but returned no usable answer at all when asked the identical question in English. Personio was the one brand that came through in both languages (via different engines each time) but most other brands' visibility was language-dependent.</p>
+      <p>Yes. For the HR-software question, 14 of the 25 products and companies named appeared in both languages, 7 only in German and 4 only in English. Personio was named by the same three engines, Gemini, Meta AI and Perplexity, in both languages. Claude did not name it in either.</p>
     </div>
     <div class="mini-faq-item">
       <h4>Why is ChatGPT missing from this data?</h4>

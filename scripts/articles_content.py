@@ -49,6 +49,11 @@ LIMITS = """  <div class="callout">
     <p>Only names the software found at least once were searched, so a company it never found is not in the count. This is one day of answers, not a trend. Meta AI was retired from BrandGEO on 16 July 2026, after this run; its answers stay in because they were collected. A name appearing here means an engine printed it on that day, not that the company is good.</p>
   </div>"""
 
+# BG-027 and BG-028 also say how the two Lexware names are counted.
+LIMITS_LEXWARE = LIMITS.replace(
+    "Companies are counted city by city.",
+    "Companies are counted city by city. The product lexoffice and the company Lexware are counted separately.")
+
 CTA_H = "See which language your customers find you in"
 CTA_P = "Run a free one-engine check (Gemini) on your domain. Paid plans add more engines. Results in under a minute."
 
@@ -108,7 +113,7 @@ ARTICLES.append(dict(
 
   <p><strong>The engines named 371 companies. 138 of them appeared in both languages. 233 appeared in one and never in the other: 117 only in the local language, 116 only in English.</strong></p>
 
-""" + LIMITS + """
+""" + LIMITS_LEXWARE + """
 
   <h2>Two ways to count the gap</h2>
 
@@ -215,7 +220,7 @@ ARTICLES.append(dict(
 
   <p>Of the four European cities in our bilingual study, Berlin had the lowest overlap between what AI engines say in the local language and what they say in English. The two answers to the same question, asked on the same day of the same engines, shared <strong>23.4%</strong> of the companies they named on average. Rome was close, at 24.2%. Across all four Berlin categories, <strong>65.2% of the 92 companies named appeared in only one language.</strong></p>
 
-""" + LIMITS + """
+""" + LIMITS_LEXWARE + """
 
   <h2>Employment lawyers: 27 names, 6 in both languages</h2>
 

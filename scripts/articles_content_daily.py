@@ -2237,7 +2237,7 @@ ARTICLES_DAILY.append(dict(
 
   <h2>Property management, real estate and injury law</h2>
 
-  <p>All three engines named <strong>Five Star Property Management</strong>, <strong>Avalon Realty &amp; Oaktree Management</strong> and a third property manager that carries a person's name. In real estate, one agent and one brokerage made all three lists; in personal injury, three firms did, all named after their founders. Each of those questions also produced several firms named by two engines but not the third.</p>
+  <p>All three engines named <strong>Five Star Property Management</strong>, <strong>Avalon Realty &amp; Oaktree Management</strong> and a third property manager that carries a person's name. In real estate, one agent and one brokerage made all three lists; in personal injury, three firms did, all named after their founders.</p>
 
   <h2>Gaming law against event planning, side by side</h2>
 
