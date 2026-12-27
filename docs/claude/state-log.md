@@ -2,7 +2,7 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
-### 2026-12-27: free check link, snapshot offer and snapshot delivery (LIVE 2026-12-27 16:42 UTC, `cd91f6d`, offer still off, no real snapshot run yet)
+### 2026-12-27: free check link, snapshot offer and snapshot delivery (LIVE 2026-12-27 16:42 UTC, `cd91f6d`, offer still off, first real snapshot run 16:45 UTC)
 
 For product owners who come from AI SaaS Radar. Branch `feat/snapshot-funnel`, on top of `9b8ec2b`.
 
@@ -15,6 +15,7 @@ For product owners who come from AI SaaS Radar. Branch `feat/snapshot-funnel`, o
 - Two independent reviews. The first found 19 points, 5 serious. The second, on the fixed code, found nothing that blocks the release and 6 points to fix before a first real order. All of those are fixed with tests. Open: the offer link does not carry the checked website; a worker that dies between the finished report and its email is not noticed; parallel checks can pass the daily limit by a few.
 - Needs, in this order: the migration, `SNAPSHOT_ORDER_KEY` in Netlify (read at the next build), one push. `SNAPSHOT_DELIVERY=on` later, to email buyers. Undo: `db/supabase-prospect-audits-src-2026-12-27-rollback.sql`, after the dashboard is back.
 - Not tested: a real snapshot from order to email. Tests use stand-in engines.
+- First real snapshot, for getbrandgeo.com: 60 of 60 answers in 82 seconds, ready on the first try, named in 0 of 60. Page and PDF open. To fix before the first sale: AI assistants and general tools (ChatGPT, Perplexity, Gemini, Google Business Profile, LinkedIn) are listed as companies named instead of the brand; the page says the own name already shows up, which this run did not test; the page shows 0 for parts the PDF calls "Not measured"; the page repeats every question three times without the answer.
 
 ### 2026-12-27: Google AI Overview bullets without a company name (LIVE 2026-12-27 16:42 UTC, `cd91f6d`)
 
