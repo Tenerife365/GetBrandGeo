@@ -2,6 +2,16 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-27: section titles listed as companies (PREPARED, NOT LIVE)
+
+Seen in a live client report: three section titles of one Gemini answer of 25 December stood as companies. The live code still marks such titles as certain, so they stay whenever the model gate cannot answer.
+
+- `_analysis.js`: a bold heading over a list with two or more labels used only once is now `unsure`. It needs a yes from the gate and is dropped when the gate cannot answer. Headings over plain text, or over fields that repeat ("Pricing"), stay certain. A listed competitor is never affected.
+- `_competitor_filter.js`: the gate is told that a doubtful name can be a section title.
+- Client setup page: the slug example is "example-company".
+- Checked on the shape of four stored answers: the titles go to the gate, all real company headings stay. The gate itself was not called. Not covered: a bold title with no list under it ("Summary Verdict").
+- Stored answers are not corrected. Needs one dashboard build.
+
 ### 2026-12-27: BG-110 fee wording corrected (released on Constantin's "Yes, publish it")
 
 Found by the C-Suite audit. The description of `bg-110.html` said property management fees are "usually 8 to 12% of rent". The data record holds

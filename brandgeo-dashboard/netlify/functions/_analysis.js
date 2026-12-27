@@ -285,6 +285,36 @@ function extractUnsureNames(text) {
     .map(r => ({ name: r.name, line: r.line.replace(/\*\*/g, '').trim().slice(0, 200) }))
 }
 
+// A bold heading above a list ("### **Unique Coastal Experiences**" over "* **Seixal
+// Beach:** ...") has the shape of a company heading ("### **Orvo**" over "- **Pricing:** ...").
+// Labels that repeat under other headings are fields, so that heading stays certain.
+// With two or more labels used once, the gate has to say yes.
+// Returns lowercase name -> the line shown to the gate.
+function listHeadings(text) {
+  const heads = []
+  const count = {}
+  let head = null
+  for (const line of String(text).split('\n')) {
+    if (/^\s*#{1,6}\s/.test(line)) {
+      const m = line.match(/^\s*#{1,6}\s+[^\p{L}\p{N}*]*\*\*([^*\n]{2,80})\*\*\s*$/u)
+      head = m ? { name: cleanCandidateName(m[1]), labels: [] } : null
+      if (head) heads.push(head)
+      continue
+    }
+    const b = line.match(/^ ?(?:[-*•]|\d{1,2}[.)])[ \t]+\*\*([^*\n]{2,200}?)\*\*/)
+    if (!b) continue
+    const label = b[1].replace(/:\s*$/, '').trim()
+    count[label.toLowerCase()] = (count[label.toLowerCase()] || 0) + 1
+    if (head) head.labels.push(label)
+  }
+  const out = new Map()
+  for (const h of heads) {
+    const once = h.labels.filter(l => count[l.toLowerCase()] === 1)
+    if (once.length >= 2) out.set(h.name.toLowerCase(), `${h.name} (a heading, with this list under it: ${once.slice(0, 4).join('; ')})`.slice(0, 200))
+  }
+  return out
+}
+
 // ─── Bullet-list rank (#109 follow-up) ───────────────────────────────────────
 // Gemini structurally never emits "1. Brand" — it answers in bullets
 // ("*   **Brand**: ..."), so detectListPosition below could never return a rank
@@ -1032,7 +1062,8 @@ function analyseResponse(rawText, cfg) {
   const linked = linkedOwnNames(text)
   const sure = [...extractBoldAndBulletNames(highlighted.length ? `${plain}\n${highlighted.join('\n')}` : plain), ...linked]
   const unsure = extractUnsureNames(plain)
-  for (const { name, line } of [...sure.map(name => ({ name })), ...unsure]) {
+  const headings = listHeadings(plain)
+  for (const { name, line } of [...sure.map(name => ({ name, line: headings.get(name.toLowerCase()) })), ...unsure]) {
     if (competitors.length >= (line ? MAX_WITH_UNSURE : MAX_LISTED)) continue
     if (matchesAlias(name, matchers)) continue
     const di = dupIndexOf(name)

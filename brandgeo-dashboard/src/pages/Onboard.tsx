@@ -468,7 +468,7 @@ export default function Onboard() {
                 className={`w-full bg-dark-700 border rounded-lg px-3 py-2 text-sm text-white placeholder-slate-600 focus:outline-none font-mono ${
                   slugStatus === 'taken' ? 'border-red-500/50' : 'border-dark-600 focus:border-brand-500/50'
                 }`}
-                placeholder="bucate-pe-roate" />
+                placeholder="example-company" />
               {slugStatus === 'checking' && <p className="text-xs text-slate-500 mt-1">Checking availability…</p>}
               {slugStatus === 'available' && <p className="text-xs text-emerald-400 mt-1">✓ Available</p>}
               {slugStatus === 'taken' && <p className="text-xs text-red-400 mt-1">✗ Already taken by another client. Choose a different slug.</p>}

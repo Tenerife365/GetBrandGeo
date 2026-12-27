@@ -38,6 +38,14 @@ async function main() {
   eq('stray bracket', cleanCandidateName('Velmora Radar)'), 'Velmora Radar')
   eq('German heading', sure('**Für Design & Qualität**\n**Velmora**'), ['Velmora'])
 
+  // A bold heading above a list is a section title or a company: the gate decides.
+  const sections = '### **Quiet Garden Corners**\n* **Velmora Hill:** a\n* **Orvo Bay:** b\n\n### **Travel Tips**\n* **Stay:** c\n* **Plan Ahead:** d'
+  eq('section titles are not certain', sure(sections), [])
+  eq('section titles wait for the gate', unsure(sections).slice(0, 2), ['Quiet Garden Corners', 'Travel Tips'])
+  eq('a listed company as a heading stays certain', sure(sections.replace('Travel Tips', 'Quarzo Gaming'), ['Quarzo Gaming']), ['Quarzo Gaming'])
+  eq('company headings with the same fields stay certain', sure('### **Velmora**\n- **Pricing:** a\n- **Best for:** b\n### **Orvo Suite**\n- **Pricing:** c\n- **Best for:** d'), ['Velmora', 'Orvo Suite'])
+  eq('company headings over plain text stay certain', sure('### **Velmora**\nA studio.\n### **Orvo Suite**\nA shop.'), ['Velmora', 'Orvo Suite'])
+
   // Google's labels and link ids.
   eq('labels', stripEngineLabels('Try \\[Beginn der Markierung\\] Eichwald \\[Ende der Markierung\\] now'), 'Try Eichwald now')
   eq('labels, English and Romanian', stripEngineLabels('[Highlight start] A [Highlight end] și [Începutul evidențierii] B [Sfârșitul evidențierii] .'), 'A și B .')

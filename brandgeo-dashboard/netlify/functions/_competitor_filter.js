@@ -99,8 +99,8 @@ function buildPrompt(brand, names, snippet, opts = {}) {
     : ''
 
   const doubtful = (opts.doubtful || []).length
-    ? `These candidates were read from a label at the start of a line. Many such labels ` +
-      `are menu items, dishes, features, steps, criteria or price levels. Keep one only ` +
+    ? `These candidates were read from a label at the start of a line, or from a heading. Many ` +
+      `are section titles, menu items, dishes, features, steps, criteria or price levels. Keep one only ` +
       `if its line is about a named company or product:\n` +
       `${opts.doubtful.map(c => `- "${c.name}" stands in: <<${c.unsure}>>`).join('\n')}\n\n`
     : ''
