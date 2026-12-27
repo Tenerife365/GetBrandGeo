@@ -18,7 +18,7 @@ import { Loader2, AlertTriangle, TrendingUp, Mail, ArrowRight, Download, Lock } 
 import { SentimentDot } from '../components/ScoreBadge'
 import BrandGeoMark from '../components/BrandGeoLogo'
 import { ENGINE_META } from '../lib/planConfig'
-import { auditReportView, buildReportPaper } from '../lib/views/reportPaper'
+import { auditMethod, auditReportView, buildReportPaper } from '../lib/views/reportPaper'
 import { reportPath } from '../lib/prospectReport'
 import { PILLAR_ORDER, pillarMeasured } from '../lib/views/dashboardView'
 import { PILLAR_LABELS } from '../lib/scoreLabels'
@@ -53,7 +53,7 @@ interface TeaserReport {
 interface EngineResult {
   prompt_id: number; prompt: string; engine: string
   brand_mentioned: boolean; brand_position: number | null; sentiment: string
-  competitors_mentioned: string | null; snippet: string | null
+  competitors_mentioned: string | null; snippet: string | null; grounded?: boolean
 }
 
 interface Gap {
@@ -62,7 +62,7 @@ interface Gap {
 
 interface FullReport {
   status: 'ready'; unlocked: true
-  domain: string; category: string | null; ai_score: number; low_confidence: boolean
+  domain: string; market?: string | null; category: string | null; ai_score: number; low_confidence: boolean
   depth: 'screening' | 'full'; engines_used: string[]
   dimensions: Record<string, number>
   // 'unavailable' = we could not reach this engine (quota/timeout/API error).
@@ -518,6 +518,7 @@ function FullReportView({ report, token }: { report: FullReport; token: string }
   const offersSnapshot = report.depth === 'screening' && search.get('offer') === 'snapshot'
   const mentionedCount = report.engine_results.filter(r => r.brand_mentioned).length
   const cellsChecked = report.engine_results.length
+  const enginesAnswered = new Set(report.engine_results.map(r => r.engine)).size
   // Counted from the answers, so it always agrees with the list below.
   const promptCount = report.questions?.length || new Set(report.engine_results.map(r => r.prompt_id)).size
   const view = auditReportView(report).view
@@ -549,7 +550,7 @@ function FullReportView({ report, token }: { report: FullReport; token: string }
           {report.ai_score}<span className="text-xl text-slate-500 font-normal">/100</span>
         </div>
         <p className="text-xs text-slate-500">
-          AI Visibility Score ({depthLabel}) · {mentionedCount} of {cellsChecked} answers named you · {report.engines_used.length} engine{report.engines_used.length === 1 ? '' : 's'} checked
+          AI Visibility Score ({depthLabel}) · {mentionedCount} of {cellsChecked} answers named you · {enginesAnswered} engine{enginesAnswered === 1 ? '' : 's'} answered
         </p>
         {cellsChecked < expectedCells && (
           <p className="text-xs text-slate-500 mt-1">
@@ -557,6 +558,12 @@ function FullReportView({ report, token }: { report: FullReport; token: string }
           </p>
         )}
       </div>
+
+      {report.low_confidence && (
+        <p className="m-0 text-sm text-amber-400 bg-dark-800 border border-dark-700 rounded-xl p-5">
+          We could not read the homepage, so these questions may not fit the business. Read the result with that in mind.
+        </p>
+      )}
 
       <div className="bg-brand-500/10 border border-brand-500/20 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center gap-3">
         <p className="m-0 grow text-sm text-slate-300">The same report as a PDF, ready to share.</p>
@@ -572,7 +579,7 @@ function FullReportView({ report, token }: { report: FullReport; token: string }
           under the score card, above Breakdown, unconditional on score. */}
       <div className="bg-dark-800 border border-dark-700 rounded-xl p-5">
         <p className="text-sm text-slate-400">
-          <PreemptText engineCount={Object.keys(report.engine_states).length} />
+          <PreemptText engineCount={enginesAnswered} />
         </p>
       </div>
 
@@ -641,7 +648,7 @@ function FullReportView({ report, token }: { report: FullReport; token: string }
           </h2>
           <ul className="space-y-2">
             {report.top_gaps.map((g, i) => (
-              <li key={i} className="text-sm text-slate-300 bg-dark-700 rounded-lg p-3">
+              <li key={i} className="text-sm text-slate-300 bg-dark-700 rounded-lg p-3 break-words">
                 <span className="font-medium text-white">{engineLabel(g.engine)}</span>{' '}
                 {g.issue === 'competitor_named'
                   ? <>named <span className="text-amber-400 font-medium">{g.competitor_named}</span>, not you,</>
@@ -657,7 +664,7 @@ function FullReportView({ report, token }: { report: FullReport; token: string }
       <div className="bg-dark-800 border border-dark-700 rounded-xl p-5">
         <h2 className="text-sm font-semibold text-slate-300 mb-1">The exact questions we asked</h2>
         <p className="text-xs text-slate-500 mb-3">
-          {promptCount} {promptCount === 1 ? 'question' : 'questions'} a buyer could type, and what each AI engine answered. Company names are read by software, which can miss one.
+          {promptCount} {promptCount === 1 ? 'question' : 'questions'} a buyer could type, and what each AI engine answered. {auditMethod(report)} Company names are read by software, which can miss some, so a real count can be higher.
         </p>
         <ol className="m-0 p-0 list-none space-y-2">
           {[...byQuestion].map(([id, answers]) => (
@@ -706,7 +713,7 @@ function FullReportView({ report, token }: { report: FullReport; token: string }
           to={`/signup?domain=${encodeURIComponent(report.domain)}`}
           className="inline-flex items-center gap-1.5 bg-accent-strong hover:bg-accent-strong-hover text-on-accent font-medium py-2.5 px-5 rounded-lg text-sm transition-colors"
         >
-          Start tracking {report.domain} <ArrowRight size={16} />
+          <span className="min-w-0 break-all">Start tracking {report.domain}</span> <ArrowRight size={16} className="shrink-0" />
         </Link>
         <p className="text-xs text-slate-500 mt-3">
           Free to start, no credit card. For every engine, automatic refreshes and fix recommendations,{' '}

@@ -63,13 +63,14 @@ exports.handler = async (event) => {
       generated_prompts: questions.map((text, i) => ({ id: i, text })),
     })
 
-    let row, short
+    let row, short, unread = 0
     for (let run = 1; run <= 2; run++) {
       if ((await load()).snapshot_state !== 'running') return done('cancelled')
       await set({ status: 'generating_prompts', estimated_cost_eur: Number((COST_EUR * run).toFixed(2)) })
-      await fullRun.handler({ headers: event.headers, body: JSON.stringify({
+      const ran = await fullRun.handler({ headers: event.headers, body: JSON.stringify({
         audit_id: id, brand_aliases: buildProspectAliases(domain, base.brandName), brand_name: base.brandName || null,
       }) })
+      try { unread = JSON.parse(ran.body).unread || 0 } catch { unread = 0 }
       row = await load()
       short = row.status === 'ready' ? shortOf(row.engine_results) : null
       if (short && !short.length) break
@@ -80,8 +81,8 @@ exports.handler = async (event) => {
       if (await end('failed')) await tellUs(`GEO snapshot not sent: ${domain}`, `Paid order, two runs made, ${why}. The buyer has received nothing.`)
       return done('not sent')
     }
-    if (row.low_confidence) {
-      if (await end('review')) await tellUs(`GEO snapshot needs a look: ${domain}`, `The homepage could not be read, so the questions are a guess. Nothing was sent. Read it: ${reportUrl(row.token)} Then approve, replace or cancel the order with its order id from the shop.`)
+    if (row.low_confidence || unread) {
+      if (await end('review')) await tellUs(`GEO snapshot needs a look: ${domain}`, `${row.low_confidence ? 'The homepage could not be read, so the questions are a guess.' : `The company names in ${unread} answers were not checked.`} Nothing was sent. Read it: ${reportUrl(row.token)} Then approve, replace or cancel the order with its order id from the shop.`)
       return done('review')
     }
     const ready = await end('ready')

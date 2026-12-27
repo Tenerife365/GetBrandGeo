@@ -187,11 +187,12 @@ function buildFixes(brand: string, questions: PaperQuestion[], engines: PaperEng
     })
   }
   // Before a second page of the same kind: the places the answers can read about you.
-  if (rival && !out.some(f => f.title.startsWith('Close the gap'))) {
+  const lookUp = gaps[1] ?? gaps[0]
+  if (lookUp && rival && rival.answers >= named && !out.some(f => f.title.startsWith('Close the gap'))) {
     out.push({
-      title: `Get listed next to ${rival.name}`,
+      title: 'Get listed where buyers compare',
       why: null,
-      action: `Search for "${rival.name} alternatives" and open the comparison articles, directories and review pages that come up. Ask each one to add ${brand}, with the same name and description everywhere.`,
+      action: `Search the web for "${shortQuestion(lookUp.text)}". Open the comparison articles, directories and review pages that come up, and ask each one to add ${brand}, with the same name and description everywhere.`,
     })
   }
   for (const q of gaps.slice(1)) out.push(answerPage(q))
@@ -298,6 +299,7 @@ export function buildReportPaper(view: ReportView, opts: {
 /** An unlocked audit as get-audit-report.js returns it, only what the paper needs. */
 export interface AuditForPaper {
   domain: string
+  market?: string | null
   brand_name?: string | null
   checked_at?: string | null
   low_confidence?: boolean
@@ -307,8 +309,16 @@ export interface AuditForPaper {
   engine_results: ReadonlyArray<{
     prompt_id: number; prompt: string; engine: string
     brand_mentioned: boolean; brand_position: number | null; sentiment: string
-    competitors_mentioned: string | null; snippet: string | null
+    competitors_mentioned: string | null; snippet: string | null; grounded?: boolean
   }>
+}
+
+/** What was done to get the answers, in the reader's words. Counted, never assumed. */
+export function auditMethod(a: AuditForPaper): string {
+  const gemini = a.engine_results.filter(r => r.engine === 'gemini')
+  const searched = gemini.filter(r => r.grounded).length
+  return `Each engine was told that the question comes from a buyer${a.market ? ` in ${a.market}` : ''}.`
+    + (gemini.some(r => typeof r.grounded === 'boolean') ? ` Gemini searched the web for ${searched} of its ${plural(gemini.length, 'answer', 'answers')}.` : '')
 }
 
 /** The same report from a prospect audit. The score is the one the audit stored. */

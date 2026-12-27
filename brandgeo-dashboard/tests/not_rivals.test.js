@@ -2,11 +2,12 @@
 const assert = require('assert')
 const path = require('path')
 const FN = path.join(__dirname, '..', 'netlify', 'functions')
-const { isRival, rivalsOnly, withRivalsOnly } = require(path.join(FN, '_not_rivals.js'))
+const { isRival, rivalsOnly, withRivalsOnly, nameKey } = require(path.join(FN, '_not_rivals.js'))
+const { readNames, namesInBoldLists } = require(path.join(FN, '_audit_names.js'))
 const { buildReportPayload } = require(path.join(FN, 'get-audit-report.js'))
 
-let n = 0
-const test = (name, f) => { f(); n++; console.log('ok  ' + name) }
+const tests = []
+const test = (name, f) => tests.push([name, f])
 const shop = { domain: 'tessolab.example', brandName: 'Tessolab', category: 'AI visibility intelligence' }
 
 test('assistants, networks, directories, general tools and disciplines are not rivals', () => {
@@ -68,4 +69,56 @@ test('a report with nothing to remove is the same object, broken rows do not thr
   assert.strictEqual(withRivalsOnly(null), null)
   withRivalsOnly({ engine_results: [null, {}, { competitors_mentioned: '[null]' }], competitor_flags: [null] })
 })
-console.log(`${n} passed`)
+test('real rivals of 15 other businesses stay', () => {
+  const yes = [['cryptocurrency exchange', 'Gemini'], ['personal finance app', 'Copilot'], ['used car retailer', 'Clutch'], ['AI meeting notes software', 'Microsoft Copilot'], ['AI image generator', 'ChatGPT'],
+    ['grammar checker', 'ChatGPT'], ['AI customer support software', 'ChatGPT'], ['team chat software', 'Discord'], ['email marketing software', 'Substack'], ['data visualization software', 'Looker Studio'],
+    ['financial data provider', 'Bloomberg'], ['IT advisory and consulting', 'Gartner'], ['VR headsets', 'Meta'], ['smart home speakers', 'Alexa'], ['online reputation management software', 'Trustpilot'],
+    ['hotel booking platform', 'Tripadvisor'], ['SEO software', 'Google Search Console']]
+  for (const [category, name] of yes) assert.strictEqual(isRival(name, { ...shop, category }), true, `${category}: ${name}`)
+})
+test('a business that only uses these sites gets none of them', () => {
+  const no = [['restaurant', 'Tripadvisor'], ['restaurant', 'Google Maps'], ['boutique hotel', 'Trustpilot'], ['SEO agency', 'Google Search Console'], ['search engine optimization agency', 'Google'], ['digital advertising agency', 'LinkedIn'],
+    ['social media marketing agency', 'Facebook'], ['community dental clinic', 'LinkedIn'], ['community bank', 'Facebook'], ['medical coding and billing', 'ChatGPT'], ['virtual assistant services', 'ChatGPT'],
+    ['job costing software', 'LinkedIn'], ['court reporting services', 'Google'], ['trendy fashion store', 'Google Trends'], ['accommodating events venue', 'Facebook'],
+    ['invoicing software', 'ChatGPT/OpenAI'], ['invoicing software', 'Facebook/Instagram'], ['invoicing software', 'G2 / Capterra']]
+  for (const [category, name] of no) assert.strictEqual(isRival(name, { ...shop, category }), false, `${category}: ${name}`)
+})
+test('one company under two spellings is counted once, products keep their name', () => {
+  assert.strictEqual(nameKey('Zorvane.AI'), nameKey('Zorvane AI')); assert.strictEqual(nameKey('Quarzo'), nameKey('Quarzo AI'))
+  assert.notStrictEqual(nameKey('Zorvane'), nameKey('Zorvane Radar')); assert.notStrictEqual(nameKey('Dubai'), nameKey('Dub'))
+  const row = { ...stored, competitor_flags: [], top_gaps: [], engine_results: [answer(0, 'chatgpt', ['Zorvane.AI']), answer(1, 'chatgpt', ['Zorvane AI', 'Zorvane.AI']), answer(2, 'chatgpt', ['Zorvane.AI'])] }
+  assert.deepStrictEqual(withRivalsOnly(row).engine_results.map((x) => JSON.parse(x.competitors_mentioned).map((c) => c.name)), [['Zorvane.AI'], ['Zorvane.AI'], ['Zorvane.AI']])
+})
+test('names in one bold list are read, a bold sentence is not', () => {
+  assert.deepStrictEqual(namesInBoldLists('The most cited are **Zorvane, Quillmark, Peek AI, Halden, and Velmora Suite**.').map((x) => x.name), ['Zorvane', 'Quillmark', 'Peek AI', 'Halden', 'Velmora Suite'])
+  assert.deepStrictEqual(namesInBoldLists('**Set a budget, compare plans, and ask for a trial**'), [])
+  assert.deepStrictEqual(namesInBoldLists('**Zorvane** and **Quillmark**'), [])
+})
+const ask = (answers, classify) => readNames(answers, { domain: shop.domain, aliases: ['Tessolab'], brandName: 'Tessolab', category: 'invoicing software', classify })
+const names = (l) => (l ? JSON.parse(l).map((c) => c.name) : [])
+test('a company accepted in the audit is counted in every full answer that names it', async () => {
+  const answers = [
+    { prompt: 'a', text: '1. **Zorvane**\n2. **Quillmark**', competitors: '[{"pos":1,"name":"Zorvane"},{"pos":2,"name":"Quillmark"}]' },
+    { prompt: 'b', text: 'Many people pick Zorvane for this, others stay with Quillmark.', competitors: null },
+    { prompt: 'c', text: 'The usual picks are **Halden, Zorvane, Velmora and Orvo**.', competitors: null },
+    { prompt: 'd', text: 'Nothing fits.', competitors: null },
+  ]
+  const { lists, unread } = await ask(answers, async (c) => c)
+  assert.strictEqual(unread, 0)
+  assert.deepStrictEqual(lists.map(names), [['Zorvane', 'Quillmark'], ['Zorvane', 'Quillmark'], ['Halden', 'Zorvane', 'Velmora', 'Orvo'], []])
+})
+test('votes: refused everywhere stays out, one no among several yes does not remove', async () => {
+  const one = (i) => ({ prompt: `q${i}`, text: '1. **Zorvane**\n2. **Grand Halden Hotel**', competitors: '[{"pos":1,"name":"Zorvane"},{"pos":2,"name":"Grand Halden Hotel"}]' })
+  let calls = 0
+  const { lists } = await ask([one(0), one(1), one(2)], async (c) => (calls++ === 1 ? [] : c.filter((x) => x.name === 'Zorvane')))
+  assert.deepStrictEqual(lists.map(names), [['Zorvane'], ['Zorvane'], ['Zorvane']])
+})
+test('a model that cannot answer is asked twice, then reported', async () => {
+  let calls = 0
+  const { unread } = await ask([{ prompt: 'a', text: '**Zorvane**', competitors: '[{"pos":1,"name":"Zorvane"}]' }], async (c, ctx) => { calls++; ctx.onUnread(); return c })
+  assert.deepStrictEqual([calls, unread], [2, 1])
+})
+;(async () => {
+  for (const [name, f] of tests) { await f(); console.log('ok  ' + name) }
+  console.log(`${tests.length} passed, 0 failed`)
+})().catch((e) => { console.error(e); process.exit(1) })

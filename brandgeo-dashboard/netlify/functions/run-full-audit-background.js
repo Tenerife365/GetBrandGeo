@@ -23,12 +23,11 @@ const crypto = require('crypto')
 const { createClient } = require('@supabase/supabase-js')
 const { analyseResponse } = require('./_analysis')
 const { rivalsOnly } = require('./_not_rivals')
-const { classifyCompetitors } = require('./_competitor_filter')
+const { readNames } = require('./_audit_names')
 const { withoutGoogleText } = require('./_open_answer')
 const { buildAuditContext, withTimeout, ALL_CALLERS, FULL_ENGINES } = require('./_prospect_engines')
 const { computeAuditScore, buildResultMap, computeEngineStates, computeGapsAndFlags, enginesWithResults } = require('./_score')
 
-const NAMES_AT_ONCE = 15
 const CALLS_AT_ONCE = 30          // a snapshot asks 60; a prospect report (30) still goes out in one go
 const PER_CALL_TIMEOUT = 40000   // someone is waiting for the PDF: a slower engine is left out and said so
 
@@ -107,7 +106,6 @@ exports.handler = async (event) => {
     const prospectAliases = Array.isArray(body.brand_aliases) && body.brand_aliases.length > 0
       ? body.brand_aliases
       : [domain.split('.')[0]]
-    const brandForFilter = body.brand_name || domain.split('.')[0]
     const ctx = buildAuditContext(domain)
     const engines = Array.isArray(audit.engines_used) && audit.engines_used.length ? audit.engines_used : FULL_ENGINES
     const prompts = Array.isArray(audit.generated_prompts) ? audit.generated_prompts : []
@@ -130,6 +128,7 @@ exports.handler = async (event) => {
 
     const engineResults = []
     const scoreRows = []
+    const texts = []   // the full answers, in the order of engineResults, never stored
     const promptTextById = new Map(prompts.map(p => [p.id, p.text]))
 
     for (let i = 0; i < jobs.length; i++) {
@@ -156,6 +155,7 @@ exports.handler = async (event) => {
         continue
       }
 
+      texts.push(text)
       engineResults.push({
         prompt_id: promptId, prompt: promptText, engine,
         brand_mentioned: analysis.brand_mentioned,
@@ -172,23 +172,16 @@ exports.handler = async (event) => {
     // prospect scorecard, so a false "a competitor was named instead of you" is worse
     // than for a client. engineResults[i] and scoreRows[i] are pushed in lockstep, so
     // they align by index. All calls in parallel; fail-open (see _competitor_filter.js).
-    const readNames = async (er, i) => {
-      if (!er.competitors_mentioned) return
-      let cands; try { cands = JSON.parse(er.competitors_mentioned) } catch { return }
-      const kept = await classifyCompetitors(cands, {
-        brand: brandForFilter,
-        snippet: er.snippet,
-        promptText: er.prompt,
-        industry: audit.category,   // persisted by audit-domain.js at generation time
-      })
-      const val = rivalsOnly(kept.length ? JSON.stringify(kept) : null, { domain, brandName: body.brand_name, category: audit.category })
-      er.competitors_mentioned = val
-      if (scoreRows[i]) scoreRows[i].competitors_mentioned = val
-    }
-    // A snapshot holds 60 answers. All at once, a busy model leaves lists unread.
-    for (let i = 0; i < engineResults.length; i += NAMES_AT_ONCE) {
-      await Promise.all(engineResults.slice(i, i + NAMES_AT_ONCE).map((er, k) => readNames(er, i + k)))
-    }
+    const { lists, unread } = await readNames(
+      engineResults.map((er, i) => ({ text: texts[i], prompt: er.prompt, competitors: er.competitors_mentioned })),
+      { domain, aliases: prospectAliases, brandName: body.brand_name, category: audit.category },
+    )
+    const who = { domain, brandName: body.brand_name, category: audit.category }
+    lists.forEach((val, i) => {
+      engineResults[i].competitors_mentioned = val                    // every name: get-audit-report.js applies the rule
+      scoreRows[i].competitors_mentioned = rivalsOnly(val, who)
+    })
+    if (unread) console.warn(`[FullAudit/${invId}] names not checked in ${unread} answers`)
 
     const resultMap = buildResultMap(scoreRows)
     const promptIds = prompts.map(p => p.id)
@@ -223,7 +216,7 @@ exports.handler = async (event) => {
     }).eq('id', auditId)
 
     console.log(`[FullAudit/${invId}] ready | score:${aiScore} | results:${engineResults.length}/${jobs.length}`)
-    return { statusCode: 200, body: JSON.stringify({ done: true, audit_id: auditId, ai_score: aiScore }) }
+    return { statusCode: 200, body: JSON.stringify({ done: true, audit_id: auditId, ai_score: aiScore, unread }) }
   } catch (e) {
     console.error(`[FullAudit/${invId}] threw:`, e.message)
     await supabase.from('prospect_audits').update({

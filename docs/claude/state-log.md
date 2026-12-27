@@ -2,6 +2,17 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-27 (second): snapshot report corrected after the first real run (PREPARED, NOT LIVE)
+
+- `_audit_names.js`: one list of companies per full audit. The yes or no of the model is added up over all answers, names inside one bold list are read, and every accepted name is counted in every full answer. The first run had counts below what its own answers said.
+- `_not_rivals.js`: AI assistants, networks, review sites, general Google tools and own names are never "named instead of you", unless the brand is in that business. Applied when a report is read, so stored rows keep every name and older reports are corrected. One company under two spellings counts once.
+- The engines are told that the question comes from a buyer, no longer to be the buyer. This changes the instruction of the free check and of prospect reports too. Page and PDF state it, and how often Gemini searched the web.
+- Snapshot questions that are answered with advice instead of companies ("how to", "what is") are replaced.
+- Page: "Not measured" as in the PDF, one card per question with the names and a part of the answer, no claim about a search for the own name. PDF: three different fixes.
+- A snapshot with unchecked names goes to review, not to the buyer.
+- The offer switch is now only `SNAPSHOT_ON_SALE` in `site.js`: turning it on needs no dashboard build.
+- Not proven until the next real run: the higher counts, and the email in a real inbox.
+
 ### 2026-12-27: free check link, snapshot offer and snapshot delivery (LIVE 2026-12-27 16:42 UTC, `cd91f6d`, offer still off, first real snapshot run 16:45 UTC)
 
 For product owners who come from AI SaaS Radar. Branch `feat/snapshot-funnel`, on top of `9b8ec2b`.

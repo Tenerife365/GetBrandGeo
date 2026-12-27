@@ -112,6 +112,7 @@ const { createClient } = require('@supabase/supabase-js')
 const { corsHeaders, preflight, err, isInternalCaller, isStaleAudit } = require('./_prospect_guard')
 const { openPrompts, withoutGoogleText } = require('./_open_answer')
 const { withRivalsOnly } = require('./_not_rivals')
+const { marketOf } = require('./_prospect_engines')
 const { reportEmailOn } = require('./_report_email')
 
 // Screening depth runs at most 5 prompts x 1 engine since 2026-12-23 (4 before,
@@ -215,6 +216,7 @@ function buildReportPayload(stored, { canSeeFullReport }) {
     unlocked: true,
     questions: asked,
     depth: audit.depth,
+    market: marketOf(audit.domain),
     engines_used: audit.engines_used,
     dimensions: audit.dimensions,
     engine_results: withoutGoogleText(audit.engine_results),

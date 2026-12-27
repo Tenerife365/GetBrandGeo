@@ -341,9 +341,8 @@ exports.handler = async (event) => {
       industry: generated.category,   // the audit path really does know this
       timeoutMs: classifyTimeoutMs,   // fail-open: on timeout the list stays unfiltered
     })
-    const val = rivalsOnly(kept.length ? JSON.stringify(kept) : null, { domain, brandName: generated.brandName, category: generated.category })
-    er.competitors_mentioned = val
-    if (scoreRows[i]) scoreRows[i].competitors_mentioned = val
+    er.competitors_mentioned = kept.length ? JSON.stringify(kept) : null   // every name: get-audit-report.js applies the rule
+    if (scoreRows[i]) scoreRows[i].competitors_mentioned = rivalsOnly(er.competitors_mentioned, { domain, brandName: generated.brandName, category: generated.category })
   }))
 
   const resultMap = buildResultMap(scoreRows)

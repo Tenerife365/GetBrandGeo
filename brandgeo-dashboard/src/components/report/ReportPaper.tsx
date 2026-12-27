@@ -97,7 +97,7 @@ function QuestionTable({ rows, brandName }: { rows: PaperQuestion[]; brandName: 
 }
 
 export default function ReportPaper({
-  brandName, website, logoUrl, agency, date, scope, score, cells, model, periodLine, newestAnswer, unchecked = 0, caution = null,
+  brandName, website, logoUrl, agency, date, scope, score, cells, model, periodLine, newestAnswer, unchecked = 0, caution = null, method = null,
 }: {
   brandName: string
   website?: string | null
@@ -114,6 +114,8 @@ export default function ReportPaper({
   unchecked?: number
   /** What the reader must know before trusting the numbers. */
   caution?: string | null
+  /** How the engines were asked, when that is not the same for every report. */
+  method?: string | null
 }) {
   const band = scoreBand(score.aiScore, { checked: model.checked, mentioned: model.named })
   const answered = model.engines.filter(e => e.checked > 0)
@@ -216,7 +218,8 @@ export default function ReportPaper({
         </div>
 
         <p className="m-0 mt-10 text-meta text-ink-2 break-inside-avoid">
-          How this is measured: each question is sent to each AI engine, and software reads the answer for whether it names the brand, where, and in what tone. It can miss a company name.
+          How this is measured: each question is sent to each AI engine, and software reads the answer for whether it names the brand, where, and in what tone. It can miss a company name, so a real count can be higher. Products of one company are counted under the name in the answer.
+          {method && ` ${method}`}
           {unchecked > 0 && ` ${unchecked} ${unchecked === 1 ? 'question has' : 'questions have'} no answer yet and ${unchecked === 1 ? 'is' : 'are'} not counted.`}
           {newestAnswer && ` Newest answer: ${longDate(new Date(newestAnswer))}.`}
           {' '}Nobody can promise a place in an AI answer. Check again after each fix.

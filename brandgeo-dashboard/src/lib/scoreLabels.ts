@@ -72,7 +72,7 @@ export const PILLAR_LABELS: Record<PillarKey, PillarLabel> = {
   },
   consistency: {
     title: 'Consistency',
-    short: 'Where most engines agree',
+    short: 'Questions where most engines name you',
     what: 'The share of your prompts where at least 60% of the engines checked name your brand.',
     pending: 'Measured after the first check',
   },

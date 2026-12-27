@@ -33,10 +33,12 @@ const TLD_MARKET_MAP = {
 
 function buildAuditContext(domain) {
   const tld = domain.split('.').pop()?.toLowerCase()
-  const location = TLD_MARKET_MAP[tld] || 'the relevant market for this business'
+  const location = TLD_MARKET_MAP[tld]
+  // Until 27 Dec 2026 the engine was told to be the buyer, and wrote "as a business
+  // owner, I have been looking into this". The report states this instruction.
   return (
-    `You are a prospective buyer researching companies online. ` +
-    `Answer as a real user would, using local context relevant to ${location} where applicable. ` +
+    `The question comes from a buyer who is researching companies online. ` +
+    `Answer the buyer directly.${location ? ` Use local context for ${location} where it applies.` : ''} ` +
     `Respond in the same language as the question.`
   )
 }
@@ -507,7 +509,11 @@ function estimateAuditCost(engines, promptCount) {
   return Number((perPromptCost * promptCount * OVERHEAD_MULTIPLIER + PROMPT_GEN_COST_EUR).toFixed(4))
 }
 
+/** The country in the instruction, from the domain ending, or null. */
+const marketOf = (domain) => TLD_MARKET_MAP[String(domain || '').split('.').pop().toLowerCase()] || null
+
 module.exports = {
+  marketOf,
   buildAuditContext,
   withTimeout,
   ALL_CALLERS,

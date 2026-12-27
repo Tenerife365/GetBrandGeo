@@ -880,9 +880,12 @@ function checkedQuestions(input) {
  * decides if that is enough. A question that names the brand or the website is
  * dropped: it would make the brand appear in its own answer.
  */
+/** "How to measure X" and "what is X" are answered with advice, not with companies. */
+const namesCompanies = (q) => !/^(how (to|do|does|can|should|is|are)\b|why\b|best practices|tips\b|what (is|are|does) (?!(the|some) (\S+ ){0,2}(best|top|leading|most|good|main|popular|recommended)\b))/i.test(String(q).trim())
+
 async function moreQuestions({ domain, category, brandName, have, total, fetchImpl = fetch }) {
   const apiKey = process.env.OPENAI_API_KEY
-  const out = [...have]
+  const out = have.filter(namesCompanies)
   const seen = new Set(out.map((q) => q.toLowerCase()))
   // Whole words only. A website called after its own category (payroll.example)
   // must not refuse every question about that category.
@@ -911,7 +914,7 @@ async function moreQuestions({ domain, category, brandName, have, total, fetchIm
       for (const raw of Array.isArray(list) ? list : []) {
         const q = String(raw).replace(/\s+/g, ' ').trim()
         const key = q.toLowerCase()
-        if (q.length < 8 || q.length > 300 || seen.has(key) || own.some((o) => o.test(q))) continue
+        if (q.length < 8 || q.length > 300 || seen.has(key) || !namesCompanies(q) || own.some((o) => o.test(q))) continue
         if (out.length < total) { seen.add(key); out.push(q) }
       }
     } catch (e) {

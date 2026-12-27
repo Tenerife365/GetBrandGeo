@@ -144,6 +144,8 @@ function buildPrompt(brand, names, snippet, opts = {}) {
 `  - "${brand}" itself, under any spelling or alias.\n\n` +
 `KEEP a company in a category only because the QUESTION asked for that category. ` +
 `If the question had asked for event venues, venues would be the right answer.\n\n` +
+(opts.allowUnknown ? `Many good companies are small or new. That you do not know a name is no reason to reject it: ` +
+`judge it by what the answer says about it.\n\n` : '') +
 `Do not invent, rename, translate, or reorder. Copy kept names EXACTLY as ` +
 `written above.\n\n` +
 `Reply with one short line naming the category you identified, then the kept ` +
@@ -187,6 +189,7 @@ function parseKept(rawText, names) {
 async function classifyCompetitors(candidates, ctx = {}) {
   if (!Array.isArray(candidates) || candidates.length === 0) return candidates || []
   const kept = await askModel(candidates, ctx)           // null: the model could not answer
+  if (!kept && ctx.onUnread) ctx.onUnread()
   if (!kept) return candidates.some(c => c.unsure) ? candidates.filter(c => !c.unsure) : candidates
   const known = (ctx.knownCompetitors ?? ctx.cfg?.known_competitors ?? [])
   const isKnown = (c) => Array.isArray(known) &&
@@ -206,6 +209,7 @@ async function askModel(candidates, ctx) {
   const opts = {
     promptText: ctx.promptText,
     industry:   ctx.industry,
+    allowUnknown: ctx.allowUnknown,
     doubtful:   candidates.slice(0, MAX_CANDIDATES).filter(c => c.unsure),
     knownCompetitors: ctx.knownCompetitors
       ?? (Array.isArray(ctx.cfg?.known_competitors) ? ctx.cfg.known_competitors : undefined),

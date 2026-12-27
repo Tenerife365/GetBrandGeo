@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { ArrowLeft, Loader2, Printer } from 'lucide-react'
-import { auditReportView, buildReportPaper, type AuditForPaper } from '../lib/views/reportPaper'
+import { auditMethod, auditReportView, buildReportPaper, type AuditForPaper } from '../lib/views/reportPaper'
 import { reportTitle } from '../lib/views/reportView'
 import { countPdf } from '../lib/prospectReport'
 import ReportPaper from '../components/report/ReportPaper'
@@ -145,6 +145,7 @@ export default function AuditPdf() {
       </div>
       <main className="my-6 px-4 print:m-0 print:p-0" data-report-ready="1">
         <ReportPaper
+          method={audit ? auditMethod(audit) : null}
           brandName={paper.brandName}
           website={audit?.domain}
           agency={agency}
