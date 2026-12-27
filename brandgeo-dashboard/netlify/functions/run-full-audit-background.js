@@ -163,7 +163,7 @@ exports.handler = async (event) => {
         sentiment: analysis.sentiment,
         competitors_mentioned: analysis.competitors_mentioned,
         snippet: analysis.response_snippet,
-        ...(engine === 'gemini' ? { grounded: !!grounded } : {}),
+        ...(engine === 'gemini' ? { grounded: !!grounded } : {}), ...(engine === 'google_ai' ? {} : { told_buyer: true }),
       })
       scoreRows.push({ prompt_id: promptId, engine, brand_mentioned: analysis.brand_mentioned, brand_position: analysis.brand_position, sentiment: analysis.sentiment, competitors_mentioned: analysis.competitors_mentioned })
     }

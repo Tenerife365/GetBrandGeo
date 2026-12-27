@@ -20,6 +20,35 @@ const { nameKey } = require('./_not_rivals')
 const NAMES_AT_ONCE = 15        // model calls at the same time
 const MAX_CANDIDATES = 15       // what one model call reads
 const PROSE = 99                // position of a name found in the text, not in a list
+const RETRY_AFTER_MS = 4000     // a short rate limit is over by then
+
+const escaped = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+/** "Later", "Close", "Fresh": a name that is also a word. "HubSpot", "G2" and "Peec AI" are not. */
+const isPlainWord = (name) => /^\p{Lu}[\p{Ll}'\u2019]+$/u.test(name)
+
+/**
+ * A plain word counts as a name only where it cannot be the first word of a
+ * sentence, a bullet or a heading, and is not the start of a longer name. At the
+ * start of a line it counts when a list of names follows ("Later, Buffer and ...").
+ * A missed name makes a count lower, and the report says so. A wrong one is false.
+ */
+function plainWordIsNamed(text, word) {
+  const re = new RegExp(`(?<![\\p{L}\\p{N}])${escaped(word)}(?![\\p{L}\\p{N}])`, 'gu')
+  for (const m of text.matchAll(re)) {
+    const after = text.slice(m.index + word.length)
+    if (/^['\u2019]?[ \t-]+[\p{Lu}\p{N}]/u.test(after)) continue
+    const before = text.slice(0, m.index).replace(/[*_"'\u201c\u2018([ \t]+$/u, '')
+    const opens = !before || /[\n.!?:;|#>\u2022\u2026-]$/u.test(before) || /(^|\n)\s*\d+[.)]$/.test(before)
+    if (!opens || /^\**(,| (and|or|vs\.?|y|o|e|und|et|\u0219i)) \**\p{Lu}/u.test(after)) return true
+  }
+  return false
+}
+
+/** The text without the longer accepted names that contain this one: "Zoho Books" is not a mention of "Zoho". */
+function withoutLonger(text, forms, all) {
+  const longer = all.filter((n) => forms.every((f) => f !== n) && forms.some((f) => n.length > f.length && ` ${n} `.includes(` ${f} `)))
+  return longer.sort((a, b) => b.length - a.length).reduce((t, n) => t.replace(new RegExp(escaped(n), 'giu'), ' \u00a7 '), text)
+}
 
 /** "**Semrush, Ahrefs, and Peec AI**": one bold span, several names. Three or more only. */
 function namesInBoldLists(text) {
@@ -57,20 +86,20 @@ function accepted(votes) {
  * @param answers [{ text, prompt, competitors }] competitors as analyseResponse stores them
  * @returns {{ lists: (string|null)[], unread: number }} unread: answers the model could not judge, even at the second try
  */
-async function readNames(answers, { domain, aliases, brandName, category, timeoutMs, classify = classifyCompetitors }) {
+async function readNames(answers, { domain, aliases, brandName, category, timeoutMs, retryAfterMs = RETRY_AFTER_MS, classify = classifyCompetitors }) {
   const cands = answers.map((a) => candidatesOf(a.competitors, a.text))
   const kept = new Array(answers.length).fill(null)
   let unread = 0
   const judge = async (i) => {
     if (!cands[i].length) { kept[i] = []; return }
     for (let round = 0; round < 2; round++) {
+      if (round) await new Promise((r) => setTimeout(r, retryAfterMs))
       let failed = false
       const list = await classify(cands[i], {
         brand: brandName || domain.split('.')[0], snippet: answers[i].text, promptText: answers[i].prompt,
         industry: category, timeoutMs, allowUnknown: true, onUnread: () => { failed = true },
       })
-      kept[i] = list
-      if (!failed) return
+      if (!failed) { kept[i] = list; return }
     }
     unread++
   }
@@ -78,8 +107,15 @@ async function readNames(answers, { domain, aliases, brandName, category, timeou
     await Promise.all(answers.slice(i, i + NAMES_AT_ONCE).map((_, k) => judge(i + k)))
   }
 
+  // Nothing was judged: every answer keeps its own names, as before this file.
+  if (unread && cands.every((list, i) => !list.length || !kept[i])) {
+    return { lists: cands.map((list) => (list.length ? JSON.stringify(list.map(({ pos, name }) => ({ pos, name }))) : null)), unread }
+  }
+
+  // An answer that was not judged has no vote. It is still searched for the accepted names.
   const votes = new Map()
   cands.forEach((list, i) => {
+    if (!kept[i]) return
     const yes = new Set(kept[i].map((c) => nameKey(c.name)))
     for (const key of new Set(list.map((c) => nameKey(c.name)))) {
       const v = votes.get(key) || { key, seen: 0, yes: 0, forms: new Set() }
@@ -92,6 +128,7 @@ async function readNames(answers, { domain, aliases, brandName, category, timeou
   const good = accepted(votes)
   const goodKeys = new Set(good.map((v) => v.key))
   const matchers = buildBrandMatchers({ brand_aliases: aliases, brand_website: domain })
+  const allForms = good.flatMap((v) => [...v.forms])
 
   const lists = answers.map((a, i) => {
     const out = [], have = new Set()
@@ -99,7 +136,8 @@ async function readNames(answers, { domain, aliases, brandName, category, timeou
     for (const c of cands[i]) add(c.pos, c.name)
     for (const v of good) {
       if (have.has(v.key)) continue
-      const found = scanForKnownCompetitors(a.text || '', [...v.forms], matchers)[0]
+      const text = withoutLonger(a.text || '', [...v.forms], allForms)
+      const found = scanForKnownCompetitors(text, [...v.forms], matchers).find(({ name }) => !isPlainWord(name) || plainWordIsNamed(text, name))
       if (found) add(PROSE, found.name)
     }
     return out.length ? JSON.stringify(out) : null

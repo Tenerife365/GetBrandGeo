@@ -10,7 +10,8 @@
  *   { action: 'cancel' }                   refund: stops it, sends nothing, closes the report link
  *   { action: 'approve' }                  a person has read a snapshot in 'review'
  * Answer: { status, domain, report_url? }. status: running, review, ready, failed, cancelled.
- * 'review': the homepage could not be read, so a person reads the report first.
+ * 'review': the homepage could not be read, or the company names in some answers
+ * could not be checked, so a person reads the report first.
  * 409: the order exists with another website or email, or was cancelled.
  * Without email we send nothing: take report_url from 'status' and send it yourself.
  *

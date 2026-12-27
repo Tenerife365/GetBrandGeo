@@ -138,5 +138,13 @@ check('the page shows the score the audit stored', () => {
 })
 check('a domain stands in for a missing brand name', () => eq(P.auditReportView(audit(CELLS, { brand_name: null })).brandName, 'northwind-books.example.com'))
 
+check('the method sentence: only what was done, and only for audits that carry the mark', () => {
+  const said = (engines, mark, market) => P.auditMethod({ ...audit([]), market, engine_results: engines.map((engine) => ({ ...row([1, engine, 0]), ...(engine === 'google_ai' || !mark ? {} : { told_buyer: true }), ...(engine === 'gemini' ? { grounded: true } : {}) })) })
+  eq(said(['chatgpt', 'claude'], true, 'United Kingdom'), 'Each engine was told that the question comes from a buyer in the United Kingdom.')
+  eq(said(['chatgpt', 'google_ai'], true, 'Spain'), 'Each engine except Google AI Mode was told that the question comes from a buyer in Spain.')
+  eq(said(['google_ai'], true, 'Spain'), '')
+  eq(said(['chatgpt', 'gemini'], false, 'Spain'), 'Gemini searched the web for 1 of its 1 answer.')
+})
+
 console.log(`report_paper: ${passed} passed, ${failed} failed`)
 process.exit(failed ? 1 : 0)

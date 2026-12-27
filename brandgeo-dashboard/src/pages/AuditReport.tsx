@@ -53,7 +53,7 @@ interface TeaserReport {
 interface EngineResult {
   prompt_id: number; prompt: string; engine: string
   brand_mentioned: boolean; brand_position: number | null; sentiment: string
-  competitors_mentioned: string | null; snippet: string | null; grounded?: boolean
+  competitors_mentioned: string | null; snippet: string | null; grounded?: boolean; told_buyer?: boolean
 }
 
 interface Gap {

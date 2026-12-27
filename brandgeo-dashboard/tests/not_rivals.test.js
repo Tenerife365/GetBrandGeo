@@ -94,7 +94,7 @@ test('names in one bold list are read, a bold sentence is not', () => {
   assert.deepStrictEqual(namesInBoldLists('**Set a budget, compare plans, and ask for a trial**'), [])
   assert.deepStrictEqual(namesInBoldLists('**Zorvane** and **Quillmark**'), [])
 })
-const ask = (answers, classify) => readNames(answers, { domain: shop.domain, aliases: ['Tessolab'], brandName: 'Tessolab', category: 'invoicing software', classify })
+const ask = (answers, classify) => readNames(answers, { domain: shop.domain, aliases: ['Tessolab'], brandName: 'Tessolab', category: 'invoicing software', retryAfterMs: 0, classify })
 const names = (l) => (l ? JSON.parse(l).map((c) => c.name) : [])
 test('a company accepted in the audit is counted in every full answer that names it', async () => {
   const answers = [
@@ -112,6 +112,34 @@ test('votes: refused everywhere stays out, one no among several yes does not rem
   let calls = 0
   const { lists } = await ask([one(0), one(1), one(2)], async (c) => (calls++ === 1 ? [] : c.filter((x) => x.name === 'Zorvane')))
   assert.deepStrictEqual(lists.map(names), [['Zorvane'], ['Zorvane'], ['Zorvane']])
+})
+test('a name that is also a word is not found at the start of a sentence, bullet or heading, or inside a longer name', async () => {
+  const listed = { prompt: 'a', text: '1. **Halden**', competitors: '[{"pos":1,"name":"Halden"}]' }
+  const say = (text) => ({ prompt: text, text, competitors: null })
+  const { lists } = await ask([listed, listed, say('Start small. Halden on, add tools.'), say('- Halden deals faster'), say('### Halden teams'), say('Try Halden Books today.'),
+    say('We like Halden for this.'), say('Halden, Orvo and others lead.'), say('Ask **Halden** first.')], async (c) => c)
+  assert.deepStrictEqual(lists.map(names), [['Halden'], ['Halden'], [], [], [], [], ['Halden'], ['Halden'], ['Halden']])
+})
+test('a longer accepted name is not a mention of the shorter one', async () => {
+  const { lists } = await ask([
+    { prompt: 'a', text: '**HaldenHub**', competitors: '[{"pos":1,"name":"HaldenHub"}]' },
+    { prompt: 'b', text: '**HaldenHub Books**', competitors: '[{"pos":1,"name":"HaldenHub Books"}]' },
+    { prompt: 'c', text: 'we use HaldenHub Books here', competitors: null }], async (c) => c)
+  assert.deepStrictEqual(lists.map(names), [['HaldenHub'], ['HaldenHub Books'], ['HaldenHub Books']])
+})
+test('an answer the model could not judge has no vote', async () => {
+  const one = (i) => ({ prompt: `q${i}`, text: 'Quarzo Dental and Whitening Gel', competitors: '[{"pos":1,"name":"Quarzo Dental"},{"pos":2,"name":"Whitening Gel"}]' })
+  const { lists, unread } = await ask([0, 1, 2, 3, 4].map(one), async (c, o) => { if (o.promptText === 'q0' || o.promptText === 'q1') { o.onUnread(); return c } return c.filter((x) => x.name === 'Quarzo Dental') })
+  assert.strictEqual(unread, 2)
+  assert.deepStrictEqual(lists.map(names), [0, 1, 2, 3, 4].map(() => ['Quarzo Dental']))
+  const none = await ask([one(0), one(1)], async (c, o) => { o.onUnread(); return c })
+  assert.deepStrictEqual([none.unread, names(none.lists[0])], [2, ['Quarzo Dental', 'Whitening Gel']])
+})
+test('questions that ask for companies are kept, questions that ask for advice are not', async () => {
+  const { moreQuestions } = require(path.join(FN, '_prospect_prompts.js'))
+  const good = ['What are some affordable CRM tools for small teams?', 'What is a good CRM for a small agency?', 'What are good dentists in Leeds?', 'What is the cheapest payroll provider?', 'What are the highest rated caterers?', 'How do I find a good dentist in Leeds?', 'Best invoicing tools for freelancers']
+  const bad = ['How to measure visibility in AI answers?', 'What is electronic invoicing?', 'Why do companies need payroll?', 'What are the benefits of invoicing software for small teams?', 'What is the average cost of payroll for a bakery?', 'What does a bookkeeper do?', 'How does payroll software work?']
+  assert.deepStrictEqual(await moreQuestions({ domain: 'tessolab.example', category: 'invoicing', brandName: null, have: [...good, ...bad], total: good.length }), good)
 })
 test('a model that cannot answer is asked twice, then reported', async () => {
   let calls = 0

@@ -309,7 +309,7 @@ export interface AuditForPaper {
   engine_results: ReadonlyArray<{
     prompt_id: number; prompt: string; engine: string
     brand_mentioned: boolean; brand_position: number | null; sentiment: string
-    competitors_mentioned: string | null; snippet: string | null; grounded?: boolean
+    competitors_mentioned: string | null; snippet: string | null; grounded?: boolean; told_buyer?: boolean
   }>
 }
 
@@ -317,8 +317,12 @@ export interface AuditForPaper {
 export function auditMethod(a: AuditForPaper): string {
   const gemini = a.engine_results.filter(r => r.engine === 'gemini')
   const searched = gemini.filter(r => r.grounded).length
-  return `Each engine was told that the question comes from a buyer${a.market ? ` in ${a.market}` : ''}.`
-    + (gemini.some(r => typeof r.grounded === 'boolean') ? ` Gemini searched the web for ${searched} of its ${plural(gemini.length, 'answer', 'answers')}.` : '')
+  // Google AI Mode takes a question and no instruction. Older audits carry no mark, so nothing is said about them.
+  const told = a.engine_results.filter(r => r.told_buyer)
+  const place = a.market ? ` in ${/^(United|Netherlands|Czech)/.test(a.market) ? 'the ' : ''}${a.market}` : ''
+  const who = a.engine_results.some(r => r.engine === 'google_ai') ? 'Each engine except Google AI Mode' : 'Each engine'
+  return ((told.length ? `${who} was told that the question comes from a buyer${place}.` : '')
+    + (gemini.some(r => typeof r.grounded === 'boolean') ? ` Gemini searched the web for ${searched} of its ${plural(gemini.length, 'answer', 'answers')}.` : '')).trim()
 }
 
 /** The same report from a prospect audit. The score is the one the audit stored. */
