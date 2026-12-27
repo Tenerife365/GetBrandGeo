@@ -117,8 +117,8 @@ test('a name that is also a word is not found at the start of a sentence, bullet
   const listed = { prompt: 'a', text: '1. **Halden**', competitors: '[{"pos":1,"name":"Halden"}]' }
   const say = (text) => ({ prompt: text, text, competitors: null })
   const { lists } = await ask([listed, listed, say('Start small. Halden on, add tools.'), say('- Halden deals faster'), say('### Halden teams'), say('Try Halden Books today.'),
-    say('We like Halden for this.'), say('Halden, Orvo and others lead.'), say('Ask **Halden** first.')], async (c) => c)
-  assert.deepStrictEqual(lists.map(names), [['Halden'], ['Halden'], [], [], [], [], ['Halden'], ['Halden'], ['Halden']])
+    say('We like Halden for this.'), say('Halden, Orvo and others lead.'), say('Ask **Halden** first.'), say('11. **Halden**: for small firms'), say('- **Halden** deals work faster')], async (c) => c)
+  assert.deepStrictEqual(lists.map(names), [['Halden'], ['Halden'], [], [], [], [], ['Halden'], ['Halden'], ['Halden'], ['Halden'], []])
 })
 test('a longer accepted name is not a mention of the shorter one', async () => {
   const { lists } = await ask([
@@ -140,6 +140,21 @@ test('questions that ask for companies are kept, questions that ask for advice a
   const good = ['What are some affordable CRM tools for small teams?', 'What is a good CRM for a small agency?', 'What are good dentists in Leeds?', 'What is the cheapest payroll provider?', 'What are the highest rated caterers?', 'How do I find a good dentist in Leeds?', 'Best invoicing tools for freelancers']
   const bad = ['How to measure visibility in AI answers?', 'What is electronic invoicing?', 'Why do companies need payroll?', 'What are the benefits of invoicing software for small teams?', 'What is the average cost of payroll for a bakery?', 'What does a bookkeeper do?', 'How does payroll software work?']
   assert.deepStrictEqual(await moreQuestions({ domain: 'tessolab.example', category: 'invoicing', brandName: null, have: [...good, ...bad], total: good.length }), good)
+})
+test('no company named in a full answer drops out: long lists, running text, tables, the end of the text', async () => {
+  const { analyseResponse } = require(path.join(FN, '_analysis.js'))
+  const real = ['Zorvane', 'Quillmark', 'Halden Tax', 'Velmora', 'OrvoPay', 'Quarzo Books', 'Peskavo', 'Lunderic', 'Tavendo', 'Brixomat', 'Ferulane', 'Mostrivo', 'Kelvanta', 'Dorrimex']
+  const texts = [
+    real.map((n, i) => `${i + 1}. **${n}**: invoices for small firms.`).join('\n'),          // more than one answer may list
+    `${'It depends on the size of the firm. '.repeat(40)}Many owners end up with Kelvanta or Dorrimex, and some keep Ferulane.`,
+    '| Tool | Price |\n|---|---|\n| Mostrivo | low |\n| Brixomat | high |',
+    `The most cited are **Zorvane, OrvoPay, Tavendo and Lunderic**.${' More text.'.repeat(60)} Also look at Quarzo Books.`,
+    real.slice(7).map((n, i) => `${i + 1}. **${n}**`).join('\n'),
+  ]
+  const cfg = { brand_aliases: ['Tessolab'], brand_website: shop.domain, known_competitors: [] }
+  const { lists } = await ask(texts.map((text, i) => ({ prompt: `q${i}`, text, competitors: analyseResponse(text, cfg).competitors_mentioned })), async (c) => c.filter((x) => real.includes(x.name)))
+  const missing = texts.flatMap((text, i) => real.filter((n) => text.includes(n) && !names(lists[i]).includes(n)).map((n) => `${n} in answer ${i}`))
+  assert.deepStrictEqual(missing, [])
 })
 test('a model that cannot answer is asked twice, then reported', async () => {
   let calls = 0

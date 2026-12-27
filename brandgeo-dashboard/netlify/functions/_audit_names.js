@@ -29,7 +29,8 @@ const isPlainWord = (name) => /^\p{Lu}[\p{Ll}'\u2019]+$/u.test(name)
 /**
  * A plain word counts as a name only where it cannot be the first word of a
  * sentence, a bullet or a heading, and is not the start of a longer name. At the
- * start of a line it counts when a list of names follows ("Later, Buffer and ...").
+ * start of a line it counts when a list of names follows ("Later, Buffer and ...")
+ * or when it stands alone as a list entry ("11. **Later**: ...", "| Later |").
  * A missed name makes a count lower, and the report says so. A wrong one is false.
  */
 function plainWordIsNamed(text, word) {
@@ -39,7 +40,8 @@ function plainWordIsNamed(text, word) {
     if (/^['\u2019]?[ \t-]+[\p{Lu}\p{N}]/u.test(after)) continue
     const before = text.slice(0, m.index).replace(/[*_"'\u201c\u2018([ \t]+$/u, '')
     const opens = !before || /[\n.!?:;|#>\u2022\u2026-]$/u.test(before) || /(^|\n)\s*\d+[.)]$/.test(before)
-    if (!opens || /^\**(,| (and|or|vs\.?|y|o|e|und|et|\u0219i)) \**\p{Lu}/u.test(after)) return true
+    const entry = /\*\*$/.test(text.slice(0, m.index)) ? /^(:\*\*|\*\*\s*([:(|\n\u2013\u2014-]|$))/.test(after) : /\|\s*$/.test(before) && /^\s*\|/.test(after)
+    if (!opens || entry || /^\**(,| (and|or|vs\.?|y|o|e|und|et|\u0219i)) \**\p{Lu}/u.test(after)) return true
   }
   return false
 }
