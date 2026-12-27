@@ -2,7 +2,7 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
-### 2026-12-27: free check link, snapshot offer and snapshot delivery (PREPARED, NOT LIVE)
+### 2026-12-27: free check link, snapshot offer and snapshot delivery (LIVE 2026-12-27 16:42 UTC, `cd91f6d`, offer still off, no real snapshot run yet)
 
 For product owners who come from AI SaaS Radar. Branch `feat/snapshot-funnel`, on top of `9b8ec2b`.
 
@@ -16,7 +16,7 @@ For product owners who come from AI SaaS Radar. Branch `feat/snapshot-funnel`, o
 - Needs, in this order: the migration, `SNAPSHOT_ORDER_KEY` in Netlify (read at the next build), one push. `SNAPSHOT_DELIVERY=on` later, to email buyers. Undo: `db/supabase-prospect-audits-src-2026-12-27-rollback.sql`, after the dashboard is back.
 - Not tested: a real snapshot from order to email. Tests use stand-in engines.
 
-### 2026-12-27: Google AI Overview bullets without a company name (PREPARED, NOT LIVE)
+### 2026-12-27: Google AI Overview bullets without a company name (LIVE 2026-12-27 16:42 UTC, `cd91f6d`)
 
 In a client run of 26 December, 4 of 6 AI Overview answers had bullets with no name. In one of them the client itself was counted as absent.
 
