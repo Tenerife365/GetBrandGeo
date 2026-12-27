@@ -2,7 +2,7 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
-### 2026-12-27 (later): July 2026 city pages corrected (PREPARED, NOT LIVE)
+### 2026-12-27 (later): July 2026 city pages corrected (released on Constantin's "Yes, publish them")
 
 Branch `fix/research-corrections`, commit `2bf4bed` and the one after it. Website only, no dashboard build. Closes the "known to be wrong" point of the entry below.
 
