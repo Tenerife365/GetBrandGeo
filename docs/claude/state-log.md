@@ -14,7 +14,6 @@ Website only, no dashboard build. Cause: the counts used the stored name lists, 
 - Rule for new studies: count in `response_text`, never in `competitors_mentioned`.
 - `scripts/og_image_generator_bg055_104.py` has the main checkout's path fixed in it: run from a worktree, it overwrites images in main.
 
-### 2026-12-27: free check link, snapshot offer and snapshot delivery (PREPARED, NOT LIVE)
 ### 2026-12-27 (second): snapshot report corrected after the first real run (PREPARED, NOT LIVE)
 
 - `_audit_names.js`: one list of companies per full audit. The yes or no of the model is added up over all answers, names inside one bold list are read, and every accepted name is counted in every full answer. The first run had counts below what its own answers said.
