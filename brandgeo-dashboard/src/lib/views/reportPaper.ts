@@ -319,7 +319,7 @@ export function auditMethod(a: AuditForPaper): string {
   const searched = gemini.filter(r => r.grounded).length
   // Google AI Mode takes a question and no instruction. Older audits carry no mark, so nothing is said about them.
   const told = a.engine_results.filter(r => r.told_buyer)
-  const place = a.market ? ` in ${/^(United|Netherlands|Czech)/.test(a.market) ? 'the ' : ''}${a.market}` : ''
+  const place = a.market ? `, and to use local context for ${/^(United|Netherlands|Czech)/.test(a.market) ? 'the ' : ''}${a.market} where it applies` : ''
   const who = a.engine_results.some(r => r.engine === 'google_ai') ? 'Each engine except Google AI Mode' : 'Each engine'
   return ((told.length ? `${who} was told that the question comes from a buyer${place}.` : '')
     + (gemini.some(r => typeof r.grounded === 'boolean') ? ` Gemini searched the web for ${searched} of its ${plural(gemini.length, 'answer', 'answers')}.` : '')).trim()

@@ -881,7 +881,7 @@ function checkedQuestions(input) {
  * dropped: it would make the brand appear in its own answer.
  */
 /** "How to measure X" and "what is X" are answered with advice, not with companies. */
-const namesCompanies = (q) => !/^(how (to|do|does|can|should|is|are)\b(?! i (find|choose|pick|select|hire) )|why\b|best practices|tips\b|what (is|are|does) (?!(an?|the|some|good) (?!(\S+ ){0,2}(benefits?|advantages?|disadvantages?|differences?|costs?|risks?|steps?|ways?|reasons?|requirements?|rules?|types?|features?|average|typical|process|purpose|role)\b)(\S+ ){0,5}\S+ (for|in|near|to|with|that|under|on)\b|(the|some|good) (\S+ ){0,2}(best|top|leading|most|good|main|popular|recommended|cheapest|highest|affordable)\b|good \S))/i.test(String(q).trim())
+const namesCompanies = (q) => !/^(how (to|do|does|can|should|is|are)\b(?! i (find|choose|pick|select|hire) )|why\b|best practices|tips\b|what (is|are|does) (?!(an?|the|some|good) (?!(\S+ ){0,2}(benefits?|advantages?|disadvantages?|differences?|costs?|risks?|steps?|ways?|reasons?|requirements?|rules?|types?|features?|average|typical|process|purpose|role)\b)(\S+ ){0,5}\S+ (for|in|near|to|with|that|under|on)\b|(the|some|good) (\S+ ){0,2}(best|top|leading|most|good|main|popular|recommended|cheapest|highest|affordable)\b|good \S|(top|popular|leading|recommended) (?!(\S+ ){0,2}(benefits?|advantages?|disadvantages?|differences?|costs?|risks?|steps?|ways?|reasons?|requirements?|rules?|types?|features?|trends?|tips?|challenges?|mistakes?)\b)\S))/i.test(String(q).trim())
 
 async function moreQuestions({ domain, category, brandName, have, total, fetchImpl = fetch }) {
   const apiKey = process.env.OPENAI_API_KEY

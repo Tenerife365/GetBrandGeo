@@ -137,8 +137,8 @@ test('an answer the model could not judge has no vote', async () => {
 })
 test('questions that ask for companies are kept, questions that ask for advice are not', async () => {
   const { moreQuestions } = require(path.join(FN, '_prospect_prompts.js'))
-  const good = ['What are some affordable CRM tools for small teams?', 'What is a good CRM for a small agency?', 'What are good dentists in Leeds?', 'What is the cheapest payroll provider?', 'What are the highest rated caterers?', 'How do I find a good dentist in Leeds?', 'Best invoicing tools for freelancers']
-  const bad = ['How to measure visibility in AI answers?', 'What is electronic invoicing?', 'Why do companies need payroll?', 'What are the benefits of invoicing software for small teams?', 'What is the average cost of payroll for a bakery?', 'What does a bookkeeper do?', 'How does payroll software work?']
+  const good = ['What are some affordable CRM tools for small teams?', 'What is a good CRM for a small agency?', 'What are good dentists in Leeds?', 'What is the cheapest payroll provider?', 'What are the highest rated caterers?', 'What are top CRM tools for small teams?', 'What are popular payroll providers in the UK?', 'How do I find a good dentist in Leeds?', 'Best invoicing tools for freelancers']
+  const bad = ['What are top reasons to outsource payroll?', 'How to measure visibility in AI answers?', 'What is electronic invoicing?', 'Why do companies need payroll?', 'What are the benefits of invoicing software for small teams?', 'What is the average cost of payroll for a bakery?', 'What does a bookkeeper do?', 'How does payroll software work?']
   assert.deepStrictEqual(await moreQuestions({ domain: 'tessolab.example', category: 'invoicing', brandName: null, have: [...good, ...bad], total: good.length }), good)
 })
 test('no company named in a full answer drops out: long lists, running text, tables, the end of the text', async () => {
@@ -155,6 +155,22 @@ test('no company named in a full answer drops out: long lists, running text, tab
   const { lists } = await ask(texts.map((text, i) => ({ prompt: `q${i}`, text, competitors: analyseResponse(text, cfg).competitors_mentioned })), async (c) => c.filter((x) => real.includes(x.name)))
   const missing = texts.flatMap((text, i) => real.filter((n) => text.includes(n) && !names(lists[i]).includes(n)).map((n) => `${n} in answer ${i}`))
   assert.deepStrictEqual(missing, [])
+})
+test('without the model, names only the model could confirm are left out', async () => {
+  const { lists } = await ask([{ prompt: 'a', text: 'Look at **Peppol, Audit Trail, Tax Calendar and Bank Rules** first. Then **Zorvane**.', competitors: '[{"pos":1,"name":"Zorvane"},{"pos":2,"name":"Audit Trail","unsure":"x"}]' }], async (c, o) => { o.onUnread(); return c })
+  assert.deepStrictEqual(names(lists[0]), ['Zorvane'])
+})
+test('a name that is also a word counts as a list entry or a heading, not as ordinary text', async () => {
+  const known = { prompt: 'k', text: '**Slate** and **Harbor**', competitors: '[{"pos":1,"name":"Slate"},{"pos":2,"name":"Harbor"}]' }
+  const texts = ['1. Slate - Chat for teams\n2. Harbor - tasks', '### Slate\nGood chat.\n\n### Harbor\nGood too.', '1. Slate roofs last long\n2. Harbor fees are high', '1. Slate: chat\n2) Harbor']
+  const { lists } = await ask([known, ...texts.map((text, i) => ({ prompt: `q${i}`, text, competitors: null }))], async (c) => c)
+  assert.deepStrictEqual(lists.slice(1).map((l) => (l ? names(l).sort() : [])), [['Harbor', 'Slate'], ['Harbor', 'Slate'], [], ['Harbor', 'Slate']])
+})
+test('a name of several words needs its capitals, and both kinds of apostrophe match', async () => {
+  const known = { prompt: 'k', text: 'x', competitors: '[{"pos":1,"name":"When I Halden"},{"pos":2,"name":"Orvo\'s List"},{"pos":3,"name":"Quarzo\u2019s Desk"}]' }
+  const texts = ['When I halden with small teams, I look at price.', 'We use When I Halden daily.', 'See Orvo\u2019s List and Quarzo\'s Desk.', 'See Orvo\'s List and Quarzo\u2019s Desk.']
+  const { lists } = await ask([known, ...texts.map((text, i) => ({ prompt: `q${i}`, text, competitors: null }))], async (c) => c)
+  assert.deepStrictEqual(lists.slice(1).map((l) => (l ? names(l).length : 0)), [0, 1, 2, 2])
 })
 test('a model that cannot answer is asked twice, then reported', async () => {
   let calls = 0

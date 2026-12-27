@@ -490,7 +490,7 @@ function LockedList({ report }: { report: TeaserReport }) {
 
 /** One engine on one question: named or not, who else, and the start of the answer when we may show it. */
 function EngineAnswer({ result: r, own }: { result: EngineResult; own: string }) {
-  const others = aggregateCompetitors([r], 6).map(c => c.name).filter(n => n.toLowerCase() !== own.toLowerCase())
+  const others = aggregateCompetitors([r], 100).map(c => c.name).filter(n => n.toLowerCase() !== own.toLowerCase())
   const text = readableSnippet(r.snippet)
   return (
     <li>

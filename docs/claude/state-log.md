@@ -38,6 +38,7 @@ Website only, no dashboard build. Cause: the counts used the stored name lists, 
 - Last review fixed in `cdea0ea`: a name that is also a word ("Later") counts only where it cannot open a sentence or a longer name;
   an answer the model could not judge has no vote; the method sentence leaves out Google AI Mode and is shown only for audits marked
   `told_buyer`; "What is a good X for Y" is kept as a buyer question. Open: no reminder for an order that waits in `review`.
+- Independent review on 27 Dec, six points fixed: names only the model can confirm are dropped when the model is down; "1. Name - text" and "### Name" count; a name of several words needs its capitals; both apostrophes match; the web report lists every company per answer; the sentence about the instruction says what the engines were told.
 
 ### 2026-12-27: free check link, snapshot offer and snapshot delivery (LIVE 2026-12-27 16:42 UTC, `cd91f6d`, offer still off, first real snapshot run 16:45 UTC)
 

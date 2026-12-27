@@ -23,6 +23,7 @@ const PROSE = 99                // position of a name found in the text, not in 
 const RETRY_AFTER_MS = 4000     // a short rate limit is over by then
 
 const escaped = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const straight = (s) => String(s || '').replace(/[\u2018\u2019]/g, "'")
 /** "Later", "Close", "Fresh": a name that is also a word. "HubSpot", "G2" and "Peec AI" are not. */
 const isPlainWord = (name) => /^\p{Lu}[\p{Ll}'\u2019]+$/u.test(name)
 
@@ -37,6 +38,8 @@ function plainWordIsNamed(text, word) {
   const re = new RegExp(`(?<![\\p{L}\\p{N}])${escaped(word)}(?![\\p{L}\\p{N}])`, 'gu')
   for (const m of text.matchAll(re)) {
     const after = text.slice(m.index + word.length)
+    // "1. Slack - team chat", "### Slack": the entry is the name itself.
+    if (/(^|\n)[ \t]*(#{1,6}[ \t]+(\d+[.)][ \t]*)?|\d+[.)][ \t]+)$/.test(text.slice(0, m.index)) && /^[ \t]*(:|[-\u2013\u2014][ \t]|\r?\n|$)/.test(after)) return true
     if (/^['\u2019]?[ \t-]+[\p{Lu}\p{N}]/u.test(after)) continue
     const before = text.slice(0, m.index).replace(/[*_"'\u201c\u2018([ \t]+$/u, '')
     const opens = !before || /[\n.!?:;|#>\u2022\u2026-]$/u.test(before) || /(^|\n)\s*\d+[.)]$/.test(before)
@@ -44,6 +47,20 @@ function plainWordIsNamed(text, word) {
     if (!opens || entry || /^\**(,| (and|or|vs\.?|y|o|e|und|et|\u0219i)) \**\p{Lu}/u.test(after)) return true
   }
   return false
+}
+
+/**
+ * "When I Work" is a company, "When I work with small teams" is not: every word
+ * stored with a capital needs one in the text. A spelling this cannot find
+ * ("X and Y" for "X & Y") stays with the scan that found it.
+ */
+function capitalsMatch(text, name) {
+  const fold = (s) => s.normalize('NFD').replace(/\p{M}/gu, '')
+  const words = fold(name).trim().split(/\s+/)
+  if (words.length < 2) return true
+  const re = new RegExp(`(?<![\\p{L}\\p{N}])${words.map((w) => `(${escaped(w)})`).join('[\\s_.-]+')}(?![\\p{L}\\p{N}])`, 'giu')
+  const all = [...fold(text).matchAll(re)]
+  return !all.length || all.some((m) => words.every((w, i) => !/^\p{Lu}/u.test(w) || /^\p{Lu}/u.test(m[i + 1])))
 }
 
 /** The text without the longer accepted names that contain this one: "Zoho Books" is not a mention of "Zoho". */
@@ -109,9 +126,9 @@ async function readNames(answers, { domain, aliases, brandName, category, timeou
     await Promise.all(answers.slice(i, i + NAMES_AT_ONCE).map((_, k) => judge(i + k)))
   }
 
-  // Nothing was judged: every answer keeps its own names, as before this file.
+  // Nothing was judged: every answer keeps its own names, without the ones only the model could confirm.
   if (unread && cands.every((list, i) => !list.length || !kept[i])) {
-    return { lists: cands.map((list) => (list.length ? JSON.stringify(list.map(({ pos, name }) => ({ pos, name }))) : null)), unread }
+    return { lists: cands.map((list) => { const sure = list.filter((c) => !c.unsure); return sure.length ? JSON.stringify(sure.map(({ pos, name }) => ({ pos, name }))) : null }), unread }
   }
 
   // An answer that was not judged has no vote. It is still searched for the accepted names.
@@ -125,7 +142,7 @@ async function readNames(answers, { domain, aliases, brandName, category, timeou
       if (yes.has(key)) v.yes++
       votes.set(key, v)
     }
-    for (const c of list) votes.get(nameKey(c.name)).forms.add(c.name)
+    for (const c of list) votes.get(nameKey(c.name)).forms.add(straight(c.name))
   })
   const good = accepted(votes)
   const goodKeys = new Set(good.map((v) => v.key))
@@ -138,8 +155,8 @@ async function readNames(answers, { domain, aliases, brandName, category, timeou
     for (const c of cands[i]) add(c.pos, c.name)
     for (const v of good) {
       if (have.has(v.key)) continue
-      const text = withoutLonger(a.text || '', [...v.forms], allForms)
-      const found = scanForKnownCompetitors(text, [...v.forms], matchers).find(({ name }) => !isPlainWord(name) || plainWordIsNamed(text, name))
+      const text = withoutLonger(straight(a.text), [...v.forms], allForms)
+      const found = scanForKnownCompetitors(text, [...v.forms], matchers).find(({ name }) => isPlainWord(name) ? plainWordIsNamed(text, name) : capitalsMatch(text, name))
       if (found) add(PROSE, found.name)
     }
     return out.length ? JSON.stringify(out) : null
