@@ -284,6 +284,10 @@
 [functions."prospect-report"]
   timeout = 26
 
+# Called by the shop after a payment. Its own start of the worker may take 8 s.
+[functions."snapshot-order"]
+  timeout = 26
+
 # run-full-audit-background is a Netlify Background Function (the `-background`
 # filename suffix triggers this automatically), it gets up to 15 minutes and
 # doesn't take a `timeout` setting the way synchronous functions above do.

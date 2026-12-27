@@ -23,6 +23,7 @@ const { ENGINES, COST_EUR, ORDERS_PER_DAY, FAILED_PER_ORDER, ROWS_PER_ORDER, LIV
 const { recordAdminEvent } = require('./_admin_notify')
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const REFUND = 'refund'   // error_message of every row of a cancelled order
 const ORDER_RE = /^[A-Za-z0-9_-]{6,120}$/
 const reply = (statusCode, body) => ({ statusCode, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, body: JSON.stringify(body) })
 const answer = (row, code = 200, more = {}) => reply(code, {
@@ -61,7 +62,7 @@ exports.handler = async (event) => {
     const load = async () => {
       const { data, error } = await db.from('prospect_audits').select('*').eq('created_via', 'snapshot').eq('requester_ip_hash', hash).order('id', { ascending: false }).limit(50)
       if (error || !Array.isArray(data)) throw new Error(`prospect_audits read: ${error ? error.message : 'no rows'}`)
-      for (const r of data) if (isStuck(r) && await endStuck(db, r)) r.snapshot_state = 'failed'
+      for (const r of data) if (isStuck(r)) { await endStuck(db, r); r.snapshot_state = 'failed' }
       return data
     }
     const move = async (row, from, to) => {
@@ -75,9 +76,22 @@ exports.handler = async (event) => {
     const action = body.action
 
     if (!['start', 'status', 'replace', 'cancel', 'approve'].includes(action)) return reply(400, { error: 'Unknown action' })
+    if (action === 'cancel') {
+      // Every row, also one that a call at the same moment is writing: that call looks for REFUND after its insert.
+      const { data: hit, error } = await db.from('prospect_audits').update({ snapshot_state: 'cancelled', error_message: REFUND, updated_at: stamp() })
+        .eq('created_via', 'snapshot').eq('requester_ip_hash', hash).select('*')
+      if (error) throw new Error(`cancel: ${error.message}`)
+      if (hit && hit.length) return answer(hit[hit.length - 1])
+      // Refunded before it ever started: remembered, so a late 'start' does not run it.
+      const { data: note, error: nErr } = await db.from('prospect_audits').insert([{
+        token: generateToken(), domain: 'cancelled.invalid', depth: 'full', status: 'error', error_message: REFUND, created_via: 'snapshot',
+        snapshot_state: 'cancelled', unlocked: true, engines_used: ENGINES, estimated_cost_eur: 0, requester_ip_hash: hash, created_at: stamp(), updated_at: stamp(),
+      }]).select('*').single()
+      if (nErr) throw new Error(`cancel: ${nErr.message}`)
+      return answer(note)
+    }
     if (!last && action !== 'start') return reply(404, { error: 'No such order' })
     if (action === 'status') return answer(last)
-    if (action === 'cancel') return answer((await move(last, [...LIVE, 'failed'], 'cancelled')) || last)
     if (action === 'approve') {
       const ready = await move(last, ['review'], 'ready')
       if (ready) await deliver(db, ready)
@@ -85,16 +99,18 @@ exports.handler = async (event) => {
     }
 
     const domain = hostOf(body.domain)
-    const email = String(body.email || '').trim().toLowerCase() || null
+    // A correction without an email keeps the address of the order.
+    const email = String(body.email || '').trim().toLowerCase() || (action === 'replace' && last.email) || null
     if (!domain || (email && !EMAIL_RE.test(email))) {
       await tellUs('GEO snapshot: a paid order could not start', `The ${domain ? 'email address' : 'website'} of the order is not usable. Ask the buyer, then send the order again.`)
       return reply(400, { error: `${domain ? 'email' : 'domain'} is not valid` })
     }
+    if (live) {
+      // The same call again, 'start' or 'replace', starts nothing.
+      if (live.domain === domain && (!email || !live.email || live.email === email)) return answer(live)
+      if (action === 'start') return answer(live, 409, { error: 'this order exists with another website or email: use replace' })
+    }
     if (action === 'start') {
-      if (live) {
-        const same = live.domain === domain && (!email || !live.email || live.email === email)
-        return same ? answer(live) : answer(live, 409, { error: 'this order exists with another website or email: use replace' })
-      }
       if (last && last.snapshot_state === 'cancelled') return answer(last, 409, { error: 'this order was cancelled: use replace to open it again' })
     }
     if (rows.filter((r) => r.snapshot_state === 'failed').length >= FAILED_PER_ORDER || rows.length >= ROWS_PER_ORDER) {
@@ -126,6 +142,12 @@ exports.handler = async (event) => {
       if (twin) return twin.domain === domain ? answer(twin) : answer(twin, 409, { error: 'this order exists with another website: use replace' })
     }
     if (error || !mine) throw new Error(`prospect_audits insert: ${error ? error.message : 'no row'}`)
+
+    const known = new Set(rows.filter((r) => r.error_message === REFUND).map((r) => r.id))
+    if ((await load()).some((r) => r.error_message === REFUND && !known.has(r.id))) {
+      const { data: closed } = await db.from('prospect_audits').update({ snapshot_state: 'cancelled', error_message: REFUND, estimated_cost_eur: 0, updated_at: stamp() }).eq('id', mine.id).select('*')
+      return answer((closed && closed[0]) || mine, 409, { error: 'this order was cancelled' })
+    }
 
     const base = process.env.URL || 'https://app.getbrandgeo.com'
     const res = await fetch(`${base}/.netlify/functions/run-snapshot-background`, {

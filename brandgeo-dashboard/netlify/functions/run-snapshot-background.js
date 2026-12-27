@@ -9,7 +9,7 @@
  */
 const { createClient } = require('@supabase/supabase-js')
 const { getOrGenerateAuditPrompts, buildProspectAliases, moreQuestions } = require('./_prospect_prompts')
-const { QUESTIONS, COST_EUR, shortOf, deliver } = require('./_snapshot')
+const { QUESTIONS, COST_EUR, shortOf, deliver, reportUrl } = require('./_snapshot')
 const { recordAdminEvent } = require('./_admin_notify')
 const fullRun = require('./run-full-audit-background')
 
@@ -81,7 +81,7 @@ exports.handler = async (event) => {
       return done('not sent')
     }
     if (row.low_confidence) {
-      if (await end('review')) await tellUs(`GEO snapshot needs a look: ${domain}`, 'The homepage could not be read, so the questions are a guess. Nothing was sent. Read it, then approve, replace or cancel the order.')
+      if (await end('review')) await tellUs(`GEO snapshot needs a look: ${domain}`, `The homepage could not be read, so the questions are a guess. Nothing was sent. Read it: ${reportUrl(row.token)} Then approve, replace or cancel the order with its order id from the shop.`)
       return done('review')
     }
     const ready = await end('ready')

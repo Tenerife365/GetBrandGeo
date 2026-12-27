@@ -236,8 +236,9 @@ exports.handler = async (event) => {
 
   const headers = corsHeaders(origin)
 
-  // A paid snapshot shows only its finished report, and nothing after a refund.
-  if (audit.created_via === 'snapshot' && audit.snapshot_state !== 'ready' && !isInternalCaller(event)) {
+  // A paid snapshot shows only its finished report, and nothing after a refund. In
+  // 'review' only we have the link: it is in the message that asks us to read it.
+  if (audit.created_via === 'snapshot' && !['ready', 'review'].includes(audit.snapshot_state) && !isInternalCaller(event)) {
     if (audit.snapshot_state === 'cancelled') return err(404, 'Audit not found', origin)
     const failed = audit.snapshot_state === 'failed'
     return { statusCode: 200, headers, body: JSON.stringify({

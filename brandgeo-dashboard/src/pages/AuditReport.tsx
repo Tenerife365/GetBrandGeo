@@ -113,6 +113,9 @@ const STATE_PHRASE: Record<string, string> = {
 // Only for a report from a server that does not send `questions` yet.
 const SCREENING_PROMPT_COUNT = 4
 
+// The same switch as in brandgeo/web/site.js, turned on together with it.
+const SNAPSHOT_ON_SALE: boolean = false
+
 // How many of the checked engines named the brand at least once. 'know' and
 // 'partial' both count as named, matching STATE_PHRASE above. Works on both
 // the teaser and full payloads, since engine_states is shared by both.
@@ -489,7 +492,7 @@ function LockedList({ report }: { report: TeaserReport }) {
 function FullReportView({ report, token }: { report: FullReport; token: string }) {
   // Visitors from AI SaaS Radar own the product they checked (site.js, ownsProduct).
   const [search] = useSearchParams()
-  const offersSnapshot = report.depth === 'screening' && (search.get('src') ?? '').startsWith('asr_')
+  const offersSnapshot = SNAPSHOT_ON_SALE && report.depth === 'screening' && (search.get('src') ?? '').startsWith('asr_')
   const mentionedCount = report.engine_results.filter(r => r.brand_mentioned).length
   const cellsChecked = report.engine_results.length
   // Counted from the answers, so it always agrees with the list below.

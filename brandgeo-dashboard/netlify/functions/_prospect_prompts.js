@@ -28,20 +28,23 @@ const { addressIsPublic } = require('./_contact_routes')
 const PROMPT_COUNT = 6   // middle of SALES-ENGINE.md §2.1's "5-8" range
 
 const PAGE_MS = 6000
-const PAGE_MAX_BYTES = 500000
+const PAGE_MAX_BYTES = 2_000_000
+const PAGE_HOPS = 10
 
 /**
  * The HTML of a visitor's website, or null. The address is a stranger's input:
- * every hop must resolve to public addresses only, and one clock covers the
+ * every hop must resolve to public addresses only, and one clock covers DNS, the
  * redirects and the body, so a site that drips its page cannot hold the run.
  */
 async function publicPage(url) {
   const signal = AbortSignal.timeout(PAGE_MS)
+  const late = new Promise((_, reject) => signal.addEventListener('abort', () => reject(new Error('homepage timeout')), { once: true }))
+  late.catch(() => {})
   let current = url
-  for (let hop = 0; hop < 5; hop++) {
+  for (let hop = 0; hop <= PAGE_HOPS; hop++) {
     const u = new URL(current)
     if (u.protocol !== 'https:' && u.protocol !== 'http:') return null
-    const found = await dns.promises.lookup(u.hostname.replace(/^\[|\]$/g, ''), { all: true })
+    const found = await Promise.race([dns.promises.lookup(u.hostname.replace(/^\[|\]$/g, ''), { all: true }), late])
     if (!found.length || !found.every((a) => addressIsPublic(a.address))) return null
     const res = await fetch(current, {
       headers: { 'User-Agent': 'Mozilla/5.0 (compatible; BrandGEOAuditBot/1.0; +https://getbrandgeo.com)' },
@@ -50,7 +53,9 @@ async function publicPage(url) {
     if (res.status >= 300 && res.status < 400) {
       const to = res.headers.get('location')
       if (!to) return null
-      current = new URL(to, current).href
+      // Header bytes arrive one per character: an address like /\u00fcber is UTF-8 inside.
+      const utf8 = Buffer.from(to, 'latin1').toString('utf8')
+      current = new URL(utf8.includes('\ufffd') ? to : utf8, current).href
       continue
     }
     if (!res.ok) return null

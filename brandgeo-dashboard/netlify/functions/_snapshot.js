@@ -69,12 +69,13 @@ async function sendSnapshot(row) {
 
 const isStuck = (row, nowMs = Date.now()) => row.snapshot_state === 'running' && nowMs - Date.parse(row.created_at) > STUCK_MS
 
-/** Ends a stuck run. True for the one caller that ended it. */
+/** Ends a stuck run and tells us, once, whoever notices it first: the shop's call or the hourly job. */
 async function endStuck(db, row) {
   const { data } = await db.from('prospect_audits')
     .update({ snapshot_state: 'failed', error_message: 'the run stopped without an end', updated_at: new Date().toISOString() })
     .eq('id', row.id).eq('snapshot_state', 'running').select('id')
-  return !!(data && data.length)
+  if (!data || !data.length) return
+  await recordAdminEvent(db, { type: 'snapshot_problem', title: `GEO snapshot stopped: ${row.domain}`, body: 'Paid order. The run stopped without an end. The buyer has received nothing. Send the order again.' })
 }
 
 /** Sends the finished report, or tells us to. The row is already 'ready'. */
@@ -95,11 +96,7 @@ async function reportStuckSnapshots(db) {
     const { data, error } = await db.from('prospect_audits').select('id, domain, created_at, snapshot_state')
       .eq('created_via', 'snapshot').eq('snapshot_state', 'running').limit(100)
     if (error) throw new Error(error.message)
-    for (const row of (data || []).filter((r) => isStuck(r))) {
-      if (await endStuck(db, row)) {
-        await recordAdminEvent(db, { type: 'snapshot_problem', title: `GEO snapshot stopped: ${row.domain}`, body: 'Paid order. The run stopped without an end. The buyer has received nothing. Send the order again.' })
-      }
-    }
+    for (const row of (data || []).filter((r) => isStuck(r))) await endStuck(db, row)
   } catch (e) { console.warn('[Snapshot] stuck check failed:', e.message) }
 }
 

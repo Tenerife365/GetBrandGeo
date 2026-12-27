@@ -138,10 +138,12 @@ test('refund: before, during and after the run nothing more is sent and the link
   await call({ action: 'cancel', order_id: 'cs_order_1' })
   assert.strictEqual((await get()).statusCode, 404)
 })
-test('a report in review: closed to the reader, sent after a person approves', async () => {
+test('a report in review: the link comes to us only, sent after a person approves', async () => {
   prompts.lowConfidence = true; await start(); await run()
   const body = JSON.parse((await report({ httpMethod: 'GET', headers: {}, queryStringParameters: { token: rows()[0].token } })).body)
-  assert.deepStrictEqual([body.status, body.engine_results], ['collecting', undefined])
+  assert.strictEqual(body.status, 'ready')
+  assert.ok(alerts[0].body.includes(rows()[0].token), 'we get the link')
+  assert.strictEqual((await call({ action: 'status', order_id: 'cs_order_1' })).report_url, undefined, 'the shop does not')
   assert.strictEqual((await call({ action: 'approve', order_id: 'cs_order_1' })).status, 'ready')
   await call({ action: 'approve', order_id: 'cs_order_1' })
   assert.strictEqual(mails.length, 1)
@@ -155,6 +157,36 @@ test('a dead worker is found by the hourly job, told once, and the order starts 
 test('a database error at the claim is told, not swallowed', async () => {
   await start(); db.faults.push({ table: 'prospect_audits', op: 'update', times: 1, error: { message: 'down' } })
   await run(); assert.strictEqual(alerts.length, 1); assert.strictEqual(rows()[0].snapshot_state, 'failed')
+})
+test('the same replace again starts nothing, and keeps the address of the order', async () => {
+  await start({ domain: 'tesolab.example' })
+  const fix = () => call({ action: 'replace', order_id: 'cs_order_1', domain: 'tessolab.example' })
+  await fix(); await fix()
+  assert.strictEqual(rows().length, 2)
+  await run(rows()[1].id); await fix()
+  assert.deepStrictEqual([rows().length, mails.length, mails[0].to], [2, 1, 'buyer@tessolab.example'])
+})
+test('a refund before the start, or at the same moment as a correction, wins', async () => {
+  assert.strictEqual((await call({ action: 'cancel', order_id: 'cs_order_1' })).status, 'cancelled')
+  assert.strictEqual((await start()).code, 409); assert.strictEqual(triggers.length, 0)
+  for (let gap = 0; gap < 12; gap++) {
+    reset(); await start({ domain: 'tesolab.example' }); triggers.length = 0
+    const late = async () => { for (let i = 0; i < gap; i++) await null; return call({ action: 'cancel', order_id: 'cs_order_1' }) }
+    await Promise.all([start({ action: 'replace' }), late()])
+    for (const t of triggers) await run(t.audit_id)
+    assert.strictEqual(mails.length, 0, `gap ${gap}`)
+    assert.ok(rows().every((x) => x.snapshot_state === 'cancelled'), `gap ${gap}`)
+  }
+})
+test('a dead run is told also when the shop asks first', async () => {
+  await start(); rows()[0].created_at = new Date(Date.now() - 21 * 60e3).toISOString()
+  assert.strictEqual((await call({ action: 'status', order_id: 'cs_order_1' })).status, 'failed')
+  await S.reportStuckSnapshots(db); assert.strictEqual(alerts.length, 1)
+})
+test('one IPv6 line is one visitor, however it is written', async () => {
+  assert.strictEqual(guard.networkOf('2a01:4f8::1'), guard.networkOf('2a01:04f8:0:0:9:8:7:6'))
+  assert.notStrictEqual(guard.networkOf('2a01:4f8:0:1::1'), guard.networkOf('2a01:4f8::1'))
+  assert.strictEqual(guard.networkOf('1.2.3.4'), '1.2.3.4')
 })
 test('one order stops after three failures', async () => {
   dead.add('gemini')
@@ -190,7 +222,11 @@ test('a homepage on a private address or one that never ends is not read', async
   await new Promise((ok) => srv.listen(0, ok))
   global.fetch = (_u, o) => realFetch(`http://127.0.0.1:${srv.address().port}/`, o)
   const t0 = Date.now(); assert.strictEqual(await promptsMod.fetchHomepageSignal('drip.example'), null)
-  assert.ok(Date.now() - t0 < 14000); srv.closeAllConnections(); srv.close(); dns.promises.lookup = real
+  assert.ok(Date.now() - t0 < 14000)
+  dns.promises.lookup = () => new Promise((ok) => setTimeout(() => ok([{ address: '93.184.216.34' }]), 20000).unref())
+  const keep = setInterval(() => {}, 1000), t1 = Date.now()
+  assert.strictEqual(await promptsMod.fetchHomepageSignal('slowdns.example'), null)
+  assert.ok(Date.now() - t1 < 14000, 'DNS is on the same clock'); clearInterval(keep); srv.closeAllConnections(); srv.close(); dns.promises.lookup = real
 })
 test('new questions never name the brand or repeat', async () => {
   process.env.OPENAI_API_KEY = 'x'

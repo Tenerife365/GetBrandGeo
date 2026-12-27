@@ -218,12 +218,11 @@ exports.handler = async (event) => {
     }
   }
 
-  // A paid snapshot whose worker died: the only place that notices. Never throws.
-  await reportStuckSnapshots(supabase)
-
   // After the cadence work, once per run: new work OR any due pending job
   // starts the worker (see kickWorkerIfNeeded above). Never throws.
   const kick = await kickWorkerIfNeeded(supabase, { totalJobs, invId })
+  // A paid snapshot whose worker died. After the kick, so it can never hold up a collection. Never throws.
+  await reportStuckSnapshots(supabase)
   const worker = { triggered: kick.triggered, reason: kick.reason, duePending: kick.duePending }
   if (kick.error) worker.error = kick.error
 

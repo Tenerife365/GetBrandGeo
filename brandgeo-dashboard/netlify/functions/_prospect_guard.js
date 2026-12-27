@@ -64,12 +64,20 @@ function isInternalCaller(event) {
   return !!process.env.INTERNAL_AUDIT_KEY && key === process.env.INTERNAL_AUDIT_KEY
 }
 
+/** One IPv6 line hands out a whole /64, so its visitor is the first four groups. IPv4 stays as it is. */
+function networkOf(ip) {
+  if (!ip.includes(':') || ip.includes('.')) return ip
+  const [head, tail] = ip.toLowerCase().split('::')
+  const a = head ? head.split(':') : [], b = tail ? tail.split(':') : []
+  const all = tail === undefined ? a : [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill('0'), ...b]
+  return all.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, '')).join(':')
+}
+
 /** SHA-256(ip + server-side pepper), used only to rate-limit, never stored/exposed as a real IP (GDPR minimisation, CLAUDE.md §11/SALES-ENGINE.md §5). */
 function hashIp(event) {
   const ip = (event.headers['x-nf-client-connection-ip'] || event.headers['x-forwarded-for'] || 'unknown').split(',')[0].trim()
-    .replace(/^([0-9a-f]+:[0-9a-f]+:[0-9a-f]+:[0-9a-f]+):.*$/i, '$1')   // one IPv6 line hands out a whole /64
   const pepper = process.env.IP_HASH_PEPPER || 'brandgeo-dev-pepper-change-in-prod'
-  return crypto.createHash('sha256').update(`${ip}:${pepper}`).digest('hex')
+  return crypto.createHash('sha256').update(`${networkOf(ip)}:${pepper}`).digest('hex')
 }
 
 /** The same column, for an account instead of a visitor (prospect-report.js). */
@@ -230,7 +238,7 @@ function generateToken() {
 
 module.exports = {
   corsHeaders, preflight, err,
-  isInternalCaller, hashIp, hashRequester, isStaleAudit, isPlausibleDomain, normalizeDomain,
+  networkOf, isInternalCaller, hashIp, hashRequester, isStaleAudit, isPlausibleDomain, normalizeDomain,
   guardPublicRequest, checkMonthlyBudget, checkGlobalHourlyLimit, generateToken,
   overCapAfterInsert, cleanSrc, publicChecksPerDay,
   PUBLIC_ALLOWED_ORIGINS, IP_RATE_LIMIT_PER_DAY, GLOBAL_HOURLY_LIMIT,
