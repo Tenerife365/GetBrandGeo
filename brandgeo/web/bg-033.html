@@ -32,7 +32,7 @@
   "headline": "How to Check Whether AI Recommends Your Brand in Your Customers' Language",
   "description": "A practical guide to testing a brand's visibility in AI engine answers across two languages, including prompt construction, controls, and the common errors that produce misleading results.",
   "datePublished": "2026-08-01",
-  "dateModified": "2026-08-01",
+  "dateModified": "2026-12-27",
   "inLanguage": "en",
   "isAccessibleForFree": true,
   "mainEntityOfPage": {
@@ -253,10 +253,10 @@
       </div>
       <div class="finding">
         <div class="finding-number">3</div>
-        <div class="finding-desc">engines minimum, because a single engine can be maximally unrepresentative</div>
+        <div class="finding-desc">engines minimum, because one engine alone can mislead you</div>
       </div>
       <div class="finding">
-        <div class="finding-number">82.1%</div>
+        <div class="finding-number">62.8%</div>
         <div class="finding-desc">of companies in our own study appeared in only one of the two languages</div>
       </div>
     </div>
@@ -264,7 +264,12 @@
 </div>
 
 <div class="article-body">
-  <p>We measured this properly across four European cities and found that <strong>82.1% of the companies AI engines named appeared in only one of the two languages asked</strong>. The obvious follow-up question is what your own number looks like. You do not need us to find that out. Here is the method, and more usefully, the ways of getting it wrong.</p>
+  <div class="callout">
+    <div class="callout-label">Correction, 27 December 2026</div>
+    <p>This article first quoted our study as 82.1% of companies in one language only, across 46 comparisons. The corrected figures are 62.8% and 61. The reason is explained in <a href="/bg-027.html">BG-027</a>.</p>
+  </div>
+
+  <p>We measured this properly across four European cities and found that <strong>62.8% of the companies AI engines named appeared in only one of the two languages asked</strong>. The obvious follow-up question is what your own number looks like. You do not need us to find that out. Here is the method, and more usefully, the ways of getting it wrong.</p>
 
   <h2>Step 1: write the question your buyer actually types</h2>
 
@@ -282,7 +287,7 @@
 
   <h2>Step 3: ask both versions, same day, at least three engines</h2>
 
-  <p>Same day matters, because these systems change. Three engines matters more than most people expect: in our study, one engine produced five separate comparisons in which the two languages shared <em>no</em> company at all. If that had been your only engine, you would have concluded something dramatic from what is partly one engine's behaviour.</p>
+  <p>Same day matters, because these systems change. Three engines matters more than most people expect: in our study, Claude and Perplexity each produced four comparisons in which the two languages shared <em>no</em> company at all, while Gemini produced none. With only one engine you would not know which case you are looking at.</p>
 
   <p>Use a fresh conversation for each. A follow-up question in an existing chat inherits everything above it, including your previous prompt's language and any brand you have already mentioned.</p>
 
@@ -294,15 +299,15 @@
 
   <ul>
     <li><strong>Are you in both?</strong> If you are in one, the other is a market you are invisible in.</li>
-    <li><strong>Are the two lists the same industry?</strong> In our Paris data the French list was independent advisors and the English list was global private banks. Those are not two rankings, they are two categories.</li>
-    <li><strong>Who is in both?</strong> Those are the competitors who have solved this, and their sites are worth looking at.</li>
+    <li><strong>Are the two lists the same industry?</strong> In our Paris wealth management data, the names that appeared only in French were mostly French advisory firms, and the names that appeared only in English were led by international private banks.</li>
+    <li><strong>Who is in both?</strong> Those competitors are named whichever language the buyer uses, and their sites are worth looking at.</li>
   </ul>
 
   <h2>The three mistakes that produce a wrong conclusion</h2>
 
   <div class="callout">
     <div class="callout-label">Mistake 1: reading a single run as a measurement</div>
-    <p>One answer on one day is an anecdote. These systems are not deterministic, and asking the same engine the same question twice can produce different lists. A gap that appears once might be noise; a gap that appears across three engines is not. This is exactly why our own study reports 46 comparisons rather than a highlight.</p>
+    <p>One answer on one day is an anecdote. These systems are not deterministic, and asking the same engine the same question twice can produce different lists. A gap that appears once might be noise; a gap that appears across three engines is not. This is why our own study reports 61 comparisons rather than a highlight.</p>
   </div>
 
   <div class="callout">
@@ -317,14 +322,14 @@
 
   <h2>What to do with a gap once you find one</h2>
 
-  <p>The instinct is to translate the website, and that is necessary but not usually sufficient on its own. The checklist in the next piece covers what actually seems to move: language declaration and hreflang, whether your structured data exists in both languages, whether your own name is written consistently, and whether anything <em>other</em> than your site describes you in the second language, which is the part most companies have never touched.</p>
+  <p>The instinct is to translate the website, and that is necessary but not usually sufficient on its own. The checklist in the next piece covers what to look at: language declaration and hreflang, whether your structured data exists in both languages, whether your own name is written consistently, and whether anything <em>other</em> than your site describes you in the second language, which is the part most companies have never touched.</p>
 
   <div class="findings-label" style="margin:48px 0 16px;">&#9679; Related research</div>
   <div class="related-grid">
     <a href="/bg-027.html" class="related-card">
       <div class="related-id">BG-027</div>
       <div class="related-title">The Two Language Study</div>
-      <div class="related-hook">The full cross-city result: 486 companies, and 82% of them showed up in only one of the two languages.</div>
+      <div class="related-hook">The full result across four cities: 371 companies, and 63% of them showed up in only one of the two languages.</div>
     </a>
     <a href="/bg-034.html" class="related-card">
       <div class="related-id">BG-034</div>
@@ -334,7 +339,7 @@
     <a href="/bg-032.html" class="related-card">
       <div class="related-id">BG-032</div>
       <div class="related-title">Which Engine Changes Its Answer Most</div>
-      <div class="related-hook">Claude rewrote its list almost completely between languages. Perplexity held on to the most names.</div>
+      <div class="related-hook">Claude changed its list the most between languages. Meta AI and Perplexity changed theirs the least.</div>
     </a>
   </div>
 

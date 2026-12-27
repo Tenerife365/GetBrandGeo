@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, follow">
   <title>Which AI Engine Changes Its Answer Most When You Change the Language</title>
-  <meta name="description" content="Measured across four European cities: Claude shared 12.1% of its named companies between local-language and English answers, Perplexity 18.7%. No engine came close to answering the same way in both languages.">
+  <meta name="description" content="Measured across four European cities: Claude shared 24.3% of its named companies between local-language and English answers, Gemini 28.5%, Perplexity 31.5%, Meta AI 31.6%. No engine kept even a third of its names on average.">
   <meta name="keywords" content="Claude vs Perplexity comparison, AI engine differences, ChatGPT Gemini Claude Perplexity multilingual, which AI engine is most accurate, AI search engine consistency, generative engine optimization engine choice">
   <meta property="og:title" content="Which AI Engine Changes Its Answer Most When You Change the Language: BrandGEO Research&trade;">
-  <meta property="og:description" content="Claude 12.1%, Meta AI 16.8%, Perplexity 18.7%. The engine that changes its answer least between languages still replaced more than four names in five.">
+  <meta property="og:description" content="Claude 24.3%, Gemini 28.5%, Perplexity 31.5%, Meta AI 31.6%. Even the engine with the highest average overlap shared less than a third of its names between languages.">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="BrandGEO">
   <meta property="og:image" content="https://getbrandgeo.com/images/og/og-bg-032.png">
@@ -33,7 +33,7 @@
   "headline": "Which AI Engine Changes Its Answer Most When You Change the Language",
   "description": "An engine-level comparison of how much AI recommendations change between local-language and English prompts, measured across four European cities on a single collection run.",
   "datePublished": "2026-08-01",
-  "dateModified": "2026-08-01",
+  "dateModified": "2026-12-27",
   "inLanguage": "en",
   "isAccessibleForFree": true,
   "mainEntityOfPage": {
@@ -232,7 +232,7 @@
     <span class="badge-tag">Multilingual</span>
   </div>
   <h1>Which AI Engine Changes Its Answer <em>Most</em> When You Change the Language</h1>
-  <p class="article-subtitle">Same question, same day, same city, two languages. Claude rewrote its list almost completely. Perplexity held on to the most names. The spread between them is smaller than anyone hoping for a safe engine would like.</p>
+  <p class="article-subtitle">Same question, same day, same city, two languages. Claude changed its list the most. Meta AI and Perplexity changed theirs the least. Seven percentage points separate the lowest engine from the highest.</p>
   <div class="article-meta">
     <span class="meta-item"><strong>BrandGEO Research</strong></span>
     <span class="meta-item">August 1, 2026</span>
@@ -246,26 +246,31 @@
     <div class="findings-label">&#9679; Key findings: BG-032</div>
     <div class="findings-grid">
       <div class="finding">
-        <div class="finding-number">12.1%</div>
-        <div class="finding-desc">Claude's overlap between languages, the lowest of the engines measured</div>
+        <div class="finding-number">24.3%</div>
+        <div class="finding-desc">Claude's average overlap between languages, the lowest of the engines measured</div>
       </div>
       <div class="finding">
-        <div class="finding-number">18.7%</div>
-        <div class="finding-desc">Perplexity's overlap, the highest, across the same 16 comparisons</div>
+        <div class="finding-number">31.6%</div>
+        <div class="finding-desc">Meta AI's average overlap, the highest, with Perplexity at 31.5%</div>
       </div>
       <div class="finding">
-        <div class="finding-number">5 of 16</div>
+        <div class="finding-number">4 of 16</div>
         <div class="finding-desc">Claude comparisons in which the two languages shared no company at all</div>
       </div>
       <div class="finding">
-        <div class="finding-number">9 of 10</div>
-        <div class="finding-desc">names Perplexity kept in its single most consistent category</div>
+        <div class="finding-number">0 of 16</div>
+        <div class="finding-desc">Gemini comparisons in which the two languages shared no company</div>
       </div>
     </div>
   </div>
 </div>
 
 <div class="article-body">
+  <div class="callout">
+    <div class="callout-label">Correction, 27 December 2026</div>
+    <p>This article first gave overlaps of 12.1% for Claude, 16.8% for Meta AI and 18.7% for Perplexity, and left Gemini unranked with three pairs. The corrected figures are 24.3%, 31.6% and 31.5%, and Gemini, now with 16 pairs, is at 28.5%. The reason is explained in <a href="/bg-027.html">BG-027</a>.</p>
+  </div>
+
   <p>If AI engines disagree with themselves across languages, the obvious next question is whether some of them disagree less. If one engine were substantially more stable, that would be worth knowing: it would be the one to trust when you can only afford to check one.</p>
 
   <p>We had the data to answer it. Four cities, four categories each, every question asked in the local language and in English, with each engine's answer compared only against <em>its own</em> answer in the other language.</p>
@@ -273,8 +278,8 @@
   <div class="callout">
     <div class="callout-label">How this was measured, and what it cannot tell you</div>
     <p>One collection run, <strong>10 July 2026</strong>. Four cities, four commercial categories each, every category asked twice: once in the local language and once in English, with nothing else changed. Four engines answered: <strong>Claude, Gemini, Perplexity and Meta AI</strong>. ChatGPT returned an API error on all 32 prompts that day and is absent rather than reported as a zero.</p>
-    <p>Meta AI was retired from BrandGEO on 16 July 2026, after this run. Its answers stay in the dataset because removing a measurement to match a later product decision would falsify the record. Gemini's answers were frequently unparseable for company names, so it appears in fewer comparisons than the other three and is never ranked on its own.</p>
-    <p>This is a single snapshot, not a trend. Company names were extracted by pattern matching and then filtered by hand: booking platforms, directories, neighbourhood names and street addresses were removed. A name appearing here means an engine printed it on that day, not that the company is good.</p>
+    <p>Our software pulled a first list of names out of the answers. On 27 December 2026 we removed the entries that are not companies (booking platforms, directories, neighbourhoods, street addresses, labels such as "Email"), merged different spellings of one company, and searched every remaining name in the full text of every answer to the same question. Companies are counted city by city.</p>
+    <p>Only names the software found at least once were searched, so a company it never found is not in the count. This is one day of answers, not a trend. Meta AI was retired from BrandGEO on 16 July 2026, after this run; its answers stay in because they were collected. A name appearing here means an engine printed it on that day, not that the company is good.</p>
   </div>
 
   <h2>The result</h2>
@@ -283,42 +288,40 @@
   <table class="compare-table">
     <thead><tr><th>Engine</th><th>Comparable pairs</th><th>Names in local language</th><th>Names in English</th><th>Shared</th><th>Overlap</th></tr></thead>
     <tbody>
-      <tr><td>Perplexity</td><td>16</td><td>102</td><td>95</td><td>31</td><td>18.7%</td></tr>
-      <tr><td>Meta AI</td><td>11</td><td>59</td><td>80</td><td>20</td><td>16.8%</td></tr>
-      <tr><td>Gemini</td><td>3</td><td>26</td><td>30</td><td>8</td><td>16.7%</td></tr>
-      <tr><td>Claude</td><td>16</td><td>91</td><td>85</td><td>19</td><td>12.1%</td></tr>
+      <tr><td>Meta AI</td><td>14</td><td>72</td><td>78</td><td>32</td><td>31.6%</td></tr>
+      <tr><td>Perplexity</td><td>15</td><td>77</td><td>75</td><td>34</td><td>31.5%</td></tr>
+      <tr><td>Gemini</td><td>16</td><td>104</td><td>110</td><td>48</td><td>28.5%</td></tr>
+      <tr><td>Claude</td><td>16</td><td>92</td><td>89</td><td>31</td><td>24.3%</td></tr>
     </tbody>
   </table>
   </div>
 
-  <p><strong>Perplexity was the most stable and Claude the least</strong>, on identical ground: both answered all 16 comparable pairs. Claude produced <strong>five</strong> comparisons in which the two languages shared no company whatsoever; Perplexity produced six, but across a larger shared set overall.</p>
+  <p>Overlap is the average of the pairs, each pair counted once. <strong>Claude had the lowest average. Meta AI and Perplexity are level at the top</strong>, 0.1 points apart. Claude and Perplexity each had <strong>four</strong> comparisons in which the two languages shared no company, Meta AI had one and Gemini none.</p>
 
-  <p>Gemini's 16.7% sits between them and should be ignored. It is computed over three pairs, because Gemini's answers were usually not in a form our extractor could pull company names from. Publishing the number without ranking it is the honest treatment: hiding it would be worse, and ranking it would be false precision.</p>
+  <p>Perplexity's average hides the widest range: it had four comparisons with nothing in common and also the two closest matches in the study. Every one of Gemini's 16 pairs shared at least one name.</p>
 
   <h2>The finding that matters is not the ranking</h2>
 
-  <p>The spread from best to worst is about six percentage points. The gap between languages <em>within</em> every single engine is the other 80-odd. <strong>The most consistent engine we measured still replaced more than four names in five when the language of the question changed.</strong></p>
+  <p>The spread from highest to lowest is about seven percentage points. <strong>Every engine shared less than a third of its names between the two languages on average.</strong></p>
 
-  <p>So the practical answer to "which engine should I optimise for to avoid this" is: there isn't one. Engine choice does not get you out of measuring both languages. It barely moves the number.</p>
+  <p>So the practical answer to "which engine should I optimise for to avoid this" is that none of the four gets you out of measuring both languages.</p>
 
   <div class="callout teal">
-    <div class="callout-label">The one bright spot, and it is instructive</div>
-    <p>Perplexity's best category was Rome real estate agencies, where it named ten companies in Italian and ten in English and <strong>nine were the same</strong>. That is the highest agreement anywhere in the study, and it happened in a market with strong national franchise networks and a heavily indexed listings ecosystem, where the same firms are described consistently in both languages.</p>
-    <p>Consistency is achievable. It looks like a property of how well documented a category is in both languages, not a property of the engine.</p>
+    <div class="callout-label">Where one engine did agree with itself</div>
+    <p>Perplexity named 11 estate agencies in Rome across its two answers, and <strong>10 were in both</strong>. For fine dining in Paris it named three restaurants, the same three in both languages.</p>
+    <p>The other engines did not match that on the Rome question: Claude shared 4 of 16 agencies, Gemini 1 of 11 and Meta AI none of 13. The same question can give close agreement on one engine and none on another.</p>
   </div>
 
-  <h2>Why a retrieval engine might hold steadier</h2>
+  <h2>What we cannot explain</h2>
 
-  <p>One reading of Perplexity leading and Claude trailing is that Perplexity is built around live retrieval and citation, so a French question and an English question can both land on overlapping source documents, while an engine leaning more on its own representation of a market has more room for the two languages to diverge internally.</p>
-
-  <p>That is a hypothesis, and we want to be clear that this dataset cannot test it. We measured what the engines printed, not how they got there. A six-point spread across 16 comparisons in one run is also not a large enough result to carry a mechanism. We are reporting the ranking because it is what we measured, and declining to explain it because we did not measure that.</p>
+  <p>We measured what the engines printed, not how they got there. A seven-point spread across 14 to 16 comparisons per engine in one run is not a large enough result to carry an explanation, so we report the figures and give no cause.</p>
 
   <h2>What to do with this</h2>
 
   <ul>
-    <li><strong>Do not pick an engine to dodge the language problem.</strong> The best engine here is still wrong four times in five across languages.</li>
-    <li><strong>Do check more than one engine per language.</strong> Claude's five zero-overlap comparisons mean a single-engine check in a single language can be maximally unrepresentative.</li>
-    <li><strong>Treat consistency as something you influence, not something you receive.</strong> The one category that converged did so because the underlying record was consistent in both languages.</li>
+    <li><strong>Do not pick an engine to dodge the language problem.</strong> The highest average here is 31.6%.</li>
+    <li><strong>Do check more than one engine per language.</strong> Nine of the 61 comparisons had nothing in common, so a check with one engine in one language can miss every name the other language gives.</li>
+    <li><strong>Write down which engine and which language each result came from.</strong> A name missing from one combination can be present in the next.</li>
   </ul>
 
   <h2>Honest limits</h2>
@@ -330,7 +333,7 @@
     <a href="/bg-027.html" class="related-card">
       <div class="related-id">BG-027</div>
       <div class="related-title">The Two Language Study</div>
-      <div class="related-hook">The full cross-city result: 486 companies, and 82% of them showed up in only one of the two languages.</div>
+      <div class="related-hook">The full result across four cities: 371 companies, and 63% of them showed up in only one of the two languages.</div>
     </a>
     <a href="/bg-021-retrieval-not-engine-count.html" class="related-card">
       <div class="related-id">BG-021</div>

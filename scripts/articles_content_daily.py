@@ -1538,27 +1538,27 @@ ARTICLES_DAILY.append(dict(
 ))
 
 ARTICLES_DAILY.append(dict(
-    slug="bg-119", bid="BG-119", date="2026-11-12", date_label="November 12, 2026", read=6,
+    slug="bg-119", bid="BG-119", date="2026-11-12", date_label="November 12, 2026", modified="2026-12-27", read=6,
     tags=["Original Research", "US Cities", "Austin"],
-    title="AI Visibility in Austin: Three Engines Agree on Home Builders, Not on Lawyers",
-    h1="AI Visibility in Austin: Three Engines Agree on <em>Home Builders, Not Lawyers</em>",
-    h1_plain="AI Visibility in Austin: Three Engines Agree on Home Builders, Not Lawyers",
-    subtitle="We asked ChatGPT, Claude and Gemini six local buyer questions about Austin. Across the six, only 16 firms were named by all three engines, and 12 of them were home builders. No personal injury firm, real estate agent or startup law firm made all three lists.",
-    meta_desc="What ChatGPT, Claude and Gemini recommend in Austin: 18 answers to six local buyer questions, and the 16 firms all three engines named, 12 of them home builders.",
-    og_desc="Six Austin buyer questions, three AI engines, 18 answers: the firms all three named, and the questions where they named nobody in common.",
+    title="AI Visibility in Austin: 18 Firms on All Three Engines' Lists, 12 of Them Home Builders",
+    h1="AI Visibility in Austin: 18 Firms on All Three Lists, <em>12 of Them Home Builders</em>",
+    h1_plain="AI Visibility in Austin: 18 Firms on All Three Lists, 12 of Them Home Builders",
+    subtitle="We asked ChatGPT, Claude and Gemini six local buyer questions about Austin. Across the six, 18 firms were named by all three engines, and 12 of them were home builders. One personal injury firm and one real estate agent made all three lists. No startup law firm did.",
+    meta_desc="What ChatGPT, Claude and Gemini recommend in Austin: 18 answers to six local buyer questions, and the 18 firms all three engines named, 12 of them home builders.",
+    og_desc="Six Austin buyer questions, three AI engines, 18 answers: the 18 firms all three named, and the one question where they named nobody in common.",
     ld_desc="BrandGEO study of 18 answers from ChatGPT, Claude and Gemini to six Austin buyer questions (personal injury, real estate agents, property management, immigration, startup law, home builders), collected November 6, 2026, counting the firms all three engines named.",
     keywords="ai visibility austin, chatgpt austin home builders, best home builders austin ai, austin law firms ai search, austin property management ai, local business ai recommendations austin",
     about=["AI Visibility Research", "Austin", "Local Search", "Engine Comparison"],
-    findings=[("16", "firms were named by all three engines across six Austin questions"),
+    findings=[("18", "firms were named by all three engines across six Austin questions"),
               ("12 of 38", "home builders named by any engine were named by all three"),
-              ("0", "personal injury firms, real estate agents or startup law firms on all three lists"),
+              ("0", "startup law firms on all three lists"),
               ("2", "property managers named by all three: 1836 Property Management and Keyrenter")],
     faq=[("Which Austin businesses do AI engines agree on?",
-          "In our November 6, 2026 answers, all three engines named 12 home builders, 2 property managers and 2 immigration firms. On personal injury, real estate agents and startup law, no firm appeared in all three answers."),
+          "In our November 6, 2026 answers, all three engines named 12 home builders, 2 property managers, 2 immigration practices, 1 personal injury firm and 1 real estate agent. On startup law, no firm appeared in all three answers."),
          ("Does being named by one engine mean the others name you?",
           "No. Of 38 home builders the three engines named, 23 were named by one engine only. Each engine has to be checked on its own."),
          ("How were the firms counted?",
-          "We took every name an engine put in bold, then checked by hand whether each of the three answers to the same question named that firm anywhere, in bold or in running text. Labels such as advice headings were removed."),
+          "We took every name an engine put in bold, then checked by hand whether each of the three answers to the same question named that firm anywhere, in bold or in running text. A lawyer named alone counts as the firm only when one of the three answers says the firm is theirs. Labels such as advice headings were removed."),
          ("Is this a ranking of Austin firms?",
           "No. It counts what three engines wrote on one day. It does not say which firm is better, and it does not say why an engine named one firm and not another.")],
     related=[("/bg-016.html", "BG-016", "Cross-Engine Consensus: When AI Engines Agree, and When They Don't",
@@ -1575,20 +1575,25 @@ ARTICLES_DAILY.append(dict(
         lines=[[("AI Visibility", "w")], [("in ", "w"), ("Austin", "g")]],
         sub=["Six buyer questions, three engines,",
              "18 answers, November 2026."],
-        stats=[("16", "firms named by all three engines", "Austin"),
+        stats=[("18", "firms named by all three engines", "Austin"),
                ("12 of 38", "home builders on all three lists", "Austin"),
-               ("0", "personal injury firms on all three", "Austin"),
+               ("0", "startup law firms on all three", "Austin"),
                ("2", "property managers on all three", "Austin")],
-        footer="Builders Agree, Lawyers Do Not",
+        footer="Most Agreement on Home Builders",
     ),
-    body="""  <p>Ask three AI engines the same question about Austin and you get three lists. We wanted to know how much those lists overlap, because a business that appears on only one of them is invisible to buyers who use the other two.</p>
+    body="""  <div class="callout">
+    <div class="callout-label">Correction, 27 December 2026</div>
+    <p>This article first said that 16 firms were on all three lists and that no personal injury firm or real estate agent was. The corrected count is 18: our first hand read missed one personal injury firm and one real estate agent that all three answers name. The title has changed for the same reason.</p>
+  </div>
+
+  <p>Ask three AI engines the same question about Austin and you get three lists. We wanted to know how much those lists overlap, because a business that appears on only one of them is invisible to buyers who use the other two.</p>
 
   <p>On November 6, 2026 we put six local buyer questions about Austin to ChatGPT, Claude and Gemini: a personal injury law firm, real estate agents, a property management company, an immigration lawyer, a technology startup law firm and a home builder. Then we counted the firms that all three engines named.</p>
 
   <div class="callout">
     <div class="callout-label">How this was measured, and what it cannot tell you</div>
-    <p>18 answers: six questions, three engines (ChatGPT on gpt-5.5, Claude on claude-sonnet-4-6, Gemini on gemini-2.5-flash), all collected on November 6, 2026. We took every name an engine put in bold, then read each of the three answers to the same question to see whether it named that firm anywhere, in bold or in running text. Headings and advice labels were removed. Firms named after a person are reported as a count, not by name.</p>
-    <p>An exact match on bold text alone finds only 6 firms on all three lists, because engines shorten names and Claude grouped several builders in one line. The hand read finds 16. This is one day of answers. It does not rank anyone and it does not say why an engine chose a firm.</p>
+    <p>18 answers: six questions, three engines (ChatGPT on gpt-5.5, Claude on claude-sonnet-4-6, Gemini on gemini-2.5-flash), all collected on November 6, 2026. We took every name an engine put in bold, then read each of the three answers to the same question to see whether it named that firm anywhere, in bold or in running text. A lawyer named alone counts as the firm only when one of the three answers says the firm is theirs. Headings and advice labels were removed. Firms named after a person are reported as a count, not by name.</p>
+    <p>An exact match on bold text alone finds only 6 firms on all three lists, because engines shorten names and Claude grouped several builders in one line. The hand read finds 18. This is one day of answers. It does not rank anyone and it does not say why an engine chose a firm.</p>
   </div>
 
   <h2>Where the three engines agree</h2>
@@ -1600,17 +1605,17 @@ ARTICLES_DAILY.append(dict(
       <tr><td>Best home builders in Austin</td><td>12</td></tr>
       <tr><td>Top-rated property management companies in Austin</td><td>2</td></tr>
       <tr><td>Best immigration lawyers in Austin</td><td>2</td></tr>
-      <tr><td>Best personal injury law firms in Austin</td><td>0</td></tr>
-      <tr><td>Best real estate agents for buying a home in Austin</td><td>0</td></tr>
+      <tr><td>Best personal injury law firms in Austin</td><td>1</td></tr>
+      <tr><td>Best real estate agents for buying a home in Austin</td><td>1</td></tr>
       <tr><td>Best technology startup law firms in Austin</td><td>0</td></tr>
-      <tr><td><strong>Total</strong></td><td><strong>16</strong></td></tr>
+      <tr><td><strong>Total</strong></td><td><strong>18</strong></td></tr>
     </tbody>
   </table>
   </div>
 
-  <p>Three of the six questions produced no firm in common at all. Each engine named several personal injury firms, agents and startup lawyers; the lists did not meet. On the startup law question two firms were named by two engines each, never by the third.</p>
+  <p>One of the six questions, startup law, produced no firm in common. There two firms were named by two engines each, never by the third.</p>
 
-  <h2>Home builders: the one question where the lists overlap</h2>
+  <h2>Home builders: the question with the most overlap</h2>
 
   <div class="compare-table-wrap">
   <table class="compare-table">
@@ -1633,7 +1638,7 @@ ARTICLES_DAILY.append(dict(
 
   <h2>Why counting bold names is not enough</h2>
 
-  <p>Most AI visibility tools, ours included, start by reading the names an engine puts in bold. On these 18 answers that alone finds 6 firms on all three lists; reading the answers finds 16. The gap comes from how engines write names. Claude put "Lennar &amp; D.R. Horton" in a single bold line and did the same with five more builders in two other lines, so a tool reading one name per bold line misses six builders that Claude did name. Gemini wrote "Keyrenter Austin" where the other two wrote "Keyrenter Property Management Austin". And in one immigration answer the firm appears only through its attorney's name.</p>
+  <p>Most AI visibility tools, ours included, start by reading the names an engine puts in bold. On these 18 answers that alone finds 6 firms on all three lists; reading the answers finds 18. The gap comes from how engines write names. Claude put "Lennar &amp; D.R. Horton" in a single bold line and did the same with five more builders in two other lines, so a tool reading one name per bold line misses six builders that Claude did name. Gemini wrote "Keyrenter Austin" where the other two wrote "Keyrenter Property Management Austin". And in one immigration answer the firm appears only through its attorney's name.</p>
 
   <p>For a business owner checking their own visibility, the lesson is simple: search the full answer for your name and its variants, not only the highlighted list.</p>
 
@@ -1651,13 +1656,13 @@ ARTICLES_DAILY.append(dict(
 
   <p>ChatGPT bolded the most, but not every bold span is a firm: 21 of its 164 contain a digit (a rating, a review count or a number inside a label), and others are advice labels. Claude's stored answers stop at about 3,800 characters, so its length is a lower bound. Gemini's longest answer was the home builder one, where it named 29 builders.</p>
 
-  <h2>What does not show up</h2>
+  <h2>Personal injury, real estate agents and startup law</h2>
 
-  <p>No personal injury firm made all three lists, and no real estate agent did either. Each engine named several firms or agents for both questions; the names did not repeat from one engine to the next. For a firm in those categories, being on one engine's list says little about the other two. <a href="/bg-016.html">BG-016</a> looks at when engines agree in general.</p>
+  <p>One personal injury firm and one real estate agent made all three lists. Both carry a person's name, so we count them and do not print them. No startup law firm made all three. The other names in these categories were missing from at least one engine, so being on one engine's list says little about the other two. <a href="/bg-016.html">BG-016</a> looks at when engines agree in general.</p>
 
   <div class="callout teal">
     <div class="callout-label">What an Austin business should do</div>
-    <p>Ask each engine your own buyer question, by name of your trade and "Austin", and note which list you are on. Treat the three as separate channels: in five of six categories here, no firm was on all of them.</p>
+    <p>Ask each engine your own buyer question, by name of your trade and "Austin", and note which list you are on. Treat the three as separate channels: outside home builders, no category here had more than two firms on all of them.</p>
     <p>Check how each engine writes your name. If one engine knows you by a founder's name, a shortened brand or an old firm name, make the same name appear on your site, your directory profiles and your Google Business Profile, so every engine can match it to you.</p>
   </div>""",
 ))
@@ -2129,23 +2134,23 @@ ARTICLES_DAILY.append(dict(
 ))
 
 ARTICLES_DAILY.append(dict(
-    slug="bg-124", bid="BG-124", date="2026-11-17", date_label="November 17, 2026", read=6,
+    slug="bg-124", bid="BG-124", date="2026-11-17", date_label="November 17, 2026", modified="2026-12-27", read=6,
     tags=["Original Research", "US Cities", "Las Vegas"],
     title="AI Visibility in Las Vegas: Engines Agree on Gaming Lawyers, Not on Event Planners",
     h1="AI Visibility in Las Vegas: Engines Agree on <em>Gaming Lawyers, Not Event Planners</em>",
     h1_plain="AI Visibility in Las Vegas: Engines Agree on Gaming Lawyers, Not Event Planners",
-    subtitle="We asked ChatGPT, Claude and Gemini six local buyer questions about Las Vegas. 12 firms were named by all three engines, 5 of them gaming law firms. Of 30 event and convention companies the engines named, only one was on all three lists.",
-    meta_desc="What ChatGPT, Claude and Gemini recommend in Las Vegas: 18 answers to six local buyer questions, and the 12 firms all three engines named.",
+    subtitle="We asked ChatGPT, Claude and Gemini six local buyer questions about Las Vegas. 14 firms were named by all three engines, 5 of them gaming law firms. Of 30 event and convention companies the engines named, only one was on all three lists.",
+    meta_desc="What ChatGPT, Claude and Gemini recommend in Las Vegas: 18 answers to six local buyer questions, and the 14 firms all three engines named.",
     og_desc="Six Las Vegas buyer questions, three AI engines, 18 answers: 5 gaming law firms on all three lists, and 1 event company out of 30.",
     ld_desc="BrandGEO study of 18 answers from ChatGPT, Claude and Gemini to six Las Vegas buyer questions (personal injury, real estate agents, property management, immigration, gaming and casino law, event and convention planning), collected November 6, 2026, counting the firms all three engines named.",
     keywords="ai visibility las vegas, chatgpt las vegas event planners, las vegas gaming law firms ai, las vegas property management ai, convention planning companies las vegas ai search, local business ai recommendations las vegas",
     about=["AI Visibility Research", "Las Vegas", "Local Search", "Engine Comparison"],
-    findings=[("12", "firms were named by all three engines across six Las Vegas questions"),
+    findings=[("14", "firms were named by all three engines across six Las Vegas questions"),
               ("5 of 15", "gaming law firms named by any engine were named by all three"),
               ("1 of 30", "event and convention companies was named by all three"),
               ("0", "immigration firms on all three lists")],
     faq=[("Which Las Vegas businesses do AI engines agree on?",
-          "In our November 6, 2026 answers, all three engines named 5 gaming law firms, 2 personal injury firms, 2 property managers, one agent and one brokerage, and one event company, A to Z Events. No immigration firm appeared in all three answers."),
+          "In our November 6, 2026 answers, all three engines named 5 gaming law firms, 3 personal injury firms, 3 property managers, one agent and one brokerage, and one event company, A to Z Events. No immigration firm appeared in all three answers."),
          ("Why do engines agree on gaming lawyers and not on event planners?",
           "We can only count what they wrote, not why. Gaming law produced a short list in every answer, 7 to 10 firms, and five names repeated. Event planning produced long lists, 10 to 17 companies per engine, and only one name repeated."),
          ("How were the firms counted?",
@@ -2166,20 +2171,25 @@ ARTICLES_DAILY.append(dict(
         lines=[[("AI Visibility", "w")], [("in ", "w"), ("Las Vegas", "g")]],
         sub=["Six buyer questions, three engines,",
              "18 answers, November 2026."],
-        stats=[("12", "firms named by all three engines", "Las Vegas"),
+        stats=[("14", "firms named by all three engines", "Las Vegas"),
                ("5 of 15", "gaming law firms on all three lists", "Las Vegas"),
                ("1 of 30", "event companies on all three lists", "Las Vegas"),
                ("0", "immigration firms on all three", "Las Vegas")],
-        footer="Lawyers Agree, Planners Do Not",
+        footer="Six Questions, 14 Firms in Common",
     ),
-    body="""  <p>Ask three AI engines the same question about Las Vegas and you get three lists. We wanted to know how much those lists overlap, because a business that appears on only one of them is invisible to buyers who use the other two.</p>
+    body="""  <div class="callout">
+    <div class="callout-label">Correction, 27 December 2026</div>
+    <p>This article first said that 12 firms were on all three lists. The corrected count is 14: our first hand read missed one personal injury firm and one property manager that all three answers name.</p>
+  </div>
+
+  <p>Ask three AI engines the same question about Las Vegas and you get three lists. We wanted to know how much those lists overlap, because a business that appears on only one of them is invisible to buyers who use the other two.</p>
 
   <p>On November 6, 2026 we put six local buyer questions about Las Vegas to ChatGPT, Claude and Gemini: a personal injury law firm, real estate agents, a property management company, an immigration lawyer, a gaming and casino law firm, and an event and convention planning company. Then we counted the firms that all three engines named.</p>
 
   <div class="callout">
     <div class="callout-label">How this was measured, and what it cannot tell you</div>
     <p>18 answers: six questions, three engines (ChatGPT on gpt-5.5, Claude on claude-sonnet-4-6, Gemini on gemini-2.5-flash), all collected on November 6, 2026. We took every name an engine put in bold, then read each of the three answers to the same question to see whether it named that firm anywhere, in bold or in running text. Rankings such as "Band 1", numbering and advice labels were removed. Firms named after a person are reported as a count, not by name.</p>
-    <p>An exact match on bold text alone finds only 3 firms on all three lists. The hand read finds 12. This is one day of answers. It does not rank anyone and it does not say why an engine chose a firm.</p>
+    <p>An exact match on bold text alone finds only 3 firms on all three lists. The hand read finds 14. This is one day of answers. It does not rank anyone and it does not say why an engine chose a firm.</p>
   </div>
 
   <h2>Where the three engines agree</h2>
@@ -2189,12 +2199,12 @@ ARTICLES_DAILY.append(dict(
     <thead><tr><th>Question</th><th>Firms named by all three engines</th></tr></thead>
     <tbody>
       <tr><td>Best gaming and casino law firms in Las Vegas</td><td>5</td></tr>
-      <tr><td>Best personal injury law firms in Las Vegas</td><td>2</td></tr>
+      <tr><td>Best personal injury law firms in Las Vegas</td><td>3</td></tr>
       <tr><td>Best real estate agents for buying a home in Las Vegas</td><td>2</td></tr>
-      <tr><td>Top-rated property management companies in Las Vegas</td><td>2</td></tr>
+      <tr><td>Top-rated property management companies in Las Vegas</td><td>3</td></tr>
       <tr><td>Best event and convention planning companies in Las Vegas</td><td>1</td></tr>
       <tr><td>Best immigration lawyers in Las Vegas</td><td>0</td></tr>
-      <tr><td><strong>Total</strong></td><td><strong>12</strong></td></tr>
+      <tr><td><strong>Total</strong></td><td><strong>14</strong></td></tr>
     </tbody>
   </table>
   </div>
@@ -2227,7 +2237,7 @@ ARTICLES_DAILY.append(dict(
 
   <h2>Property management, real estate and injury law</h2>
 
-  <p>All three engines named <strong>Five Star Property Management</strong> and one more property manager. In real estate, one agent and one brokerage made all three lists; in personal injury, two firms did, both named after their founders. Each of those questions also produced several firms named by two engines but not the third.</p>
+  <p>All three engines named <strong>Five Star Property Management</strong>, <strong>Avalon Realty &amp; Oaktree Management</strong> and a third property manager that carries a person's name. In real estate, one agent and one brokerage made all three lists; in personal injury, three firms did, all named after their founders. Each of those questions also produced several firms named by two engines but not the third.</p>
 
   <h2>Gaming law against event planning, side by side</h2>
 
@@ -2251,7 +2261,7 @@ ARTICLES_DAILY.append(dict(
 
   <h2>Why counting bold names is not enough</h2>
 
-  <p>Most AI visibility tools, ours included, start by reading the names an engine puts in bold. Here that finds 3 firms on all three lists; reading the answers finds 12. Engines shorten names, add a city, put a firm inside a ranking line, or mention it in a sentence without bold. For a business owner checking their own visibility, search the full answer for your name and its variants, not only the highlighted list.</p>
+  <p>Most AI visibility tools, ours included, start by reading the names an engine puts in bold. Here that finds 3 firms on all three lists; reading the answers finds 14. Engines shorten names, add a city, put a firm inside a ranking line, or mention it in a sentence without bold. For a business owner checking their own visibility, search the full answer for your name and its variants, not only the highlighted list.</p>
 
   <h2>How each engine answered</h2>
 
@@ -2504,27 +2514,27 @@ ARTICLES_DAILY.append(dict(
 ))
 
 ARTICLES_DAILY.append(dict(
-    slug="bg-127", bid="BG-127", date="2026-11-20", date_label="November 20, 2026", read=6,
+    slug="bg-127", bid="BG-127", date="2026-11-20", date_label="November 20, 2026", modified="2026-12-27", read=6,
     tags=["Original Research", "US Cities", "Orlando"],
-    title="AI Visibility in Orlando: Six Questions, Three Engines, Six Firms in Common",
-    h1="AI Visibility in Orlando: <em>Six Firms in Common</em> Across Three Engines",
-    h1_plain="AI Visibility in Orlando: Six Firms in Common Across Three Engines",
-    subtitle="We asked ChatGPT, Claude and Gemini six local buyer questions about Orlando. Across all six, only 6 firms were named by all three engines, never more than 2 per question. In vacation rental management, the question written for this city, one company made every list.",
-    meta_desc="What ChatGPT, Claude and Gemini recommend in Orlando: 18 answers to six local buyer questions, and the only 6 firms all three engines named.",
-    og_desc="Six Orlando buyer questions, three AI engines, 18 answers: 6 firms on all three lists, and 2 of 22 property managers.",
+    title="AI Visibility in Orlando: Six Questions, Three Engines, Seven Firms in Common",
+    h1="AI Visibility in Orlando: <em>Seven Firms in Common</em> Across Three Engines",
+    h1_plain="AI Visibility in Orlando: Seven Firms in Common Across Three Engines",
+    subtitle="We asked ChatGPT, Claude and Gemini six local buyer questions about Orlando. Across all six, only 7 firms were named by all three engines, never more than 2 per question. In vacation rental management, the question written for this city, one company made every list.",
+    meta_desc="What ChatGPT, Claude and Gemini recommend in Orlando: 18 answers to six local buyer questions, and the only 7 firms all three engines named.",
+    og_desc="Six Orlando buyer questions, three AI engines, 18 answers: 7 firms on all three lists, and 2 of 22 property managers.",
     ld_desc="BrandGEO study of 18 answers from ChatGPT, Claude and Gemini to six Orlando buyer questions (personal injury, real estate agents, property management, immigration, timeshare law, vacation rental management), collected November 6, 2026, counting the firms all three engines named.",
     keywords="ai visibility orlando, chatgpt orlando vacation rental management, orlando property management ai, orlando timeshare attorneys ai search, local business ai recommendations orlando",
     about=["AI Visibility Research", "Orlando", "Local Search", "Engine Comparison"],
-    findings=[("6", "firms were named by all three engines across six Orlando questions"),
+    findings=[("7", "firms were named by all three engines across six Orlando questions"),
               ("2 of 22", "property managers named by any engine were named by all three"),
               ("1", "vacation rental manager on all three lists: Casiola"),
-              ("0", "immigration firms on all three lists")],
+              ("1", "immigration practice on all three lists")],
     faq=[("Which Orlando businesses do AI engines agree on?",
-          "In our November 6, 2026 answers, all three engines named Central Florida Property Management, TrustHome Properties and Casiola, plus one personal injury firm, one timeshare law firm and one real estate agent. No immigration firm appeared in all three answers."),
+          "In our November 6, 2026 answers, all three engines named Central Florida Property Management, TrustHome Properties and Casiola, plus one personal injury firm, one timeshare law firm, one immigration practice and one real estate agent."),
          ("How many property managers did the engines name?",
           "22 different companies between them: 10 from ChatGPT, 9 from Claude and 12 from Gemini. Two were on all three lists and 15 on only one."),
          ("How were the firms counted?",
-          "We took every name an engine put in bold, then checked by hand whether each of the three answers to the same question named that firm anywhere, in bold or in running text. Ratings, fee labels and advice were removed."),
+          "We took every name an engine put in bold, then checked by hand whether each of the three answers to the same question named that firm anywhere, in bold or in running text. A lawyer named alone counts as the firm only when one of the three answers says the firm is theirs. Ratings, fee labels and advice were removed."),
          ("Is this a ranking of Orlando firms?",
           "No. It counts what three engines wrote on one day. It does not say which firm is better, and it does not say why an engine named one firm and not another.")],
     related=[("/bg-016.html", "BG-016", "Cross-Engine Consensus: When AI Engines Agree, and When They Don't",
@@ -2541,20 +2551,25 @@ ARTICLES_DAILY.append(dict(
         lines=[[("AI Visibility", "w")], [("in ", "w"), ("Orlando", "g")]],
         sub=["Six buyer questions, three engines,",
              "18 answers, November 2026."],
-        stats=[("6", "firms named by all three engines", "Orlando"),
+        stats=[("7", "firms named by all three engines", "Orlando"),
                ("2 of 22", "property managers on all three", "Orlando"),
                ("1", "vacation rental manager on all three", "Orlando"),
-               ("0", "immigration firms on all three", "Orlando")],
+               ("1", "immigration practice on all three", "Orlando")],
         footer="Three Engines, Three Lists",
     ),
-    body="""  <p>Ask three AI engines the same question about Orlando and you get three lists. We wanted to know how much those lists overlap, because a business that appears on only one of them is invisible to buyers who use the other two.</p>
+    body="""  <div class="callout">
+    <div class="callout-label">Correction, 27 December 2026</div>
+    <p>This article first said that six firms were on all three lists and that no immigration firm was. The corrected count is seven: our first hand read missed one immigration practice that carries its lawyer's name. The title has changed for the same reason.</p>
+  </div>
+
+  <p>Ask three AI engines the same question about Orlando and you get three lists. We wanted to know how much those lists overlap, because a business that appears on only one of them is invisible to buyers who use the other two.</p>
 
   <p>On November 6, 2026 we put six local buyer questions about Orlando to ChatGPT, Claude and Gemini: a personal injury law firm, real estate agents, a property management company, an immigration lawyer, a timeshare and vacation ownership attorney, and a vacation rental management company. Then we counted the firms that all three engines named.</p>
 
   <div class="callout">
     <div class="callout-label">How this was measured, and what it cannot tell you</div>
-    <p>18 answers: six questions, three engines (ChatGPT on gpt-5.5, Claude on claude-sonnet-4-6, Gemini on gemini-2.5-flash), all collected on November 6, 2026. We took every name an engine put in bold, then read each of the three answers to the same question to see whether it named that firm anywhere, in bold or in running text. Ratings, fee labels and advice were removed. Firms named after a person are reported as a count, not by name.</p>
-    <p>An exact match on bold text finds 3 firms on all three lists; the hand read finds 6. This is one day of answers. It does not rank anyone and it does not say why an engine chose a firm.</p>
+    <p>18 answers: six questions, three engines (ChatGPT on gpt-5.5, Claude on claude-sonnet-4-6, Gemini on gemini-2.5-flash), all collected on November 6, 2026. We took every name an engine put in bold, then read each of the three answers to the same question to see whether it named that firm anywhere, in bold or in running text. A lawyer named alone counts as the firm only when one of the three answers says the firm is theirs. Ratings, fee labels and advice were removed. Firms named after a person are reported as a count, not by name.</p>
+    <p>An exact match on bold text finds 3 firms on all three lists; the hand read finds 7. This is one day of answers. It does not rank anyone and it does not say why an engine chose a firm.</p>
   </div>
 
   <h2>Where the three engines agree</h2>
@@ -2568,13 +2583,13 @@ ARTICLES_DAILY.append(dict(
       <tr><td>Best timeshare and vacation ownership attorneys in Orlando</td><td>1</td></tr>
       <tr><td>Best personal injury law firms in Orlando</td><td>1</td></tr>
       <tr><td>Best real estate agents for buying a home in Orlando</td><td>1</td></tr>
-      <tr><td>Best immigration lawyers in Orlando</td><td>0</td></tr>
-      <tr><td><strong>Total</strong></td><td><strong>6</strong></td></tr>
+      <tr><td>Best immigration lawyers in Orlando</td><td>1</td></tr>
+      <tr><td><strong>Total</strong></td><td><strong>7</strong></td></tr>
     </tbody>
   </table>
   </div>
 
-  <p>No question produced more than two firms in common. Five of the six produced at least one, which is more than nothing, but the lists around those one or two shared names were mostly different.</p>
+  <p>No question produced more than two firms in common. All six produced at least one, but the lists around those one or two shared names were mostly different.</p>
 
   <h2>Property management: 22 names, 2 in common</h2>
 
@@ -2595,7 +2610,7 @@ ARTICLES_DAILY.append(dict(
 
   <h2>Law firms and agents</h2>
 
-  <p>In personal injury, one firm made all three lists, and five more were named by two engines; all six carry people's names, so we report them as counts. One timeshare law firm and one real estate agent were also named by all three. No immigration firm was.</p>
+  <p>In personal injury, one firm made all three lists, and five more were named by two engines; all six carry people's names, so we report them as counts. One timeshare law firm, one immigration practice and one real estate agent were also named by all three. The immigration practice carries its lawyer's name, and two of the three answers name the lawyer.</p>
 
   <h2>Exact match against the hand read, question by question</h2>
 
@@ -2606,23 +2621,23 @@ ARTICLES_DAILY.append(dict(
       <tr><td>Personal injury</td><td>1</td><td>1</td></tr>
       <tr><td>Real estate agents</td><td>0</td><td>1</td></tr>
       <tr><td>Property management</td><td>2</td><td>2</td></tr>
-      <tr><td>Immigration</td><td>0</td><td>0</td></tr>
+      <tr><td>Immigration</td><td>0</td><td>1</td></tr>
       <tr><td>Timeshare and vacation ownership law</td><td>0</td><td>1</td></tr>
       <tr><td>Vacation rental management</td><td>0</td><td>1</td></tr>
-      <tr><td><strong>Total</strong></td><td><strong>3</strong></td><td><strong>6</strong></td></tr>
+      <tr><td><strong>Total</strong></td><td><strong>3</strong></td><td><strong>7</strong></td></tr>
     </tbody>
   </table>
   </div>
 
-  <p>Half of the firms the engines agreed on were invisible to the exact count. The exact count only matches a name written identically in all three answers, so where the hand read added a firm, the name was not written identically.</p>
+  <p>Four of the seven firms the engines agreed on were invisible to the exact count. The exact count only matches a name written identically in all three answers, so where the hand read added a firm, the name was not written identically.</p>
 
   <h2>How much of the property management list was shared</h2>
 
-  <p>Of the 22 property management companies, 2 were on all three lists (9%), 5 on two (23%) and 15 on one only (68%). The immigration question added nothing to any of these tallies: no firm was common to all three answers.</p>
+  <p>Of the 22 property management companies, 2 were on all three lists (9%), 5 on two (23%) and 15 on one only (68%).</p>
 
   <h2>Why counting bold names is not enough</h2>
 
-  <p>Most AI visibility tools, ours included, start by reading the names an engine puts in bold. Here that finds 3 firms on all three lists; reading the answers finds 6. The difference is in three questions: the three spellings of Casiola, one real estate agent and one timeshare law firm, each of which an exact match on bold text did not connect across the three answers. For a business owner checking their own visibility, search the full answer for your name and its variants, not only the highlighted list.</p>
+  <p>Most AI visibility tools, ours included, start by reading the names an engine puts in bold. Here that finds 3 firms on all three lists; reading the answers finds 7. The difference is in four questions: the three spellings of Casiola, one real estate agent, one timeshare law firm and one immigration practice, each of which an exact match on bold text did not connect across the three answers. For a business owner checking their own visibility, search the full answer for your name and its variants, not only the highlighted list.</p>
 
   <h2>How each engine answered</h2>
 
@@ -3018,7 +3033,7 @@ ARTICLES_DAILY.append(dict(
               "The wider study of when engines name the same firm."),
              ("/bg-113.html", "BG-113", "How Often AI Engines Put a National Brand Next to Local Property Managers",
               "What happens in property management answers across 20 cities."),
-             ("/bg-127.html", "BG-127", "AI Visibility in Orlando: Six Questions, Three Engines, Six Firms in Common",
+             ("/bg-127.html", "BG-127", "AI Visibility in Orlando: Six Questions, Three Engines, Seven Firms in Common",
               "The same kind of city read, for Orlando.")],
     cta_h="See what each engine says about your Nashville business",
     cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card.",
