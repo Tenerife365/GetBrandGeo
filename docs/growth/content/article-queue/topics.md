@@ -175,24 +175,35 @@ dropped. 21 November has no row, so it takes any eligible topic left over (rule 
 | 44 | draft-roundup-oct-nov | published bg-136 2026-11-29 | What changed in AI search from 1 October to 6 November 2026 |
 | 45 | draft-year-end-checks | published bg-137 2026-11-30 | Five things a local firm should check in AI answers before the new year |
 | 46 | pi-case-types | published bg-118 2026-11-11 | Which case types AI engines attach to personal injury firms, and which engine names the fewest |
-| 47 | pm-services | ready (pre-checked 2026-11-10, buffer) | Which services AI engines say local property managers offer: screening, rent, maintenance, evictions |
+| 47 | pm-services | published bg-141 2026-12-28 | Which services AI engines say local property managers offer: screening, rent, maintenance, evictions |
 | 48 | immigration-case-types | ready (pre-checked 2026-11-11, buffer) | Which kinds of immigration case AI engines say a lawyer handles: family, work visas, asylum, removal, citizenship |
 | 49 | agent-specialties | ready (pre-checked 2026-11-11, buffer) | What AI engines say local real estate agents specialize in: luxury, first-time buyers, relocation, investors, condos |
 | 50 | draft-yearend-review | published bg-138 2026-12-01 | Five things to gather from 2026 before an AI visibility line goes into the 2027 plan |
 | 51 | draft-measure-2027 | published bg-139 2026-12-02 | Which AI visibility measures are worth funding in 2027, which are context, and which to leave out of the plan |
 | 64 | draft-core-update-checklist | hold (draft, rule 5, blitz GO pending) | What Google has said about the December 2026 core update, and a GEO readiness checklist for it |
 | 52 | draft-after-bfcm | published bg-140 2026-12-03 | What AI engines say about a store's offers and policies after Black Friday and Cyber Monday, and how to test it |
-| 53 | draft-holiday-referrals | ready from 2026-12-04 (draft, rule 5) | What an AI referral line in holiday analytics can and cannot support in a year-end report |
-| 54 | draft-answers-log | ready from 2026-12-05 (draft, rule 5) | How to keep a before-and-after log of AI answers that still means something in January |
-| 55 | draft-stale-facts | ready from 2026-12-06 (draft, rule 5) | Which seasonal facts go stale in AI answers, and a five-step audit for the first week of December |
-| 56 | draft-fund-questions | ready from 2026-12-07 (draft, rule 5) | Seven questions to ask before funding AI visibility work in 2027, whether by hand, with help or with a tool |
-| 57 | draft-gift-question-set | ready from 2026-12-08 (draft, rule 5) | How to build a fixed set of gift-season questions around recipient, budget and occasion, and keep it repeatable |
-| 58 | draft-gift-category | ready from 2026-12-09 (draft, rule 5) | How to test which product category an AI assistant files a brand under when asked for gift ideas |
-| 59 | draft-gift-list-reading | ready from 2026-12-10 (draft, rule 5) | How to read a numbered best-gifts list from an AI assistant without mistaking it for a ranking |
-| 60 | draft-gift-prices | ready from 2026-12-11 (draft, rule 5) | How to audit price and availability statements in AI answers about gift products, product by product |
-| 61 | draft-gift-comparisons | ready from 2026-12-12 (draft, rule 5) | How to test head-to-head gift comparison questions in AI answers without flattering yourself |
-| 62 | draft-gift-guide-page | ready from 2026-12-13 (draft, rule 5) | How to write a gift guide page plainly, with a visible date, so it can be quoted accurately |
-| 63 | draft-gift-reporting | ready from 2026-12-14 (draft, rule 5) | How to report gift-season AI answer tests on one page without promising results |
+| 53 | draft-holiday-referrals | ready from 2027-01-01 (draft, rule 5) | What an AI referral line in your analytics can and cannot support in a year-end report |
+| 54 | draft-answers-log | ready from 2027-01-02 (draft, rule 5) | How to keep a before-and-after log of AI answers that still means something a month later |
+| 55 | draft-stale-facts | hold 2026-12-28 (stale December text, refresh before use) | Which seasonal facts go stale in AI answers, and a five-step audit for the first week of December |
+| 56 | draft-fund-questions | ready from 2027-01-03 (draft, rule 5) | Seven questions to ask before funding AI visibility work in 2027, by hand, with help or with a tool |
+| 57 | draft-gift-question-set | hold 2026-12-28 (stale December text, refresh before use) | How to build a fixed set of gift-season questions around recipient, budget and occasion, and keep it repeatable |
+| 58 | draft-gift-category | hold 2026-12-28 (stale December text, refresh before use) | How to test which product category an AI assistant files a brand under when asked for gift ideas |
+| 59 | draft-gift-list-reading | hold 2026-12-28 (stale December text, refresh before use) | How to read a numbered best-gifts list from an AI assistant without mistaking it for a ranking |
+| 60 | draft-gift-prices | hold 2026-12-28 (stale December text, refresh before use) | How to audit price and availability statements in AI answers about gift products, product by product |
+| 61 | draft-gift-comparisons | hold 2026-12-28 (stale December text, refresh before use) | How to test head-to-head gift comparison questions in AI answers without flattering yourself |
+| 62 | draft-gift-guide-page | hold 2026-12-28 (stale December text, refresh before use) | How to write a gift guide page plainly, with a visible date, so it can be quoted accurately |
+| 63 | draft-gift-reporting | hold 2026-12-28 (stale December text, refresh before use) | How to report gift-season AI answer tests on one page without promising results |
+| 65 | answer-links | ready (pre-checked 2026-12-28, buffer) | Which AI engines put a web link inside their local recommendations, and which give names only |
+| 66 | neighborhood-mentions | ready (pre-checked 2026-12-28, buffer) | How often AI answers about local agents and property managers talk in neighborhoods, not just the city |
+| 67 | answer-tables | ready (pre-checked 2026-12-28, buffer) | Which AI engines lay local firms out in a comparison table |
+| 68 | communication-claims | ready (pre-checked 2026-12-28, buffer) | How often AI answers praise a local firm for how it communicates |
+| 69 | boutique-or-large | ready (pre-checked 2026-12-28, buffer) | Do AI engines describe local firms as boutique, solo or large |
+| 70 | asks-back | ready (pre-checked 2026-12-28, buffer) | Which AI engines ask the buyer a question back before the choice is made |
+| 71 | referral-services | ready (pre-checked 2026-12-28, buffer) | How often AI answers send buyers to a bar referral service or a trade association |
+| 72 | numbered-lists | ready (pre-checked 2026-12-28, buffer) | Which AI engines number the local firms they recommend |
+| 73 | not-a-ranking | ready (pre-checked 2026-12-28, buffer) | How often an AI answer says its list of local firms is not a ranking |
+| 74 | answer-headings | ready (pre-checked 2026-12-28, buffer) | Which AI engines break a local recommendation into headed sections |
+| 75 | answer-emoji | ready (pre-checked 2026-12-28, buffer) | Which AI engines decorate their lists of local firms with emoji |
 
 ## Briefs
 
@@ -554,3 +565,68 @@ to the draft format on the desktop on 2026-11-16. These are practical guides wit
 about 650 to 740 words. Publish by rule 5; do not rewrite. Overlaps noted, not blocking: 63 with
 54 (before-and-after log), 60 with 55 (stale facts); the commercial closing paragraph is similar
 on all seven (button text differs).
+
+## Briefs added 2026-12-28 (topics 65 to 75, content-specialist-session)
+
+Common basis for all of them: clients 28 to 47, `status = 'ok'`, `checked_at < '2026-08-01'`
+(July 2026): 585 answers. Prompt type as in the rules above. Each pre-count is a regex match
+with `~*` on `response_text`, run 2026-12-28; only sample hits were read, so read 20 hits by
+hand (all of them when there are fewer than 60) before writing, and publish the hand-checked
+number. Many stored Claude answers are cut off: never rank engines by how many items they
+name and never say Claude left something out. Count what engines said, never why.
+
+### 65 answer-links
+Pattern: `https?://|\mwww\.`
+Pre-check: 231 of 585: chatgpt 113, google_ai 111, claude 7, gemini 0, perplexity 0. By prompt type 1 to 6: 37/97, 41/97, 38/98, 40/97, 37/97, 38/99.
+Text links only, never `citations` (null). Perplexity may show sources outside the text, so say the count is about links written in the answer. Say what a firm should check: that the address behind its name is its own. Not the same angle as the Search Console or tool articles (BG-122, BG-129).
+
+### 66 neighborhood-mentions
+Pattern: `\mneighbou?rhoods?\M`
+Pre-check: 155 of 585. Real estate 90 of 97, property management 33 of 98, city-specific prompt 6 24 of 99, personal injury 1 of 97, immigration 2 of 97.
+Lead with real estate and property management. Read 20 rows: separate neighborhoods tied to a named firm from advice to the buyer. Drop if the firm-tied use is rare.
+
+### 67 answer-tables
+Pattern: `\|[ ]*:?-{3,}`
+Pre-check: 91 of 585: google_ai 42, chatgpt 39, perplexity 9, claude 1, gemini 0. Property management 28 of 98 is the highest prompt type.
+Read the table header rows by hand and report which columns appear (rating, specialty, fee). google_ai and chatgpt text is capped at 10,000 characters and claude near 3,800: lower bounds.
+
+### 68 communication-claims
+Pattern: `\mcommunicat|\mresponsive|response time|24/7`
+Pre-check: 210 of 585. Property management 68 of 98, real estate 49 of 97, personal injury 42 of 97, immigration 27 of 97.
+The pattern also catches advice to the buyer and 24/7 maintenance lines. Read 20 rows and count the firm-attached use separately. Drop if it removes the spread.
+
+### 69 boutique-or-large
+Pattern: `\mboutique\M|\m(large|big|national) (law )?firms?\M|\msolo (attorney|practitioner|agent)`
+Pre-check: 125 of 585: google_ai 54, chatgpt 30, claude 20, gemini 11, perplexity 10.
+Count firm descriptions and buyer questions ("boutique or large?") separately. Do not repeat BG-113 (national brands in property management).
+
+### 70 asks-back
+Pattern: `(would you like|let me know|do you want|are you looking for)[^?]{0,120}\?`
+Pre-check: 52 of 585: google_ai 42, claude 9, gemini 1, chatgpt 0, perplexity 0. The same pattern misses questions worded another way.
+Read every hit. Report what is asked for (neighborhood, budget, case type, property type) from a hand count. Topic closing-offers (dropped) counted offers of help, not questions: keep them apart.
+
+### 71 referral-services
+Pattern: `referral service|\mNARPM\M|association of realtors|bar association`
+Pre-check: 41 of 585: chatgpt 18, claude 12, gemini 6, google_ai 4, perplexity 1.
+Read every hit: separate "use this referral service" from "recognised by the bar association". BG-117 covered AILA for immigration only, do not repeat it. Drop if fewer than 20 are real referrals.
+
+### 72 numbered-lists
+Pattern: `(^|\n)[ #*]*1[.)] `
+Pre-check: 206 of 585: chatgpt 114, claude 85, gemini 4, perplexity 2, google_ai 1.
+Read 20 hits: a numbered list of steps is not a list of firms. A number is order on the page, not a ranking; never call it one. Claude text is capped: lower bound.
+
+### 73 not-a-ranking
+Pattern: `not (a|an) (definitive |official |strict )?ranking|not exhaustive|not an endorsement|in no particular order|starting points?\M`
+Pre-check: 36 of 585: perplexity 18, chatgpt 17, gemini 1, claude 0, google_ai 0.
+Read every hit: "starting point" may introduce search results rather than disclaim. Report the two wordings separately. Drop if fewer than 20 are real caveats.
+
+### 74 answer-headings
+Pattern: `(^|\n)#{1,4} `
+Pre-check: 342 of 585: claude 120, google_ai 111, chatgpt 108, gemini 3, perplexity 0.
+Read 20 rows and report what the headings group by (area, specialty, price). The finding for a business is which label it would need to sit under. Drop if the headings carry no pattern.
+
+### 75 answer-emoji
+Pattern: `[trophy, medal, star, glowing star, check mark, light bulb, pin, house] as literal characters`
+Pre-check: 121 of 585: claude 106, google_ai 15, chatgpt 0, gemini 0, perplexity 0.
+Last in line on purpose: publish only if a hand read shows the symbols mark something a firm can act on (a "best" pick, a tip). Otherwise drop. No emoji in the article itself.
+

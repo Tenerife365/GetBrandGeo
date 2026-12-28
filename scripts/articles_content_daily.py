@@ -4157,3 +4157,99 @@ ARTICLES_DAILY.append(dict(
     <p>Write down what you changed for the weekend and what has ended, ask the engines the questions a buyer would ask, twice, a few days apart, and fix each ended offer or old policy on the page itself, with a date.</p>
   </div>""",
 ))
+
+ARTICLES_DAILY.append(dict(
+    slug="bg-141", bid="BG-141", date="2026-12-28", date_label="December 28, 2026", read=6,
+    tags=["Original Research", "US Cities", "Property Management"],
+    title="Which Services AI Engines Say Local Property Managers Offer",
+    seo_title="Services AI Engines Say Property Managers Offer",
+    h1="Which Services AI Engines Say Local <em>Property Managers</em> Offer",
+    h1_plain="Which Services AI Engines Say Local Property Managers Offer",
+    subtitle="We read 98 AI answers about property managers in 20 US cities. ChatGPT, Claude, Gemini and Google AI Mode named 4.5 to 5.9 services per answer. Perplexity named 0.8, and 9 of its 20 answers named none.",
+    meta_desc="In 98 AI answers about property managers across 20 US cities, collected in July 2026, 69 named tenant screening and 64 named leasing or rental marketing. Perplexity named at most 2 of either. Gemini named screening in 20 of 20.",
+    og_desc="69 of 98 AI answers about property managers named tenant screening. Gemini: 20 of 20. Perplexity: 2 of 20. Four engines named 4.5 to 5.9 services per answer.",
+    ld_desc="Original BrandGEO research counting which services (tenant screening, leasing, eviction, rent collection, financial reporting, maintenance, 24/7 emergency response, HOA work, owner or tenant portals, short-term rentals) ChatGPT, Claude, Gemini, Perplexity and Google AI Mode name in 98 answers about property managers across 20 US cities, collected on July 24 and 25, 2026.",
+    keywords="property management ai visibility, chatgpt property manager recommendation, ai search tenant screening, perplexity property management answers, property manager services ai answers, local property management ai engines",
+    about=["AI Visibility Research", "Local Search", "Property Management", "Services"],
+    findings=[("4.4", "services named per property management answer on average, from 0.8 (Perplexity) to 5.9 (Gemini)"),
+              ("69 of 98", "answers that named tenant screening, the most common service"),
+              ("20 of 20", "Gemini answers that named tenant screening"),
+              ("9 of 20", "Perplexity answers that named none of the ten services")],
+    faq=[("Do AI engines say which services a property manager offers?",
+          "Four of five do. In 98 answers about property managers across 20 US cities, collected in July 2026, ChatGPT, Claude, Gemini and Google AI Mode named between 4.5 and 5.9 of ten services per answer. Perplexity named 0.8, and 9 of its 20 answers named none."),
+         ("Which property management services do AI engines name most?",
+          "Tenant screening (69 of 98 answers), leasing or rental marketing (64), eviction (54), rent collection (46) and financial reporting or owner statements (44). Owner or tenant portals (20) and short-term rentals (17) came last."),
+         ("Why does Perplexity name so few services?",
+          "We cannot say why. We can say what it wrote: its answers named a service in 2 of 20 cases for screening and leasing, 1 for eviction and 0 for rent collection, maintenance, portals and reporting."),
+         ("Should a property manager list its services on its website?",
+          "This study cannot show that doing so changes what an engine says about a firm. It shows that four of five engines described the firms they named by service, so a buyer reading those answers sees a firm's services next to its name.")],
+    related=[("/bg-113.html", "BG-113", "How Often AI Answers Name a National Brand Next to Local Property Managers",
+              "National brands in property management answers, counted on the same rows."),
+             ("/bg-110.html", "BG-110", "What Fees AI Engines Quote When They Recommend Lawyers, Agents and Property Managers",
+              "Management fees and other charges, counted on the same answers."),
+             ("/bg-112.html", "BG-112", "The Facts AI Engines Attach to the Local Firms They Recommend",
+              "Years in business, board certification and awards, counted across all trades.")],
+    cta_h="See which services AI engines attach to your firm",
+    cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card.",
+    og=dict(
+        fname="og-bg-141.png",
+        kicker="BG-141 · Original Research",
+        lines=[[("Services in", "w")], [("PM Answers", "g")]],
+        sub=["98 property management answers,",
+             "July 2026, 20 US cities."],
+        stats=[("69 of 98", "named tenant", "screening"),
+               ("20 of 20", "Gemini answers", "named screening"),
+               ("2 of 20", "Perplexity answers", "named screening"),
+               ("4.4", "services per answer", "BrandGEO, July 2026"),],
+        footer="Services in AI Answers",
+    ),
+    body="""  <p>Ask an AI engine for the best property manager in your city and most answers say more than a name. They say what the firm does: screens tenants, collects rent, handles evictions, runs a portal. We counted which of ten services each engine names, and read a sample of the passages by hand to see whether a service was attached to a firm or put to the buyer as a question to ask.</p>
+
+  <p><strong>The engines named 4.4 of the ten services per answer on average, and 54 of 98 answers named five or more.</strong> The average hides a split. ChatGPT, Claude, Gemini and Google AI Mode named between 4.5 and 5.9. Perplexity named 0.8, and 9 of its 20 answers named none of the ten.</p>
+
+  <div class="callout">
+    <div class="callout-label">How this was measured, and what it cannot tell you</div>
+    <p>We asked the same property manager question in each of 20 US cities. ChatGPT, Claude, Gemini, Perplexity and Google AI Mode answered on July 24 and 25, 2026, and 98 usable answers came back (ChatGPT 19 and Google AI Mode 19, Claude 20, Gemini 20, Perplexity 20). We searched the answer text for ten services, each with a word pattern written for the service itself (for example "tenant screening", "background check", "rent collection", "owner portal"), and counted the answers that matched. Bare words such as "maintenance" were left out because they also match advice about the buyer's own property, so the maintenance count is a lower bound.</p>
+    <p>We read 14 matching passages by hand. In 11 the service was attached to a firm; in 3 it was a question for the buyer to put to a firm, such as how it handles evictions. We did not sort every match. Stored Claude answers are cut at about 3,800 characters and ChatGPT and Google AI Mode answers at 10,000, so counts for those engines are lower bounds. We count what the engines wrote. We did not check whether any firm really offers a service, and we cannot say why an engine described a firm as it did.</p>
+  </div>
+
+  <h2>Which services come up</h2>
+
+  <div class="compare-table-wrap">
+  <table class="compare-table">
+    <thead><tr><th>Service</th><th>ChatGPT (19)</th><th>Claude (20)</th><th>Gemini (20)</th><th>Google AI Mode (19)</th><th>Perplexity (20)</th><th>All (98)</th></tr></thead>
+    <tbody>
+      <tr><td>Tenant screening</td><td>13</td><td>15</td><td>20</td><td>19</td><td>2</td><td>69</td></tr>
+      <tr><td>Leasing or rental marketing</td><td>19</td><td>13</td><td>12</td><td>18</td><td>2</td><td>64</td></tr>
+      <tr><td>Eviction</td><td>16</td><td>12</td><td>15</td><td>10</td><td>1</td><td>54</td></tr>
+      <tr><td>Rent collection</td><td>9</td><td>14</td><td>16</td><td>7</td><td>0</td><td>46</td></tr>
+      <tr><td>Financial reporting or owner statements</td><td>11</td><td>7</td><td>15</td><td>11</td><td>0</td><td>44</td></tr>
+      <tr><td>Maintenance coordination or repairs</td><td>3</td><td>12</td><td>15</td><td>11</td><td>0</td><td>41</td></tr>
+      <tr><td>24/7 or emergency service</td><td>5</td><td>8</td><td>12</td><td>14</td><td>0</td><td>39</td></tr>
+      <tr><td>HOA or community association</td><td>8</td><td>4</td><td>6</td><td>9</td><td>8</td><td>35</td></tr>
+      <tr><td>Owner or tenant portal, app</td><td>8</td><td>4</td><td>4</td><td>4</td><td>0</td><td>20</td></tr>
+      <tr><td>Short-term or vacation rental</td><td>4</td><td>0</td><td>2</td><td>8</td><td>3</td><td>17</td></tr>
+      <tr><td>Average services per answer</td><td>5.1</td><td>4.5</td><td>5.9</td><td>5.8</td><td>0.8</td><td>4.4</td></tr>
+      <tr><td>Answers naming five or more</td><td>13</td><td>9</td><td>16</td><td>16</td><td>0</td><td>54</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>The spread is between engines, not between services</h2>
+
+  <p>Tenant screening and leasing led the list for the four engines that named services at all. Gemini named screening in all 20 of its answers and Google AI Mode in all 19, while ChatGPT named leasing in all 19. The ranking of services was close to the same for each of the four. What changed from engine to engine was how many they named: Gemini and Google AI Mode averaged 5.9 and 5.8, Claude 4.5.</p>
+
+  <p>Perplexity is the exception. It named screening and leasing in 2 of 20 answers each, eviction in 1, and rent collection, maintenance, reporting, emergency service and portals in none. Its one service near the others' rate was HOA or community association work, 8 of 20 against 4 to 9 elsewhere. We did not sort whether those 8 describe a firm or the buyer's own association, so we do not read anything into them.</p>
+
+  <h2>What a mention looks like</h2>
+
+  <p>In the 11 passages where a service was attached to a firm, the engine wrote it as a list in the firm's description, often next to a review score: marketing, screening, rent collection, reports, maintenance coordination. In the other 3 the same words appeared in a checklist for the buyer: ask how a firm handles evictions, ask what a maintenance markup is. A count of mentions alone cannot tell the two apart, which is why we read a sample.</p>
+
+  <p>The least common services were the narrow ones. Owner or tenant portals came up in 20 of 98 answers and short-term rentals in 17. A firm that is known for either cannot assume an engine will say so.</p>
+
+  <div class="callout teal">
+    <div class="callout-label">What to do with this</div>
+    <p>Ask the five engines who the best property managers in your city are, and write down the services each one attaches to your firm and to the firms named next to you. If an engine describes your firm without the service you are known for, or credits you with one you do not offer, that is the gap to look at.</p>
+    <p>On your own site, give each service you offer its own plain page: tenant screening criteria, how rent is collected, what an eviction costs the owner, how the owner portal works. This study cannot show that doing so changes which firms an engine names or what it says about them. It shows that four of five engines describe firms by service, and which services they reach for first.</p>
+  </div>""",
+))
