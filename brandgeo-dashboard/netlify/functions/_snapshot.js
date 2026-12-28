@@ -24,9 +24,12 @@ const ROWS_PER_ORDER = 8        // corrections included
 const STUCK_MS = 20 * 60_000    // the platform ends a worker after 15 minutes
 const LIVE = ['running', 'review', 'ready']
 
-/** SNAPSHOT_DELIVERY=on sends the finished report to the buyer. The founder switches it. */
-const deliverySetting = () => String(process.env.SNAPSHOT_DELIVERY || '').trim().toLowerCase()
-const deliveryOn = () => deliverySetting() === 'on'
+/**
+ * The finished report goes to the buyer unless SNAPSHOT_DELIVERY says off. On by
+ * default since 28 Dec 2026 (Founder): the setting did not reach the live app, so
+ * paid reports stayed with us.
+ */
+const deliveryOn = () => String(process.env.SNAPSHOT_DELIVERY || '').trim().toLowerCase() !== 'off'
 
 const reportUrl = (token) => `${APP_URL}/audit/${encodeURIComponent(token)}/report`
 
@@ -85,7 +88,7 @@ async function deliver(db, row) {
   if (!sent) {
     await recordAdminEvent(db, {
       type: 'snapshot_problem', title: `GEO snapshot ready, not sent: ${row.domain}`,
-      body: `${!row.email ? 'The order came without an email address.' : deliveryOn() ? 'The email failed.' : deliverySetting() ? 'Sending is switched off.' : 'Sending is switched off: SNAPSHOT_DELIVERY does not reach the live app.'} Report: ${reportUrl(row.token)}`,
+      body: `${!row.email ? 'The order came without an email address.' : deliveryOn() ? 'The email failed.' : 'Sending is switched off.'} Report: ${reportUrl(row.token)}`,
     })
   }
   return sent
