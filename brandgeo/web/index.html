@@ -142,13 +142,9 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- Type system, Live Instrument spec 1.2. Three voices, no more:
-       Instrument Serif 400 is the researcher (H1 + every H2), JetBrains Mono
-       400/500 is the machine (every figure, stamp, price and axis label),
-       Inter 400/500/600 is the interface between them. Inter 700/800/900 are
-       dropped from the request; the page-wide weight cap is 600. -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/home.453109be.css">
+  <!-- Two families: Instrument Serif for headlines and prices, Inter for everything else. -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/home.1952a81c.css">
   <script src="ga4-init.js?v=20260729d"></script>
 </head>
 <body>
@@ -227,107 +223,139 @@
          client, status ok, Meta excluded, 2026-11-20 to 2026-12-19, re-counted
          2026-12-23 (mentions/answers): ChatGPT 46/56, Gemini 261/280, Claude
          140/168, Perplexity 46/65, Grok 51/62, Google AI Mode 41/55, Google AI
-         Overviews 43/56. Overall 628/742 = 84.6%. Ring: 213.63 x (1 - 628/742)
-         = 32.82. Competitor shares are of the same 742 answers. Never print the
-         client, the city, the sector or a competitor name. To refresh: re-count,
-         restamp this comment, the frame header, the PDF cover, every data-final
-         here, and DOMAIN and STAMP_REST in instrument.js. The markup IS the
-         completed state (no JS, reduced motion). -->
+         Overviews 43/56. Overall 628/742 = 84.6%. Competitor shares are of the same
+         742 answers. The questions are patterns, not the client's own. Never print
+         the client, the city, the sector or a competitor name. To refresh: re-count
+         and change every figure in the Answers and Report panels and the dates.
+         The Answers panel is the finished state without JavaScript. -->
     <div class="hero-visual">
       <div class="iwrap">
-        <div class="frame icard" id="previewCard">
-          <div class="fticks" aria-hidden="true">
-            <svg class="ft ft-tl"><path d="M10.25,0.75 L0.75,0.75 L0.75,10.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-            <svg class="ft ft-tr"><path d="M10.25,0.75 L0.75,0.75 L0.75,10.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-            <svg class="ft ft-bl"><path d="M10.25,0.75 L0.75,0.75 L0.75,10.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-            <svg class="ft ft-br"><path d="M10.25,0.75 L0.75,0.75 L0.75,10.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-          </div>
-          <div class="frame-head">
-            <span class="frame-label">Client dashboard</span>
-            <span class="frame-stamp"><span id="repStamp">2026-11-20 to 2026-12-19</span><span class="led" id="repLed"></span></span>
-          </div>
-          <div class="run-line" id="runLine"><span>&gt; </span><span id="runTarget">one client, 30 days</span><i class="caret" aria-hidden="true"></i><span id="runScope"> &middot; 56 questions</span></div>
-          <div class="score-box">
-            <div class="ring-wrap">
-              <svg width="88" height="88" viewBox="0 0 88 88" style="transform:rotate(-90deg);" aria-hidden="true">
-                <circle cx="44" cy="44" r="34" fill="none" stroke="var(--bd2)" stroke-width="6"/>
-                <circle id="repRing" cx="44" cy="44" r="34" fill="none" stroke="url(#repGrad)" stroke-width="6"
-                  stroke-dasharray="213.63" stroke-dashoffset="32.82" data-final-offset="32.82" stroke-linecap="round"/>
-                <defs>
-                  <linearGradient id="repGrad" x1="0%" y1="0%">
-                    <stop offset="0%" stop-color="var(--info)"/>
-                    <stop offset="100%" stop-color="#6d28d9"/>
-                  </linearGradient>
-                </defs>
-              </svg>
-              <div class="ring-num">
-                <div class="num-sm">7</div>
-                <div class="denom">engines</div>
+        <div id="previewCard">
+          <div class="tour" id="tour">
+            <div class="tour-head">
+              <span class="tour-client">One real client, anonymised</span>
+              <span class="tour-dates">20 Nov to 19 Dec 2026</span>
+            </div>
+
+            <div class="tour-tabs" role="tablist" aria-label="Product walkthrough">
+              <button type="button" class="tour-tab" role="tab" id="tour-tab-domain" aria-controls="tour-panel-domain" aria-selected="false" tabindex="-1">Domain</button>
+              <button type="button" class="tour-tab" role="tab" id="tour-tab-questions" aria-controls="tour-panel-questions" aria-selected="false" tabindex="-1">Questions</button>
+              <button type="button" class="tour-tab" role="tab" id="tour-tab-answers" aria-controls="tour-panel-answers" aria-selected="true" tabindex="0">Answers</button>
+              <button type="button" class="tour-tab" role="tab" id="tour-tab-report" aria-controls="tour-panel-report" aria-selected="false" tabindex="-1">Report</button>
+
+              <span class="tour-pointer" aria-hidden="true">
+                <svg class="tour-pointer-svg" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                  <path d="M5 3L19 11L12.5 13L10 19.5L5 3Z" fill="var(--t)" stroke="var(--bg)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></path>
+                </svg>
+              </span>
+            </div>
+
+            <div class="tour-stage">
+              <div class="tour-panel tour-panel-domain" id="tour-panel-domain" role="tabpanel" aria-labelledby="tour-tab-domain" aria-hidden="true">
+                <div class="tour-domain-field">clientdomain.com</div>
+                <dl class="tour-kv">
+                  <div class="tour-kv-row">
+                    <dt>Market</dt>
+                    <dd>the country your client sells in</dd>
+                  </div>
+                  <div class="tour-kv-row">
+                    <dt>Engines</dt>
+                    <dd>up to 7</dd>
+                  </div>
+                </dl>
+              </div>
+
+              <div class="tour-panel tour-panel-questions" id="tour-panel-questions" role="tabpanel" aria-labelledby="tour-tab-questions" aria-hidden="true">
+                <p class="tour-q-title">56 questions its buyers ask</p>
+                <ul class="tour-q-list">
+                  <li>Who is the best [service] in [city]?</li>
+                  <li>Which [service] would you recommend for [need]?</li>
+                  <li>How much does [service] cost in [city]?</li>
+                  <li>[Brand] or [competitor]: which is better?</li>
+                  <li>Is [Brand] any good?</li>
+                </ul>
+              </div>
+
+              <div class="tour-panel tour-panel-answers is-active" id="tour-panel-answers" role="tabpanel" aria-labelledby="tour-tab-answers" aria-hidden="false">
+                <div class="tour-stat-head">
+                  <span class="tour-big-stat">84.6%</span>
+                  <span class="tour-big-desc">of 742 answers name the client (628)</span>
+                </div>
+                <ul class="tour-bars tour-bars-engines">
+                  <li class="tour-bar-row">
+                    <span class="tour-bar-label">ChatGPT</span>
+                    <span class="tour-bar-track"><span class="tour-bar-fill tour-bar-821"></span></span>
+                    <span class="tour-bar-val">82.1%</span>
+                  </li>
+                  <li class="tour-bar-row">
+                    <span class="tour-bar-label">Gemini</span>
+                    <span class="tour-bar-track"><span class="tour-bar-fill tour-bar-932"></span></span>
+                    <span class="tour-bar-val">93.2%</span>
+                  </li>
+                  <li class="tour-bar-row">
+                    <span class="tour-bar-label">Claude</span>
+                    <span class="tour-bar-track"><span class="tour-bar-fill tour-bar-833"></span></span>
+                    <span class="tour-bar-val">83.3%</span>
+                  </li>
+                  <li class="tour-bar-row">
+                    <span class="tour-bar-label">Perplexity</span>
+                    <span class="tour-bar-track"><span class="tour-bar-fill tour-bar-708"></span></span>
+                    <span class="tour-bar-val">70.8%</span>
+                  </li>
+                  <li class="tour-bar-row">
+                    <span class="tour-bar-label">Grok</span>
+                    <span class="tour-bar-track"><span class="tour-bar-fill tour-bar-823"></span></span>
+                    <span class="tour-bar-val">82.3%</span>
+                  </li>
+                  <li class="tour-bar-row">
+                    <span class="tour-bar-label">Google AI Mode</span>
+                    <span class="tour-bar-track"><span class="tour-bar-fill tour-bar-745"></span></span>
+                    <span class="tour-bar-val">74.5%</span>
+                  </li>
+                  <li class="tour-bar-row">
+                    <span class="tour-bar-label">Google AI Overviews</span>
+                    <span class="tour-bar-track"><span class="tour-bar-fill tour-bar-768"></span></span>
+                    <span class="tour-bar-val">76.8%</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="tour-panel tour-panel-report" id="tour-panel-report" role="tabpanel" aria-labelledby="tour-tab-report" aria-hidden="true">
+                <div class="tour-sheet">
+                  <div class="tour-sheet-meta">
+                    <span>Prepared by Your agency</span>
+                    <span>PDF report</span>
+                  </div>
+                  <p class="tour-sheet-title">AI visibility report: Client A</p>
+                  <ul class="tour-bars tour-bars-report">
+                    <li class="tour-bar-row">
+                      <span class="tour-bar-label">Client A</span>
+                      <span class="tour-bar-track"><span class="tour-bar-fill tour-bar-client tour-bar-846"></span></span>
+                      <span class="tour-bar-val">84.6%</span>
+                    </li>
+                    <li class="tour-bar-row">
+                      <span class="tour-bar-label">Competitor A</span>
+                      <span class="tour-bar-track"><span class="tour-bar-fill tour-bar-comp tour-bar-472"></span></span>
+                      <span class="tour-bar-val">47.2%</span>
+                    </li>
+                    <li class="tour-bar-row">
+                      <span class="tour-bar-label">Competitor B</span>
+                      <span class="tour-bar-track"><span class="tour-bar-fill tour-bar-comp tour-bar-276"></span></span>
+                      <span class="tour-bar-val">27.6%</span>
+                    </li>
+                    <li class="tour-bar-row">
+                      <span class="tour-bar-label">Competitor C</span>
+                      <span class="tour-bar-track"><span class="tour-bar-fill tour-bar-comp tour-bar-267"></span></span>
+                      <span class="tour-bar-val">26.7%</span>
+                    </li>
+                  </ul>
+                </div>
               </div>
             </div>
-            <div class="score-meta">
-              <span class="sm-label">Answers naming the client</span>
-              <span class="sm-big"><span id="repScore" data-final="84.6" data-dec="1">84.6</span>%</span>
-              <span class="sm-rate"><span id="repRateN" data-final="628">628</span> of 742 answers</span>
+
+            <div class="tour-foot">
+              <button type="button" class="tour-replay" id="tour-replay" hidden>Play again</button>
             </div>
-          </div>
-          <div class="esplit">
-            <div class="esplit-head">
-              <span class="eh-label">By engine</span>
-            </div>
-            <div class="erows" id="repRows">
-              <div class="erow">
-                <span class="em" aria-hidden="true"><svg><use href="#i-openai"/></svg></span>
-                <span class="en">ChatGPT</span>
-                <span class="ibar" aria-hidden="true"><span style="width:82.1%" data-final="82.1"></span></span>
-                <span class="ep"><span class="epn" data-final="82.1" data-dec="1">82.1</span>%</span>
-              </div>
-              <div class="erow">
-                <span class="em" aria-hidden="true"><svg><use href="#i-gemini"/></svg></span>
-                <span class="en">Gemini</span>
-                <span class="ibar" aria-hidden="true"><span style="width:93.2%" data-final="93.2"></span></span>
-                <span class="ep"><span class="epn" data-final="93.2" data-dec="1">93.2</span>%</span>
-              </div>
-              <div class="erow">
-                <span class="em" aria-hidden="true"><svg><use href="#i-claude"/></svg></span>
-                <span class="en">Claude</span>
-                <span class="ibar" aria-hidden="true"><span style="width:83.3%" data-final="83.3"></span></span>
-                <span class="ep"><span class="epn" data-final="83.3" data-dec="1">83.3</span>%</span>
-              </div>
-              <div class="erow">
-                <span class="em" aria-hidden="true"><svg><use href="#i-perplexity"/></svg></span>
-                <span class="en">Perplexity</span>
-                <span class="ibar" aria-hidden="true"><span style="width:70.8%" data-final="70.8"></span></span>
-                <span class="ep"><span class="epn" data-final="70.8" data-dec="1">70.8</span>%</span>
-              </div>
-              <div class="erow">
-                <span class="em" aria-hidden="true"><span class="elock"><i>GR</i></span></span>
-                <span class="en">Grok</span>
-                <span class="ibar" aria-hidden="true"><span style="width:82.3%" data-final="82.3"></span></span>
-                <span class="ep"><span class="epn" data-final="82.3" data-dec="1">82.3</span>%</span>
-              </div>
-              <div class="erow">
-                <span class="em" aria-hidden="true"><span class="elock"><i>G</i></span></span>
-                <span class="en">Google AI Mode</span>
-                <span class="ibar" aria-hidden="true"><span style="width:74.5%" data-final="74.5"></span></span>
-                <span class="ep"><span class="epn" data-final="74.5" data-dec="1">74.5</span>%</span>
-              </div>
-              <div class="erow">
-                <span class="em" aria-hidden="true"><span class="elock"><i>G</i></span></span>
-                <span class="en">Google AI Overviews</span>
-                <span class="ibar" aria-hidden="true"><span style="width:76.8%" data-final="76.8"></span></span>
-                <span class="ep"><span class="epn" data-final="76.8" data-dec="1">76.8</span>%</span>
-              </div>
-            </div>
-          </div>
-          <div class="icard-foot">
-            <a class="run-yours" id="runYours" href="#free-audit">Test a client domain &rarr;</a>
-            <span class="replay-ctl">
-              <span class="rlabel">replay</span>
-              <button class="replay-btn" id="replayBtn" aria-label="Replay the animation" hidden>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
-              </button>
-            </span>
           </div>
         </div>
         <!-- Live-audit skeleton. Stage copy is written by site.js. -->
@@ -348,17 +376,6 @@
           <div class="sk-label" id="skLabel">Asking Gemini about your domain</div>
         </div>
         <div class="frame audit-result" id="auditResult" hidden></div>
-        <!-- The top of the client PDF (/report in the app), same data. -->
-        <div class="pdf-peek">
-          <div class="pk-head"><span>Prepared by <b>Your agency</b></span><span>PDF report</span></div>
-          <div class="pk-title">AI visibility report: Client A</div>
-          <div class="pk-rows">
-            <div class="pk-row"><span>Client A</span><span class="pk-bar on" aria-hidden="true"><i style="width:84.6%"></i></span><b>84.6%</b></div>
-            <div class="pk-row"><span>Competitor A</span><span class="pk-bar" aria-hidden="true"><i style="width:47.2%"></i></span><b>47.2%</b></div>
-            <div class="pk-row"><span>Competitor B</span><span class="pk-bar" aria-hidden="true"><i style="width:27.6%"></i></span><b>27.6%</b></div>
-            <div class="pk-row"><span>Competitor C</span><span class="pk-bar" aria-hidden="true"><i style="width:26.7%"></i></span><b>26.7%</b></div>
-          </div>
-        </div>
         <p class="icard-note">Real results from one BrandGEO client. Client and competitors anonymised.</p>
       </div>
     </div>
@@ -372,9 +389,8 @@
      five most named competitors. Neither figure is in the two DOI records, so
      the links are worded as the method. The product does not detect wrong prices
      or facts: never claim it. -->
-<section class="section reveal" id="how">
+<section class="section reveal" id="how" data-theme="light">
   <div class="wrap">
-    <div class="eyebrow">Why single checks lie</div>
     <h2 class="h-display">One check is a screenshot. <em>Clients pay for the trend.</em></h2>
     <p class="lead">AI answers move from week to week. A single check can show a client a result that is gone seven days later. BrandGEO asks the same questions every week and reads them over four weeks.</p>
     <div class="why-grid">
@@ -437,7 +453,6 @@
      write 4 here. The price is also in the hero link and in the pricing head. -->
 <section class="section reveal" id="pilot">
   <div class="wrap">
-    <div class="eyebrow">For agencies</div>
     <h2 class="h-display">Founding Agency Partner <em>Pilot</em></h2>
     <p class="lead">You do the work and keep the client. BrandGEO is the software behind it.</p>
     <div class="pilot-grid">
@@ -499,9 +514,8 @@
      the 90 days (founder, 2026-12-25). Their run time is not measured, so no
      seconds here. 61 markets = MARKETS in markets.ts (60
      countries and Worldwide). -->
-<section class="section reveal" id="agencies">
+<section class="section reveal" id="agencies" data-theme="light">
   <div class="wrap">
-    <div class="eyebrow">What agencies do with it</div>
     <h2 class="h-display">From first pitch <em>to monthly retainer.</em></h2>
     <div class="rev-grid">
       <div class="rev-card">
@@ -526,6 +540,54 @@
   </div>
 </section>
 
+<!-- BY HAND, OR WITH IT. Counted from the Growth plan: 35 questions x 4 engines x 4
+     weeks + 35 on Google AI Mode once in 30 days = 595. No other product is named. -->
+<section class="section reveal" id="compare" data-theme="light">
+  <div class="wrap">
+    <h2 class="h-display">The same work, by hand and with BrandGEO</h2>
+    <div class="compare">
+      <table class="compare-table">
+        <caption class="compare-caption">The same work, by hand and with BrandGEO</caption>
+        <thead>
+          <tr>
+            <th scope="col"><span class="compare-caption">Task</span></th>
+            <th scope="col" class="compare-hand">By hand</th>
+            <th scope="col" class="compare-brand">With BrandGEO</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Asking</th>
+            <td class="compare-hand" data-label="By hand">35 questions typed into 5 engines</td>
+            <td class="compare-brand" data-label="With BrandGEO">Asked for you every week, Google AI Mode every 30 days</td>
+          </tr>
+          <tr>
+            <th scope="row">Reading, four weeks</th>
+            <td class="compare-hand" data-label="By hand">595 answers, one by one</td>
+            <td class="compare-brand" data-label="With BrandGEO">One screen with the share per engine</td>
+          </tr>
+          <tr>
+            <th scope="row">Competitors</th>
+            <td class="compare-hand" data-label="By hand">You note every name yourself</td>
+            <td class="compare-brand" data-label="With BrandGEO">Counted in every answer</td>
+          </tr>
+          <tr>
+            <th scope="row">Old answers</th>
+            <td class="compare-hand" data-label="By hand">Spread over five chat histories</td>
+            <td class="compare-brand" data-label="With BrandGEO">Kept with date and source links where the engine gives them</td>
+          </tr>
+          <tr>
+            <th scope="row">For your client</th>
+            <td class="compare-hand" data-label="By hand">A document you write</td>
+            <td class="compare-brand" data-label="With BrandGEO">A PDF with your agency name on the cover</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="compare-note">595 is 35 questions on 4 engines, four times, plus 35 on Google AI Mode once. That is the Growth plan.</p>
+    </div>
+  </div>
+</section>
+
 <hr class="section-divider">
 
 <!-- 6 PRICING. Radar is closed to new customers since this page (existing Radar
@@ -534,9 +596,7 @@
 <section class="section reveal" id="pricing">
   <div class="wrap">
     <div class="pricing-head">
-      <div class="eyebrow">Pricing</div>
       <h2 class="h-display">One brand, <em>no agency account.</em></h2>
-
       <p class="hook-sub">Each plan covers one brand. For several client brands under one login, see the <a href="#pilot">agency pilot: &#x20AC;750 for 90 days</a>.</p>
     </div>
 
@@ -637,7 +697,6 @@
      mail leaves from mail.getbrandgeo.com (_email.js). -->
 <section class="section reveal" id="faq">
   <div class="wrap">
-    <div class="eyebrow">FAQ</div>
     <h2 class="h-display">What agencies ask first.</h2>
     <div class="faq-list">
       <details class="faq-item" open>
@@ -682,7 +741,6 @@
 <section id="contact" class="section reveal">
   <div class="wrap final-grid">
     <div>
-      <div class="eyebrow">Start here</div>
       <h2 class="h-display">Test one client domain. <em>See who AI names instead.</em></h2>
       <p class="lead">Free check on Gemini: 5 questions, result in about 60 seconds. No account, no card.</p>
       <!-- Hands the domain to #brandInput (instrument.js). The field has no name,
@@ -856,7 +914,9 @@
      loaded: the canvas mesh is retired (spec 1.4). Both tags are external
      same-origin files because the CSP forbids inline scripts. -->
 <script src="site.js?v=2026-12-28b"></script>
-<script src="instrument.js?v=2026-12-25b"></script>
+<script src="instrument.js?v=2026-12-28v"></script>
+<script src="home-tour.js?v=2026-12-28v"></script>
+<script src="home-roll.js?v=2026-12-28v"></script>
 <!-- Affiliate referral capture (docs/affiliates/README.md). Reads ?ref= off a
      partner link, keeps it consent-aware, and forwards it into signup and
      checkout. Loaded last so it can decorate links site.js has built. -->
