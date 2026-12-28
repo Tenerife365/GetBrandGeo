@@ -10,6 +10,7 @@ Branch `fix/research-corrections`, commit `2bf4bed` and the one after it. Websit
 - Rome, Dublin, New York and bg-016 have new titles. London and Berlin titles no longer name ChatGPT. Index, bg-017, Paris, Madrid, cards, llms files and share images follow; `research-changelog.html` lists the changes.
 - Ten US city pages compared themselves with wrong New York results; those comparisons were corrected or removed, their own figures were not touched.
 - `scripts/og_image_generator_bg055_104.py` now writes into the checkout it runs from, so the path warning below is stale.
+- Second correction, released 2026-12-28 on his "Yes, publish both": Madrid restaurants 7 of 46 names in both languages (was 6 of 20), Gemini 2 of 31, Claude none of 9; New York immigration also names Cyrus D. Mehta (3 of 4). The two-language study counts only names the software had found, 20 of those 46, so its totals can still change.
 - Open: the US city pages of 24 and 25 July were not recounted and may have the same missed names.
 - Open: the preprint's tables (10.5281/zenodo.21395598) were not re-checked.
 
@@ -25,7 +26,7 @@ Website only, no dashboard build. Cause: the counts used the stored name lists, 
 - Rule for new studies: count in `response_text`, never in `competitors_mentioned`.
 - `scripts/og_image_generator_bg055_104.py` has the main checkout's path fixed in it: run from a worktree, it overwrites images in main.
 
-### 2026-12-27 (second): snapshot report corrected after the first real run (PREPARED, NOT LIVE)
+### 2026-12-27 (second): snapshot report corrected after the first real run (released 2026-12-28 on Constantin's "Yes, publish it", offer still off)
 
 - `_audit_names.js`: one list of companies per full audit. The yes or no of the model is added up over all answers, names inside one bold list are read, and every accepted name is counted in every full answer. The first run had counts below what its own answers said.
 - `_not_rivals.js`: AI assistants, networks, review sites, general Google tools and own names are never "named instead of you", unless the brand is in that business. Applied when a report is read, so stored rows keep every name and older reports are corrected. One company under two spellings counts once.
