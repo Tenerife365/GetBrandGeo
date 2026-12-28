@@ -2,7 +2,7 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
-### 2026-12-28: two-language study counted again from the full answers (PREPARED, NOT LIVE)
+### 2026-12-28: two-language study counted again from the full answers (released on Constantin's "Yes, publish it")
 
 Branch `fix/research-corrections`, website only, no dashboard build. Replaces the figures of 27 December.
 
