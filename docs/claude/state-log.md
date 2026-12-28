@@ -2,6 +2,17 @@
 
 Newest first. Read one entry at a time. Add new entries right below this header, above the marker line.
 
+### 2026-12-28: two-language study counted again from the full answers (released on Constantin's "Yes, publish it")
+
+Branch `fix/research-corrections`, website only, no dashboard build. Replaces the figures of 27 December.
+
+- All 127 stored answers (one Meta AI answer missing) read in full twice by two separate AI readers with one written rule set; the two lists differed on five points besides spelling, settled in the text.
+- 535 companies (was 371), 168 in both languages, 367 in one only: 68.6% (was 62.8%). Average overlap 26.3% (was 28.8%), 63 pairs, 8 with nothing in common.
+- Per city, one language only and overlap: Berlin 69.2 and 24.0, Madrid 67.4 and 27.5, Paris 67.7 and 30.8, Rome 69.8 and 23.2.
+- 26 of 32 stored Claude answers are cut off. bg-032 no longer ranks the engines and has a new title; its address stays.
+- Changed: bg-027 to bg-034, bg-014, Berlin and Madrid city pages, blog cards, `llms-full.txt`, changelog, six share images. New titles: bg-027, bg-028, bg-029, bg-031, bg-032.
+- The preprint (10.5281/zenodo.21395598) is not changed by this.
+
 ### 2026-12-27 (later): July 2026 city pages corrected (released on Constantin's "Yes, publish them")
 
 Branch `fix/research-corrections`, commit `2bf4bed` and the one after it. Website only, no dashboard build. Closes the "known to be wrong" point of the entry below.

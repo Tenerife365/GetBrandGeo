@@ -8,23 +8,26 @@ EVERY NUMBER IN THIS FILE CAME OUT OF `ai_results`, NOT OUT OF A BRIEF.
   given 8 prompts: 4 commercial categories asked twice, once in the local
   language and once in English, so language is the only variable that moves.
 
-  RECOUNTED ON 27 DECEMBER 2026. The first version of this file counted the raw
-  list of names the software had stored. That list held non-companies, one
-  company under two spellings, and it missed names further down in the answers.
-  The recount removes the non-companies, merges the spellings, then searches
-  every remaining name in the full text of every answer to the same question:
-    371 companies (counted city by city), 138 in both languages, 117 local only,
-    116 English only  ->  62.8% appeared in one language only
-    61 comparable engine/category pairs, 28.8% average Jaccard overlap,
-    9 of those 61 pairs shared zero names
-    Per city one-language-only: Berlin 65.2, Madrid 56.1, Paris 61.2, Rome 66.4
-    Per city Jaccard: Berlin 23.4, Madrid 30.9, Paris 37.3, Rome 24.2
-    Per engine Jaccard: Claude 24.3 (16 pairs), Gemini 28.5 (16),
-                        Perplexity 31.5 (15), Meta 31.6 (14)
-  The figures it replaced: 486 companies, 82.1%, 46 pairs, 15.9%, 13 pairs.
+  COUNTED AGAIN ON 28 DECEMBER 2026, from the full answer texts. The count of
+  27 December searched only names the software had found at least once, and so
+  missed many. All 127 stored answers were read twice from the first to the last
+  line, by two separate AI readers with one written rule set; differences were
+  settled in the text:
+    535 companies (counted city by city), 168 in both languages, 179 local only,
+    188 English only  ->  68.6% appeared in one language only
+    63 comparable engine/category pairs, 26.3% average Jaccard overlap,
+    8 of those 63 pairs shared zero names
+    Per city one-language-only: Berlin 69.2, Madrid 67.4, Paris 67.7, Rome 69.8
+    Per city Jaccard: Berlin 24.0, Madrid 27.5, Paris 30.8, Rome 23.2
+    Per engine Jaccard: Claude 23.7 (16 pairs), Gemini 24.6 (16),
+                        Perplexity 28.1 (16), Meta 29.0 (15)
+  Before: 371 companies, 62.8%, 28.8% (27 December); 486, 82.1%, 15.9% (first).
 
-  A "comparable pair" requires BOTH sides to be non-empty. A company the
-  software never found in any answer is not in the count.
+  26 of the 32 stored Claude answers stop in the middle of a sentence. Claude's
+  lists can be too short, so the engines are not ranked.
+
+  A "comparable pair" requires BOTH sides to be non-empty. One Meta AI answer is
+  missing (Paris, fine dining), so 63 of 64 pairs.
 
 FOUR ENGINES, NOT FIVE, AND ONE OF THEM IS RETIRED
 
@@ -33,20 +36,20 @@ FOUR ENGINES, NOT FIVE, AND ONE OF THEM IS RETIRED
   Its rows stay in because deleting a measurement to match a later product
   decision would falsify the record. Every article says so.
 
-HOW NAMES WERE FILTERED
+WHAT COUNTS AS A COMPANY
 
-  Competitor extraction is regex over the answer text. It picks up booking
-  platforms, directories, neighbourhood names and street addresses. The recount
-  takes them out with a written exclusion list. The first version said this had
-  been done by hand; the headline figures had not been filtered.
+  Every business the answer names as an option for the question, wherever it
+  stands in the text. Not counted: directories, booking sites, portals, press,
+  associations, districts, streets, labels, and companies named only as a user,
+  partner or owner of something else.
 """
 
 # Shared limitation block. One string, so it cannot drift between articles.
 LIMITS = """  <div class="callout">
     <div class="callout-label">How this was measured, and what it cannot tell you</div>
     <p>One collection run, <strong>10 July 2026</strong>. Four cities, four commercial categories each, every category asked twice: once in the local language and once in English, with nothing else changed. Four engines answered: <strong>Claude, Gemini, Perplexity and Meta AI</strong>. ChatGPT returned an API error on all 32 prompts that day and is absent rather than reported as a zero.</p>
-    <p>Our software pulled a first list of names out of the answers. On 27 December 2026 we removed the entries that are not companies (booking platforms, directories, neighbourhoods, street addresses, labels such as "Email"), merged different spellings of one company, and searched every remaining name in the full text of every answer to the same question. Companies are counted city by city.</p>
-    <p>Only names the software found at least once were searched, so a company it never found is not in the count. This is one day of answers, not a trend. Meta AI was retired from BrandGEO on 16 July 2026, after this run; its answers stay in because they were collected. A name appearing here means an engine printed it on that day, not that the company is good.</p>
+    <p>We counted from the full text of the 127 stored answers; one Meta AI answer is missing. Every answer was read twice from the first to the last line, by two separate AI readers with the same written rules, and differences were settled in the text. A company counts when the answer names it as an option for the question, wherever it stands. Booking sites, directories, portals, districts, addresses and labels do not count. Different spellings of one company are merged. Companies are counted city by city.</p>
+    <p>26 of the 32 stored Claude answers stop in the middle of a sentence, so Claude may have named more. This is one day of answers, not a trend. Meta AI was retired from BrandGEO on 16 July 2026, after this run; its answers stay in because they were collected. A name appearing here means an engine printed it on that day, not that the company is good.</p>
   </div>"""
 
 # BG-027 and BG-028 also say how the two Lexware names are counted.
@@ -58,9 +61,9 @@ CTA_H = "See which language your customers find you in"
 CTA_P = "Run a free one-engine check (Gemini) on your domain. Paid plans add more engines. Results in under a minute."
 
 _R_FLAG = ("/bg-027.html", "BG-027", "The Two Language Study",
-           "The full result across four cities: 371 companies, and 63% of them showed up in only one of the two languages.")
-_R_ENGINE = ("/bg-032.html", "BG-032", "Which Engine Changes Its Answer Most",
-             "Claude changed its list the most between languages. Meta AI and Perplexity changed theirs the least.")
+           "The full result across four cities: 535 companies, and 69% of them showed up in only one of the two languages.")
+_R_ENGINE = ("/bg-032.html", "BG-032", "Four AI Engines, Two Languages",
+             "Every engine shared less than 30% of its names between the two languages on average.")
 _R_HOWTO = ("/bg-033.html", "BG-033", "How to Check Your Own Brand in Two Languages",
             "The same test this research ran, reduced to something you can do yourself in about ten minutes.")
 _R_CHECK = ("/bg-034.html", "BG-034", "The Multilingual AI Visibility Checklist",
@@ -76,23 +79,23 @@ ARTICLES = []
 
 # ---------------------------------------------------------------- BG-027
 ARTICLES.append(dict(
-    slug="bg-027", bid="BG-027", date="2026-08-01", date_label="August 1, 2026", modified="2026-12-27", read=8,
+    slug="bg-027", bid="BG-027", date="2026-08-01", date_label="August 1, 2026", modified="2026-12-28", read=8,
     tags=["Multilingual", "Original Research", "Europe"],
-    title="We Asked AI the Same Question in Two Languages. 63% of the Companies It Named Appeared in Only One",
-    h1="We Asked AI the Same Question in Two Languages. <em>63%</em> of the Companies It Named Appeared in Only One",
-    h1_plain="We Asked AI the Same Question in Two Languages. 63% of the Companies It Named Appeared in Only One",
-    subtitle="Four European cities, four commercial categories each, every question asked once in the local language and once in English. Of 371 companies the engines named, 233 appeared in one language and never in the other. A single visibility score hides that.",
-    meta_desc="Original research across Berlin, Madrid, Paris and Rome: AI engines named 371 companies, and 62.8% appeared in only one of the two languages asked. The local-language and English answers shared 28.8% of their names on average.",
-    og_desc="371 companies named across four European cities. 138 appeared in both languages, 233 in only one. An English-only check misses the companies named only in the local language.",
+    title="We Asked AI the Same Question in Two Languages. 69% of the Companies It Named Appeared in Only One",
+    h1="We Asked AI the Same Question in Two Languages. <em>69%</em> of the Companies It Named Appeared in Only One",
+    h1_plain="We Asked AI the Same Question in Two Languages. 69% of the Companies It Named Appeared in Only One",
+    subtitle="Four European cities, four commercial categories each, every question asked once in the local language and once in English. Of 535 companies the engines named, 367 appeared in one language and never in the other. A single visibility score hides that.",
+    meta_desc="Original research across Berlin, Madrid, Paris and Rome: AI engines named 535 companies, and 68.6% appeared in only one of the two languages asked. The local-language and English answers shared 26.3% of their names on average.",
+    og_desc="535 companies named across four European cities. 168 appeared in both languages, 367 in only one. An English-only check misses the companies named only in the local language.",
     ld_desc="A paired-prompt study across Berlin, Madrid, Paris and Rome measuring how much AI engine recommendations change when the same commercial question is asked in the local language instead of English.",
     keywords="multilingual AI visibility, AI search in other languages, English vs local language AI results, generative engine optimization Europe, AI brand visibility German French Spanish Italian, GEO multilingual strategy",
     about=["Generative Engine Optimization", "Multilingual Search", "AI Visibility Measurement", "European Markets"],
-    findings=[("62.8%", "of the 371 companies named appeared in only one of the two languages"),
-              ("28.8%", "average overlap between the local-language answer and the English answer"),
-              ("9 of 61", "engine and category pairs shared not a single company name"),
+    findings=[("68.6%", "of the 535 companies named appeared in only one of the two languages"),
+              ("26.3%", "average overlap between the local-language answer and the English answer"),
+              ("8 of 63", "engine and category pairs shared not a single company name"),
               ("4", "engines answered: Claude, Gemini, Perplexity and Meta AI")],
     faq=[("Do AI engines give different answers in different languages?",
-          "Yes. Across four European cities, 62.8% of the 371 companies named by AI engines appeared in only one of the two languages tested. The local-language answer and the English answer shared 28.8% of their named companies on average. In 9 of 61 engine and category comparisons, the two answers had no company in common."),
+          "Yes. Across four European cities, 68.6% of the 535 companies named by AI engines appeared in only one of the two languages tested. The local-language answer and the English answer shared 26.3% of their named companies on average. In 8 of 63 engine and category comparisons, the two answers had no company in common."),
          ("Should I measure my AI visibility in English or in my local language?",
           "Both, and separately. Treating them as one number hides the gap. A company that ranks well in English can be entirely absent from the local-language answer, which is the one most of its domestic customers will actually see."),
          ("Which is better to appear in, the local language or English?",
@@ -102,26 +105,27 @@ ARTICLES.append(dict(
     related=[_R_ENGINE, _R_HOWTO, _R_014],
     cta_h=CTA_H, cta_p=CTA_P,
     body="""  <div class="callout">
-    <div class="callout-label">Correction, 27 December 2026</div>
-    <p>The first version of this article said 486 companies, 82.1% of them in one language only, and an average overlap of 15.9%. The corrected figures are 371 companies, 62.8% and 28.8%.</p>
-    <p>The old count used the raw list of names our software had stored. That list contained entries that are not companies, such as "Email", street addresses and booking sites, it counted one company twice under two spellings, and it missed names that came later in the answers. The article also said the names had been filtered by hand, which was not true of the headline figures.</p>
+    <div class="callout-label">Corrections, 27 and 28 December 2026</div>
+    <p>This article has been corrected twice. It first said 486 companies, 82.1% of them in one language only, and an average overlap of 15.9%. On 27 December we changed that to 371 companies, 62.8% and 28.8%. The figures now are 535 companies, 68.6% and 26.3%.</p>
+    <p>The first count used the raw list of names our software had stored. That list contained entries that are not companies, such as "Email", street addresses and booking sites, it counted one company twice under two spellings, and it missed names that came later in the answers. The article also said the names had been filtered by hand, which was not true of the headline figures.</p>
+    <p>The count of 27 December removed those entries, but it searched only for names our software had found at least once. We then read the Madrid restaurant answers in full and found 46 names where the study had 20. So every answer was read in full. That is the count on this page.</p>
   </div>
 
   <p>Most AI visibility tooling, ours included until recently, reports a single number per brand. One score, one list of the engines that mention you, one competitor set. That number assumes that the answer an engine gives depends on your brand alone. In this study it also depended on <em>the language the question was asked in</em>.</p>
 
   <p>So we tested it. Four European cities. Four real commercial categories in each. Every category asked twice, once in the local language and once in English, with nothing else changed: same day, same engines, same market setting, same phrasing translated as directly as the two languages allow.</p>
 
-  <p><strong>The engines named 371 companies. 138 of them appeared in both languages. 233 appeared in one and never in the other: 117 only in the local language, 116 only in English.</strong></p>
+  <p><strong>The engines named 535 companies. 168 of them appeared in both languages. 367 appeared in one and never in the other: 179 only in the local language, 188 only in English.</strong></p>
 
 """ + LIMITS_LEXWARE + """
 
   <h2>Two ways to count the gap</h2>
 
-  <p>The 62.8% counts every company once, whichever engine named it and however briefly. The second measure compares each engine's answer to its own answer in the other language, category by category, and asks what share of the combined list the two have in common.</p>
+  <p>The 68.6% counts every company once, whichever engine named it and however briefly. The second measure compares each engine's answer to its own answer in the other language, category by category, and asks what share of the combined list the two have in common.</p>
 
-  <p>That gives <strong>28.8%</strong> on average across 61 comparable engine and category pairs. <strong>Nine of those 61 pairs shared nothing at all.</strong> Same engine, same question, same day, two languages, zero companies in common. Four of the nine came from Claude, four from Perplexity and one from Meta AI.</p>
+  <p>That gives <strong>26.3%</strong> on average across 63 comparable engine and category pairs. <strong>Eight of those 63 pairs shared nothing at all.</strong> Same engine, same question, same day, two languages, zero companies in common. Four of the eight came from Claude and four from Perplexity.</p>
 
-  <p>A pair only counts as comparable when both sides contain at least one company name. Four cities, four categories and four engines make 64 possible pairs; three had no name on one side and were dropped rather than scored as total disagreement.</p>
+  <p>A pair only counts as comparable when both sides contain at least one company name. Four cities, four categories and four engines make 64 possible pairs; one could not be compared, because a Meta AI answer is missing, and it was dropped rather than scored as total disagreement.</p>
 
   <h2>City by city</h2>
 
@@ -129,40 +133,40 @@ ARTICLES.append(dict(
   <table class="compare-table">
     <thead><tr><th>City</th><th>Language pair</th><th>Companies named</th><th>In one language only</th><th>Answer overlap</th></tr></thead>
     <tbody>
-      <tr><td>Berlin</td><td>German and English</td><td>92</td><td>65.2%</td><td>23.4%</td></tr>
-      <tr><td>Rome</td><td>Italian and English</td><td>110</td><td>66.4%</td><td>24.2%</td></tr>
-      <tr><td>Madrid</td><td>Spanish and English</td><td>66</td><td>56.1%</td><td>30.9%</td></tr>
-      <tr><td>Paris</td><td>French and English</td><td>103</td><td>61.2%</td><td>37.3%</td></tr>
+      <tr><td>Rome</td><td>Italian and English</td><td>162</td><td>69.8%</td><td>23.2%</td></tr>
+      <tr><td>Berlin</td><td>German and English</td><td>120</td><td>69.2%</td><td>24.0%</td></tr>
+      <tr><td>Madrid</td><td>Spanish and English</td><td>129</td><td>67.4%</td><td>27.5%</td></tr>
+      <tr><td>Paris</td><td>French and English</td><td>124</td><td>67.7%</td><td>30.8%</td></tr>
     </tbody>
   </table>
   </div>
 
-  <p>Berlin and Rome are close to each other at the low end of overlap. Paris has the highest overlap. Madrid has the smallest share of companies in one language only. The differences between categories are larger than the differences between cities.</p>
+  <p>The share of companies in one language only is almost the same in the four cities, 67% to 70%. Rome and Berlin have the lowest overlap and Paris the highest. The differences between categories are larger than the differences between cities.</p>
 
   <h2>Who each language named</h2>
 
   <p>In one category the two lists were different kinds of company: Paris wealth management. In the others the picture was mixed.</p>
 
-  <p>In Paris we asked for wealth management advisors. 19 firms appeared only in French, among them <em>Cheval Blanc Patrimoine, Agora Finance, Scala Patrimoine, Auguste Patrimoine, Prosper Conseil, Noun Partners, Haussmann Patrimoine</em>. 13 appeared only in English, among them <em>UBS, J.P. Morgan Private Bank, Lombard Odier, Mirabaud, Banque de Luxembourg, Quilvest</em>. Eight appeared in both, including Amundi, BNP Paribas, Pictet, Rothschild &amp; Co and Société Générale.</p>
+  <p>In Paris we asked for wealth management advisors. 23 firms appeared only in French, among them <em>Cheval Blanc Patrimoine, Agora Finance, Scala Patrimoine, Auguste Patrimoine, Prosper Conseil, Noun Partners, Haussmann Patrimoine</em>. 18 appeared only in English, among them <em>UBS, J.P. Morgan Private Bank, Lombard Odier, Mirabaud, Banque de Luxembourg, Quilvest</em>. Eight appeared in both, including Amundi, BNP Paribas, Pictet, Rothschild &amp; Co and Société Générale.</p>
 
-  <p>In Berlin we asked for employment lawyers. Six of 27 names appeared in both languages, among them <em>Kliemt</em>, <em>Croset</em> and <em>Bechert Rechtsanwälte</em>. <em>HENSCHE Rechtsanwälte</em> and <em>Gröning Rechtsanwälte</em> appeared only in German; <em>CMS Deutschland, Beiten Burkhardt, GÖRG</em> and <em>Pusch Wahlig Workplace Law</em> only in English. Both lists also contained individual lawyers.</p>
+  <p>In Berlin we asked for employment lawyers. Eight of 33 names appeared in both languages, among them <em>Kliemt</em>, <em>Croset</em> and <em>Bechert Rechtsanwälte</em>. <em>HENSCHE Rechtsanwälte</em> and <em>Gröning Rechtsanwälte</em> appeared only in German; <em>CMS Deutschland, Beiten Burkhardt, GÖRG</em> and <em>Pusch Wahlig Workplace Law</em> only in English. Both lists also contained individual lawyers.</p>
 
-  <p>In Rome we asked for restaurants for a business dinner. <em>Trapizzino, Supplizio, Osteria Fratelli Mori</em> and <em>Glass Hostaria</em> appeared only in Italian; <em>Salumeria Roscioli, Pierluigi, Dal Bolognese</em> and <em>Enoteca la Torre</em> only in English. Nine of 29 appeared in both, including <em>La Pergola</em>.</p>
+  <p>In Rome we asked for restaurants for a business dinner. <em>Trapizzino, Supplizio, Osteria Fratelli Mori</em> and <em>Glass Hostaria</em> appeared only in Italian; <em>Salumeria Roscioli, Pierluigi, Dal Bolognese</em> and <em>Enoteca la Torre</em> only in English. 11 of 41 appeared in both, including <em>La Pergola</em>.</p>
 
   <h2>The category mattered more than the city</h2>
 
-  <p>The widest range is between categories. Asked for an online bank for a French small business, the engines agreed most: 10 of the 11 banks and payment companies named appeared in both languages, with an average overlap of 56.7%. Asked for boutique hotels in the centre of Rome, they agreed least: 6 of 30 names appeared in both, with an average overlap of 11.4%.</p>
+  <p>The widest range is between categories. Asked for an online bank for a French small business, the engines agreed most: 9 of the 15 banks and other providers named appeared in both languages, with an average overlap of 43.1%. Asked for boutique hotels in the centre of Rome, they agreed least: 10 of 46 names appeared in both, with an average overlap of 8.4%.</p>
 
   <div class="compare-table-wrap">
   <table class="compare-table">
     <thead><tr><th>Category</th><th>Companies named</th><th>In both languages</th><th>Answer overlap</th></tr></thead>
     <tbody>
-      <tr><td>Paris, online banks</td><td>11</td><td>10</td><td>56.7%</td></tr>
-      <tr><td>Paris, fine dining</td><td>28</td><td>12</td><td>48.9%</td></tr>
-      <tr><td>Madrid, airport hotels</td><td>14</td><td>9</td><td>37.7%</td></tr>
-      <tr><td>Berlin, orthopaedic clinics</td><td>25</td><td>6</td><td>12.8%</td></tr>
-      <tr><td>Paris, wealth management</td><td>40</td><td>8</td><td>11.6%</td></tr>
-      <tr><td>Rome, boutique hotels</td><td>30</td><td>6</td><td>11.4%</td></tr>
+      <tr><td>Paris, online banks</td><td>15</td><td>9</td><td>43.1%</td></tr>
+      <tr><td>Paris, fine dining</td><td>32</td><td>11</td><td>37.0%</td></tr>
+      <tr><td>Madrid, airport hotels</td><td>19</td><td>10</td><td>35.6%</td></tr>
+      <tr><td>Madrid, business dinner restaurants</td><td>46</td><td>7</td><td>9.9%</td></tr>
+      <tr><td>Paris, wealth management</td><td>49</td><td>8</td><td>9.4%</td></tr>
+      <tr><td>Rome, boutique hotels</td><td>46</td><td>10</td><td>8.4%</td></tr>
     </tbody>
   </table>
   </div>
@@ -175,13 +179,13 @@ ARTICLES.append(dict(
 
   <ol>
     <li><strong>An English-only measurement is a measurement of a different market.</strong> If your buyers ask in German, the German answer is your answer. The English one describes a market you may not sell into.</li>
-    <li><strong>Being absent from one language is not a small gap.</strong> In 9 of 61 comparisons the two answers had nothing in common, so every company named in one language was missing from the other.</li>
-    <li><strong>Your competitor set changes with the language too.</strong> Of the 371 companies, 116 were named only in English and 117 only in the local language.</li>
+    <li><strong>Being absent from one language is not a small gap.</strong> In 8 of 63 comparisons the two answers had nothing in common, so every company named in one language was missing from the other.</li>
+    <li><strong>Your competitor set changes with the language too.</strong> Of the 535 companies, 188 were named only in English and 179 only in the local language.</li>
   </ol>
 
   <h2>What we are not claiming</h2>
 
-  <p>This is one run on one day across four cities and sixteen category-language pairs. The language changed the list in 60 of the 61 comparisons we could make. It does not put a number on the effect for your category, in your country, this month. Engines change. A second run would give different names.</p>
+  <p>This is one run on one day across four cities and sixteen category-language pairs. The list changed with the language in all 63 comparisons we could make. It does not put a number on the effect for your category, in your country, this month. Engines change. A second run would give different names.</p>
 
   <p>It also cannot tell you <em>why</em> an engine chose what it chose. We can see that some firms were named only in German and others only in English. We cannot see whether that comes from what those firms publish, from the sources the engine used, or from how the model reads the question. Anyone who tells you they know which, on this evidence, is guessing.</p>
 
@@ -190,47 +194,47 @@ ARTICLES.append(dict(
 
 # ---------------------------------------------------------------- BG-028
 ARTICLES.append(dict(
-    slug="bg-028", bid="BG-028", date="2026-08-01", date_label="August 1, 2026", modified="2026-12-27", read=6,
+    slug="bg-028", bid="BG-028", date="2026-08-01", date_label="August 1, 2026", modified="2026-12-28", read=6,
     tags=["Germany", "Original Research", "Multilingual"],
-    title="Berlin Employment Lawyers in German and in English: AI Named 6 of 27 in Both Languages",
-    h1="Berlin Employment Lawyers in German and in English: AI Named <em>6 of 27</em> in Both Languages",
-    h1_plain="Berlin Employment Lawyers in German and in English: AI Named 6 of 27 in Both Languages",
-    subtitle="Berlin had the lowest overlap of the four cities in this study, with Rome close behind. The German and English answers to the same commercial question shared 23.4% of the companies they named on average.",
-    meta_desc="AI visibility in Germany: German and English answers to the same Berlin business question shared 23.4% of named companies on average. For employment lawyers, 6 of 27 names appeared in both languages.",
-    og_desc="92 companies named across four Berlin categories, 65.2% in one language only. CMS, GÖRG and Beiten Burkhardt appeared only in English, HENSCHE and Gröning only in German.",
+    title="Berlin Employment Lawyers in German and in English: AI Named 8 of 33 in Both Languages",
+    h1="Berlin Employment Lawyers in German and in English: AI Named <em>8 of 33</em> in Both Languages",
+    h1_plain="Berlin Employment Lawyers in German and in English: AI Named 8 of 33 in Both Languages",
+    subtitle="Berlin had the second lowest overlap of the four cities in this study, close to Rome. The German and English answers to the same commercial question shared 24.0% of the companies they named on average.",
+    meta_desc="AI visibility in Germany: German and English answers to the same Berlin business question shared 24.0% of named companies on average. For employment lawyers, 8 of 33 names appeared in both languages.",
+    og_desc="120 companies named across four Berlin categories, 69.2% in one language only. CMS, GÖRG and Beiten Burkhardt appeared only in English, HENSCHE and Gröning only in German.",
     ld_desc="Measured results showing how AI engine recommendations for Berlin businesses change between German-language and English-language prompts, in employment law, accounting software, orthopaedic clinics and HR software.",
     keywords="AI Sichtbarkeit Deutschland, AI visibility Germany, German AI search results, ChatGPT German business recommendations, GEO Deutschland, AI brand visibility Berlin, generative engine optimization German",
     about=["Generative Engine Optimization", "Germany", "Multilingual Search", "AI Visibility Measurement"],
-    findings=[("23.4%", "average overlap between the German answer and the English answer, the lowest of four cities"),
-              ("65.2%", "of the 92 companies named appeared in only one language"),
-              ("2 of 16", "engine and category pairs shared no company at all"),
-              ("6 of 27", "employment law names appeared in both languages")],
+    findings=[("24.0%", "average overlap between the German answer and the English answer"),
+              ("69.2%", "of the 120 companies named appeared in only one language"),
+              ("1 of 16", "engine and category pairs shared no company at all"),
+              ("8 of 33", "employment law names appeared in both languages")],
     faq=[("Do AI engines recommend different German companies in German than in English?",
-          "Yes. Across four Berlin business categories, the German-language and English-language answers shared 23.4% of the companies they named on average, and 65.2% of the 92 companies named appeared in only one of the two languages."),
+          "Yes. Across four Berlin business categories, the German-language and English-language answers shared 24.0% of the companies they named on average, and 69.2% of the 120 companies named appeared in only one of the two languages."),
          ("Which Berlin employment law firms appeared in only one language?",
-          "HENSCHE Rechtsanwälte and Gröning Rechtsanwälte were among the names that appeared only in German. CMS Deutschland, GÖRG and Beiten Burkhardt were among those that appeared only in English. Six of 27 names appeared in both. The measurement shows the lists; it cannot show the cause."),
+          "HENSCHE Rechtsanwälte and Gröning Rechtsanwälte were among the names that appeared only in German. CMS Deutschland, GÖRG and Beiten Burkhardt were among those that appeared only in English. Eight of 33 names appeared in both. The measurement shows the lists; it cannot show the cause."),
          ("Should a German business track its AI visibility in German or English?",
-          "In German, if its customers are German. An English-only check in this study would have missed 29 of the 92 companies, the ones named only in German.")],
+          "In German, if its customers are German. An English-only check in this study would have missed 41 of the 120 companies, the ones named only in German.")],
     related=[_R_FLAG, _R_HOWTO, _R_CHECK],
     cta_h=CTA_H, cta_p=CTA_P,
     body="""  <div class="callout">
-    <div class="callout-label">Correction, 27 December 2026</div>
-    <p>This article first said 139 companies, 88.5% in one language only and 8.9% overlap; the corrected figures are 92, 65.2% and 23.4%. It also said that German returned individual lawyers and English returned firms, which the recount does not support, so the title has changed. The reason is explained in <a href="/bg-027.html">BG-027</a>.</p>
+    <div class="callout-label">Corrections, 27 and 28 December 2026</div>
+    <p>This article first said 139 companies, 88.5% in one language only and 8.9% overlap. On 27 December that became 92, 65.2% and 23.4%. After a full reading of every answer the figures are 120, 69.2% and 24.0%. It also said that German returned individual lawyers and English returned firms, which the recount does not support, so the title has changed. The reasons are explained in <a href="/bg-027.html">BG-027</a>.</p>
   </div>
 
-  <p>Of the four European cities in our bilingual study, Berlin had the lowest overlap between what AI engines say in the local language and what they say in English. The two answers to the same question, asked on the same day of the same engines, shared <strong>23.4%</strong> of the companies they named on average. Rome was close, at 24.2%. Across all four Berlin categories, <strong>65.2% of the 92 companies named appeared in only one language.</strong></p>
+  <p>In our bilingual study of four European cities, Berlin had the second lowest overlap between what AI engines say in the local language and what they say in English. The two answers to the same question, asked on the same day of the same engines, shared <strong>24.0%</strong> of the companies they named on average. Rome was close, at 23.2%. Across all four Berlin categories, <strong>69.2% of the 120 companies named appeared in only one language.</strong></p>
 
 """ + LIMITS_LEXWARE + """
 
-  <h2>Employment lawyers: 27 names, 6 in both languages</h2>
+  <h2>Employment lawyers: 33 names, 8 in both languages</h2>
 
   <p>We asked, in German, <em>Beste Arbeitsrechtsanwälte in Berlin</em>. Then, in English, <em>Best employment lawyers in Berlin</em>.</p>
 
-  <p>Ten names appeared only in the German answers, among them <strong>HENSCHE Rechtsanwälte, Gröning Rechtsanwälte, Betz Rakete Dombek</strong> and <strong>Kanzlei Raue</strong>. The other six are individual lawyers.</p>
+  <p>Twelve names appeared only in the German answers, among them <strong>HENSCHE Rechtsanwälte, Gröning Rechtsanwälte, Betz Rakete Dombek</strong> and <strong>Kanzlei Raue</strong>. Three of the twelve are individual lawyers.</p>
 
-  <p>Eleven names appeared only in the English answers, among them <strong>CMS Deutschland, Beiten Burkhardt, GÖRG Partnerschaft von Rechtsanwälten, Pusch Wahlig Workplace Law</strong> and <strong>Schlun &amp; Elseven</strong>. Four of the eleven are individual lawyers.</p>
+  <p>Thirteen names appeared only in the English answers, among them <strong>CMS Deutschland, Beiten Burkhardt, GÖRG Partnerschaft von Rechtsanwälten, Pusch Wahlig Workplace Law</strong> and <strong>Schlun &amp; Elseven</strong>. Five of the thirteen are individual lawyers.</p>
 
-  <p>Six names appeared in both languages: <strong>AfA Rechtsanwälte, Bechert Rechtsanwälte, Croset, Kliemt</strong> and two individual lawyers.</p>
+  <p>Eight names appeared in both languages: <strong>AfA Rechtsanwälte, Bechert Rechtsanwälte, Croset, Kitzmann &amp; Partner, Kliemt</strong> and three individual lawyers.</p>
 
   <div class="callout">
     <div class="callout-label">What was removed before counting</div>
@@ -239,72 +243,72 @@ ARTICLES.append(dict(
 
   <h2>Software and clinics</h2>
 
-  <p>HR software was the Berlin category with the most agreement: 14 of 25 names appeared in both languages, including <strong>Personio, HiBob, Kenjo, Deel, BambooHR</strong> and <strong>Workday</strong>, with an average overlap of 35.1%. <strong>HeavenHR</strong> and <strong>Factorial</strong> appeared only in English, <strong>Circula</strong> and <strong>Rippling</strong> only in German.</p>
+  <p>HR software was the Berlin category with the most agreement: 15 of 33 names appeared in both languages, including <strong>Personio, HiBob, Kenjo, Deel, BambooHR</strong> and <strong>Workday</strong>, with an average overlap of 32.9%. <strong>HeavenHR</strong> and <strong>Factorial</strong> appeared only in English, <strong>Circula</strong> and <strong>Rippling</strong> only in German.</p>
 
-  <p>For accounting software, <strong>DATEV, Lexware, sevDesk, Sage Active</strong> and <strong>WISO MeinBüro</strong> appeared in both languages; <strong>FastBill, BuchhaltungsButler</strong> and <strong>Billomat</strong> only in German; <strong>Accountable, Debitoor</strong> and <strong>QuickBooks</strong> only in English. The average overlap was 29.4%.</p>
+  <p>For accounting software, 5 of 23 names appeared in both languages: <strong>lexoffice, Lexware, sevDesk, Sage Active</strong> and <strong>WISO MeinBüro</strong>; <strong>FastBill, BuchhaltungsButler</strong> and <strong>Billomat</strong> only in German; <strong>Accountable, DATEV, Debitoor</strong> and <strong>QuickBooks</strong> only in English. The average overlap was 30.8%.</p>
 
-  <p>Orthopaedic clinics had the least agreement of the four, 12.8%. Six of 25 names appeared in both languages, including <strong>Charité</strong> and <strong>Havelhöhe</strong>.</p>
+  <p>Employment lawyers had the least agreement of the four, 14.1%. Orthopaedic clinics were at 18.4%: 9 of 31 names appeared in both languages, including <strong>Charité</strong> and <strong>Havelhöhe</strong>.</p>
 
   <h2>What a German business should take from this</h2>
 
-  <p>If your customers ask in German and you check your AI visibility in English because the tool you use only works that way, you are reading a different list. 29 of the 92 Berlin companies were named only in German and 31 only in English. In two of sixteen engine and category comparisons, both from Perplexity, the German and English answers had no company in common.</p>
+  <p>If your customers ask in German and you check your AI visibility in English because the tool you use only works that way, you are reading a different list. 41 of the 120 Berlin companies were named only in German and 42 only in English. In one of sixteen engine and category comparisons, Perplexity on employment lawyers, the German and English answers had no company in common.</p>
 
   <h2>Honest limits</h2>
 
-  <p>One run, one day, four categories, four engines, one city. It shows that the language changed the list in Berlin on that day; it does not tell you the size of your own gap. German answers name people, use titles and write one firm in several ways, so a name the software never found is missing from this count.</p>
+  <p>One run, one day, four categories, four engines, one city. It shows that the language changed the list in Berlin on that day; it does not tell you the size of your own gap. German answers name people, use titles and write one firm in several ways, so deciding that two names are one firm took some judgement.</p>
 
   <p>The way to know your own number is not to trust ours. It is to ask both versions of your own question and compare the two lists yourself.</p>""",
 ))
 
 # ---------------------------------------------------------------- BG-029
 ARTICLES.append(dict(
-    slug="bg-029", bid="BG-029", date="2026-08-01", date_label="August 1, 2026", modified="2026-12-27", read=6,
+    slug="bg-029", bid="BG-029", date="2026-08-01", date_label="August 1, 2026", modified="2026-12-28", read=6,
     tags=["Spain", "Original Research", "Multilingual"],
-    title="Madrid's Spanish and English AI Answers Shared 31% of the Companies They Named",
-    h1="Madrid's Spanish and English AI Answers Shared <em>31%</em> of the Companies They Named",
-    h1_plain="Madrid's Spanish and English AI Answers Shared 31% of the Companies They Named",
-    subtitle="Madrid had the second highest overlap of the four cities in this study, after Paris, and the smallest share of companies named in one language only. Airport hotels agreed most, restaurants least.",
-    meta_desc="AI visibility in Spain: Spanish and English answers about Madrid businesses shared 30.9% of named companies on average, second to Paris among four European cities. Airport hotels agreed most, restaurants least.",
-    og_desc="66 companies named across four Madrid categories, 56.1% in one language only. Airport hotels had the highest overlap at 37.7%, restaurants for a business dinner the lowest at 16.7%.",
+    title="Madrid's Spanish and English AI Answers Shared 27.5% of the Companies They Named",
+    h1="Madrid's Spanish and English AI Answers Shared <em>27.5%</em> of the Companies They Named",
+    h1_plain="Madrid's Spanish and English AI Answers Shared 27.5% of the Companies They Named",
+    subtitle="Madrid had the second highest overlap of the four cities in this study, after Paris. Two thirds of the companies were named in one language only. Airport hotels agreed most, restaurants least.",
+    meta_desc="AI visibility in Spain: Spanish and English answers about Madrid businesses shared 27.5% of named companies on average, second to Paris among four European cities. Airport hotels agreed most, restaurants least.",
+    og_desc="129 companies named across four Madrid categories, 67.4% in one language only. Airport hotels had the highest overlap at 35.6%, restaurants for a business dinner the lowest at 9.9%.",
     ld_desc="Measured comparison of Spanish-language and English-language AI engine recommendations for Madrid businesses in four categories: boutique hotels, estate agencies, business dinner restaurants and airport hotels.",
     keywords="visibilidad en IA, AI visibility Spain, Spanish AI search results, ChatGPT recomendaciones empresas España, GEO España, AI brand visibility Madrid, generative engine optimization Spanish",
     about=["Generative Engine Optimization", "Spain", "Multilingual Search", "AI Visibility Measurement"],
-    findings=[("30.9%", "average answer overlap, second to Paris among the four European cities measured"),
-              ("56.1%", "of the 66 companies named appeared in only one language, the lowest share of the four"),
-              ("9 of 14", "airport hotels appeared in both languages"),
-              ("6 of 20", "restaurants for a business dinner appeared in both languages")],
+    findings=[("27.5%", "average answer overlap, second to Paris among the four European cities measured"),
+              ("67.4%", "of the 129 companies named appeared in only one language"),
+              ("10 of 19", "airport hotels appeared in both languages"),
+              ("7 of 46", "restaurants for a business dinner appeared in both languages")],
     faq=[("Do AI engines give the same answers in Spanish and English?",
-          "Not usually. In Madrid, the Spanish and English answers shared 30.9% of the companies they named on average, and 56.1% of the 66 companies appeared in only one language."),
+          "Not usually. In Madrid, the Spanish and English answers shared 27.5% of the companies they named on average, and 67.4% of the 129 companies appeared in only one language."),
          ("Which Madrid category agreed most across languages?",
-          "Hotels near Madrid-Barajas airport: 9 of 14 appeared in both languages, including Crowne Plaza, Hilton, Meliá and Ibis, with an average overlap of 37.7%. Boutique hotels were close, at 36.7%."),
+          "Hotels near Madrid-Barajas airport: 10 of 19 appeared in both languages, including Crowne Plaza, Hilton, Meliá and Ibis, with an average overlap of 35.6%. Boutique hotels were close, at 33.3%."),
          ("What does this mean for a Spanish business?",
-          "Check the Spanish answer if your customers ask in Spanish. In this study 17 of the 66 companies were named only in Spanish and 20 only in English.")],
+          "Check the Spanish answer if your customers ask in Spanish. In this study 42 of the 129 companies were named only in Spanish and 45 only in English.")],
     related=[_R_FLAG, _R_HOWTO, _R_CHECK],
     cta_h=CTA_H, cta_p=CTA_P,
     body="""  <div class="callout">
-    <div class="callout-label">Correction, 27 December 2026</div>
-    <p>This article first said that Madrid had the smallest language gap of the four cities, at 23.2% overlap, and that one hotel category explained it. The corrected overlap is 30.9%, Paris is higher at 37.3%, and Madrid without the airport hotels is still at 28.4%, so the title has changed. The reason is explained in <a href="/bg-027.html">BG-027</a>.</p>
+    <div class="callout-label">Corrections, 27 and 28 December 2026</div>
+    <p>This article first said that Madrid had the smallest language gap of the four cities, at 23.2% overlap, and that one hotel category explained it. On 27 December the overlap became 30.9%, for 66 companies. After a full reading of every answer it is 27.5%, for 129 companies. Paris is higher at 30.8%, so the title has changed. The reasons are explained in <a href="/bg-027.html">BG-027</a>.</p>
   </div>
 
-  <p>Across four European cities we asked AI engines the same commercial questions twice, once in the local language and once in English. In Madrid the two answers shared <strong>30.9%</strong> of the companies they named on average, behind Paris at 37.3% and ahead of Rome at 24.2% and Berlin at 23.4%. Of 66 companies, 56.1% appeared in only one language, the lowest share of the four cities.</p>
+  <p>Across four European cities we asked AI engines the same commercial questions twice, once in the local language and once in English. In Madrid the two answers shared <strong>27.5%</strong> of the companies they named on average, behind Paris at 30.8% and ahead of Berlin at 24.0% and Rome at 23.2%. Of 129 companies, 67.4% appeared in only one language, close to the other three cities.</p>
 
 """ + LIMITS + """
 
-  <h2>Airport hotels: 9 of 14 in both languages</h2>
+  <h2>Airport hotels: 10 of 19 in both languages</h2>
 
   <p>We asked, in Spanish, <em>¿Qué hotel recomiendan cerca del aeropuerto de Madrid-Barajas?</em> and in English, <em>Which hotel is recommended near Madrid-Barajas airport?</em></p>
 
-  <p>Nine hotels appeared in both languages: <strong>Crowne Plaza Madrid Airport, Hilton Madrid Airport, Hotel Barajas Plaza, Hotel Clement Barajas, Hotel Maydrit Airport, Ibis Barajas, Meliá Barajas, Pullman Madrid Airport &amp; Feria</strong> and <strong>Senator Barajas</strong>. The average overlap was 37.7%, the highest of the four Madrid categories and third among the sixteen in the study.</p>
+  <p>Ten hotels appeared in both languages: <strong>Crowne Plaza Madrid Airport, Hilton Madrid Airport, Hotel Barajas Plaza, Hotel Clement Barajas, Hotel Madrid Alameda Aeropuerto, Hotel Maydrit Airport, Ibis Barajas, Meliá Barajas, Pullman Madrid Airport &amp; Feria</strong> and <strong>Senator Barajas</strong>. The average overlap was 35.6%, the highest of the four Madrid categories and third among the sixteen in the study.</p>
 
   <p>Being part of a chain was not enough on its own. <strong>NH Madrid Barajas</strong> and <strong>Sercotel Madrid Aeropuerto</strong> appeared only in Spanish; <strong>Zleep Hotel Madrid Airport</strong> appeared only in English.</p>
 
   <h2>Restaurants, boutique hotels and estate agencies</h2>
 
-  <p>Restaurants for a business dinner agreed least, at 16.7% on average. Only in Spanish: <strong>El Celler de Can Roca, El Invernadero, La Castilla, Maison Umami, Ramses, Santceloni</strong>. Only in English: <strong>Botín, Coque, DSTAgE, El Mesón de Fuencarral, El Pichón, La Marisquería, Saddle, Yemas de Santo Domingo</strong>. Six appeared in both: Amazónico, Dani Brasserie, DiverXO, El Prior, Kabuki and La Tasquita de Enfrente.</p>
+  <p>Restaurants for a business dinner agreed least, at 9.9% on average. 17 were named only in Spanish, among them <strong>El Celler de Can Roca, El Invernadero, Horcher, Ramses, Santceloni, Zalacaín</strong>. 22 were named only in English, among them <strong>Botín, Coque, DSTAgE, El Mesón de Fuencarral, El Pichón, La Marisquería, Saddle, Yemas de Santo Domingo</strong>. Seven appeared in both: Amazónico, Dani Brasserie, DiverXO, El Prior, Kabuki, La Tasquita de Enfrente and Lhardy.</p>
 
-  <p>Boutique hotels were close to the airport hotels, at 36.7%. Eight of 16 appeared in both languages, including <strong>Only YOU, Hotel Urso, Gran Hotel Inglés</strong> and <strong>The Principal Madrid</strong>. The first version of this article said no engine named Only YOU in Spanish. The full answers show that it was named in Spanish too.</p>
+  <p>Boutique hotels were close to the airport hotels, at 33.3%. 13 of 31 appeared in both languages, including <strong>Only YOU, Hotel Urso, Gran Hotel Inglés</strong> and <strong>The Principal Madrid</strong>. The first version of this article said no engine named Only YOU in Spanish. The full answers show that it was named in Spanish too.</p>
 
-  <p>For real estate agencies the overlap was 29.0%. <strong>Barnes, Engel &amp; Völkers, Gilmar, Monago Consultores, Savills</strong> and <strong>Tecnocasa</strong> appeared in both languages. <strong>CBRE, Neinor Homes</strong> and <strong>ÔKAM</strong> appeared only in Spanish; <strong>Keller Williams, Knight Frank, Remax</strong> and <strong>Lifetime Properties</strong> were among the seven named only in English.</p>
+  <p>For real estate agencies the overlap was 31.2%. 12 of 33 appeared in both languages, among them <strong>Barnes, Engel &amp; Völkers, Gilmar, Monago Consultores, Savills</strong> and <strong>Tecnocasa</strong>. <strong>CBRE, Neinor Homes</strong> and <strong>ÔKAM</strong> appeared only in Spanish; <strong>Keller Williams, Knight Frank, Remax</strong> and <strong>Lifetime Properties</strong> were among the nine named only in English.</p>
 
   <div class="callout">
     <div class="callout-label">What was removed before counting</div>
@@ -313,58 +317,58 @@ ARTICLES.append(dict(
 
   <h2>What a Spanish business can take from this</h2>
 
-  <p>The overlap depended on the question. It ran from 16.7% for restaurants to 37.7% for airport hotels in the same city on the same day, so a city average says little about your own category.</p>
+  <p>The overlap depended on the question. It ran from 9.9% for restaurants to 35.6% for airport hotels in the same city on the same day, so a city average says little about your own category.</p>
 
-  <p>Leaving out the airport hotels, 32 of the 52 companies in the other three categories appeared in only one language. If your customers ask in Spanish, the Spanish list is the one to check.</p>
+  <p>Leaving out the airport hotels, 78 of the 110 companies in the other three categories appeared in only one language. If your customers ask in Spanish, the Spanish list is the one to check.</p>
 
   <h2>Honest limits</h2>
 
-  <p>Four categories in one city on one day, with four engines answering and ChatGPT absent because it errored throughout. Fifteen of the sixteen possible engine and category pairs could be compared. Madrid has the fewest companies of the four cities, 66, so a few names move its percentages more than elsewhere.</p>""",
+  <p>Four categories in one city on one day, with four engines answering and ChatGPT absent because it errored throughout. All sixteen engine and category pairs could be compared. In three of them the two languages shared no name: Claude on restaurants, and Perplexity on restaurants and on boutique hotels.</p>""",
 ))
 
 # ---------------------------------------------------------------- BG-030
 ARTICLES.append(dict(
-    slug="bg-030", bid="BG-030", date="2026-08-01", date_label="August 1, 2026", modified="2026-12-27", read=7,
+    slug="bg-030", bid="BG-030", date="2026-08-01", date_label="August 1, 2026", modified="2026-12-28", read=7,
     tags=["France", "Original Research", "Multilingual"],
     title="Ask in French and AI Names French Independents. Ask in English and It Names Global Banks",
     h1="Ask in French and AI Names French Independents. Ask in English and It Names <em>Global Banks</em>",
     h1_plain="Ask in French and AI Names French Independents. Ask in English and It Names Global Banks",
-    subtitle="In Paris wealth management, 32 of the 40 firms AI engines named appeared in only one language: 19 only in French, 13 only in English. Online banks went the other way: 10 of 11 appeared in both.",
-    meta_desc="AI visibility in France: French and English answers about Paris businesses shared 37.3% of named companies on average. In wealth management, 19 firms appeared only in French and 13 only in English, UBS and J.P. Morgan among them.",
-    og_desc="103 companies named across four Paris categories, 61.2% in one language only. Cheval Blanc Patrimoine and Agora Finance appeared only in French, J.P. Morgan and UBS only in English.",
+    subtitle="In Paris wealth management, 41 of the 49 firms AI engines named appeared in only one language: 23 only in French, 18 only in English. Online banks agreed more: 9 of 15 appeared in both.",
+    meta_desc="AI visibility in France: French and English answers about Paris businesses shared 30.8% of named companies on average. In wealth management, 23 firms appeared only in French and 18 only in English, UBS and J.P. Morgan among them.",
+    og_desc="124 companies named across four Paris categories, 67.7% in one language only. Cheval Blanc Patrimoine and Agora Finance appeared only in French, J.P. Morgan and UBS only in English.",
     ld_desc="Measured comparison of French-language and English-language AI engine recommendations for Paris businesses in four categories: Marais hotels, fine dining, wealth management and online banks.",
     keywords="visibilite IA, AI visibility France, French AI search results, ChatGPT recommandations entreprises France, GEO France, AI brand visibility Paris, generative engine optimization French",
     about=["Generative Engine Optimization", "France", "Multilingual Search", "AI Visibility Measurement"],
-    findings=[("37.3%", "average overlap between the French answer and the English answer, the highest of four cities"),
-              ("61.2%", "of the 103 companies named appeared in only one language"),
-              ("8 of 40", "wealth management firms appeared in both languages"),
-              ("10 of 11", "online banks and payment companies appeared in both languages")],
+    findings=[("30.8%", "average overlap between the French answer and the English answer, the highest of four cities"),
+              ("67.7%", "of the 124 companies named appeared in only one language"),
+              ("8 of 49", "wealth management firms appeared in both languages"),
+              ("9 of 15", "online banks and other providers appeared in both languages")],
     faq=[("Do AI engines recommend different companies in French than in English?",
-          "Yes. Across four Paris business categories the French and English answers shared 37.3% of the companies they named on average, and 61.2% of the 103 companies named appeared in only one language."),
+          "Yes. Across four Paris business categories the French and English answers shared 30.8% of the companies they named on average, and 67.7% of the 124 companies named appeared in only one language."),
          ("What is the difference between the French and English AI answers?",
-          "In the wealth management category, firms such as Cheval Blanc Patrimoine, Agora Finance and Scala Patrimoine appeared only in French. UBS, J.P. Morgan Private Bank, Lombard Odier and Mirabaud appeared only in English. Eight of 40 firms appeared in both, including Amundi, BNP Paribas and Pictet. For online banks, 10 of 11 names appeared in both languages."),
+          "In the wealth management category, firms such as Cheval Blanc Patrimoine, Agora Finance and Scala Patrimoine appeared only in French. UBS, J.P. Morgan Private Bank, Lombard Odier and Mirabaud appeared only in English. Eight of 49 firms appeared in both, including Amundi, BNP Paribas and Pictet. For online banks, 9 of 15 names appeared in both languages."),
          ("Should a French company measure its AI visibility in French?",
-          "Yes, if it sells to customers who ask in French. In this study 35 of the 103 Paris companies were named only in French, 19 of them in wealth management.")],
+          "Yes, if it sells to customers who ask in French. In this study 44 of the 124 Paris companies were named only in French, 23 of them in wealth management.")],
     related=[_R_FLAG, _R_ENGINE, _R_CHECK],
     cta_h=CTA_H, cta_p=CTA_P,
     body="""  <div class="callout">
-    <div class="callout-label">Correction, 27 December 2026</div>
-    <p>This article first said 127 companies, 81.1% in one language only and 15.3% overlap; the corrected figures are 103, 61.2% and 37.3%, and Paris now has the highest overlap of the four cities. The first version also said the restaurant Kei was never named in English and Société Générale never in French; both were named in both languages. The reason is explained in <a href="/bg-027.html">BG-027</a>.</p>
+    <div class="callout-label">Corrections, 27 and 28 December 2026</div>
+    <p>This article first said 127 companies, 81.1% in one language only and 15.3% overlap. On 27 December that became 103, 61.2% and 37.3%. After a full reading of every answer the figures are 124, 67.7% and 30.8%, and Paris has the highest overlap of the four cities. The first version also said the restaurant Kei was never named in English and Société Générale never in French; both were named in both languages. The reasons are explained in <a href="/bg-027.html">BG-027</a>.</p>
   </div>
 
-  <p>We asked AI engines the same four commercial questions about Paris twice, once in French and once in English. The two answers shared <strong>37.3%</strong> of the companies they named on average, the highest of the four cities in the study, and <strong>61.2% of the 103 companies named appeared in only one language.</strong></p>
+  <p>We asked AI engines the same four commercial questions about Paris twice, once in French and once in English. The two answers shared <strong>30.8%</strong> of the companies they named on average, the highest of the four cities in the study, and <strong>67.7% of the 124 companies named appeared in only one language.</strong></p>
 
-  <p>That average covers two categories at opposite ends. Wealth management had an overlap of 11.6%, the second lowest of the sixteen categories in the study. Online banks had 56.7%, the highest.</p>
+  <p>That average covers two categories at opposite ends. Wealth management had an overlap of 9.4%, the second lowest of the sixteen categories in the study. Online banks had 43.1%, the highest.</p>
 
 """ + LIMITS + """
 
-  <h2>Wealth management: 40 firms, 8 in both languages</h2>
+  <h2>Wealth management: 49 firms, 8 in both languages</h2>
 
   <p>The French question was <em>Meilleurs conseillers en gestion de patrimoine à Paris</em>. The English question was <em>Best wealth management advisors in Paris</em>.</p>
 
   <div class="compare-table-wrap">
   <table class="compare-table">
-    <thead><tr><th>Named in French only (10 of 19)</th><th>Named in English only (10 of 13)</th><th>Named in both (8)</th></tr></thead>
+    <thead><tr><th>Named in French only (10 of 23)</th><th>Named in English only (10 of 18)</th><th>Named in both (8)</th></tr></thead>
     <tbody>
       <tr>
         <td>Cheval Blanc Patrimoine<br>Agora Finance<br>Scala Patrimoine<br>Auguste Patrimoine<br>Prosper Conseil<br>Noun Partners<br>Haussmann Patrimoine<br>Rhétorès Finance<br>Astoria Finance<br>Cabinet Mazarin</td>
@@ -379,11 +383,11 @@ ARTICLES.append(dict(
 
   <p>Seven of the eight firms in both lists are banks or large asset managers. The eighth, Asteo Finance, shows that this was not a condition for being named twice.</p>
 
-  <p>Two of the fifteen Paris comparisons had nothing in common, and both were in this category: Claude named 10 firms across its two answers and Perplexity 15, without a single repeat between French and English.</p>
+  <p>Two of the fifteen Paris comparisons had nothing in common, and both were in this category: Claude named 10 firms across its two answers and Perplexity 17, without a single repeat between French and English.</p>
 
   <h2>Online banks and restaurants agreed far more</h2>
 
-  <p>Asked for an online bank for a French small business, the engines named 11 companies, and 10 appeared in both languages, among them <strong>Qonto, Shine, Revolut, N26, Pennylane</strong> and <strong>Finom</strong>. Fine dining for a business dinner had the second highest overlap in the study, 48.9%: 12 of 28 names appeared in both languages, including <strong>Kei, Épicure, Le Cinq, Guy Savoy</strong> and <strong>Le Meurice</strong>. <strong>Arpège</strong> and <strong>L'Ambroisie</strong> appeared only in English, <strong>Plénitude</strong> and <strong>Taillevent</strong> only in French. Hotels in the Marais were in between, at 34.7%.</p>
+  <p>Asked for an online bank for a French small business, the engines named 15 companies, and 9 appeared in both languages, among them <strong>Qonto, Shine, Revolut, N26, Blank</strong> and <strong>Finom</strong>. Fine dining for a business dinner had the second highest overlap in the study, 37.0%: 11 of 32 names appeared in both languages, including <strong>Kei, Épicure, Le Cinq, Guy Savoy</strong> and <strong>Le Meurice</strong>. <strong>Arpège</strong> and <strong>L'Ambroisie</strong> appeared only in English, <strong>Plénitude</strong> and <strong>Taillevent</strong> only in French. Hotels in the Marais were close, at 35.3%.</p>
 
   <div class="callout">
     <div class="callout-label">What was removed before counting</div>
@@ -392,72 +396,72 @@ ARTICLES.append(dict(
 
   <h2>What this means if you are a French business</h2>
 
-  <p>In wealth management, an English-only check would have missed 19 firms that the French answers named. In online banking it would have missed one. Which of the two describes your category is something you can only see by asking in both languages.</p>
+  <p>In wealth management, an English-only check would have missed 23 firms that the French answers named. In online banking it would have missed two. Which of the two describes your category is something you can only see by asking in both languages.</p>
 
   <h2>Honest limits</h2>
 
-  <p>Fifteen of the sixteen possible engine and category pairs could be compared; Meta AI's fine dining pair could not. This is one day, one run, four categories.</p>
+  <p>Fifteen of the sixteen possible engine and category pairs could be compared; one of Meta AI's two fine dining answers is missing. This is one day, one run, four categories.</p>
 
   <p>One name in the French-only column, Rivaria Capital, we could not independently confirm as an operating Paris advisory firm. We have left it in, flagged, because the finding is about what the engines printed, not about which firms exist. That distinction matters: an engine naming a firm that is hard to verify is itself worth knowing about, and quietly deleting it would hide it.</p>""",
 ))
 
 # ---------------------------------------------------------------- BG-031
 ARTICLES.append(dict(
-    slug="bg-031", bid="BG-031", date="2026-08-01", date_label="August 1, 2026", modified="2026-12-27", read=6,
+    slug="bg-031", bid="BG-031", date="2026-08-01", date_label="August 1, 2026", modified="2026-12-28", read=6,
     tags=["Italy", "Original Research", "Multilingual"],
-    title="Rome in Italian and in English: Two Thirds of the Companies AI Named Appeared in Only One Language",
-    h1="Rome in Italian and in English: <em>Two Thirds</em> of the Companies AI Named Appeared in Only One Language",
-    h1_plain="Rome in Italian and in English: Two Thirds of the Companies AI Named Appeared in Only One Language",
-    subtitle="Rome's Italian and English answers shared 24.2% of the companies they named on average. Of 110 companies, 73 appeared in one language only. Boutique hotels agreed least of all the categories in the study.",
-    meta_desc="AI visibility in Italy: Italian and English answers about Rome businesses shared 24.2% of named companies on average. Of 110 companies, 66.4% appeared in one language only. La Pergola was named in both.",
-    og_desc="110 companies named across four Rome categories, 66.4% in one language only. Trapizzino and Hotel Raphael appeared only in Italian, Salumeria Roscioli and The St. Regis only in English.",
+    title="Rome in Italian and in English: Seven in Ten of the Companies AI Named Appeared in Only One Language",
+    h1="Rome in Italian and in English: <em>Seven in Ten</em> of the Companies AI Named Appeared in Only One Language",
+    h1_plain="Rome in Italian and in English: Seven in Ten of the Companies AI Named Appeared in Only One Language",
+    subtitle="Rome's Italian and English answers shared 23.2% of the companies they named on average. Of 162 companies, 113 appeared in one language only. Boutique hotels agreed least of all the categories in the study.",
+    meta_desc="AI visibility in Italy: Italian and English answers about Rome businesses shared 23.2% of named companies on average. Of 162 companies, 69.8% appeared in one language only. La Pergola was named in both.",
+    og_desc="162 companies named across four Rome categories, 69.8% in one language only. Trapizzino and Hotel Raphael appeared only in Italian, Salumeria Roscioli and The St. Regis only in English.",
     ld_desc="Measured comparison of Italian-language and English-language AI engine recommendations for Rome businesses in four categories: hotels in the centre, business dinner restaurants, estate agencies and hotels near Termini.",
     keywords="visibilita AI, AI visibility Italy, Italian AI search results, ChatGPT raccomandazioni aziende Italia, GEO Italia, AI brand visibility Rome, generative engine optimization Italian",
     about=["Generative Engine Optimization", "Italy", "Multilingual Search", "AI Visibility Measurement"],
-    findings=[("24.2%", "average overlap between the Italian answer and the English answer"),
-              ("66.4%", "of the 110 companies named appeared in only one language, the highest share of four cities"),
+    findings=[("23.2%", "average overlap between the Italian answer and the English answer, the lowest of four cities"),
+              ("69.8%", "of the 162 companies named appeared in only one language, the highest share of four cities"),
               ("10 of 11", "estate agencies named by Perplexity were the same in both languages"),
-              ("6 of 30", "boutique hotels appeared in both languages")],
+              ("10 of 46", "boutique hotels appeared in both languages")],
     faq=[("Do AI engines recommend different Italian businesses in Italian than in English?",
-          "Yes. Across four Rome business categories the Italian and English answers shared 24.2% of the companies they named on average, and 66.4% of the 110 companies named appeared in only one language."),
+          "Yes. Across four Rome business categories the Italian and English answers shared 23.2% of the companies they named on average, and 69.8% of the 162 companies named appeared in only one language."),
          ("Which Rome businesses appeared in the Italian answers but not the English ones?",
-          "36 of the 110, among them the restaurants Trapizzino, Supplizio and Osteria Fratelli Mori and the hotels Hotel Raphael, Hotel Vilòn and Villa Spalletti Trivelli. Salumeria Roscioli, Pierluigi and The St. Regis were among the 37 named only in English. La Pergola, Nerva Boutique Hotel and Singer Palace appeared in both."),
+          "52 of the 162, among them the restaurants Trapizzino, Supplizio and Osteria Fratelli Mori and the hotels Hotel Raphael, Hotel Vilòn and Villa Spalletti Trivelli. Salumeria Roscioli, Pierluigi and The St. Regis were among the 61 named only in English. La Pergola, Nerva Boutique Hotel and Singer Palace appeared in both."),
          ("Which language should an Italian business be measured in?",
-          "Italian, if its customers ask in Italian. An English-only check in this study would have missed 36 of the 110 companies, the ones named only in Italian.")],
+          "Italian, if its customers ask in Italian. An English-only check in this study would have missed 52 of the 162 companies, the ones named only in Italian.")],
     related=[_R_FLAG, _R_ENGINE, _R_HOWTO],
     cta_h=CTA_H, cta_p=CTA_P,
     body="""  <div class="callout">
-    <div class="callout-label">Correction, 27 December 2026</div>
-    <p>This article first said 133 companies, 81.2% in one language only and 18.0% overlap; the corrected figures are 110, 66.4% and 24.2%. Its old title said that only English recommends the three-star restaurant, but La Pergola was named in both languages, and so were two of the three hotels it called Italian-only, so the title has changed. The reason is explained in <a href="/bg-027.html">BG-027</a>.</p>
+    <div class="callout-label">Corrections, 27 and 28 December 2026</div>
+    <p>This article first said 133 companies, 81.2% in one language only and 18.0% overlap. On 27 December that became 110, 66.4% and 24.2%. After a full reading of every answer the figures are 162, 69.8% and 23.2%. Its old title said that only English recommends the three-star restaurant, but La Pergola was named in both languages, and so were two of the three hotels it called Italian-only, so the title has changed. The reasons are explained in <a href="/bg-027.html">BG-027</a>.</p>
   </div>
 
-  <p>In Rome the Italian and English answers shared <strong>24.2%</strong> of the companies they named on average, close to Berlin's 23.4%. <strong>66.4% of the 110 companies appeared in only one language</strong>, the highest share of the four cities in our bilingual study. The four categories ranged from 11.4% to 32.9%.</p>
+  <p>In Rome the Italian and English answers shared <strong>23.2%</strong> of the companies they named on average, the lowest of the four cities, close to Berlin's 24.0%. <strong>69.8% of the 162 companies appeared in only one language</strong>, the highest share of the four cities in our bilingual study. The four categories ranged from 8.4% to 34.6%.</p>
 
 """ + LIMITS + """
 
-  <h2>Restaurants: 9 of 29 in both languages</h2>
+  <h2>Restaurants: 11 of 41 in both languages</h2>
 
-  <p>Asked for restaurants for a business dinner in Rome, the engines named eight places only in Italian: <strong>Trapizzino, Supplizio, Osteria Fratelli Mori, Glass Hostaria, Alla Bottega Trattoria de Santis, Orma Roma, Ristorante Amedeo</strong> and the restaurant of the <strong>Prassede Palace Hotel</strong>.</p>
+  <p>Asked for restaurants for a business dinner in Rome, the engines named 18 places only in Italian, among them <strong>Trapizzino, Supplizio, Osteria Fratelli Mori, Glass Hostaria, Alla Bottega Trattoria de Santis, Orma Roma, Ristorante Amedeo</strong> and the restaurant of the <strong>Prassede Palace Hotel</strong>.</p>
 
-  <p>Twelve appeared only in English, among them <strong>Salumeria Roscioli, Pierluigi, Dal Bolognese, Enoteca la Torre, Aroma Restaurant, Il Metropolitan</strong>.</p>
+  <p>Twelve appeared only in English, among them <strong>Salumeria Roscioli, Pierluigi, Dal Bolognese, Enoteca la Torre, Il Metropolitan</strong>.</p>
 
-  <p>Nine appeared in both: La Pergola, Il Convivio, Il Pagliaccio, La Campana, La Gensola, La Rosetta, Ristorante Grazia Deledda, Hotel San Francesco and Hotel The Hive. The average overlap was 32.9%, the highest of the four Rome categories.</p>
+  <p>Eleven appeared in both: La Pergola, Aroma, 'Gusto, Il Convivio, Il Pagliaccio, La Campana, La Gensola, La Rosetta, Ristorante Grazia Deledda, Hotel San Francesco and Hotel The Hive. The average overlap was 31.4%.</p>
 
-  <h2>Hotels in the centre: 6 of 30 in both languages</h2>
+  <h2>Hotels in the centre: 10 of 46 in both languages</h2>
 
-  <p>Boutique hotels in the centre had the lowest overlap of the sixteen categories in the study, 11.4%. Six appeared in both languages: <strong>Nerva Boutique Hotel, Singer Palace, JK Place Roma, The First Roma, Hotel Art</strong> and <strong>Eitch Borromini</strong>.</p>
+  <p>Boutique hotels in the centre had the lowest overlap of the sixteen categories in the study, 8.4%. Ten appeared in both languages, among them <strong>Nerva Boutique Hotel, Singer Palace, JK Place Roma, The First Roma, Hotel Art</strong> and <strong>Eitch Borromini</strong>.</p>
 
-  <p>Twelve appeared only in Italian, among them Hotel Raphael, Villa Spalletti Trivelli, Hotel Vilòn, Otivm Hotel and Lifestyle Suites Rome. Twelve appeared only in English, among them The St. Regis, Portrait Roma, Casa Monti, Margutta 19 and G-Rough.</p>
+  <p>Ten appeared only in Italian, among them Hotel Raphael, Villa Spalletti Trivelli, Hotel Vilòn, Otivm Hotel and Lifestyle Suites Rome. 26 appeared only in English, among them The St. Regis, Portrait Roma, Casa Monti, Margutta 19 and G-Rough.</p>
 
   <h2>Estate agencies: one engine agreed with itself, another did not</h2>
 
-  <p><strong>Perplexity named 11 estate agencies across its two answers, and 10 of them were in both.</strong> Only one comparison in the study was closer, Perplexity on fine dining in Paris, where all three names matched.</p>
+  <p><strong>Perplexity named 11 estate agencies across its two answers, and 10 of them were in both.</strong> No other comparison in the study was closer.</p>
 
-  <p>The other engines did not repeat that on the same question. Claude shared 4 of 16 agencies between the two languages, Gemini 1 of 11 and Meta AI none of 13. Across all four engines, 17 of 35 agencies appeared in both languages. <strong>Tecnocasa</strong> was among the nine named only in Italian, <strong>Century 21</strong> among the nine named only in English.</p>
+  <p>The other engines did not repeat that on the same question. Claude shared 4 of 18 agencies between the two languages, Gemini 4 of 23 and Meta AI 1 of 13. Across all four engines, 20 of 48 agencies appeared in both languages. <strong>Tecnocasa</strong> was among the 13 named only in Italian, <strong>Century 21</strong> among the 15 named only in English.</p>
 
   <div class="callout teal">
     <div class="callout-label">The practical read</div>
-    <p>One city, one question and one day gave four different levels of agreement, from 0% to 91%, depending on the engine. A check with one engine can show either end of that range, so check more than one.</p>
+    <p>One city, one question and one day gave four different levels of agreement, from 8% to 91%, depending on the engine. A check with one engine can show either end of that range, so check more than one.</p>
   </div>
 
   <div class="callout">
@@ -467,37 +471,37 @@ ARTICLES.append(dict(
 
   <h2>Honest limits</h2>
 
-  <p>One run on 10 July 2026, four categories, four engines, ChatGPT absent because it errored on every prompt. Fifteen of the sixteen possible engine and category pairs could be compared; Meta AI's pair for hotels near Termini could not. Meta AI has since been retired from the product; its answers stay in because the measurement was real on the day it was taken.</p>""",
+  <p>One run on 10 July 2026, four categories, four engines, ChatGPT absent because it errored on every prompt. All sixteen engine and category pairs could be compared. In two of them, Claude on boutique hotels and on restaurants, the two languages shared no name. Meta AI has since been retired from the product; its answers stay in because the measurement was real on the day it was taken.</p>""",
 ))
 
 # ---------------------------------------------------------------- BG-032
 ARTICLES.append(dict(
-    slug="bg-032", bid="BG-032", date="2026-08-01", date_label="August 1, 2026", modified="2026-12-27", read=6,
+    slug="bg-032", bid="BG-032", date="2026-08-01", date_label="August 1, 2026", modified="2026-12-28", read=6,
     tags=["Engine Comparison", "Original Research", "Multilingual"],
-    title="Which AI Engine Changes Its Answer Most When You Change the Language",
-    h1="Which AI Engine Changes Its Answer <em>Most</em> When You Change the Language",
-    h1_plain="Which AI Engine Changes Its Answer Most When You Change the Language",
-    subtitle="Same question, same day, same city, two languages. Claude changed its list the most. Meta AI and Perplexity changed theirs the least. Seven percentage points separate the lowest engine from the highest.",
-    meta_desc="Measured across four European cities: Claude shared 24.3% of its named companies between local-language and English answers, Gemini 28.5%, Perplexity 31.5%, Meta AI 31.6%. No engine kept even a third of its names on average.",
-    og_desc="Claude 24.3%, Gemini 28.5%, Perplexity 31.5%, Meta AI 31.6%. Even the engine with the highest average overlap shared less than a third of its names between languages.",
+    title="Four AI Engines, Two Languages: Each Kept Less Than 30% of Its Names",
+    h1="Four AI Engines, Two Languages: Each Kept <em>Less Than 30%</em> of Its Names",
+    h1_plain="Four AI Engines, Two Languages: Each Kept Less Than 30% of Its Names",
+    subtitle="Same question, same day, same city, two languages. On average each engine repeated between 23.7% and 29.0% of the companies it named. That is too close to call one engine better than another.",
+    meta_desc="Measured across four European cities: Claude shared 23.7% of its named companies between local-language and English answers, Gemini 24.6%, Perplexity 28.1%, Meta AI 29.0%.",
+    og_desc="Claude 23.7%, Gemini 24.6%, Perplexity 28.1%, Meta AI 29.0%. Even the engine with the highest average overlap shared less than 30% of its names between languages.",
     ld_desc="An engine-level comparison of how much AI recommendations change between local-language and English prompts, measured across four European cities on a single collection run.",
     keywords="Claude vs Perplexity comparison, AI engine differences, ChatGPT Gemini Claude Perplexity multilingual, which AI engine is most accurate, AI search engine consistency, generative engine optimization engine choice",
     about=["Generative Engine Optimization", "AI Engine Comparison", "Multilingual Search", "AI Visibility Measurement"],
-    findings=[("24.3%", "Claude's average overlap between languages, the lowest of the engines measured"),
-              ("31.6%", "Meta AI's average overlap, the highest, with Perplexity at 31.5%"),
+    findings=[("23.7%", "Claude's average overlap between languages, from answers that were often stored incomplete"),
+              ("29.0%", "Meta AI's average overlap, with Perplexity at 28.1% and Gemini at 24.6%"),
               ("4 of 16", "Claude comparisons in which the two languages shared no company at all"),
               ("0 of 16", "Gemini comparisons in which the two languages shared no company")],
     faq=[("Which AI engine gives the most consistent answers across languages?",
-          "Meta AI and Perplexity were level at the top, with 31.6% and 31.5% of named companies shared between the local-language and English answers on average. Gemini shared 28.5% and Claude 24.3%. All four are low."),
+          "None stood out. Meta AI shared 29.0% of its named companies between the local-language and English answers on average, Perplexity 28.1%, Gemini 24.6% and Claude 23.7%. Most stored Claude answers are cut off, so its figure is the least certain."),
          ("Is one AI engine better to optimize for than another?",
-          "Not on this evidence. The spread between the highest and lowest engine was about seven percentage points, while every engine shared less than a third of its names between languages. Choosing an engine does not let you avoid measuring both languages."),
+          "Not on this evidence. The spread between the highest and lowest engine was about five percentage points, while every engine shared less than 30% of its names between languages. Choosing an engine does not let you avoid measuring both languages."),
          ("Why is Gemini ranked now when the first version left it out?",
-          "The first version could compare Gemini in only three pairs, because our software had read few names from its answers. Searching the full answers gives 16 comparable pairs for Gemini, the same number as Claude.")],
+          "The first version could compare Gemini in only three pairs, because our software had read few names from its answers. Reading the full answers gives 16 comparable pairs for Gemini, the same number as Claude.")],
     related=[_R_FLAG, _R_021, _R_016],
     cta_h=CTA_H, cta_p=CTA_P,
     body="""  <div class="callout">
-    <div class="callout-label">Correction, 27 December 2026</div>
-    <p>This article first gave overlaps of 12.1% for Claude, 16.8% for Meta AI and 18.7% for Perplexity, and left Gemini unranked with three pairs. The corrected figures are 24.3%, 31.6% and 31.5%, and Gemini, now with 16 pairs, is at 28.5%. The reason is explained in <a href="/bg-027.html">BG-027</a>.</p>
+    <div class="callout-label">Corrections, 27 and 28 December 2026</div>
+    <p>This article first gave overlaps of 12.1% for Claude, 16.8% for Meta AI and 18.7% for Perplexity, and left Gemini unranked with three pairs. On 27 December that became 24.3%, 31.6% and 31.5%, with Gemini at 28.5%. After a full reading of every answer the figures are 23.7% for Claude, 29.0% for Meta AI, 28.1% for Perplexity and 24.6% for Gemini. The old title promised an answer to which engine changes most. Most stored Claude answers are cut off, so we no longer rank the engines, and the title has changed. The reasons are explained in <a href="/bg-027.html">BG-027</a>.</p>
   </div>
 
   <p>If AI engines disagree with themselves across languages, the obvious next question is whether some of them disagree less. If one engine were substantially more stable, that would be worth knowing: it would be the one to trust when you can only afford to check one.</p>
@@ -512,39 +516,39 @@ ARTICLES.append(dict(
   <table class="compare-table">
     <thead><tr><th>Engine</th><th>Comparable pairs</th><th>Names in local language</th><th>Names in English</th><th>Shared</th><th>Overlap</th></tr></thead>
     <tbody>
-      <tr><td>Meta AI</td><td>14</td><td>72</td><td>78</td><td>32</td><td>31.6%</td></tr>
-      <tr><td>Perplexity</td><td>15</td><td>77</td><td>75</td><td>34</td><td>31.5%</td></tr>
-      <tr><td>Gemini</td><td>16</td><td>104</td><td>110</td><td>48</td><td>28.5%</td></tr>
-      <tr><td>Claude</td><td>16</td><td>92</td><td>89</td><td>31</td><td>24.3%</td></tr>
+      <tr><td>Meta AI</td><td>15</td><td>88</td><td>89</td><td>36</td><td>29.0%</td></tr>
+      <tr><td>Perplexity</td><td>16</td><td>83</td><td>81</td><td>35</td><td>28.1%</td></tr>
+      <tr><td>Gemini</td><td>16</td><td>179</td><td>200</td><td>70</td><td>24.6%</td></tr>
+      <tr><td>Claude</td><td>16</td><td>98</td><td>89</td><td>31</td><td>23.7%</td></tr>
     </tbody>
   </table>
   </div>
 
-  <p>Overlap is the average of the pairs, each pair counted once. <strong>Claude had the lowest average. Meta AI and Perplexity are level at the top</strong>, 0.1 points apart. Claude and Perplexity each had <strong>four</strong> comparisons in which the two languages shared no company, Meta AI had one and Gemini none.</p>
+  <p>Overlap is the average of the pairs, each pair counted once. <strong>The order is not a ranking.</strong> 26 of the 32 stored Claude answers stop in the middle of a sentence, so names at the end of its lists can be missing, and the other three engines are within five points of each other. Claude and Perplexity each had <strong>four</strong> comparisons in which the two languages shared no company; Meta AI and Gemini had none.</p>
 
-  <p>Perplexity's average hides the widest range: it had four comparisons with nothing in common and also the two closest matches in the study. Every one of Gemini's 16 pairs shared at least one name.</p>
+  <p>Perplexity's average hides the widest range: it had four comparisons with nothing in common and also the two closest matches in the study. Those were estate agencies in Rome and fine dining in Paris.</p>
 
   <h2>The finding that matters is not the ranking</h2>
 
-  <p>The spread from highest to lowest is about seven percentage points. <strong>Every engine shared less than a third of its names between the two languages on average.</strong></p>
+  <p>The spread from highest to lowest is about five percentage points. <strong>Every engine shared less than 30% of its names between the two languages on average.</strong></p>
 
   <p>So the practical answer to "which engine should I optimise for to avoid this" is that none of the four gets you out of measuring both languages.</p>
 
   <div class="callout teal">
     <div class="callout-label">Where one engine did agree with itself</div>
-    <p>Perplexity named 11 estate agencies in Rome across its two answers, and <strong>10 were in both</strong>. For fine dining in Paris it named three restaurants, the same three in both languages.</p>
-    <p>The other engines did not match that on the Rome question: Claude shared 4 of 16 agencies, Gemini 1 of 11 and Meta AI none of 13. The same question can give close agreement on one engine and none on another.</p>
+    <p>Perplexity named 11 estate agencies in Rome across its two answers, and <strong>10 were in both</strong>. For fine dining in Paris it named four restaurants, and three were in both.</p>
+    <p>The other engines did not match that on the Rome question: Claude shared 4 of 18 agencies, Gemini 4 of 23 and Meta AI 1 of 13. The same question can give close agreement on one engine and almost none on another.</p>
   </div>
 
   <h2>What we cannot explain</h2>
 
-  <p>We measured what the engines printed, not how they got there. A seven-point spread across 14 to 16 comparisons per engine in one run is not a large enough result to carry an explanation, so we report the figures and give no cause.</p>
+  <p>We measured what the engines printed, not how they got there. A five-point spread across 15 or 16 comparisons per engine in one run is not a large enough result to carry an explanation, so we report the figures and give no cause.</p>
 
   <h2>What to do with this</h2>
 
   <ul>
-    <li><strong>Do not pick an engine to dodge the language problem.</strong> The highest average here is 31.6%.</li>
-    <li><strong>Do check more than one engine per language.</strong> Nine of the 61 comparisons had nothing in common, so a check with one engine in one language can miss every name the other language gives.</li>
+    <li><strong>Do not pick an engine to dodge the language problem.</strong> The highest average here is 29.0%.</li>
+    <li><strong>Do check more than one engine per language.</strong> Eight of the 63 comparisons had nothing in common, so a check with one engine in one language can miss every name the other language gives.</li>
     <li><strong>Write down which engine and which language each result came from.</strong> A name missing from one combination can be present in the next.</li>
   </ul>
 
@@ -555,7 +559,7 @@ ARTICLES.append(dict(
 
 # ---------------------------------------------------------------- BG-033
 ARTICLES.append(dict(
-    slug="bg-033", bid="BG-033", date="2026-08-01", date_label="August 1, 2026", modified="2026-12-27", read=6,
+    slug="bg-033", bid="BG-033", date="2026-08-01", date_label="August 1, 2026", modified="2026-12-28", read=6,
     tags=["How To", "Multilingual", "Practical"],
     title="How to Check Whether AI Recommends Your Brand in Your Customers' Language",
     seo_title="Does AI Recommend Your Brand in Your Customers' Language?",
@@ -570,7 +574,7 @@ ARTICLES.append(dict(
     findings=[("10 min", "to run the whole test by hand, for one category in two languages"),
               ("2", "prompts per category, identical except for the language"),
               ("3", "engines minimum, because one engine alone can mislead you"),
-              ("62.8%", "of companies in our own study appeared in only one of the two languages")],
+              ("68.6%", "of companies in our own study appeared in only one of the two languages")],
     faq=[("How do I check if ChatGPT recommends my business?",
           "Ask it the question a real buyer would ask, phrased as a category request rather than as your brand name, then read whether you appear in the list. Asking about your brand by name tests recall, not recommendation, and will nearly always produce a flattering answer that means nothing."),
          ("How do I test my AI visibility in more than one language?",
@@ -583,11 +587,11 @@ ARTICLES.append(dict(
     cta_h="Skip the manual version",
     cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card. Then do the second language by hand using the method above.",
     body="""  <div class="callout">
-    <div class="callout-label">Correction, 27 December 2026</div>
-    <p>This article first quoted our study as 82.1% of companies in one language only, across 46 comparisons. The corrected figures are 62.8% and 61. The reason is explained in <a href="/bg-027.html">BG-027</a>.</p>
+    <div class="callout-label">Corrections, 27 and 28 December 2026</div>
+    <p>This article first quoted our study as 82.1% of companies in one language only, across 46 comparisons. On 27 December that became 62.8% and 61. After a full reading of every answer the figures are 68.6% and 63. The reasons are explained in <a href="/bg-027.html">BG-027</a>.</p>
   </div>
 
-  <p>We measured this properly across four European cities and found that <strong>62.8% of the companies AI engines named appeared in only one of the two languages asked</strong>. The obvious follow-up question is what your own number looks like. You do not need us to find that out. Here is the method, and more usefully, the ways of getting it wrong.</p>
+  <p>We measured this properly across four European cities and found that <strong>68.6% of the companies AI engines named appeared in only one of the two languages asked</strong>. The obvious follow-up question is what your own number looks like. You do not need us to find that out. Here is the method, and more usefully, the ways of getting it wrong.</p>
 
   <h2>Step 1: write the question your buyer actually types</h2>
 
@@ -625,7 +629,7 @@ ARTICLES.append(dict(
 
   <div class="callout">
     <div class="callout-label">Mistake 1: reading a single run as a measurement</div>
-    <p>One answer on one day is an anecdote. These systems are not deterministic, and asking the same engine the same question twice can produce different lists. A gap that appears once might be noise; a gap that appears across three engines is not. This is why our own study reports 61 comparisons rather than a highlight.</p>
+    <p>One answer on one day is an anecdote. These systems are not deterministic, and asking the same engine the same question twice can produce different lists. A gap that appears once might be noise; a gap that appears across three engines is not. This is why our own study reports 63 comparisons rather than a highlight.</p>
   </div>
 
   <div class="callout">
@@ -645,7 +649,7 @@ ARTICLES.append(dict(
 
 # ---------------------------------------------------------------- BG-034
 ARTICLES.append(dict(
-    slug="bg-034", bid="BG-034", date="2026-08-01", date_label="August 1, 2026", modified="2026-12-27", read=7,
+    slug="bg-034", bid="BG-034", date="2026-08-01", date_label="August 1, 2026", modified="2026-12-28", read=7,
     tags=["Checklist", "Multilingual", "Practical"],
     title="The Multilingual AI Visibility Checklist: Nine Things That Decide Whether an Engine Can Answer About You Twice",
     h1="The Multilingual AI Visibility Checklist: Nine Things That Decide Whether an Engine Can Answer About You <em>Twice</em>",
@@ -657,7 +661,7 @@ ARTICLES.append(dict(
     keywords="multilingual SEO for AI, hreflang for AI search, GEO checklist multilingual, structured data multiple languages, international generative engine optimization, AI visibility multiple languages checklist",
     about=["Generative Engine Optimization", "Multilingual Search", "Technical SEO", "Structured Data"],
     findings=[("9", "items, ordered by effort against plausible effect"),
-              ("62.8%", "of companies in our four-city study appeared in only one of the two languages"),
+              ("68.6%", "of companies in our four-city study appeared in only one of the two languages"),
               ("2", "of the nine are usually already broken on sites that think they are multilingual"),
               ("0", "of them require a rebuild")],
     faq=[("How do I make AI engines recommend my business in more than one language?",
@@ -670,11 +674,11 @@ ARTICLES.append(dict(
     cta_h="Find your gap before you fix it",
     cta_p="The free check shows what Gemini says about your domain right now. Start there, so you are closing a gap you have measured rather than one you have assumed.",
     body="""  <div class="callout">
-    <div class="callout-label">Correction, 27 December 2026</div>
-    <p>This article first quoted our study as 82.1% of companies in one language only, and built its order on one Rome category where nine of ten names matched. The corrected share is 62.8%, and the Rome match belonged to one engine only, so the argument built on it has been removed. The nine items are unchanged. The reason is explained in <a href="/bg-027.html">BG-027</a>.</p>
+    <div class="callout-label">Corrections, 27 and 28 December 2026</div>
+    <p>This article first quoted our study as 82.1% of companies in one language only, and built its order on one Rome category where nine of ten names matched. On 27 December that became 62.8%. After a full reading of every answer it is 68.6%. The Rome match belonged to one engine only, so the argument built on it has been removed. The nine items are unchanged. The reasons are explained in <a href="/bg-027.html">BG-027</a>.</p>
   </div>
 
-  <p>Across four European cities, our bilingual study found that <strong>62.8% of the companies AI engines named appeared in only one of the two languages asked</strong>. Agreement differed a lot by question: 10 of 11 online banks in Paris were named in both languages, and 6 of 30 boutique hotels in Rome.</p>
+  <p>Across four European cities, our bilingual study found that <strong>68.6% of the companies AI engines named appeared in only one of the two languages asked</strong>. Agreement differed a lot by question: 9 of 15 online banks in Paris were named in both languages, and 10 of 46 boutique hotels in Rome.</p>
 
   <p>The study measured which names appeared. It did not measure why, so nothing below is proven by it.</p>
 
@@ -740,7 +744,7 @@ ARTICLES.append(dict(
 
   <h2>What this checklist will not do</h2>
 
-  <p>It will not make the two answers identical, and it should not. In our Paris data, 19 wealth management firms were named only in French and 13 only in English, UBS and J.P. Morgan among them. Some of that split may be a real feature of the market, not a defect in anyone's website.</p>
+  <p>It will not make the two answers identical, and it should not. In our Paris data, 23 wealth management firms were named only in French and 18 only in English, UBS and J.P. Morgan among them. Some of that split may be a real feature of the market, not a defect in anyone's website.</p>
 
   <p>The goal is not one answer in two languages. It is to be present in the answer your customers are actually reading, and to know which one that is.</p>""",
 ))
