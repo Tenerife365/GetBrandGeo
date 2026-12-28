@@ -75,7 +75,7 @@ function namesInBoldLists(text) {
   for (const [, span] of String(text || '').matchAll(/\*\*([^*\n]{8,400})\*\*/g)) {
     const parts = span.split(/\s*[,;]\s*(?:and\s+|or\s+|y\s+|e\s+|și\s+|und\s+|et\s+)?|\s+(?:and|or)\s+/i).map((p) => p.replace(/[.:]+$/, '').trim()).filter(Boolean)
     if (parts.length < 3) continue
-    const names = parts.filter((p) => /^[\p{Lu}\p{N}]/u.test(p) && p.split(/\s+/).length <= 5 && isCompanyName(p))
+    const names = parts.filter((p) => /^(?:[\p{Lu}\p{N}]|\p{Ll}+\p{Lu})/u.test(p) && p.split(/\s+/).length <= 5 && isCompanyName(p))
     // A sentence in bold gives one or two by accident. A list gives nearly all.
     if (names.length >= 3 && names.length >= parts.length - 1) out.push(...names.map((name) => ({ name, line: span.slice(0, 160) })))
   }

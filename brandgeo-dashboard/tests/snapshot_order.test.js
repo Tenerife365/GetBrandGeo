@@ -91,6 +91,9 @@ test('an engine that does not answer: one more run, no email, we are told, the o
 test('sending switched off, or a homepage that could not be read: we are told, the buyer gets nothing', async () => {
   process.env.SNAPSHOT_DELIVERY = 'off'; await start(); await run()
   assert.strictEqual(mails.length, 0); assert.match(alerts[0].title, /ready, not sent/)
+  reset(); delete process.env.SNAPSHOT_DELIVERY; await start(); await run()
+  assert.strictEqual(mails.length, 0); assert.match(alerts[0].body, /does not reach the live app/)
+  reset(); process.env.SNAPSHOT_DELIVERY = ' On '; await start(); await run(); assert.strictEqual(mails.length, 1)
   reset(); prompts.lowConfidence = true; await start(); await run()
   assert.strictEqual(mails.length, 0); assert.match(alerts[0].title, /needs a look/)
   assert.strictEqual((await call({ action: 'status', order_id: 'cs_order_1' })).status, 'review')

@@ -177,6 +177,17 @@ test('a model that cannot answer is asked twice, then reported', async () => {
   const { unread } = await ask([{ prompt: 'a', text: '**Zorvane**', competitors: '[{"pos":1,"name":"Zorvane"}]' }], async (c, ctx) => { calls++; ctx.onUnread(); return c })
   assert.deepStrictEqual([calls, unread], [2, 1])
 })
+test('an audit keeps what the answer offers, client data keeps the stricter market rule', () => {
+  const { buildPrompt } = require(path.join(FN, '_competitor_filter.js'))
+  const long = `${'a '.repeat(500)}Quillmark`
+  const audit = buildPrompt('Tessolab', ['Quillmark'], long, { promptText: 'best tools for shops', allowUnknown: true })
+  const client = buildPrompt('Tessolab', ['Quillmark'], long, { promptText: 'best tools for shops' })
+  assert.ok(/the question decides, not the brand/.test(audit) && !/DIFFERENT, adjacent category/.test(audit) && audit.includes('a Quillmark'))
+  assert.ok(!/the question decides, not the brand/.test(client) && /DIFFERENT, adjacent category/.test(client) && !client.includes('a Quillmark'))
+})
+test('a bold list may hold a name that starts with a small letter', () => {
+  assert.deepStrictEqual(namesInBoldLists('**Zorvane, quillMark, and Halden**').map((x) => x.name), ['Zorvane', 'quillMark', 'Halden'])
+})
 ;(async () => {
   for (const [name, f] of tests) { await f(); console.log('ok  ' + name) }
   console.log(`${tests.length} passed, 0 failed`)

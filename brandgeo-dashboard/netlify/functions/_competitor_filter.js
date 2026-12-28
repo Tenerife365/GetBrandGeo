@@ -95,7 +95,7 @@ function buildPrompt(brand, names, snippet, opts = {}) {
       `${opts.knownCompetitors.slice(0, 8).map(n => `"${n}"`).join(', ')}.\n\n`
     : ''
   const ctx = snippet
-    ? `An excerpt of the answer, for context:\n"""\n${String(snippet).slice(0, 700)}\n"""\n\n`
+    ? `An excerpt of the answer, for context:\n"""\n${String(snippet).slice(0, opts.allowUnknown ? 3000 : 700)}\n"""\n\n`
     : ''
 
   const doubtful = (opts.doubtful || []).length
@@ -112,8 +112,14 @@ function buildPrompt(brand, names, snippet, opts = {}) {
       `"employment law firm", not "professional services".\n\n` +
       `STEP 2. Keep a candidate ONLY if BOTH are true:\n` +
       `  (a) it is a real, named company or product, AND\n` +
-      `  (b) supplying that exact category is its OWN primary business, so a buyer ` +
-      `reading this answer could pick it INSTEAD of "${brand}" for the same purchase.\n\n`
+      (opts.allowUnknown
+        // An audit reports who was named, question by question. On 28 Dec 2026 the first
+        // company of an answer was refused because it is not in the brand's own market.
+        ? `  (b) the answer offers it as an option for what was asked. It does not have to be ` +
+          `in the same market as "${brand}": the question decides, not the brand. A name that the ` +
+          `excerpt does not show comes from later in the answer: judge it by what you know of it.\n\n`
+        : `  (b) supplying that exact category is its OWN primary business, so a buyer ` +
+          `reading this answer could pick it INSTEAD of "${brand}" for the same purchase.\n\n`)
     : `Keep a candidate ONLY if it is a real, named company or product whose primary ` +
       `business directly competes with "${brand}" for the same purchase.\n\n`
 
@@ -137,8 +143,8 @@ function buildPrompt(brand, names, snippet, opts = {}) {
 `not competing for the same contract. Apply this test in any industry: if the ` +
 `company cannot be engaged as a vendor by a customer it does not already host, ` +
 `it is not a competitor.\n` +
-`  - A company whose primary business is a DIFFERENT, adjacent category and ` +
-`that offers the asked-for category only as a side activity.\n` +
+(opts.allowUnknown && question ? '' : `  - A company whose primary business is a DIFFERENT, adjacent category and ` +
+`that offers the asked-for category only as a side activity.\n`) +
 `  - Things "${brand}" was merely associated with: its own clients, references, ` +
 `partners, suppliers, credentials or past events.\n` +
 `  - "${brand}" itself, under any spelling or alias.\n\n` +
