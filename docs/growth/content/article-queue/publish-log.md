@@ -38,3 +38,4 @@ One line per published article, newest last.
 - 2026-12-02 BG-139 https://getbrandgeo.com/bg-139.html What to Put in a 2027 AI Visibility Budget Line, and What to Leave Out
 - 2026-12-03 BG-140 https://getbrandgeo.com/bg-140.html After Black Friday and Cyber Monday: A Test Guide for What AI Engines Say About Your Store
 - 2026-12-28 BG-141 https://getbrandgeo.com/bg-141.html Which Services AI Engines Say Local Property Managers Offer
+- 2026-12-29 BG-142 https://getbrandgeo.com/bg-142.html Which Kinds of Immigration Case AI Engines Say a Lawyer Handles

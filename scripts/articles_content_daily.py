@@ -4253,3 +4253,98 @@ ARTICLES_DAILY.append(dict(
     <p>On your own site, give each service you offer its own plain page: tenant screening criteria, how rent is collected, what an eviction costs the owner, how the owner portal works. This study cannot show that doing so changes which firms an engine names or what it says about them. It shows that four of five engines describe firms by service, and which services they reach for first.</p>
   </div>""",
 ))
+
+
+ARTICLES_DAILY.append(dict(
+    slug="bg-142", bid="BG-142", date="2026-12-29", date_label="December 29, 2026", read=6,
+    tags=["Original Research", "US Cities", "Immigration Law"],
+    title="Which Kinds of Immigration Case AI Engines Say a Lawyer Handles",
+    seo_title="Immigration Case Types AI Engines Name",
+    h1="Which Kinds of <em>Immigration Case</em> AI Engines Say a Lawyer Handles",
+    h1_plain="Which Kinds of Immigration Case AI Engines Say a Lawyer Handles",
+    subtitle="We read 97 AI answers about immigration lawyers in 20 US cities. Removal defense, family cases, citizenship and asylum came up in most of them. Employment cases came up in 18 of 19 ChatGPT answers and 3 of 20 Perplexity answers.",
+    meta_desc="In 97 AI answers about immigration lawyers across 20 US cities, collected in July 2026, 94 named deportation or removal defense and 63 named employment-based cases. Perplexity named employment cases in 3 of 20 answers, ChatGPT in 18 of 19.",
+    og_desc="63 of 97 AI answers about immigration lawyers named employment-based cases. ChatGPT: 18 of 19. Perplexity: 3 of 20. Removal defense: 94 of 97.",
+    ld_desc="Original BrandGEO research counting which kinds of immigration case (family, employment-based, asylum, removal defense, citizenship, humanitarian visas) ChatGPT, Claude, Gemini, Perplexity and Google AI Mode name in 97 answers about immigration lawyers across 20 US cities, collected on July 24 and 25, 2026.",
+    keywords="immigration lawyer ai visibility, chatgpt immigration attorney recommendation, ai search immigration case types, perplexity immigration lawyer answers, employment-based immigration ai answers, local immigration law ai engines",
+    about=["AI Visibility Research", "Local Search", "Immigration Law", "Case Types"],
+    findings=[("94 of 97", "answers that named deportation or removal defense, the most common case type"),
+              ("63 of 97", "answers that named employment-based cases, from 3 of 20 (Perplexity) to 18 of 19 (ChatGPT)"),
+              ("36 of 97", "answers that named a humanitarian category: DACA, U visa, VAWA or T visa"),
+              ("4.6", "case types named per answer on average, from 3.5 (Perplexity) to 5.5 (ChatGPT)")],
+    faq=[("Do AI engines say which kinds of immigration case a lawyer handles?",
+          "Yes, and most name several. In 97 answers about immigration lawyers across 20 US cities, collected in July 2026, 84 named four or more of six case types. ChatGPT, Claude, Gemini and Google AI Mode named between 4.3 and 5.5 per answer. Perplexity named 3.5."),
+         ("Which immigration case types do AI engines name most?",
+          "Deportation or removal defense (94 of 97 answers), family-based cases (89), citizenship or naturalization (85), asylum (83) and employment-based cases (63). Humanitarian categories such as DACA, U visa, VAWA and T visa came last, in 36 answers."),
+         ("Why does Perplexity rarely name employment-based cases?",
+          "We cannot say why. We can say what it wrote: 3 of its 20 answers contained an employment term, and in all 3 the term was advice to the buyer or an offer to narrow the search, not a description of a firm."),
+         ("Should an immigration firm list its case types on its website?",
+          "This study cannot show that doing so changes what an engine says about a firm. It shows that engines describe firms by case type, and that the case types they name differ by engine, so a firm that does employment work will be described that way by some engines and not by others.")],
+    related=[("/bg-117.html", "BG-117", "How AI Engines Use AILA When They Recommend Immigration Lawyers",
+              "The professional association engines cite, counted on the same immigration rows."),
+             ("/bg-118.html", "BG-118", "Which Case Types AI Engines Attach to Personal Injury Firms",
+              "The same count for personal injury firms, with the same method."),
+             ("/bg-112.html", "BG-112", "The Facts AI Engines Attach to the Local Firms They Recommend",
+              "Years in business, board certification and awards, counted across all trades.")],
+    cta_h="See which case types AI engines attach to your firm",
+    cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card.",
+    og=dict(
+        fname="og-bg-142.png",
+        kicker="BG-142 \u00b7 Original Research",
+        lines=[[("Immigration", "w")], [("Case Types", "g")]],
+        sub=["97 immigration lawyer answers,",
+             "July 2026, 20 US cities."],
+        stats=[("94 of 97", "named removal", "defense"),
+               ("18 of 19", "ChatGPT answers named", "employment cases"),
+               ("3 of 20", "Perplexity answers named", "employment cases"),
+               ("4.6", "case types per answer", "BrandGEO, July 2026"),],
+        footer="Case Types in AI Answers",
+    ),
+    body="""  <p>Ask an AI engine for a good immigration lawyer in your city and the answer usually says what kind of case each firm takes: family petitions, work visas, asylum, deportation defense. We counted which of six case types each engine names, and read the answers that mention employment cases by hand to see whether the term described a firm or was advice to the buyer.</p>
+
+  <p><strong>Deportation or removal defense appeared in 94 of 97 answers, family cases in 89, citizenship in 85 and asylum in 83. Employment-based cases appeared in 63, and that count depends almost entirely on the engine.</strong> ChatGPT named them in 18 of 19 answers. Perplexity named them in 3 of 20.</p>
+
+  <div class="callout">
+    <div class="callout-label">How this was measured, and what it cannot tell you</div>
+    <p>We asked the same immigration lawyer question in each of 20 US cities. ChatGPT, Claude, Gemini, Perplexity and Google AI Mode answered on July 24 and 25, 2026, and 97 usable answers came back (ChatGPT 19, Claude 20, Gemini 20, Google AI Mode 18, Perplexity 20). We searched the answer text for six groups of terms and counted the answers that matched: family (family-based, marriage-based, spousal), employment (H-1B, employment-based, business immigration, work visa, EB categories, PERM), asylum, removal (deportation, removal defense or proceedings, immigration court), citizenship (citizenship, naturalization) and humanitarian (DACA, U visa, VAWA, T visa). "Green card" was left out of the family group because it also appears in generic process text.</p>
+    <p>For employment terms in Claude, Gemini and Perplexity answers we read every matching passage by hand. We did not read the ChatGPT and Google AI Mode matches, so their counts are counts of the words, not of firm descriptions. Stored Claude answers are cut at about 3,800 characters and ChatGPT and Google AI Mode answers at 10,000, so counts for those engines are lower bounds. We count what the engines wrote. We did not check whether any firm really handles a case type, and we cannot say why an engine described a firm as it did.</p>
+  </div>
+
+  <h2>Which case types come up</h2>
+
+  <div class="compare-table-wrap">
+  <table class="compare-table">
+    <thead><tr><th>Case type</th><th>ChatGPT (19)</th><th>Claude (20)</th><th>Gemini (20)</th><th>Google AI Mode (18)</th><th>Perplexity (20)</th><th>All (97)</th></tr></thead>
+    <tbody>
+      <tr><td>Deportation or removal defense</td><td>19</td><td>19</td><td>18</td><td>18</td><td>20</td><td>94</td></tr>
+      <tr><td>Family-based</td><td>16</td><td>19</td><td>18</td><td>18</td><td>18</td><td>89</td></tr>
+      <tr><td>Citizenship or naturalization</td><td>19</td><td>19</td><td>17</td><td>17</td><td>13</td><td>85</td></tr>
+      <tr><td>Asylum</td><td>19</td><td>15</td><td>17</td><td>17</td><td>15</td><td>83</td></tr>
+      <tr><td>Employment-based</td><td>18</td><td>16</td><td>11</td><td>15</td><td>3</td><td>63</td></tr>
+      <tr><td>DACA, U visa, VAWA or T visa</td><td>14</td><td>6</td><td>4</td><td>11</td><td>1</td><td>36</td></tr>
+      <tr><td>Answers naming four or more types</td><td>19</td><td>19</td><td>17</td><td>18</td><td>11</td><td>84</td></tr>
+      <tr><td>Average case types per answer</td><td>5.5</td><td>4.7</td><td>4.3</td><td>5.3</td><td>3.5</td><td>4.6</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>The first four types are close to universal</h2>
+
+  <p>Removal defense, family, citizenship and asylum each appeared in at least 83 of 97 answers, and no engine dropped below 13 of 20 on any of them. The engines agree on the core of what an immigration lawyer is described as doing. They part on the two types at the end of the list.</p>
+
+  <h2>Employment cases split the engines</h2>
+
+  <p>ChatGPT named employment cases in 18 of 19 answers, Claude in 16 of 20, Google AI Mode in 15 of 18 and Gemini in 11 of 20. Perplexity named them in 3 of 20. We read every matching answer from Claude, Gemini and Perplexity (16, 11 and 3 answers). In Claude, 15 of 16 answers attached an employment term to a firm, for example a firm described as handling H-1B petitions or business immigration, and 1 used it only as advice: whether you need a green card, a work visa or asylum. In Gemini the split was 10 of 11 and 1. In Perplexity none of the 3 described a firm. All 3 were advice to the buyer ("a focus on the type of case you have: family-based, employment-based") or an offer to narrow the search by case type.</p>
+
+  <p>So for Claude and Gemini the counts mostly describe firms. For Perplexity the 3 do not describe any firm, and the engine's answers did not say that any firm in the city does employment work. We cannot say why, and we did not test whether a different question would change it.</p>
+
+  <h2>Humanitarian categories are the rarest</h2>
+
+  <p>DACA, U visa, VAWA or T visa appeared in 36 of 97 answers: 14 of 19 for ChatGPT and 11 of 18 for Google AI Mode, against 6 of 20 for Claude, 4 of 20 for Gemini and 1 of 20 for Perplexity. A firm known mainly for this work cannot assume an engine will mention it. We did not read these passages, so we do not know how many describe firms.</p>
+
+  <div class="callout teal">
+    <div class="callout-label">What to do with this</div>
+    <p>Ask the five engines who the best immigration lawyers in your city are, and write down the case types each one attaches to your firm and to the firms named next to you. If an engine describes your firm as family-only when you also handle work visas, or leaves out a humanitarian practice, that is the gap to look at.</p>
+    <p>On your own site, give each case type you handle its own plain page: who qualifies, what the process involves, what it costs. This study cannot show that doing so changes which firms an engine names or what it says about them. It shows that engines describe firms by case type, and that employment and humanitarian work are named far less evenly across engines than family, removal and asylum work.</p>
+  </div>""",
+))

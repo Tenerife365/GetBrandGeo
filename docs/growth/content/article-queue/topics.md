@@ -176,7 +176,7 @@ dropped. 21 November has no row, so it takes any eligible topic left over (rule 
 | 45 | draft-year-end-checks | published bg-137 2026-11-30 | Five things a local firm should check in AI answers before the new year |
 | 46 | pi-case-types | published bg-118 2026-11-11 | Which case types AI engines attach to personal injury firms, and which engine names the fewest |
 | 47 | pm-services | published bg-141 2026-12-28 | Which services AI engines say local property managers offer: screening, rent, maintenance, evictions |
-| 48 | immigration-case-types | ready (pre-checked 2026-11-11, buffer) | Which kinds of immigration case AI engines say a lawyer handles: family, work visas, asylum, removal, citizenship |
+| 48 | immigration-case-types | published bg-142 2026-12-29 | Which kinds of immigration case AI engines say a lawyer handles: family, work visas, asylum, removal, citizenship |
 | 49 | agent-specialties | ready (pre-checked 2026-11-11, buffer) | What AI engines say local real estate agents specialize in: luxury, first-time buyers, relocation, investors, condos |
 | 50 | draft-yearend-review | published bg-138 2026-12-01 | Five things to gather from 2026 before an AI visibility line goes into the 2027 plan |
 | 51 | draft-measure-2027 | published bg-139 2026-12-02 | Which AI visibility measures are worth funding in 2027, which are context, and which to leave out of the plan |
