@@ -4348,3 +4348,112 @@ ARTICLES_DAILY.append(dict(
     <p>On your own site, give each case type you handle its own plain page: who qualifies, what the process involves, what it costs. This study cannot show that doing so changes which firms an engine names or what it says about them. It shows that engines describe firms by case type, and that employment and humanitarian work are named far less evenly across engines than family, removal and asylum work.</p>
   </div>""",
 ))
+
+
+ARTICLES_DAILY.append(dict(
+    slug="bg-143", bid="BG-143", date="2026-12-30", date_label="December 30, 2026", read=6,
+    tags=["Original Research", "US Cities", "Real Estate"],
+    title="What AI Engines Say Local Real Estate Agents Specialize In",
+    seo_title="What AI Says Real Estate Agents Specialize In",
+    h1="What AI Engines Say Local <em>Real Estate Agents</em> Specialize In",
+    h1_plain="What AI Engines Say Local Real Estate Agents Specialize In",
+    subtitle="We read 97 AI answers about real estate agents in 20 US cities. Luxury and first-time buyers came up most. Which engine you ask changes how often: investors appeared in 12 of 19 ChatGPT answers and 1 of 20 Perplexity answers.",
+    meta_desc="In 97 AI answers about real estate agents across 20 US cities, collected in July 2026, 69 named first-time buyers and 63 named luxury. Investors appeared in 12 of 19 ChatGPT answers and 1 of 20 Perplexity answers.",
+    og_desc="69 of 97 AI answers about real estate agents named first-time buyers, 63 named luxury. Investors: ChatGPT 12 of 19, Perplexity 1 of 20.",
+    ld_desc="Original BrandGEO research counting which specialties (luxury, first-time buyers, condos, investors, relocation, new construction) ChatGPT, Claude, Gemini, Perplexity and Google AI Mode name in 97 answers about real estate agents across 20 US cities, collected on July 24 and 25, 2026.",
+    keywords="real estate agent ai visibility, chatgpt real estate agent recommendation, ai search luxury real estate agents, first-time buyer agent ai answers, perplexity real estate agents, local real estate agent ai engines",
+    about=["AI Visibility Research", "Local Search", "Real Estate", "Agent Specialties"],
+    findings=[("69 of 97", "answers that named first-time buyers, from 11 of 20 (Perplexity) to 18 of 19 (ChatGPT)"),
+              ("63 of 97", "answers that named luxury, from 6 of 20 (Perplexity) to 17 of 20 (Claude)"),
+              ("34 of 97", "answers that named investors, from 1 of 20 (Perplexity) to 12 of 19 (ChatGPT)"),
+              ("16 of 20", "luxury passages we read by hand that attached the word to a named agent, team or brokerage")],
+    faq=[("Do AI engines say what a real estate agent specializes in?",
+          "Often. In 97 answers about real estate agents across 20 US cities, collected in July 2026, 69 named first-time buyers and 63 named luxury. Condos appeared in 42 answers, investors in 34, relocation in 30 and new construction in 17."),
+         ("Which engine names the most specialties for agents?",
+          "The answer depends on the specialty. Claude named luxury in 17 of 20 answers, ChatGPT named first-time buyers in 18 of 19 and Google AI Mode named condos in 13 of 18. Stored Claude answers are cut at about 3,800 characters, so we do not rank engines by how many specialties they name."),
+         ("Does a luxury mention mean the engine calls an agent a luxury specialist?",
+          "Not always. We read 20 luxury passages. In 16 the word described a named agent, team or brokerage. In 4 it was general advice or a price filter for the buyer, such as a budget list that reads starter home, condo, family home, luxury."),
+         ("What should a real estate agent do with this?",
+          "Ask each engine who the best agents are in your city and write down which specialty it attaches to you and to the agents named next to you. This study cannot show that listing a specialty on your site changes what an engine says. It shows that the specialties engines name differ by engine.")],
+    related=[("/bg-114.html", "BG-114", "Which National Brokerage Brands AI Engines Name for Real Estate",
+              "The brokerage brands counted on the same real estate answers."),
+             ("/bg-141.html", "BG-141", "Which Services AI Engines Say Local Property Managers Offer",
+              "The same kind of count for property managers, with the same method."),
+             ("/bg-142.html", "BG-142", "Which Kinds of Immigration Case AI Engines Say a Lawyer Handles",
+              "Case types counted on immigration lawyer answers.")],
+    cta_h="See which specialties AI engines attach to your name",
+    cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card.",
+    og=dict(
+        fname="og-bg-143.png",
+        kicker="BG-143 \u00b7 Original Research",
+        lines=[[("Agent", "w")], [("Specialties", "g")]],
+        sub=["97 real estate agent answers,",
+             "July 2026, 20 US cities."],
+        stats=[("69 of 97", "named", "first-time buyers"),
+               ("63 of 97", "named", "luxury"),
+               ("12 of 19", "ChatGPT named investors;", "Perplexity 1 of 20"),
+               ("16 of 20", "luxury passages tied", "to a named agent"),],
+        footer="Agent Specialties in AI Answers",
+    ),
+    body="""  <p>Ask an AI engine for a good real estate agent in your city and the answer often says what each agent or brokerage is known for: luxury homes, first-time buyers, condos, investors. We counted six specialties across five engines, then read 20 of the luxury passages by hand to see whether the word described an agent or was advice to the buyer.</p>
+
+  <p><strong>First-time buyers appeared in 69 of 97 answers and luxury in 63. Condos appeared in 42, investors in 34, relocation in 30 and new construction in 17.</strong> The engines do not agree on the mix. Claude named luxury in 17 of 20 answers and Perplexity in 6 of 20. ChatGPT named investors in 12 of 19 answers and Perplexity in 1 of 20.</p>
+
+  <div class="callout">
+    <div class="callout-label">How this was measured, and what it cannot tell you</div>
+    <p>We asked the same real estate agent question in each of 20 US cities. ChatGPT, Claude, Gemini, Perplexity and Google AI Mode answered on July 24 and 25, 2026, and 97 usable answers came back (ChatGPT 19, Claude 20, Gemini 20, Google AI Mode 18, Perplexity 20). We searched the answer text for six groups of terms and counted the answers that matched: luxury; first-time buyer or first-time homebuyer; condo or condominium; investor or investment property; relocation (any word starting "relocat"); and new construction or new build.</p>
+    <p>We read 20 luxury passages by hand, four per engine, and the other five counts are counts of the words, not of agent descriptions. Stored Claude answers are cut at about 3,800 characters and ChatGPT and Google AI Mode answers at 10,000, so counts for those engines are lower bounds, and we do not rank engines by how many specialties they name. We count what the engines wrote. We did not check whether any agent really specializes in anything, and we cannot say why an engine described an agent as it did. No agent is named in this article.</p>
+  </div>
+
+  <h2>Which specialties come up</h2>
+
+  <div class="compare-table-wrap">
+  <table class="compare-table">
+    <thead><tr><th>Specialty</th><th>ChatGPT (19)</th><th>Claude (20)</th><th>Gemini (20)</th><th>Google AI Mode (18)</th><th>Perplexity (20)</th><th>All (97)</th></tr></thead>
+    <tbody>
+      <tr><td>First-time buyers</td><td>18</td><td>13</td><td>12</td><td>15</td><td>11</td><td>69</td></tr>
+      <tr><td>Luxury</td><td>11</td><td>17</td><td>13</td><td>16</td><td>6</td><td>63</td></tr>
+      <tr><td>Condos</td><td>11</td><td>8</td><td>4</td><td>13</td><td>6</td><td>42</td></tr>
+      <tr><td>Investors</td><td>12</td><td>3</td><td>7</td><td>11</td><td>1</td><td>34</td></tr>
+      <tr><td>Relocation</td><td>11</td><td>4</td><td>4</td><td>8</td><td>3</td><td>30</td></tr>
+      <tr><td>New construction</td><td>7</td><td>1</td><td>4</td><td>3</td><td>2</td><td>17</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>Each engine leans a different way</h2>
+
+  <p>ChatGPT named first-time buyers in 18 of 19 answers, and it was the engine that named investors, relocation and new construction most often. Claude named luxury in 17 of 20, ahead of its first-time buyer count of 13. Google AI Mode named luxury in 16 of 18 and condos in 13 of 18, the highest condo count. Gemini named condos in 4 of 20 answers, the lowest.</p>
+
+  <p>Perplexity had the lowest count on luxury (6 of 20) and on investors (1 of 20). Its answers are not cut at a character limit the way Claude's are, so the low count is not explained by the cut. We did not test whether a different question would change it.</p>
+
+  <h2>What "luxury" meant in the answers we read</h2>
+
+  <p>We read 20 passages containing the word, four from each engine. In 16 the word described a named agent, team or brokerage: a brokerage described as luxury, an agent called a fit for the high-end segment, or a table row listing luxury as a specialty. In 4 it did not describe anyone. Those were general advice ("some brokerages specialize in that niche"), a neighborhood remark about what agents in a city handle, and a budget list in which luxury was one of the price tiers the buyer might pick.</p>
+
+  <div class="compare-table-wrap">
+  <table class="compare-table">
+    <thead><tr><th>Engine</th><th>Passages read</th><th>Tied to an agent, team or brokerage</th><th>Advice or buyer filter</th></tr></thead>
+    <tbody>
+      <tr><td>ChatGPT</td><td>4</td><td>4</td><td>0</td></tr>
+      <tr><td>Claude</td><td>4</td><td>3</td><td>1</td></tr>
+      <tr><td>Gemini</td><td>4</td><td>2</td><td>2</td></tr>
+      <tr><td>Google AI Mode</td><td>4</td><td>4</td><td>0</td></tr>
+      <tr><td>Perplexity</td><td>4</td><td>3</td><td>1</td></tr>
+      <tr><td>All</td><td>20</td><td>16</td><td>4</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>Twenty passages is a small sample, four per engine, so the split by engine is only a description of what we read. The point is narrower: a count of the word overstates how often engines call an agent a specialist, and the other five counts in the first table carry the same risk because we did not read them.</p>
+
+  <h2>Brokerages and agents are mixed together</h2>
+
+  <p>In several passages the specialty belonged to a brokerage, and the answer then listed agents under it. That is why we separate this study from BG-114, which counted national brokerage brands. Here the question is only what specialty the answer attaches to the thing it recommends, whether that is a person, a team or a firm.</p>
+
+  <div class="callout teal">
+    <div class="callout-label">What to do with this</div>
+    <p>Ask the five engines who the best real estate agents are in your city, then write down which specialty each one attaches to you and to the agents named next to you. If an engine files you under luxury when most of your sales are first-time buyers, or never mentions condos when you sell mostly condos, that is the gap to look at.</p>
+    <p>On your own site, give each kind of buyer you serve its own plain page: who it is for, what the process involves, what a recent sale looked like. This study cannot show that doing so changes which agents an engine names or what it says about them. It shows that engines describe agents by specialty, and that the specialties they name differ by engine.</p>
+  </div>""",
+))

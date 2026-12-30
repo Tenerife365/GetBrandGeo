@@ -39,3 +39,4 @@ One line per published article, newest last.
 - 2026-12-03 BG-140 https://getbrandgeo.com/bg-140.html After Black Friday and Cyber Monday: A Test Guide for What AI Engines Say About Your Store
 - 2026-12-28 BG-141 https://getbrandgeo.com/bg-141.html Which Services AI Engines Say Local Property Managers Offer
 - 2026-12-29 BG-142 https://getbrandgeo.com/bg-142.html Which Kinds of Immigration Case AI Engines Say a Lawyer Handles
+- 2026-12-30 BG-143 https://getbrandgeo.com/bg-143.html What AI Engines Say Local Real Estate Agents Specialize In
