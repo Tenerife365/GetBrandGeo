@@ -193,7 +193,7 @@ dropped. 21 November has no row, so it takes any eligible topic left over (rule 
 | 61 | draft-gift-comparisons | hold 2026-12-28 (stale December text, refresh before use) | How to test head-to-head gift comparison questions in AI answers without flattering yourself |
 | 62 | draft-gift-guide-page | hold 2026-12-28 (stale December text, refresh before use) | How to write a gift guide page plainly, with a visible date, so it can be quoted accurately |
 | 63 | draft-gift-reporting | hold 2026-12-28 (stale December text, refresh before use) | How to report gift-season AI answer tests on one page without promising results |
-| 65 | answer-links | ready (pre-checked 2026-12-28, buffer) | Which AI engines put a web link inside their local recommendations, and which give names only |
+| 65 | answer-links | published bg-144 2026-12-31 | Which AI engines put a web link inside their local recommendations, and which give names only |
 | 66 | neighborhood-mentions | ready (pre-checked 2026-12-28, buffer) | How often AI answers about local agents and property managers talk in neighborhoods, not just the city |
 | 67 | answer-tables | ready (pre-checked 2026-12-28, buffer) | Which AI engines lay local firms out in a comparison table |
 | 68 | communication-claims | ready (pre-checked 2026-12-28, buffer) | How often AI answers praise a local firm for how it communicates |

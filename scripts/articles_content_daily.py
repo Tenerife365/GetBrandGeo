@@ -4457,3 +4457,129 @@ ARTICLES_DAILY.append(dict(
     <p>On your own site, give each kind of buyer you serve its own plain page: who it is for, what the process involves, what a recent sale looked like. This study cannot show that doing so changes which agents an engine names or what it says about them. It shows that engines describe agents by specialty, and that the specialties they name differ by engine.</p>
   </div>""",
 ))
+
+
+ARTICLES_DAILY.append(dict(
+    slug="bg-144", bid="BG-144", date="2026-12-31", date_label="December 31, 2026", read=6,
+    tags=["Original Research", "US Cities", "Local Search"],
+    title="Which AI Engines Put Web Links in Local Firm Recommendations",
+    seo_title="Which AI Engines Link in Local Answers",
+    h1="Which AI Engines Put <em>Web Links</em> in Local Firm Recommendations",
+    h1_plain="Which AI Engines Put Web Links in Local Firm Recommendations",
+    subtitle="We checked 585 AI answers about local firms in 20 US cities for written web links. ChatGPT and Google AI Mode linked in nearly every answer. Gemini and Perplexity linked in none, and Claude in 7 of 120.",
+    meta_desc="In 585 AI answers about local firms across 20 US cities, collected in July 2026, 231 contained a web link. ChatGPT linked in 113 of 114, Google AI Mode in 111 of 111, Claude in 7 of 120, Gemini and Perplexity in none.",
+    og_desc="231 of 585 AI answers about local firms contained a web link: ChatGPT 113 of 114, Google AI Mode 111 of 111, Claude 7 of 120, Gemini 0, Perplexity 0.",
+    ld_desc="Original BrandGEO research counting written web links in 585 answers from ChatGPT, Claude, Gemini, Perplexity and Google AI Mode about local firms in 20 US cities, collected in July 2026, with a split of where the links point.",
+    keywords="ai answers web links, chatgpt links local business, google ai mode links to firm website, which ai engines link to sources, local firm website ai visibility, ai search link to website",
+    about=["AI Visibility Research", "Local Search", "Links in AI Answers", "Local Firms"],
+    findings=[("231 of 585", "answers that carried a written web link"),
+              ("113 of 114", "ChatGPT answers with a link, against 111 of 111 for Google AI Mode"),
+              ("0", "links written in 120 Gemini answers and 120 Perplexity answers"),
+              ("65% and 30%", "share of ChatGPT and Google AI Mode links that point to a directory, ranking, reference or platform host")],
+    faq=[("Do AI engines put web links in their answers about local firms?",
+          "Some do. In 585 answers collected in July 2026 across 20 US cities, 231 contained a written web link. ChatGPT had one in 113 of 114 answers and Google AI Mode in 111 of 111. Claude had one in 7 of 120. Gemini and Perplexity had none in the stored text."),
+         ("Does a missing link mean the engine showed no sources?",
+          "Not necessarily. We counted links written in the stored answer text. An engine can show sources in its own interface that are not part of the text we stored, and the source field in our database is empty for every answer, so this study says nothing about sources an interface displayed beside the answer."),
+         ("Where do the links point?",
+          "It differs by engine. We sorted every markdown link by its host against a list of directories, rankings, reference sites, platforms and government sites. 626 of 960 ChatGPT links matched that list. 632 of 2,141 Google AI Mode links did. The rest went to hosts outside the list, mostly firm sites, but that group is unsorted."),
+         ("What should a local firm check?",
+          "Ask ChatGPT and Google AI Mode for the best firms in your category and city, then click the address behind your name. If it points to a directory profile instead of your own site, or to a page with an old phone number, that is the page the engine is sending buyers to.")],
+    related=[("/bg-106.html", "BG-106", "The Directories AI Engines Name When They Recommend Local Professionals",
+              "The platforms engines name in the text, counted by engine."),
+             ("/bg-109.html", "BG-109", "How Often AI Engines Give a Street Address or Phone Number for the Firms They Name",
+              "What else engines write next to a firm's name."),
+             ("/bg-143.html", "BG-143", "What AI Engines Say Local Real Estate Agents Specialize In",
+              "Another count on the same July 2026 answers.")],
+    cta_h="See which pages AI engines send buyers to for your name",
+    cta_p="Run the free check on your own domain. Gemini answers real buyer questions about it in under 60 seconds. No signup and no card.",
+    og=dict(
+        fname="og-bg-144.png",
+        kicker="BG-144 \u00b7 Original Research",
+        lines=[[("Links in", "w")], [("AI Answers", "g")]],
+        sub=["585 answers about local firms,",
+             "July 2026, 20 US cities."],
+        stats=[("113 of 114", "ChatGPT answers", "had a link"),
+               ("111 of 111", "Google AI Mode answers", "had a link"),
+               ("7 of 120", "Claude answers", "had a link"),
+               ("0 of 240", "Gemini and Perplexity", "answers had a link"),],
+        footer="Web Links in AI Answers",
+    ),
+    body="""  <p>When an AI engine recommends a local firm, the buyer's next step is often a click. Whether there is anything to click depends on the engine. We counted the written web links in 585 stored answers about law firms, real estate agents, property managers and other local firms in 20 US cities, then looked at where the links from the two engines that write them point.</p>
+
+  <p><strong>231 of 585 answers contained a link. ChatGPT had one in 113 of 114 answers and Google AI Mode in 111 of 111. Claude had one in 7 of 120. Gemini and Perplexity had none.</strong></p>
+
+  <div class="callout">
+    <div class="callout-label">How this was measured, and what it cannot tell you</div>
+    <p>Basis: 585 answers with status ok from 20 US city accounts, collected on July 24 and 25, 2026, from five engines: ChatGPT, Claude, Gemini, Perplexity and Google AI Mode. Six questions per city, in order: personal injury lawyers, real estate agents, property managers, immigration lawyers, and two questions specific to the city.</p>
+    <p>A link here means <code>http://</code>, <code>https://</code> or <code>www.</code> written in the stored answer text. The source field in our database is empty for every answer, so we did not use it. An engine can show sources beside its answer in its own interface that are not in the text we stored. This study cannot say whether Gemini or Perplexity do. It counts only what the stored answer wrote.</p>
+    <p>Stored ChatGPT and Google AI Mode text is cut at 10,000 characters and Claude's at about 3,800, so counts of links are lower bounds. We sorted links by host against a list we wrote ourselves; the groups are rough and are described below.</p>
+  </div>
+
+  <h2>Two engines link almost every time</h2>
+
+  <div class="compare-table-wrap">
+  <table class="compare-table">
+    <thead><tr><th>Engine</th><th>Answers</th><th>With a written link</th><th>Links written (markdown form)</th></tr></thead>
+    <tbody>
+      <tr><td>ChatGPT</td><td>114</td><td>113</td><td>960</td></tr>
+      <tr><td>Google AI Mode</td><td>111</td><td>111</td><td>2,141</td></tr>
+      <tr><td>Claude</td><td>120</td><td>7</td><td>not counted</td></tr>
+      <tr><td>Gemini</td><td>120</td><td>0</td><td>0</td></tr>
+      <tr><td>Perplexity</td><td>120</td><td>0</td><td>0</td></tr>
+      <tr><td>All</td><td>585</td><td>231</td><td></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>The split is between engines, not between questions. Each of the six question types had a link in 37 to 41 answers out of 97 to 99, and every one of the 20 cities had at least one linked answer for every question type. In the two linking engines, a link appeared in all but one of the 225 answers.</p>
+
+  <div class="compare-table-wrap">
+  <table class="compare-table">
+    <thead><tr><th>Question</th><th>Answers</th><th>With a link</th></tr></thead>
+    <tbody>
+      <tr><td>Personal injury lawyers</td><td>97</td><td>37</td></tr>
+      <tr><td>Real estate agents</td><td>97</td><td>41</td></tr>
+      <tr><td>Property managers</td><td>98</td><td>38</td></tr>
+      <tr><td>Immigration lawyers</td><td>97</td><td>40</td></tr>
+      <tr><td>City question 5</td><td>97</td><td>37</td></tr>
+      <tr><td>City question 6</td><td>99</td><td>38</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>Claude's 7 linked answers were 4 on the real estate question and 3 on the immigration question. We do not know why, and we do not guess.</p>
+
+  <h2>Where the links point</h2>
+
+  <p>Google AI Mode writes more links per answer: 2,141 markdown links in 111 answers, against 960 in 113 for ChatGPT. We sorted each link's host against a list of directories, rankings, reference sites, platforms, social sites and government sites, and counted everything else as outside the list.</p>
+
+  <div class="compare-table-wrap">
+  <table class="compare-table">
+    <thead><tr><th>Engine</th><th>Links</th><th>Host on our directory, ranking, reference or platform list</th><th>Host outside the list</th><th>Answers with at least one link outside the list</th></tr></thead>
+    <tbody>
+      <tr><td>ChatGPT</td><td>960</td><td>626 (65%)</td><td>334</td><td>92 of 113</td></tr>
+      <tr><td>Google AI Mode</td><td>2,141</td><td>632 (30%)</td><td>1,509</td><td>111 of 111</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>The outside group is not a count of firm sites. It also holds news sites, brokerage brands, software vendors and anything our list missed, so read it as an upper bound on firm sites. The list is ours and a different list would move both percentages. The comparison between the two engines is the part to trust: ChatGPT sent about two links in three to a directory, ranking or reference host, and Google AI Mode about one in three.</p>
+
+  <h2>What we saw reading 12 answers</h2>
+
+  <p>We read the link text and the host of the first six linked answers per engine, ordered by id. In five of ChatGPT's six answers, most links went to directories, ranking lists, a property listing site, an encyclopedia page or a lawyer-rating site, and the link text was often the name of that site. The sixth, a commercial real estate answer, linked to the brokerages' own sites.</p>
+
+  <p>In all six Google AI Mode answers, a share of the links went to firm sites. The link text was typically the firm's name, a street address, or the word "Website". Across all Google AI Mode answers, 132 links had link text that began with a digit, mostly street addresses, and 36 read "Website" or "Directions"; in ChatGPT answers, 5 began with a digit and none read "Website" or "Directions". Directions links went to a map host.</p>
+
+  <p>Twelve answers is a small read, six per engine, so it describes what we saw. It does not measure a rate.</p>
+
+  <h2>Links are one more place a firm's details can be wrong</h2>
+
+  <p>In BG-109 we counted how often engines write a street address or phone number next to a firm's name. A link is another detail of the same kind: the address behind the firm's name is a page the engine chose, and the buyer lands there. We did not check whether any link in this study was the firm's own site, was live, or showed correct details, and we do not claim any was wrong. The count shows that, for ChatGPT and Google AI Mode, there is a link to check in almost every answer.</p>
+
+  <div class="callout teal">
+    <div class="callout-label">What to do with this</div>
+    <p>Ask ChatGPT and Google AI Mode for the best firms in your category and city. Find your name, then click the address behind it. Write down where it lands: your own site, a directory profile, a map listing or a ranking page. If it is a page you do not control, check that its phone number, address and hours match what you want a buyer to see.</p>
+    <p>Gemini and Perplexity wrote no links in the text we stored, and Claude wrote them rarely, so for those three there is nothing to click in the stored text. This study cannot show that fixing a page changes which firms an engine names or how it links to them. It shows that two engines send buyers to a link almost every time, and that the pages behind those links are worth a look.</p>
+  </div>""",
+))
