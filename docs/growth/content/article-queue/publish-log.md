@@ -41,3 +41,4 @@ One line per published article, newest last.
 - 2026-12-29 BG-142 https://getbrandgeo.com/bg-142.html Which Kinds of Immigration Case AI Engines Say a Lawyer Handles
 - 2026-12-30 BG-143 https://getbrandgeo.com/bg-143.html What AI Engines Say Local Real Estate Agents Specialize In
 - 2026-12-31 BG-144 https://getbrandgeo.com/bg-144.html Which AI Engines Put Web Links in Local Firm Recommendations
+- 2027-01-01 BG-145 https://getbrandgeo.com/bg-145.html AI Referrals in Holiday Analytics: What a Visit Shows

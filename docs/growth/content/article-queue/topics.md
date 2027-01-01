@@ -182,7 +182,7 @@ dropped. 21 November has no row, so it takes any eligible topic left over (rule 
 | 51 | draft-measure-2027 | published bg-139 2026-12-02 | Which AI visibility measures are worth funding in 2027, which are context, and which to leave out of the plan |
 | 64 | draft-core-update-checklist | hold (draft, rule 5, blitz GO pending) | What Google has said about the December 2026 core update, and a GEO readiness checklist for it |
 | 52 | draft-after-bfcm | published bg-140 2026-12-03 | What AI engines say about a store's offers and policies after Black Friday and Cyber Monday, and how to test it |
-| 53 | draft-holiday-referrals | ready from 2027-01-01 (draft, rule 5) | What an AI referral line in your analytics can and cannot support in a year-end report |
+| 53 | draft-holiday-referrals | published bg-145 2027-01-01 | What an AI referral line in your analytics can and cannot support in a year-end report |
 | 54 | draft-answers-log | ready from 2027-01-02 (draft, rule 5) | How to keep a before-and-after log of AI answers that still means something a month later |
 | 55 | draft-stale-facts | hold 2026-12-28 (stale December text, refresh before use) | Which seasonal facts go stale in AI answers, and a five-step audit for the first week of December |
 | 56 | draft-fund-questions | ready from 2027-01-03 (draft, rule 5) | Seven questions to ask before funding AI visibility work in 2027, by hand, with help or with a tool |
