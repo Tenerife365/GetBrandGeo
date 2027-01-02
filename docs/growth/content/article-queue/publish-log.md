@@ -42,3 +42,4 @@ One line per published article, newest last.
 - 2026-12-30 BG-143 https://getbrandgeo.com/bg-143.html What AI Engines Say Local Real Estate Agents Specialize In
 - 2026-12-31 BG-144 https://getbrandgeo.com/bg-144.html Which AI Engines Put Web Links in Local Firm Recommendations
 - 2027-01-01 BG-145 https://getbrandgeo.com/bg-145.html AI Referrals in Holiday Analytics: What a Visit Shows
+- 2027-01-02 BG-146 https://getbrandgeo.com/bg-146.html A Before-and-After Log of AI Answers for 2027
